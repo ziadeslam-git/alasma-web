@@ -169,10 +169,13 @@ describe('AdminPaymentsPage', () => {
     await user.click(within(dialog).getByRole('button', { name: copy.dialogs.approve.action }));
 
     await waitFor(() => {
-      expect(screen.queryByText('#AS-20410')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    });
+    expect(screen.queryByText('#AS-20410')).not.toBeInTheDocument();
     expect(calls.approve).toEqual(['p-0']);
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('rejects only with a reason and sends it', async () => {
@@ -199,8 +202,12 @@ describe('AdminPaymentsPage', () => {
     await user.click(confirm);
 
     await waitFor(() => {
-      expect(screen.queryByText('#AS-20411')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    });
+    expect(screen.queryByText('#AS-20411')).not.toBeInTheDocument();
     expect(calls.reject).toEqual([{ body: { reason: 'المبلغ غير مطابق' }, id: 'p-1' }]);
   });
 
@@ -226,8 +233,9 @@ describe('AdminPaymentsPage', () => {
       messages.apiErrors.codes.payment_not_submitted,
     );
     await waitFor(() => {
-      expect(screen.queryByText('#AS-20410')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
     });
+    expect(screen.queryByText('#AS-20410')).not.toBeInTheDocument();
   });
 
   it('explains payment_not_found as a message and refreshes the list', async () => {
