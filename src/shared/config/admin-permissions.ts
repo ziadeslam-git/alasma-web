@@ -51,6 +51,7 @@ export const ADMIN_FLAGS = {
   marketingNewsletter: 'Marketing.Newsletter',
   marketingQuotes: 'Marketing.Quotes',
   ordersAlerts: 'Orders.Alerts',
+  ordersInvoicePrint: 'Orders.InvoicePrint',
   publishingManuscriptRequests: 'Publishing.ManuscriptRequests',
   publishingPackages: 'Publishing.Packages',
   reportsDashboard: 'Reports.Dashboard',

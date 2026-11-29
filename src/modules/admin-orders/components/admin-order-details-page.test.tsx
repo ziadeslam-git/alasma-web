@@ -675,3 +675,31 @@ describe('AdminOrderDetailsPage', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('print menu in the head', () => {
+  const PRINT_FLAG = 'Orders.InvoicePrint';
+
+  it('shows the print button for a confirmed order when the flag is on', async () => {
+    await openPage({ status: 'Confirmed' }, VIEW, [{ isEnabled: true, key: PRINT_FLAG }]);
+
+    expect(screen.getByRole('button', { name: copy.print })).toBeEnabled();
+  });
+
+  it('hides it when the flag is absent (an Admin with the flag closed)', async () => {
+    await openPage({ status: 'Confirmed' }, VIEW);
+
+    expect(screen.queryByRole('button', { name: copy.print })).not.toBeInTheDocument();
+  });
+
+  it('draws it faded for the owner when the flag is switched off', async () => {
+    await openPage({ status: 'Confirmed' }, ALL, [{ isEnabled: false, key: PRINT_FLAG }]);
+
+    expect(screen.getByRole('button', { name: copy.print })).toBeDisabled();
+  });
+
+  it('has no print button while the order is not confirmed yet', async () => {
+    await openPage({ status: 'PendingPayment' }, ALL, [{ isEnabled: true, key: PRINT_FLAG }]);
+
+    expect(screen.queryByRole('button', { name: copy.print })).not.toBeInTheDocument();
+  });
+});

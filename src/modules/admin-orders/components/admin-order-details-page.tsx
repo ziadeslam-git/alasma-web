@@ -37,6 +37,7 @@ import { OrderItems } from './order-items';
 import { OrderNotes } from './order-notes';
 import { OrderTimeline } from './order-timeline';
 import { OrdersSubNav } from './orders-sub-nav';
+import { PrintMenu } from './print-menu';
 import { RaiseAlertDialog } from './raise-alert-dialog';
 import { ShipmentForm, type ShipmentMode } from './shipment-form';
 
@@ -54,6 +55,10 @@ function OrderDetails({ id }: { id: string }) {
   // The Orders.Alerts flag: an Admin gets it only when it is on (absent = hidden), the owner also gets it when it is
   // off (present and disabled = the button is drawn faded).
   const alertsFlag = user?.features.find((feature) => feature.key === ADMIN_FLAGS.ordersAlerts);
+  // The Orders.InvoicePrint flag gates the three printed pages: absent = no print button, off = drawn faded.
+  const printFlag = user?.features.find(
+    (feature) => feature.key === ADMIN_FLAGS.ordersInvoicePrint,
+  );
   const { show } = useToast();
   const state = useAdminOrder(id);
   const { order } = state;
@@ -190,16 +195,7 @@ function OrderDetails({ id }: { id: string }) {
           </p>
         </div>
         <div className={styles.actions}>
-          {/* The printed pages and the payment review have their own tasks: drawn where the frame has them, inert. */}
-          <button
-            className={`${styles.btn} ${styles.soft} ${styles.pill} ${styles.dis}`}
-            disabled
-            title={copy.soon}
-            type="button"
-          >
-            <Icon name="list" size="sm" />
-            {copy.print}
-          </button>
+          {printFlag ? <PrintMenu isEnabled={printFlag.isEnabled} order={order} /> : null}
           {isViewOnly ? (
             canRaiseAlert && alertsFlag ? (
               <button
