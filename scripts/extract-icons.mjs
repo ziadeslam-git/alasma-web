@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const projectDirectory = join(scriptDirectory, '..');
-const siteCss = readFileSync(join(projectDirectory, 'design/site.css'), 'utf8');
+// The icons live in site.css; the admin frames add a few of their own (menu) in admin.css.
+const siteCss = ['site', 'admin']
+  .map((name) => readFileSync(join(projectDirectory, 'design', `${name}.css`), 'utf8'))
+  .join('\n');
 const outputPath = join(projectDirectory, 'src/shared/icons/icon-registry.ts');
 
 const allowedTags = new Set([
@@ -121,6 +124,28 @@ for (const match of iconRules) {
     icons.push([name, sanitiseSvg(decodeURIComponent(encodedSvg))]);
   } catch (error) {
     failures.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+// Icons that point at a variable (.ic-feather{--m:var(--fm)}): the data URI lives on :root. A filled shape, so no
+// stroke is drawn around it.
+for (const alias of siteCss.matchAll(/\.ic-([a-z0-9-]+)\{--m:var\((--[\w-]+)\)\}/g)) {
+  const [, aliasName, variable] = alias;
+  const source = siteCss.match(
+    new RegExp(`${variable}:url\\("data:image/svg\\+xml,([^"]+)"\\)`),
+  )?.[1];
+  if (!aliasName || !source) {
+    continue;
+  }
+
+  try {
+    const icon = sanitiseSvg(decodeURIComponent(source));
+    icons.push([
+      aliasName,
+      { ...icon, body: icon.body.replaceAll('<path ', '<path stroke="none" ') },
+    ]);
+  } catch (error) {
+    failures.push(`${aliasName}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

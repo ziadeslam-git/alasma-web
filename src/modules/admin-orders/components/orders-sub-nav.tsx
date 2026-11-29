@@ -7,13 +7,15 @@ import styles from './admin-orders.module.css';
 
 const copy = messages.admin.orders;
 
+type SubNavKey = keyof typeof copy.subNav;
+
 type SubNavItem = {
   // null: the screen is not built yet, so the pill is drawn inert. Give it its path when its task lands.
   href: string | null;
-  key: keyof typeof copy.subNav;
+  key: SubNavKey;
 };
 
-// design/AdmOrders.dc.html .sub-t, in the frame's order. Only the list exists today.
+// design/AdmOrders.dc.html .sub-t, in the frame's order. The list and the order page exist today.
 const ITEMS: readonly SubNavItem[] = [
   { href: `${routes.admin}/orders`, key: 'all' },
   { href: null, key: 'details' },
@@ -25,16 +27,25 @@ const ITEMS: readonly SubNavItem[] = [
   { href: null, key: 'prints' },
 ];
 
-export function OrdersSubNav() {
+type OrdersSubNavProps = {
+  // The pill marked as the current page. The list is "all"; an order page is "details".
+  current?: SubNavKey;
+  // "تفاصيل طلب" needs an order id, so it is a link only on the order page itself.
+  detailsHref?: string;
+};
+
+export function OrdersSubNav({ current = 'all', detailsHref }: OrdersSubNavProps) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
-      {ITEMS.map(({ href, key }) =>
-        href ? (
+      {ITEMS.map(({ href, key }) => {
+        const target = key === 'details' ? (detailsHref ?? null) : href;
+
+        return target ? (
           <Link
             key={key}
-            aria-current={key === 'all' ? 'page' : undefined}
+            aria-current={key === current ? 'page' : undefined}
             className={styles.subLink}
-            href={href}
+            href={target}
           >
             {copy.subNav[key]}
           </Link>
@@ -48,8 +59,8 @@ export function OrdersSubNav() {
             {copy.subNav[key]}
             <span className={styles.srOnly}>{` (${copy.soon})`}</span>
           </span>
-        ),
-      )}
+        );
+      })}
     </nav>
   );
 }

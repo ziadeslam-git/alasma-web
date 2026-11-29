@@ -1,0 +1,286 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+
+import messages from '@/i18n/messages/ar.json';
+import { useAuth } from '@/modules/auth';
+import { RequirePermission, useCan } from '@/modules/admin-shell';
+import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { formatDate } from '@/shared/lib/format';
+import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
+import { ConflictDialog, keepMineWithFreshVersion } from '@/shared/ui/admin/conflict-dialog';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { Icon } from '@/shared/ui/icon';
+import { Skeleton } from '@/shared/ui/skeleton';
+
+import {
+  cancelAdminOrder,
+  getAdminOrder,
+  shipAdminOrder,
+  transitionAdminOrder,
+  updateAdminOrderShipment,
+  type ShipmentInput,
+} from '../api/admin-order-details-api';
+import { useAdminOrder } from '../hooks/use-admin-order';
+import { toAllowedActions, type TransitionAction } from '../lib/order-actions';
+import listStyles from './admin-orders.module.css';
+import { OrderActionBar } from './order-action-bar';
+import styles from './order-details.module.css';
+import { OrderCustomer, OrderNotes, OrderReceipt } from './order-info-panels';
+import { OrderItems } from './order-items';
+import { OrderTimeline } from './order-timeline';
+import { OrdersSubNav } from './orders-sub-nav';
+import { ShipmentForm, type ShipmentMode } from './shipment-form';
+
+const copy = messages.admin.orderDetails;
+const roleNames: Record<string, string> = messages.admin.roles;
+
+type Dialog = 'cancel' | TransitionAction | null;
+
+function OrderDetails({ id }: { id: string }) {
+  const { user } = useAuth();
+  const canChange = useCan(ADMIN_PERMISSIONS.ordersChangeStatus);
+  const canCancel = useCan(ADMIN_PERMISSIONS.ordersCancel);
+  const state = useAdminOrder(id);
+  const { order } = state;
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [pendingShipment, setPendingShipment] = useState<ShipmentInput | null>(null);
+  const allowed = useMemo(() => toAllowedActions(order?.allowedActions ?? []), [order]);
+  const roleLabel = (user?.roles ?? []).map((role) => roleNames[role] ?? role).join(' / ');
+  const detailsHref = `/admin/orders/${id}`;
+
+  if (state.isLoading) {
+    return (
+      <section aria-busy="true" className={styles.page}>
+        <OrdersSubNav current="details" detailsHref={detailsHref} />
+        <div className={styles.state} role="status">
+          <span className={styles.srOnly}>{copy.loading}</span>
+          <Skeleton shape="block" size="lg" />
+        </div>
+      </section>
+    );
+  }
+
+  if (state.error || !order) {
+    const isMissing = state.error?.kind === 'not_found';
+
+    return (
+      <section className={styles.page}>
+        <OrdersSubNav current="details" detailsHref={detailsHref} />
+        <div className={styles.state}>
+          <EmptyState
+            action={
+              isMissing ? (
+                <Link href="/admin/orders">
+                  <Button variant="outline">{copy.backToList}</Button>
+                </Link>
+              ) : (
+                <Button onClick={state.reload} variant="outline">
+                  {copy.retry}
+                </Button>
+              )
+            }
+            description={isMissing ? copy.notFoundDescription : copy.errorDescription}
+            icon="x"
+            title={isMissing ? copy.notFoundTitle : copy.errorTitle}
+            variant="error"
+          />
+        </div>
+      </section>
+    );
+  }
+
+  const isViewOnly = !canChange && !canCancel;
+  const shipmentMode: ShipmentMode = isViewOnly
+    ? 'locked'
+    : canChange && allowed.has('ship')
+      ? 'ship'
+      : canChange && order?.status === 'Shipped'
+        ? 'edit'
+        : 'locked';
+
+  async function runShipment(shipment: ShipmentInput) {
+    if (shipmentMode === 'ship') {
+      setPendingShipment(shipment);
+      setDialog('ship');
+
+      return;
+    }
+
+    await state.perform(() => updateAdminOrderShipment(id, shipment));
+  }
+
+  function focusShipment() {
+    document.getElementById('order-shipment-carrier')?.focus();
+  }
+
+  function startTransition(action: TransitionAction) {
+    if (action === 'ship') {
+      focusShipment();
+
+      return;
+    }
+
+    setDialog(action);
+  }
+
+  const dialogCopy = dialog && dialog !== 'cancel' ? copy.dialogs[dialog] : copy.dialogs.cancel;
+
+  async function confirmDialog(reason: string) {
+    if (dialog === 'cancel') {
+      await state.perform(() => cancelAdminOrder(id, reason));
+    } else if (dialog === 'ship' && pendingShipment) {
+      await state.perform((rowVersion) => shipAdminOrder(id, rowVersion, pendingShipment));
+    } else if (dialog === 'confirm' || dialog === 'deliver' || dialog === 'prepare') {
+      const action = dialog;
+
+      await state.perform((rowVersion) => transitionAdminOrder(id, action, rowVersion));
+    }
+  }
+
+  return (
+    <section className={styles.page}>
+      <OrdersSubNav current="details" detailsHref={detailsHref} />
+      <header className={listStyles.head}>
+        <div>
+          <h1 className={listStyles.title}>{copy.title.replace('{number}', order.orderNumber)}</h1>
+          <p className={listStyles.subtitle}>
+            {copy.subtitle
+              .replace('{name}', order.address.recipientName)
+              .replace('{date}', formatDate(order.createdAt))}
+          </p>
+        </div>
+        <div className={styles.actions}>
+          {/* The printed pages and the payment review have their own tasks: drawn where the frame has them, inert. */}
+          <button
+            className={`${styles.btn} ${styles.soft} ${styles.pill} ${styles.dis}`}
+            disabled
+            title={copy.soon}
+            type="button"
+          >
+            <Icon name="list" size="sm" />
+            {copy.print}
+          </button>
+          {isViewOnly ? (
+            <button
+              className={`${styles.btn} ${styles.dark} ${styles.pill} ${styles.dis}`}
+              disabled
+              title={copy.soon}
+              type="button"
+            >
+              <Icon name="bell" size="sm" />
+              {copy.raiseAlert}
+            </button>
+          ) : (
+            <button
+              className={`${styles.btn} ${styles.dark} ${styles.pill} ${styles.dis}`}
+              disabled
+              title={copy.soon}
+              type="button"
+            >
+              <Icon name="check" size="sm" />
+              {copy.confirmPayment}
+            </button>
+          )}
+        </div>
+      </header>
+      {state.notice ? (
+        <div className={`${styles.lockn} ${styles.bannerTop}`} role="alert">
+          <Icon name="x" size="sm" />
+          <span>{state.notice}</span>
+        </div>
+      ) : null}
+      {order.requiresManualRefund ? (
+        <div className={`${styles.lockn} ${styles.bannerTop}`} role="status">
+          <Icon name="lock" size="sm" />
+          <span>{copy.refundBanner}</span>
+        </div>
+      ) : null}
+      {order.openAlertsCount > 0 ? (
+        <div className={`${styles.lockn} ${styles.bannerTop}`} role="status">
+          <Icon name="bell" size="sm" />
+          <span>{copy.openAlerts.replace('{count}', String(order.openAlertsCount))}</span>
+        </div>
+      ) : null}
+      <div className={styles.two}>
+        <div className={styles.column}>
+          <OrderItems order={order} />
+          <OrderCustomer order={order} />
+          <ShipmentForm
+            key={order.rowVersion}
+            mode={shipmentMode}
+            onSubmit={runShipment}
+            order={order}
+          />
+        </div>
+        <div className={styles.sideColumn}>
+          <OrderActionBar
+            allowed={allowed}
+            canCancel={canCancel}
+            canChange={canChange}
+            onCancel={() => setDialog('cancel')}
+            onTransition={startTransition}
+            order={order}
+            roleLabel={roleLabel}
+          />
+          <OrderReceipt order={order} />
+          <OrderNotes order={order} />
+          <OrderTimeline order={order} />
+        </div>
+      </div>
+      <ConfirmDialog
+        confirmLabel={dialogCopy.action}
+        description={dialogCopy.description}
+        onConfirm={confirmDialog}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
+        open={dialog !== null}
+        reason={
+          dialog === 'cancel'
+            ? {
+                label: copy.dialogs.cancel.reasonLabel,
+                mode: 'required',
+                placeholder: copy.dialogs.cancel.reasonPlaceholder,
+              }
+            : undefined
+        }
+        title={dialogCopy.title}
+        tone={dialog === 'cancel' ? 'danger' : 'normal'}
+      />
+      <ConflictDialog
+        fields={[]}
+        onKeepMine={async () => {
+          const retry = state.conflict;
+
+          if (!retry) return;
+
+          await keepMineWithFreshVersion(
+            () => getAdminOrder(id),
+            async (rowVersion) => {
+              state.replace(await retry(rowVersion));
+            },
+          );
+        }}
+        onLoadServer={async () => {
+          state.replace(await getAdminOrder(id));
+        }}
+        onOpenChange={(open) => {
+          if (!open) state.clearConflict();
+        }}
+        open={state.conflict !== null}
+      />
+    </section>
+  );
+}
+
+// /admin/orders/{id}. The page and its request exist only after the permission check passes.
+export function AdminOrderDetailsPage({ id }: { id: string }) {
+  return (
+    <RequirePermission permission={ADMIN_PERMISSIONS.ordersView}>
+      <OrderDetails id={id} />
+    </RequirePermission>
+  );
+}

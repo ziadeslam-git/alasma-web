@@ -1,0 +1,538 @@
+/* Copied from design/AdmOrder.dc.html + design/AdmOrderLimited.dc.html with design/admin.css and design/site.css:
+   .two (two columns), .pan / .pan.t0 (white panels), .tbl (items table), .cellb + .th4 + .cv (book cell with the frame's
+   drawn cover), .rowc (totals), .fg + .lbl + .field + .sel (form), .btn variants, .tl (timeline), .lockn (amber note),
+   .rcp (receipt box). The values are the frame's own. The title row and the sub-navigation use the list module. */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- two columns (.two) ---- */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-block-start: 18px;
+}
+
+.column {
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+}
+
+.sideColumn {
+  min-inline-size: 0;
+}
+
+/* ---- panel (.pan, .pan.t0) ---- */
+.panel {
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.panelNext {
+  margin-block-start: 18px;
+}
+
+.panelTitle {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+/* ---- buttons (.btn, .btn--soft, .btn--d, .btn--o) ---- */
+.btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding-inline: 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pill {
+  border-radius: 999px;
+}
+
+.soft {
+  background: var(--g-t);
+  color: var(--g);
+}
+
+.soft:hover {
+  background: var(--admin-soft-hover);
+}
+
+.dark {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.outline {
+  border-color: var(--hair);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.outline:hover {
+  border-color: var(--g);
+  color: var(--g);
+}
+
+.danger {
+  color: var(--discount-ink);
+}
+
+/* .dis: drawn but not usable (no permission, or the screen for it is not built yet). */
+.dis {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 14px;
+}
+
+/* ---- items table (.tbl, .cellb, .th4, .cv) ---- */
+.table {
+  inline-size: 100%;
+  margin-block-start: 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 15px 14px;
+  background: var(--admin-frame);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  text-align: start;
+}
+
+.table th:first-child {
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+}
+
+.table th:last-child {
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+}
+
+.table td {
+  padding: 15px 14px;
+  border-block-end: 1px solid var(--admin-row-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.partRow td {
+  padding-block: 8px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.table tr:last-child td {
+  border-block-end: 0;
+}
+
+.cellb {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.cellb b {
+  display: block;
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+.cellb small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.th4 {
+  flex: none;
+  inline-size: 38px;
+}
+
+/* .cv: the frame's drawn cover. The API sends no cover image, so every line uses it. */
+.cv {
+  --c1: var(--green-700);
+  --c2: var(--cream-200);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  container-type: inline-size;
+  inline-size: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 13% 11% 11%;
+  overflow: hidden;
+  border-radius: 3px 8px 8px 3px;
+  background: var(--c1);
+  box-shadow:
+    0 22px 24px -14px rgb(0 30 28 / 45%),
+    0 4px 8px rgb(0 30 28 / 18%);
+  color: var(--c2);
+  text-align: center;
+}
+
+.cv::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 6%;
+  background: linear-gradient(to left, rgb(0 0 0 / 22%), rgb(255 255 255 / 14%) 60%, transparent);
+}
+
+.cv::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 1px solid currentcolor;
+  border-radius: 2px;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.cv i {
+  display: block;
+  inline-size: 20%;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentcolor;
+  opacity: 0.7;
+}
+
+.cv b {
+  display: block;
+  font: 700 14cqw/1.35 var(--font-display);
+}
+
+.coverAlt {
+  --c1: var(--admin-cover-alt);
+  --c2: var(--green-800);
+}
+
+/* ---- totals (.rowc) ---- */
+.rowc {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding-block: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.rowc b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rowcFirst {
+  margin-block-start: 10px;
+}
+
+.rowc .discount {
+  color: var(--discount-ink);
+}
+
+.grand {
+  font-size: 20px;
+}
+
+.rowcStrong {
+  color: var(--ink);
+}
+
+/* ---- form (.fg, .lbl, .field, .sel) ---- */
+.fg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.lbl {
+  display: grid;
+  gap: 8px;
+  font: 600 13px/1.4 var(--font-sans);
+}
+
+.field {
+  inline-size: 100%;
+  block-size: 46px;
+  padding-inline: 16px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--pg);
+  color: var(--ink);
+  font: 400 14px/1 var(--font-sans);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+textarea.field {
+  block-size: 110px;
+  padding-block: 12px;
+  font-family: inherit;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.sel {
+  inline-size: 100%;
+  block-size: 44px;
+  padding-inline: 16px 40px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  appearance: none;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f605d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat left 14px center;
+  color: var(--ink);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--danger-ink);
+  font: 400 12px/1.4 var(--font-sans);
+}
+
+.formActions {
+  margin-block-start: 14px;
+}
+
+/* ---- timeline (.tl) ---- */
+.tl {
+  display: grid;
+  gap: 0;
+}
+
+.tl > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  padding-block-end: 16px;
+  font-size: 13px;
+}
+
+.tl > div::before {
+  content: '';
+  position: absolute;
+  inset-block: 18px 0;
+  inset-inline-start: 9px;
+  inline-size: 2px;
+  background: var(--admin-timeline-line);
+}
+
+.tl > div:last-child::before {
+  display: none;
+}
+
+.tl i {
+  inline-size: 10px;
+  block-size: 10px;
+  margin: 5px;
+  border-radius: 50%;
+  background: var(--g);
+}
+
+.tl small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.note {
+  margin-block-start: 10px;
+}
+
+/* ---- receipt (.rcp) ---- */
+.receipt {
+  display: grid;
+  place-items: center;
+  block-size: 150px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--admin-receipt-a),
+    var(--admin-receipt-a) 10px,
+    var(--admin-receipt-b) 10px,
+    var(--admin-receipt-b) 20px
+  );
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---- amber note (.lockn) ---- */
+.lockn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--admin-wait-bg);
+  color: var(--admin-lock-ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.lockn svg {
+  flex: none;
+}
+
+.lockNote {
+  margin-block-start: 14px;
+}
+
+.bannerTop {
+  margin-block-start: 18px;
+}
+
+.customerValue {
+  display: block;
+  margin-block-start: 4px;
+}
+
+/* ---- states without a frame: loading, error ---- */
+.state {
+  margin-block-start: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+@media (width <= 1100px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .fg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    border: 0;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .table tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: var(--admin-shadow-soft);
+  }
+
+  .table td {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    text-align: end;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--ink-muted);
+    font: 500 12.5px/1.4 var(--font-sans);
+    text-align: start;
+  }
+
+  .table td[data-label=''] {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .table td[data-label='']::before {
+    display: none;
+  }
+
+  .cellb b {
+    font-size: 15px;
+  }
+
+  .btn {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+}
