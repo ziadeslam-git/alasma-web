@@ -105,9 +105,9 @@ test.describe('admin book form', () => {
 
     await expect(page).toHaveURL(/\/admin\/books\/5$/);
     await expect(page.getByLabel(startsWith(copy.fields.internalCode))).toHaveValue('AS-0142');
-    // Without Books.EditPrice the price card is not drawn; stock stays read-only (task 16).
+    // Without Books.EditPrice the price card is not drawn; stock is the server's number: a read-only box, no stock buttons.
     await expect(page.getByLabel(startsWith(copy.fields.price))).toHaveCount(0);
-    await expect(page.getByLabel(startsWith(copy.fields.quantity))).toBeDisabled();
+    await expect(page.getByLabel(startsWith(copy.fields.quantity))).toHaveAttribute('readonly', '');
   });
 
   test('shows a taken ISBN under its own box and keeps the page', async ({ page }) => {

@@ -235,10 +235,11 @@ describe('AdminBookEditPage', () => {
     expect(await screen.findByDisplayValue('ظلال الحكاية')).toBeInTheDocument();
     expect(byLabel(copy.fields.internalCode)).toHaveValue('AS-0142');
     expect(byLabel(copy.fields.pageCount)).toHaveValue('320');
-    // Books.Edit only: the price card is not drawn at all (Books.EditPrice), stock stays read-only (task 16), and the
+    // Books.Edit only: the price card is not drawn at all (Books.EditPrice), stock is the server's number (read-only box, changed only by a movement, task 16), and the
     // publish switch is live because it has its own PATCH.
     expect(queryByLabel(copy.fields.price)).toBeNull();
-    expect(byLabel(copy.fields.quantity)).toBeDisabled();
+    expect(byLabel(copy.fields.quantity)).toHaveAttribute('readonly');
+    expect(byLabel(copy.fields.quantity)).toBeEnabled();
     expect(byLabel(copy.fields.quantity)).toHaveValue('42');
     expect(screen.getByRole('checkbox', { name: copy.fields.published })).toBeEnabled();
     expect(byLabel(copy.fields.lowStock)).toBeEnabled();

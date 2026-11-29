@@ -6,7 +6,9 @@ import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { Field } from '@/shared/ui/field';
 import { Input, Select } from '@/shared/ui/input';
 
-import type { AdminBookDetails } from '../api/admin-book-form-api';
+import { BookStockActions } from '@/modules/admin-stock';
+
+import { getAdminBook, type AdminBookDetails } from '../api/admin-book-form-api';
 import styles from './book-form.module.css';
 import type { PanelProps } from './book-panels';
 import { CoverDropBox } from './cover-drop-box';
@@ -26,7 +28,8 @@ export type EditSidePanelsProps = PanelProps & {
   onCover: (file: File) => void;
 };
 
-// The narrow column of the edit page: cover, gallery, price, stock (read-only: task 16), publish, delete. Each card
+// The narrow column of the edit page: cover, gallery, price, stock (the number is the server's; changing it is an
+// adjustment movement, Books.ManageStock), publish, delete. Each card
 // that changes the book on its own is hidden when the user lacks its permission (Books.EditPrice, Books.Delete).
 export function EditSidePanels({
   book,
@@ -43,6 +46,11 @@ export function EditSidePanels({
   const isLocked = isDirty || book.isDeleted;
   const card = { book, disabled: isLocked, onChanged: onBookChanged };
 
+  // An adjustment changes the stock and the rowVersion on the server: read the book again, never add it up here.
+  async function reloadBook() {
+    onBookChanged(await getAdminBook(book.id));
+  }
+
   return (
     <div className={styles.side}>
       <div className={styles.pan}>
@@ -55,7 +63,7 @@ export function EditSidePanels({
         <h3>{copy.sections.stock}</h3>
         <div className={styles.fg}>
           <Field label={copy.fields.quantity}>
-            <Input disabled readOnly value={String(book.stockQuantity)} />
+            <Input className={styles.stockValue} readOnly value={String(book.stockQuantity)} />
           </Field>
           <Field error={errors.lowStockThreshold} label={copy.fields.lowStock}>
             <Input
@@ -65,6 +73,12 @@ export function EditSidePanels({
             />
           </Field>
         </div>
+        <BookStockActions
+          book={book}
+          disabled={isLocked}
+          isDeleted={book.isDeleted}
+          onAdjusted={() => void reloadBook()}
+        />
       </div>
       <StatusCard {...card}>
         <Field error={errors.categoryId} label={copy.fields.category}>

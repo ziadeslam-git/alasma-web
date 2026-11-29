@@ -453,3 +453,67 @@ describe('delete and restore', () => {
     expect(screen.queryByRole('button', { name: ops.delete.button })).toBeNull();
   });
 });
+
+describe('stock card', () => {
+  const stock = messages.admin.stock;
+
+  it('adjusts by a movement, then shows the stock the server holds now', async () => {
+    const state = serveBook();
+    const bodies: unknown[] = [];
+
+    mocks.permissions = [...ALL, 'Books.ManageStock'];
+    server.use(
+      http.post(`${BASE}/admin/books/5/stock-adjustments`, async ({ request }) => {
+        bodies.push(await request.json());
+        state.book = details({ rowVersion: 'AAAAAAAAB9I=', stockQuantity: 62 });
+
+        return HttpResponse.json(
+          {
+            createdAt: '2026-11-29T10:20:00Z',
+            createdBy: 3,
+            id: 1,
+            orderId: null,
+            quantity: 20,
+            reason: 'جرد',
+            stockAfter: 62,
+            type: 'Purchase',
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    renderPage();
+
+    expect(await screen.findByDisplayValue('42')).toHaveAttribute('readonly');
+
+    await userEvent.click(screen.getByRole('button', { name: stock.adjust }));
+    const dialog = within(screen.getByRole('dialog'));
+
+    await userEvent.type(dialog.getByLabelText(startsWith(stock.adjustDialog.quantity)), '20');
+    await userEvent.type(dialog.getByLabelText(startsWith(stock.adjustDialog.reason)), 'جرد');
+    await userEvent.click(dialog.getByRole('button', { name: stock.adjustDialog.submit }));
+
+    expect(await screen.findByDisplayValue('62')).toBeInTheDocument();
+    expect(bodies).toEqual([{ quantityDelta: 20, reason: 'جرد', type: 'Purchase' }]);
+  });
+
+  it('is locked while the form has unsaved edits', async () => {
+    mocks.permissions = [...ALL, 'Books.ManageStock'];
+    serveBook();
+    renderPage();
+
+    await userEvent.type(await findByLabel(form.fields.title), '!');
+
+    expect(screen.getByRole('button', { name: stock.adjust })).toBeDisabled();
+    expect(screen.getByText(stock.card.dirtyHint)).toBeInTheDocument();
+  });
+
+  it('is not drawn without Books.ManageStock', async () => {
+    serveBook();
+    renderPage();
+
+    await screen.findByDisplayValue('42');
+
+    expect(screen.queryByRole('button', { name: stock.adjust })).toBeNull();
+  });
+});

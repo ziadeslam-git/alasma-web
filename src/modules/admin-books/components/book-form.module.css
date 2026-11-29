@@ -24,6 +24,13 @@
   margin-block-start: 18px;
 }
 
+/* The stock number is the server's and is changed only by a movement: a read-only box drawn exactly like the frame's
+   plain input (not the dimmed read-only look of the shared Input). */
+.pan input.stockValue:read-only {
+  background: var(--pg);
+  color: var(--ink);
+}
+
 .pan h3 {
   margin: 0 0 14px;
   font: 600 16px/1.4 var(--font-sans);

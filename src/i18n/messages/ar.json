@@ -1686,6 +1686,93 @@
         "restore": "استرجاع الكتاب",
         "restored": "تم استرجاع الكتاب."
       }
+    },
+    "stock": {
+      "title": "المخزون",
+      "subtitle": "متابعة الكميات وتعديلها. كل تعديل يُسجَّل كحركة موثّقة في سجل المخزون.",
+      "export": "تصدير",
+      "soon": "قريباً",
+      "kpiLabel": "ملخص المخزون",
+      "kpiUnavailable": "غير متاح",
+      "kpis": {
+        "total": "إجمالي النسخ",
+        "lowStock": "منخفض",
+        "outOfStock": "نفد",
+        "notify": "طلبات «أبلغني»"
+      },
+      "searchLabel": "ابحث بالعنوان أو الكود",
+      "viewLabel": "تصفية حسب المخزون",
+      "viewAll": "الكل",
+      "viewLow": "منخفض",
+      "selectRow": "تحديد",
+      "selectAll": "تحديد الكل",
+      "columns": {
+        "select": "تحديد",
+        "book": "الكتاب",
+        "quantity": "الكمية",
+        "status": "الحالة",
+        "notify": "أبلغني",
+        "actions": "إجراءات"
+      },
+      "status": {
+        "ok": "متاح",
+        "low": "منخفض",
+        "out": "نفد"
+      },
+      "adjust": "تعديل الكمية",
+      "history": "السجل",
+      "timelineTitle": "آخر الحركات",
+      "timelineHint": "اختر «السجل» من أي كتاب لعرض حركاته.",
+      "timelineFor": "حركات: {title}",
+      "adjustDialog": {
+        "title": "تعديل المخزون",
+        "description": "المخزون الحالي: {quantity}. التعديل يُسجَّل كحركة ولا يمكن تعديل الرقم مباشرة.",
+        "type": "نوع الحركة",
+        "direction": "الاتجاه",
+        "increase": "زيادة",
+        "decrease": "نقص",
+        "quantity": "الكمية",
+        "quantityHint": "رقم صحيح موجب حتى 1,000,000",
+        "quantityInvalid": "أدخل رقماً صحيحاً بين 1 و1,000,000.",
+        "reason": "السبب",
+        "reasonRequired": "السبب مطلوب.",
+        "reasonCounter": "{count} من {max}",
+        "submit": "تسجيل الحركة",
+        "cancel": "إلغاء",
+        "close": "إغلاق",
+        "back": "رجوع",
+        "confirmDecrease": "تأكيد الخفض",
+        "confirmTitle": "تأكيد خفض كبير",
+        "confirmBody": "ستخفض المخزون بمقدار {quantity} نسخة. تأكد أن الرقم صحيح وليس خطأ في الكتابة.",
+        "saved": "تم تسجيل الحركة. المخزون الآن {stockAfter}.",
+        "insufficient": "لا يتوفر مخزون كافٍ لهذا الخفض. المتاح حالياً: {available}."
+      },
+      "types": {
+        "Purchase": "شراء",
+        "Adjustment": "تعديل",
+        "Return": "مرتجع",
+        "Sale": "بيع",
+        "Cancel": "إلغاء طلب",
+        "Reservation": "حجز"
+      },
+      "movements": {
+        "label": "سجل حركة المخزون",
+        "empty": "لا توجد حركات لهذا الكتاب بعد.",
+        "error": "تعذّر تحميل السجل.",
+        "retry": "إعادة المحاولة",
+        "after": "المخزون بعدها: {n}",
+        "byUser": "بواسطة المستخدم {id}",
+        "bySystem": "بواسطة النظام",
+        "order": "طلب {id}",
+        "previous": "السابق",
+        "next": "التالي",
+        "page": "صفحة {page} من {total}"
+      },
+      "card": {
+        "openHistory": "سجل الحركة",
+        "hideHistory": "إخفاء السجل",
+        "dirtyHint": "احفظ تعديلات النموذج أو تراجع عنها قبل تعديل المخزون."
+      }
     }
   },
   "apiErrors": {
@@ -1842,7 +1929,8 @@
       "stock_invalid_type": "نوع الحركة غير مسموح في هذه العملية.",
       "stock_reason_required": "السبب مطلوب.",
       "stock_reason_too_long": "السبب أطول من المسموح.",
-      "stock_type_invalid": "المسموح فقط: شراء وتعديل ومرتجع."
+      "stock_type_invalid": "المسموح فقط: شراء وتعديل ومرتجع.",
+      "stock_limit_exceeded": "لا يمكن أن يتجاوز المخزون الحد الأقصى المسموح به."
     },
     "status": {
       "400": "البيانات المدخلة غير صحيحة. راجع الحقول وحاول مرة أخرى.",
