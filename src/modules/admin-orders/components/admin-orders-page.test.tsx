@@ -197,12 +197,15 @@ describe('AdminOrdersPage', () => {
       'aria-current',
       'page',
     );
-    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    expect(within(nav).getAllByRole('link')).toHaveLength(2);
+    expect(within(nav).getByRole('link', { name: copy.subNav.payments })).toHaveAttribute(
+      'href',
+      '/admin/payments',
+    );
 
     for (const key of [
       'details',
       'adminView',
-      'payments',
       'shipping',
       'carts',
       'reservations',

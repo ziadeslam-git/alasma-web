@@ -1,3 +1,5 @@
+﻿'use client';
+
 import messages from '@/i18n/messages/ar.json';
 import { Icon } from '@/shared/ui/icon';
 

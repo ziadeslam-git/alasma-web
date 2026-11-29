@@ -15,12 +15,12 @@ type SubNavItem = {
   key: SubNavKey;
 };
 
-// design/AdmOrders.dc.html .sub-t, in the frame's order. The list and the order page exist today.
+// design/AdmOrders.dc.html .sub-t, in the frame's order. The list, the order page and the payment review exist today.
 const ITEMS: readonly SubNavItem[] = [
   { href: `${routes.admin}/orders`, key: 'all' },
   { href: null, key: 'details' },
   { href: null, key: 'adminView' },
-  { href: null, key: 'payments' },
+  { href: `${routes.admin}/payments`, key: 'payments' },
   { href: null, key: 'shipping' },
   { href: null, key: 'carts' },
   { href: null, key: 'reservations' },

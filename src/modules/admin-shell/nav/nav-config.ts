@@ -312,4 +312,5 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
 export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   routes.admin,
   adminRoute('orders'),
+  adminRoute('payments'),
 ]);

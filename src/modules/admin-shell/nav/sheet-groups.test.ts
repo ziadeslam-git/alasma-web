@@ -30,7 +30,7 @@ describe('buildSheetEntries', () => {
       ['allOrders', '/admin/orders'],
       ['orderDetail', null],
       ['adminView', null],
-      ['paymentReview', null],
+      ['paymentReview', '/admin/payments'],
       ['abandonedCarts', null],
     ]);
   });

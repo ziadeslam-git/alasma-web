@@ -961,6 +961,63 @@
       "invalidFilterDescription": "في قيمة في التصفية الحالية مش مقبولة. عدّلها أو امسح التصفية وجرّب تاني.",
       "zonesError": "تعذّر تحميل المحافظات، فلتر المحافظة مش متاح دلوقتي."
     },
+    "payments": {
+      "title": "مراجعة الدفع",
+      "subtitle": "إيصالات التحويل بانتظار التحقق. تُعرض للمالك وللأدمن بصلاحية.",
+      "kpiLabel": "ملخص مراجعة الدفع",
+      "kpis": {
+        "waiting": "بانتظار المراجعة",
+        "confirmedToday": "مؤكدة اليوم",
+        "rejected": "مرفوضة",
+        "expiring": "تنتهي خلال 6 ساعات"
+      },
+      "kpiUnavailable": "غير متاح",
+      "queueLabel": "إيصالات التحويل",
+      "loading": "جاري تحميل الإيصالات",
+      "receipt": "الإيصال (خاص)",
+      "viewReceipt": "عرض الإيصال",
+      "receiptFor": "عرض إيصال الطلب {number}",
+      "receiptError": "تعذّر فتح الإيصال. جرّب تاني.",
+      "receiptBlocked": "المتصفح منع فتح الإيصال. اسمح بالنوافذ المنبثقة وجرّب تاني.",
+      "paymentMethods": {
+        "ManualTransfer": "تحويل يدوي",
+        "CashOnDelivery": "عند الاستلام"
+      },
+      "hoursLeft": "بقي {hours} ساعة",
+      "expired": "انتهت مهلة الطلب",
+      "reference": "المرجع: {value}",
+      "sender": "رقم المرسل: {value}",
+      "submittedAt": "أُرسل {date}",
+      "rejectionReason": "سبب الرفض: {reason}",
+      "approve": "تأكيد",
+      "reject": "رفض",
+      "approveFor": "تأكيد دفعة الطلب {number}",
+      "rejectFor": "رفض دفعة الطلب {number}",
+      "dialogs": {
+        "approve": {
+          "title": "تأكيد الدفع",
+          "description": "هيتأكد الطلب والدفعة معاً.",
+          "action": "تأكيد الدفع"
+        },
+        "reject": {
+          "title": "رفض الدفعة",
+          "description": "العميل هيوصله إيميل بالسبب والطلب هيرجع لحالة بانتظار الدفع.",
+          "action": "رفض الدفعة",
+          "reasonLabel": "سبب الرفض",
+          "reasonPlaceholder": "اكتب سبب رفض الإيصال"
+        }
+      },
+      "empty": {
+        "title": "مفيش إيصالات بانتظار المراجعة",
+        "description": "أي إيصال جديد هيظهر هنا أول ما العميل يرفعه."
+      },
+      "error": {
+        "title": "تعذّر تحميل الإيصالات",
+        "description": "حصلت مشكلة وإحنا بنجيب الإيصالات. جرّب تاني.",
+        "retry": "حاول مرة أخرى"
+      },
+      "more": "فيه {count} إيصال تانيين هيظهروا بعد مراجعة دول."
+    },
     "orderDetails": {
       "title": "طلب #{number}",
       "subtitle": "العميل {name} · {date}",
@@ -1440,6 +1497,7 @@
       "payment_reference_taken": "رقم العملية مستخدم في دفعة أخرى. راجع الرقم وحاول مرة أخرى.",
       "payment_receipt_not_available": "الإيصال يتوفر بعد اعتماد الدفع فقط.",
       "payment_not_found": "لم نعثر على هذه الدفعة.",
+      "payment_not_submitted": "الدفعة دي اتراجعت قبل كده. حدّثنا القائمة.",
       "invoice_not_available": "الفاتورة تتوفر بعد تأكيد الطلب فقط، ولا تتوفر للطلب الملغي."
     },
     "couponFallback": "تعذر استخدام رمز الخصم. تحقق منه وحاول مرة أخرى.",
