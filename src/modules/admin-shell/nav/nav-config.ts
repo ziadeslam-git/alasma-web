@@ -53,8 +53,7 @@ const adminRoute = (segment: string) => `${routes.admin}/${segment}`;
 const p = ADMIN_PERMISSIONS;
 const f = ADMIN_FLAGS;
 
-// Not listed on purpose: "discounts" (no API: a discount lives on the book), customer carts, stores and the global
-// admin search have no endpoint yet.
+// Not listed on purpose: customer carts, stores and the global admin search have no endpoint yet.
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: routes.admin,
@@ -86,7 +85,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
   { href: adminRoute('books'), labelKey: 'books', group: 'books', permission: p.booksEdit },
   {
-    href: adminRoute('inventory'),
+    href: adminRoute('stock'),
     labelKey: 'inventory',
     group: 'books',
     permission: p.booksManageStock,
@@ -118,11 +117,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
 
   {
+    href: adminRoute('discounts'),
+    labelKey: 'discounts',
+    group: 'offers',
+    permission: p.booksEditPrice,
+  },
+  // No flag on purpose: Marketing.Coupons gates only the customer side. The admin manages coupons regardless.
+  {
     href: adminRoute('coupons'),
     labelKey: 'coupons',
     group: 'offers',
     permission: p.couponsManage,
-    flag: f.marketingCoupons,
   },
   {
     href: adminRoute('shipping'),
@@ -268,7 +273,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
   {
     id: 'offers',
     items: [
-      { key: 'discounts', page: 'offers', soon: true },
+      { key: 'discounts', page: 'discounts' },
       { key: 'coupons', page: 'coupons' },
       { key: 'bundles', page: 'offers' },
     ],
