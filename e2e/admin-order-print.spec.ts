@@ -5,8 +5,10 @@ import messages from '../src/i18n/messages/ar.json';
 // No real API: the session, the order and the three printable pages are answered by the test.
 const HINT_COOKIE = 'alasma_has_session';
 const copy = messages.admin.orderDetails;
+const prints = messages.admin.prints;
 const ORDER_ID = 'o-1';
 const PERMISSIONS = ['Orders.View'];
+const EMPTY_LIST = { items: [], page: 1, pageSize: 10, totalCount: 0, totalPages: 0 };
 const FLAG_ON = [{ displayNameAr: 'طباعة الفواتير', isEnabled: true, key: 'Orders.InvoicePrint' }];
 const FLAG_OFF = [
   { displayNameAr: 'طباعة الفواتير', isEnabled: false, key: 'Orders.InvoicePrint' },
@@ -105,6 +107,7 @@ async function signIn(
       },
     }),
   );
+  await page.route('**/api/v1/admin/orders?*', (route) => route.fulfill({ json: EMPTY_LIST }));
   await page.route('**/api/v1/shipping/zones', (route) => route.fulfill({ json: [] }));
   await page.route(`**/api/v1/admin/orders/${ORDER_ID}`, (route) => route.fulfill({ json: order }));
 }
@@ -113,24 +116,23 @@ function html(route: { fulfill: (options: object) => Promise<void> }) {
   return route.fulfill({ body: DOCUMENT, contentType: 'text/html; charset=utf-8' });
 }
 
-test.describe('admin order printed pages', () => {
-  test('lists the invoice, the receipt and the shipping label for a confirmed order', async ({
-    page,
-  }) => {
+const PRINT_BUTTON = { exact: true, name: prints.print };
+
+test.describe('admin printed reports', () => {
+  test('links the order head to the prints page with the order', async ({ page }) => {
     await signIn(page, FLAG_ON);
     await page.goto(`/admin/orders/${ORDER_ID}`);
 
-    await page.getByRole('button', { name: copy.print }).click();
+    await page.getByRole('link', { name: copy.print }).click();
 
-    await expect(page.getByRole('menuitem')).toHaveText([
-      copy.printMenu.invoice,
-      copy.printMenu.receipt,
-      copy.printMenu.shippingLabel,
-    ]);
-    await expect(page.getByText(copy.printMenu.hint)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/admin/orders/prints\\?order=${ORDER_ID}`));
+    await expect(page.getByRole('heading', { level: 1, name: prints.title })).toBeVisible();
+    await expect(page.getByText(prints.invoice.title)).toBeVisible();
+    await expect(page.getByText(prints.receipt.title)).toBeVisible();
+    await expect(page.getByText(prints.label.title)).toBeVisible();
   });
 
-  test('opens the invoice in a new tab with the token and closes the menu', async ({ page }) => {
+  test('opens the invoice in a new tab with the token', async ({ page }) => {
     let authorization: string | undefined;
 
     await signIn(page, FLAG_ON);
@@ -139,45 +141,16 @@ test.describe('admin order printed pages', () => {
 
       return html(route);
     });
-    await page.goto(`/admin/orders/${ORDER_ID}`);
-    await page.getByRole('button', { name: copy.print }).click();
+    await page.goto(`/admin/orders/prints?order=${ORDER_ID}`);
 
     const popup = page.context().waitForEvent('page');
 
-    await page.getByRole('menuitem', { name: copy.printMenu.invoice }).click();
+    await page.getByRole('button', PRINT_BUTTON).first().click();
 
     const tab = await popup;
 
     await expect(tab.getByRole('heading', { name: /فاتورة تجريبية/ })).toBeVisible();
     expect(authorization).toBe('Bearer e2e-access-token');
-    await expect(page.getByRole('menu')).toHaveCount(0);
-  });
-
-  test('opens the receipt of the approved payment and the shipping label', async ({ page }) => {
-    const calls: string[] = [];
-
-    await signIn(page, FLAG_ON);
-    await page.route('**/api/v1/admin/payments/p-1/receipt', (route) => {
-      calls.push('receipt');
-
-      return html(route);
-    });
-    await page.route(`**/api/v1/admin/orders/${ORDER_ID}/shipping-label`, (route) => {
-      calls.push('label');
-
-      return html(route);
-    });
-    await page.goto(`/admin/orders/${ORDER_ID}`);
-
-    for (const name of [copy.printMenu.receipt, copy.printMenu.shippingLabel]) {
-      await page.getByRole('button', { name: copy.print }).click();
-      const popup = page.context().waitForEvent('page');
-
-      await page.getByRole('menuitem', { name }).click();
-      await popup;
-    }
-
-    expect(calls).toEqual(['receipt', 'label']);
   });
 
   test('explains a 422 and leaves no empty tab', async ({ page }) => {
@@ -189,9 +162,8 @@ test.describe('admin order printed pages', () => {
         status: 422,
       }),
     );
-    await page.goto(`/admin/orders/${ORDER_ID}`);
-    await page.getByRole('button', { name: copy.print }).click();
-    await page.getByRole('menuitem', { name: copy.printMenu.invoice }).click();
+    await page.goto(`/admin/orders/prints?order=${ORDER_ID}`);
+    await page.getByRole('button', PRINT_BUTTON).first().click();
 
     await expect(
       page.getByRole('alert').filter({ hasText: messages.apiErrors.codes.invoice_not_available }),
@@ -199,12 +171,19 @@ test.describe('admin order printed pages', () => {
     await expect.poll(() => page.context().pages().length).toBe(1);
   });
 
-  test('has no print button before the order is confirmed', async ({ page }) => {
+  test('shows the empty state when no order is ready to print', async ({ page }) => {
+    await signIn(page, FLAG_ON);
+    await page.goto('/admin/orders/prints');
+
+    await expect(page.getByText(prints.emptyTitle)).toBeVisible();
+  });
+
+  test('has no print link before the order is confirmed', async ({ page }) => {
     await signIn(page, FLAG_ON, { ...ORDER, status: 'PendingPayment', payments: [] });
     await page.goto(`/admin/orders/${ORDER_ID}`);
 
     await expect(page.getByRole('heading', { level: 1, name: /AS-20418/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: copy.print })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: copy.print })).toHaveCount(0);
   });
 
   test('is hidden without the flag and faded when it is switched off', async ({ page }) => {
@@ -212,7 +191,7 @@ test.describe('admin order printed pages', () => {
     await page.goto(`/admin/orders/${ORDER_ID}`);
 
     await expect(page.getByRole('heading', { level: 1, name: /AS-20418/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: copy.print })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: copy.print })).toHaveCount(0);
 
     const off = await page.context().newPage();
 

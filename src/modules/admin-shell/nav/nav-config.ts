@@ -1,4 +1,4 @@
-import messages from '@/i18n/messages/ar.json';
+﻿import messages from '@/i18n/messages/ar.json';
 import {
   ADMIN_FLAGS,
   ADMIN_PERMISSIONS,
@@ -67,6 +67,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: adminRoute('payments'),
     labelKey: 'payments',
+    group: 'orders',
+    permission: p.ordersView,
+  },
+  {
+    href: adminRoute('orders/prints'),
+    labelKey: 'prints',
     group: 'orders',
     permission: p.ordersView,
   },
@@ -256,7 +262,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
       { key: 'shipping', page: 'shipping' },
       { key: 'abandonedCarts', page: 'orders', soon: true },
       { key: 'reservations', page: 'reservations' },
-      { key: 'printedReports', page: 'reports' },
+      { key: 'printedReports', page: 'prints' },
     ],
   },
   {
@@ -313,4 +319,5 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   routes.admin,
   adminRoute('orders'),
   adminRoute('payments'),
+  adminRoute('orders/prints'),
 ]);

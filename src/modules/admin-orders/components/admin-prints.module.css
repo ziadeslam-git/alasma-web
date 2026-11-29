@@ -1,0 +1,118 @@
+/* design/AdmPrints.dc.html .thr, .print, .hd, .rowc: the three printed sheets of one order. */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.select {
+  block-size: 46px;
+  max-inline-size: 280px;
+  padding-inline: 16px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 14px/1 var(--font-sans);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-block-start: 18px;
+}
+
+.print {
+  display: grid;
+  gap: 18px;
+  padding: 36px;
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 12%);
+  font-size: 13px;
+}
+
+.print h4 {
+  margin: 0;
+  font: 700 20px/1.4 var(--font-sans);
+}
+
+.print table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.print th,
+.print td {
+  padding: 8px 6px;
+  border-block-end: 1px solid var(--hair);
+  text-align: start;
+}
+
+.hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-block-end: 14px;
+  border-block-end: 2px solid var(--g);
+}
+
+.total {
+  text-align: end;
+}
+
+.totalStrong {
+  font-size: 18px;
+}
+
+.rowc {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding-block: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.rowc b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.none {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.state {
+  margin-block-start: 18px;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width <= 1100px) {
+  .sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 760px) {
+  .sheets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

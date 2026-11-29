@@ -32,6 +32,7 @@ describe('buildSheetEntries', () => {
       ['adminView', null],
       ['paymentReview', '/admin/payments'],
       ['abandonedCarts', null],
+      ['printedReports', '/admin/orders/prints'],
     ]);
   });
 
@@ -39,6 +40,6 @@ describe('buildSheetEntries', () => {
     const sheet = buildSheetEntries(entriesFor([ADMIN_PERMISSIONS.ordersView], []), '/admin');
 
     expect(sheet.map((group) => group.id)).toEqual(['orders']);
-    expect(sheet[0]?.lines.map((line) => line.key)).not.toContain('printedReports');
+    expect(sheet[0]?.lines.map((line) => line.key)).toContain('printedReports');
   });
 });

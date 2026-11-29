@@ -88,7 +88,7 @@ export function OrderActionBar({
             ))}
             {/* The frame's free status change has no API (only the transitions above): drawn, disabled. */}
             <button
-              className={`${styles.btn} ${styles.outline} ${styles.dis}`}
+              className={`${styles.btn} ${styles.outline} ${styles.inert}`}
               disabled
               title={copy.soon}
               type="button"

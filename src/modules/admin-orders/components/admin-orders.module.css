@@ -93,7 +93,7 @@ a.subLink:hover {
 }
 
 .exportButton:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 /* ---- summary cards (.ks, .k) ---- */
@@ -208,7 +208,7 @@ a.iconButton:hover {
 }
 
 .iconButton:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 @media (width <= 900px) {

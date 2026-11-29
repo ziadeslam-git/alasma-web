@@ -1018,6 +1018,49 @@
       },
       "more": "فيه {count} إيصال تانيين هيظهروا بعد مراجعة دول."
     },
+    "prints": {
+      "title": "التقارير المطبوعة",
+      "subtitle": "تُطبع بشكل الفاتورة: الطلب، الدفع، بوليصة الشحن.",
+      "printAll": "طباعة الكل",
+      "print": "طباعة",
+      "opening": "جارٍ فتح المستند…",
+      "pickerLabel": "اختر الطلب",
+      "pickerOption": "طلب #{number} · {name}",
+      "loading": "جارٍ تحميل التقارير",
+      "emptyTitle": "لا توجد طلبات جاهزة للطباعة",
+      "emptyDescription": "الطلبات المؤكدة أو التي في الطريق أو المسلّمة هي التي تُطبع.",
+      "errorTitle": "تعذّر تحميل التقارير",
+      "errorDescription": "حصلت مشكلة وإحنا بنجيب الطلبات. جرّب تاني.",
+      "retry": "حاول مرة أخرى",
+      "noValue": "—",
+      "invoice": {
+        "title": "فاتورة طلب",
+        "customer": "العميل: {name}",
+        "book": "الكتاب",
+        "quantity": "الكمية",
+        "price": "السعر",
+        "shipping": "الشحن: {amount}",
+        "total": "الإجمالي: {amount}"
+      },
+      "receipt": {
+        "title": "إيصال دفع",
+        "method": "الطريقة",
+        "amount": "المبلغ المؤكد",
+        "confirmedAt": "تاريخ التأكيد",
+        "confirmedBy": "تأكيد بواسطة",
+        "confirmedByValue": "المالك",
+        "none": "لا توجد دفعة مؤكدة لهذا الطلب."
+      },
+      "label": {
+        "title": "بوليصة شحن",
+        "to": "إلى:",
+        "carrier": "شركة الشحن",
+        "payment": "الدفع",
+        "prepaid": "مدفوع مسبقًا",
+        "cashOnDelivery": "الدفع عند الاستلام",
+        "pieces": "عدد القطع"
+      }
+    },
     "orderDetails": {
       "title": "طلب #{number}",
       "subtitle": "العميل {name} · {date}",
@@ -1034,6 +1077,7 @@
         "failed": "تعذّر فتح المستند. حاول مرة أخرى."
       },
       "confirmPayment": "تأكيد الدفع",
+      "confirmPaymentNone": "لا توجد دفعة مرفوعة بانتظار التأكيد على هذا الطلب.",
       "raiseAlert": "رفع تنبيه للمالك",
       "alert": {
         "title": "رفع تنبيه للمالك",
@@ -1424,6 +1468,7 @@
         "permissions": "الصلاحيات",
         "auditLog": "سجل التدقيق",
         "reports": "التقارير",
+        "prints": "التقارير المطبوعة",
         "settings": "الإعدادات",
         "dev": "لوحة المطوّر"
       },

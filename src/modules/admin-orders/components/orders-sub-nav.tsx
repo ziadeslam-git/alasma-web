@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
 import { routes } from '@/shared/config/routes';
@@ -15,7 +15,7 @@ type SubNavItem = {
   key: SubNavKey;
 };
 
-// design/AdmOrders.dc.html .sub-t, in the frame's order. The list, the order page and the payment review exist today.
+// design/AdmOrders.dc.html .sub-t, in the frame's order. The list, the order page, the payment review and the printed reports exist today.
 const ITEMS: readonly SubNavItem[] = [
   { href: `${routes.admin}/orders`, key: 'all' },
   { href: null, key: 'details' },
@@ -24,7 +24,7 @@ const ITEMS: readonly SubNavItem[] = [
   { href: null, key: 'shipping' },
   { href: null, key: 'carts' },
   { href: null, key: 'reservations' },
-  { href: null, key: 'prints' },
+  { href: `${routes.admin}/orders/prints`, key: 'prints' },
 ];
 
 type OrdersSubNavProps = {

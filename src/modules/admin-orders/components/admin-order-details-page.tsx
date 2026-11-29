@@ -1,12 +1,14 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { approveAdminPayment } from '@/modules/admin-payments';
 import { useAuth } from '@/modules/auth';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_FLAGS, ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { routes } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { ConflictDialog, keepMineWithFreshVersion } from '@/shared/ui/admin/conflict-dialog';
@@ -29,6 +31,7 @@ import {
 } from '../api/admin-order-details-api';
 import { useAdminOrder } from '../hooks/use-admin-order';
 import { toAllowedActions, type TransitionAction } from '../lib/order-actions';
+import { getPrintableDocuments } from '../lib/printable-documents';
 import listStyles from './admin-orders.module.css';
 import { OrderActionBar } from './order-action-bar';
 import styles from './order-details.module.css';
@@ -37,11 +40,11 @@ import { OrderItems } from './order-items';
 import { OrderNotes } from './order-notes';
 import { OrderTimeline } from './order-timeline';
 import { OrdersSubNav } from './orders-sub-nav';
-import { PrintMenu } from './print-menu';
 import { RaiseAlertDialog } from './raise-alert-dialog';
 import { ShipmentForm, type ShipmentMode } from './shipment-form';
 
 const copy = messages.admin.orderDetails;
+const paymentsCopy = messages.admin.payments;
 const roleNames: Record<string, string> = messages.admin.roles;
 
 type Dialog = 'cancel' | TransitionAction | null;
@@ -64,6 +67,10 @@ function OrderDetails({ id }: { id: string }) {
   const { order } = state;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [isAlertOpen, setAlertOpen] = useState(false);
+  const [isApproveOpen, setApproveOpen] = useState(false);
+  const canReview = useCan(ADMIN_PERMISSIONS.paymentsReview);
+  // The payment the customer sent a proof for and nobody has reviewed yet: that is the one "confirm payment" approves.
+  const submittedPayment = order?.payments.findLast((payment) => payment.status === 'Submitted');
   const [pendingShipment, setPendingShipment] = useState<ShipmentInput | null>(null);
   const allowed = useMemo(() => toAllowedActions(order?.allowedActions ?? []), [order]);
   const roleLabel = (user?.roles ?? []).map((role) => roleNames[role] ?? role).join(' / ');
@@ -154,6 +161,20 @@ function OrderDetails({ id }: { id: string }) {
       show(copy.alert.raised, { closeLabel: messages.admin.toastClose, kind: 'success' });
   }
 
+  // POST approve confirms the payment and the order together and answers with nothing, so the order is read again: the
+  // page then shows what the backend did (payment Approved, order Confirmed, the buttons that follow).
+  async function approvePayment() {
+    const payment = submittedPayment;
+
+    if (!payment) return;
+
+    await state.perform(async () => {
+      await approveAdminPayment(payment.id);
+
+      return getAdminOrder(id);
+    });
+  }
+
   function focusShipment() {
     document.getElementById('order-shipment-carrier')?.focus();
   }
@@ -195,8 +216,40 @@ function OrderDetails({ id }: { id: string }) {
           </p>
         </div>
         <div className={styles.actions}>
-          {printFlag ? <PrintMenu isEnabled={printFlag.isEnabled} order={order} /> : null}
-          {isViewOnly ? (
+          {printFlag && getPrintableDocuments(order).length > 0 ? (
+            printFlag.isEnabled ? (
+              <Link
+                className={`${styles.btn} ${styles.soft} ${styles.pill}`}
+                href={`${routes.admin}/orders/prints?order=${order.id}`}
+              >
+                <Icon name="list" size="sm" />
+                {copy.print}
+              </Link>
+            ) : (
+              <button
+                className={`${styles.btn} ${styles.soft} ${styles.pill} ${styles.dis}`}
+                disabled
+                title={copy.soon}
+                type="button"
+              >
+                <Icon name="list" size="sm" />
+                {copy.print}
+              </button>
+            )
+          ) : null}
+          {canReview ? (
+            <button
+              aria-disabled={submittedPayment ? undefined : true}
+              className={`${styles.btn} ${styles.dark} ${styles.pill} ${submittedPayment ? '' : styles.inert}`}
+              disabled={!submittedPayment}
+              onClick={() => setApproveOpen(true)}
+              title={submittedPayment ? undefined : copy.confirmPaymentNone}
+              type="button"
+            >
+              <Icon name="check" size="sm" />
+              {copy.confirmPayment}
+            </button>
+          ) : isViewOnly ? (
             canRaiseAlert && alertsFlag ? (
               <button
                 className={`${styles.btn} ${styles.dark} ${styles.pill} ${alertsFlag.isEnabled ? '' : styles.dis}`}
@@ -209,17 +262,7 @@ function OrderDetails({ id }: { id: string }) {
                 {copy.raiseAlert}
               </button>
             ) : null
-          ) : (
-            <button
-              className={`${styles.btn} ${styles.dark} ${styles.pill} ${styles.dis}`}
-              disabled
-              title={copy.soon}
-              type="button"
-            >
-              <Icon name="check" size="sm" />
-              {copy.confirmPayment}
-            </button>
-          )}
+          ) : null}
         </div>
       </header>
       {state.notice ? (
@@ -287,6 +330,14 @@ function OrderDetails({ id }: { id: string }) {
         tone={dialog === 'cancel' ? 'danger' : 'normal'}
       />
       <RaiseAlertDialog onOpenChange={setAlertOpen} onSubmit={raiseAlert} open={isAlertOpen} />
+      <ConfirmDialog
+        confirmLabel={paymentsCopy.dialogs.approve.action}
+        description={paymentsCopy.dialogs.approve.description}
+        onConfirm={approvePayment}
+        onOpenChange={setApproveOpen}
+        open={isApproveOpen}
+        title={paymentsCopy.dialogs.approve.title}
+      />
       <ConflictDialog
         fields={[]}
         onKeepMine={async () => {

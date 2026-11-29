@@ -117,6 +117,12 @@
   cursor: not-allowed;
 }
 
+/* .inert: the frame draws this button live but it has nothing to call (no API, or nothing to act on): it keeps the
+   frame's colours and only says so with the cursor and its title. */
+.inert {
+  cursor: not-allowed;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

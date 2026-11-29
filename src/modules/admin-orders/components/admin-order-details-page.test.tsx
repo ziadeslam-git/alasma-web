@@ -1,4 +1,4 @@
-﻿import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -682,7 +682,10 @@ describe('print menu in the head', () => {
   it('shows the print button for a confirmed order when the flag is on', async () => {
     await openPage({ status: 'Confirmed' }, VIEW, [{ isEnabled: true, key: PRINT_FLAG }]);
 
-    expect(screen.getByRole('button', { name: copy.print })).toBeEnabled();
+    expect(screen.getByRole('link', { name: copy.print })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/admin\/orders\/prints\?order=/),
+    );
   });
 
   it('hides it when the flag is absent (an Admin with the flag closed)', async () => {
@@ -701,5 +704,58 @@ describe('print menu in the head', () => {
     await openPage({ status: 'PendingPayment' }, ALL, [{ isEnabled: true, key: PRINT_FLAG }]);
 
     expect(screen.queryByRole('button', { name: copy.print })).not.toBeInTheDocument();
+  });
+});
+
+describe('confirm payment in the head', () => {
+  const REVIEW = [...VIEW, 'Payments.Review'];
+  const SUBMITTED = {
+    ...ORDER.payments[0]!,
+    hasProof: true,
+    method: 'ManualTransfer' as const,
+    status: 'Submitted' as const,
+  };
+  // The view-only status panel also draws the frame's dimmed copy of the button: the head one comes first.
+  const headButton = () => screen.getAllByRole('button', { name: copy.confirmPayment })[0]!;
+  const approveUrl = 'http://localhost/api/v1/admin/payments/p-1/approve';
+
+  it('approves the submitted payment after the dialog and reads the order again', async () => {
+    let approved = 0;
+
+    server.use(
+      http.post(approveUrl, () => {
+        approved += 1;
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await openPage({ allowedActions: [], payments: [SUBMITTED], status: 'PaymentReview' }, REVIEW);
+    serveOrder({ payments: [{ ...SUBMITTED, status: 'Approved' }], status: 'Confirmed' });
+
+    await userEvent.click(headButton());
+
+    const dialog = await screen.findByRole('alertdialog');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: copy.confirmPayment }));
+
+    await waitFor(() => expect(approved).toBe(1));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    await waitFor(() => expect(headButton()).toBeDisabled());
+  });
+
+  it('is drawn but disabled with a reason when no payment waits for review', async () => {
+    await openPage({ status: 'PendingPayment' }, REVIEW);
+
+    const button = headButton();
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('title', copy.confirmPaymentNone);
+  });
+
+  it('is absent without Payments.Review', async () => {
+    await openPage({ payments: [SUBMITTED], status: 'PaymentReview' }, VIEW);
+
+    // only the dimmed copy in the view-only panel remains
+    expect(screen.getAllByRole('button', { name: copy.confirmPayment })).toHaveLength(1);
   });
 });
