@@ -5,6 +5,7 @@ import messages from './ar.json';
 // Keys (dot paths, or prefixes ending in ".") whose value is intentionally not Arabic.
 const englishAllowList: readonly string[] = [
   'catalog.detail.specs.isbn', // standard international book identifier
+  'admin.books.columns.isbn', // standard international book identifier
   'admin.orderDetails.items.isbn', // standard international book identifier
   'admin.orderDetails.shipping.trackingPlaceholder', // the frame's tracking-number sample, Latin by design
   'devComponents.field.filledValue', // dev-page sample input value

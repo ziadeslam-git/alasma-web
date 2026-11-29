@@ -157,18 +157,18 @@ test.describe('admin menu', () => {
 
       await expect(locked).toHaveCount(1);
       await expect(locked).toContainText(nav.soon);
-      await expect(sheet.getByRole('link', { name: nav.sheetItems.allBooks })).toHaveCount(0);
+      await expect(sheet.getByRole('link', { name: nav.sheetItems.discounts })).toHaveCount(0);
     } else {
       await expect(pills(page).locator('[data-nav-group]')).toHaveCount(8);
       await expect(pills(page).getByRole('link', { name: nav.groups.overview })).toHaveAttribute(
         'href',
         '/admin',
       );
-      await expect(pills(page).locator('[data-nav-group="books"]')).toHaveAttribute(
+      await expect(pills(page).locator('[data-nav-group="offers"]')).toHaveAttribute(
         'aria-disabled',
         'true',
       );
-      await expect(pills(page).getByRole('link', { name: nav.groups.books })).toHaveCount(0);
+      await expect(pills(page).getByRole('link', { name: nav.groups.offers })).toHaveCount(0);
     }
   });
 
@@ -189,8 +189,10 @@ test.describe('admin menu', () => {
     await page.goto('/admin/orders');
 
     await pills(page).getByRole('link', { name: nav.groups.overview }).focus();
+    // the books pill (built now) comes before the orders pill in the frame's order; inert pills are never focused
     await page.keyboard.press('Tab');
-
+    await expect(pills(page).getByRole('link', { name: nav.groups.books })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(pills(page).getByRole('link', { name: nav.groups.orders })).toBeFocused();
   });
 

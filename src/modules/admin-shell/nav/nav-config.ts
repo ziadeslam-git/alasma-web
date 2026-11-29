@@ -1,4 +1,4 @@
-﻿import messages from '@/i18n/messages/ar.json';
+import messages from '@/i18n/messages/ar.json';
 import {
   ADMIN_FLAGS,
   ADMIN_PERMISSIONS,
@@ -320,4 +320,5 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('orders'),
   adminRoute('payments'),
   adminRoute('orders/prints'),
+  adminRoute('books'),
 ]);

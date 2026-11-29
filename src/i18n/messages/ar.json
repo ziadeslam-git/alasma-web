@@ -1018,6 +1018,62 @@
       },
       "more": "فيه {count} إيصال تانيين هيظهروا بعد مراجعة دول."
     },
+    "books": {
+      "title": "الكتب",
+      "subtitle": "إدارة كتالوج المتجر.",
+      "subNavLabel": "أقسام فرعية",
+      "subNav": {
+        "all": "كل الكتب",
+        "edit": "إضافة/تعديل كتاب",
+        "categories": "الأقسام",
+        "stock": "المخزون",
+        "quotes": "الاقتباسات",
+        "reviews": "المراجعات"
+      },
+      "soon": "قريباً",
+      "add": "إضافة كتاب",
+      "export": "تصدير",
+      "kpiLabel": "ملخص الكتب",
+      "kpiUnavailable": "الرقم غير متاح الآن",
+      "kpis": {
+        "total": "إجمالي الكتب",
+        "published": "منشور",
+        "lowStock": "مخزون منخفض",
+        "outOfPrint": "نفدت الطبعة"
+      },
+      "tabsLabel": "عرض الكتب",
+      "tabs": {
+        "all": "الكل",
+        "Published": "منشور",
+        "Draft": "مسودة",
+        "Hidden": "مخفي",
+        "OutOfPrint": "نفد من الطباعة",
+        "lowStock": "مخزون منخفض",
+        "deleted": "محذوف"
+      },
+      "searchLabel": "بحث",
+      "searchPlaceholder": "ابحث بالعنوان أو ISBN أو الكود الداخلي",
+      "statusFilter": "الحالة",
+      "columns": {
+        "select": "تحديد",
+        "book": "الكتاب",
+        "isbn": "ISBN",
+        "price": "السعر",
+        "discount": "الخصم",
+        "stock": "المخزون",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "selectRow": "تحديد الكتاب",
+      "selectAll": "تحديد كل الكتب",
+      "viewBook": "عرض الكتاب",
+      "editBook": "تعديل الكتاب",
+      "deleteBook": "حذف الكتاب",
+      "deleted": "محذوف",
+      "discount": "خصم {n}%",
+      "invalidFilterTitle": "الفلتر مش مقبول",
+      "invalidFilterDescription": "السيرفر رفض قيمة في الفلتر. امسح الفلاتر وجرّب تاني."
+    },
     "prints": {
       "title": "التقارير المطبوعة",
       "subtitle": "تُطبع بشكل الفاتورة: الطلب، الدفع، بوليصة الشحن.",

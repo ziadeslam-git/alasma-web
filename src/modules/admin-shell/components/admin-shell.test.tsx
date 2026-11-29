@@ -88,12 +88,12 @@ describe('AdminShell (the design frame)', () => {
   it('draws a group with no built page inert, with the soon hint and no link', () => {
     renderShell(['SuperAdmin'], allPermissions);
 
-    const books = topNav().querySelector('[data-nav-group="books"]');
+    const offers = topNav().querySelector('[data-nav-group="offers"]');
 
-    expect(books?.tagName).toBe('SPAN');
-    expect(books).toHaveAttribute('aria-disabled', 'true');
-    expect(books).toHaveAttribute('title', nav.soon);
-    expect(within(topNav()).queryByRole('link', { name: nav.groups.books })).toBeNull();
+    expect(offers?.tagName).toBe('SPAN');
+    expect(offers).toHaveAttribute('aria-disabled', 'true');
+    expect(offers).toHaveAttribute('title', nav.soon);
+    expect(within(topNav()).queryByRole('link', { name: nav.groups.offers })).toBeNull();
   });
 
   it('hides every group the user has no permission for', () => {
@@ -151,7 +151,11 @@ describe('AdminShell (the design frame)', () => {
       'page',
     );
     // the frame's lists: a page without a screen is inert "soon", never a link
-    expect(within(sheet).queryByRole('link', { name: nav.sheetItems.allBooks })).toBeNull();
+    expect(within(sheet).getByRole('link', { name: nav.sheetItems.allBooks })).toHaveAttribute(
+      'href',
+      '/admin/books',
+    );
+    expect(within(sheet).queryByRole('link', { name: nav.sheetItems.discounts })).toBeNull();
     expect(within(sheet).getByText(nav.sheetItems.orderDetail).closest('a')).toBeNull();
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));
