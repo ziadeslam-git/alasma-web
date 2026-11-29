@@ -14,13 +14,17 @@ type SubNavKey = keyof typeof copy.subNav;
 const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: `${routes.admin}/books`, key: 'all' },
   { href: `${routes.admin}/books/new`, key: 'edit' },
-  { href: null, key: 'categories' },
+  { href: `${routes.admin}/categories`, key: 'categories' },
   { href: `${routes.admin}/stock`, key: 'stock' },
   { href: null, key: 'quotes' },
   { href: null, key: 'reviews' },
 ];
 
-export function BooksSubNav({ current = 'all' }: { current?: 'all' | 'edit' | 'stock' }) {
+export function BooksSubNav({
+  current = 'all',
+}: {
+  current?: 'all' | 'categories' | 'edit' | 'stock';
+}) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
       {ITEMS.map(({ href, key }) =>
