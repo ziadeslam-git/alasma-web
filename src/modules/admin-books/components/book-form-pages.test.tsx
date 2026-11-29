@@ -229,16 +229,18 @@ describe('AdminBookEditPage', () => {
     server.use(http.get(`${BASE}/admin/books/5`, () => HttpResponse.json(details())));
   });
 
-  it('loads the book, locks price, stock and status, and puts the frame values in the boxes', async () => {
+  it('loads the book, keeps stock read-only, and puts the frame values in the boxes', async () => {
     renderPage(<AdminBookEditPage id="5" />);
 
     expect(await screen.findByDisplayValue('ظلال الحكاية')).toBeInTheDocument();
     expect(byLabel(copy.fields.internalCode)).toHaveValue('AS-0142');
     expect(byLabel(copy.fields.pageCount)).toHaveValue('320');
-    expect(byLabel(copy.fields.price)).toBeDisabled();
-    expect(byLabel(copy.fields.price)).toHaveValue('150');
+    // Books.Edit only: the price card is not drawn at all (Books.EditPrice), stock stays read-only (task 16), and the
+    // publish switch is live because it has its own PATCH.
+    expect(queryByLabel(copy.fields.price)).toBeNull();
     expect(byLabel(copy.fields.quantity)).toBeDisabled();
-    expect(screen.getByRole('checkbox', { name: copy.fields.published })).toBeDisabled();
+    expect(byLabel(copy.fields.quantity)).toHaveValue('42');
+    expect(screen.getByRole('checkbox', { name: copy.fields.published })).toBeEnabled();
     expect(byLabel(copy.fields.lowStock)).toBeEnabled();
     expect(screen.getByRole('link', { name: copy.preview })).toHaveAttribute(
       'href',

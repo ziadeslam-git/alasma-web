@@ -34,6 +34,8 @@ import {
 import { bookSchema } from '../lib/book-schema';
 import listStyles from './admin-books.module.css';
 import styles from './book-form.module.css';
+import opsStyles from './book-ops.module.css';
+import { EditSidePanels } from './book-edit-panels';
 import { BasicPanel, SidePanels } from './book-panels';
 
 const copy = messages.admin.bookForm;
@@ -172,6 +174,9 @@ export function BookForm({ book, mode, onReload, onSaved, options }: BookFormPro
         <div>
           <h1 className={listStyles.title}>{title}</h1>
           <p className={listStyles.subtitle}>{subtitle}</p>
+          {book?.isDeleted ? (
+            <span className={opsStyles.deletedBadge}>{messages.admin.bookOps.delete.badge}</span>
+          ) : null}
         </div>
         <div className={listStyles.actionsRow}>
           {book ? (
@@ -197,15 +202,28 @@ export function BookForm({ book, mode, onReload, onSaved, options }: BookFormPro
           values={values}
           onChange={setValue}
         />
-        <SidePanels
-          coverUrl={book?.coverImageUrl ?? undefined}
-          errors={errors}
-          isEdit={isEdit}
-          options={options}
-          values={values}
-          onChange={setValue}
-          onCover={handleCover}
-        />
+        {book ? (
+          <EditSidePanels
+            book={book}
+            errors={errors}
+            isDirty={form.isDirty}
+            isEdit
+            options={options}
+            values={values}
+            onBookChanged={onReload}
+            onChange={setValue}
+            onCover={handleCover}
+          />
+        ) : (
+          <SidePanels
+            errors={errors}
+            isEdit={false}
+            options={options}
+            values={values}
+            onChange={setValue}
+            onCover={handleCover}
+          />
+        )}
       </div>
       <StickySaveBar
         isDirty={form.isDirty}

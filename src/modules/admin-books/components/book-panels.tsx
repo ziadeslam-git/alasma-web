@@ -115,12 +115,10 @@ export type SidePanelsProps = PanelProps & {
 
 function Switch({
   checked,
-  disabled,
   onChange,
   title,
 }: {
   checked: boolean;
-  disabled: boolean;
   onChange: (next: boolean) => void;
   title: string;
 }) {
@@ -129,7 +127,6 @@ function Switch({
       <input
         aria-label={title}
         checked={checked}
-        disabled={disabled}
         type="checkbox"
         onChange={(event) => onChange(event.target.checked)}
       />
@@ -138,19 +135,17 @@ function Switch({
   );
 }
 
-// The narrow column: cover, price, stock, publish. On an edit the price, stock and status boxes are read-only: they
-// have their own operations (tasks 15 and 16) and PUT never sends them.
+// The narrow column of the CREATE page: cover, price, stock, publish (POST sends them all). The edit page uses
+// EditSidePanels, where price and status are their own operations.
 export function SidePanels({
   coverUrl,
   errors,
-  isEdit,
   onChange,
   onCover,
   options,
   values,
 }: SidePanelsProps) {
   const field = (key: keyof BookFormValues) => ({
-    disabled: isEdit,
     onChange: (event: { target: { value: string } }) => onChange(key, event.target.value as never),
     value: values[key] as string,
   });
@@ -171,7 +166,6 @@ export function SidePanels({
             <Input {...field('discountPercent')} inputMode="decimal" />
           </Field>
         </div>
-        {isEdit ? <p className={styles.hint}>{copy.separateHint}</p> : null}
       </div>
       <div className={`${styles.pan} ${styles.panT0}`}>
         <h3>{copy.sections.stock}</h3>
@@ -193,11 +187,10 @@ export function SidePanels({
         <div className={styles.trow}>
           <div>
             <b>{copy.fields.published}</b>
-            <span className={styles.d}>{isEdit ? copy.separateHint : ''}</span>
+            <span className={styles.d} />
           </div>
           <Switch
             checked={values.status === 'Published'}
-            disabled={isEdit}
             title={copy.fields.published}
             onChange={(next) => onChange('status', next ? 'Published' : 'Draft')}
           />
