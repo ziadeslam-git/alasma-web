@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { routes } from '@/shared/config/routes';
 import { DataTable, FilterBar, TablePagination } from '@/shared/ui/admin/data-table';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -38,18 +41,11 @@ function BooksList() {
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
         <div className={styles.actionsRow}>
-          {/* The create form is task 14: the button keeps the frame's dark pill, disabled until that page exists. */}
           {canCreate ? (
-            <button
-              aria-disabled="true"
-              className={styles.addButton}
-              disabled
-              title={copy.soon}
-              type="button"
-            >
+            <Link className={styles.addButton} href={`${routes.admin}/books/new`}>
               <Icon name="plus" size="sm" />
               {copy.add}
-            </button>
+            </Link>
           ) : null}
         </div>
       </header>

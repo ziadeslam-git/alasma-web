@@ -6,6 +6,7 @@ import messages from './ar.json';
 const englishAllowList: readonly string[] = [
   'catalog.detail.specs.isbn', // standard international book identifier
   'admin.books.columns.isbn', // standard international book identifier
+  'admin.bookForm.fields.isbn', // standard international book identifier
   'admin.orderDetails.items.isbn', // standard international book identifier
   'admin.orderDetails.shipping.trackingPlaceholder', // the frame's tracking-number sample, Latin by design
   'devComponents.field.filledValue', // dev-page sample input value

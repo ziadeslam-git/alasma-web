@@ -1566,6 +1566,72 @@
         "auditLog": "سجل التدقيق",
         "devPanel": "لوحة المطوّر"
       }
+    },
+    "bookForm": {
+      "createTitle": "إضافة كتاب",
+      "createSubtitle": "أدخل بيانات الكتاب الجديد ثم احفظه.",
+      "editTitle": "تعديل كتاب: {title}",
+      "lastEdit": "آخر تعديل: {date}",
+      "preview": "معاينة",
+      "save": "حفظ",
+      "created": "تمت إضافة الكتاب.",
+      "saved": "تم حفظ الكتاب.",
+      "loading": "جارٍ تحميل الكتاب",
+      "notFoundTitle": "لم نجد هذا الكتاب",
+      "notFoundDescription": "قد يكون الكتاب حُذف أو أن الرابط غير صحيح.",
+      "errorTitle": "تعذّر تحميل الكتاب",
+      "errorDescription": "حدثت مشكلة أثناء التحميل. حاول مرة أخرى.",
+      "optionsErrorTitle": "تعذّر تحميل قوائم الاختيار",
+      "optionsErrorDescription": "المؤلفون والأقسام والناشرون لم يُحمّلوا. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "sections": {
+        "basic": "بيانات الكتاب",
+        "cover": "الغلاف",
+        "pricing": "السعر والخصم",
+        "stock": "المخزون",
+        "publish": "النشر"
+      },
+      "fields": {
+        "title": "عنوان الكتاب",
+        "author": "المؤلف",
+        "translator": "المترجم",
+        "publisher": "الناشر",
+        "isbn": "ISBN",
+        "internalCode": "الكود الداخلي",
+        "publishYear": "سنة الإصدار",
+        "coverType": "نوع الغلاف",
+        "pageCount": "عدد الصفحات",
+        "language": "اللغة",
+        "description": "الوصف",
+        "price": "السعر (ج.م)",
+        "discount": "الخصم %",
+        "quantity": "الكمية المتاحة",
+        "lowStock": "حد التنبيه",
+        "published": "منشور في المتجر",
+        "category": "القسم",
+        "cover": "صورة الغلاف",
+        "slug": "الرابط"
+      },
+      "choose": "اختر",
+      "none": "اتركه فارغًا إن لم يوجد",
+      "coverTypes": {
+        "Hardcover": "مقوى",
+        "Paperback": "ورقي"
+      },
+      "languages": {
+        "Arabic": "العربية",
+        "English": "الإنجليزية",
+        "Other": "أخرى"
+      },
+      "separateHint": "يُعدَّل من بطاقة منفصلة بعد الحفظ.",
+      "slugNote": "الرابط يُنشأ تلقائيًا من العنوان ولا يُعدَّل هنا.",
+      "pricingAtCreate": "يُحدَّد السعر والمخزون عند الإضافة، وبعدها يُعدَّلان من إجراءات منفصلة.",
+      "isbnInvalid": "ISBN يجب أن يكون 10 أو 13 رقمًا.",
+      "internalCodeInvalid": "الكود الداخلي حروف إنجليزية وأرقام ورموز عادية فقط.",
+      "conflictFieldsLabel": "حقول الكتاب",
+      "coverDropTitle": "ارفع صورة الغلاف",
+      "coverDropHint": "JPG أو PNG · تُحفظ على Cloudinary",
+      "coverReplace": "اضغط أو اسحب صورة أخرى للاستبدال"
     }
   },
   "apiErrors": {

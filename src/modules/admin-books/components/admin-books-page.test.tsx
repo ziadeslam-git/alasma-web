@@ -187,18 +187,33 @@ describe('AdminBooksPage', () => {
     expect(screen.queryByRole('heading', { level: 1, name: copy.title })).toBeNull();
   });
 
-  it('draws add as disabled dark pill for Books.Create and no add button without it', async () => {
+  it('links add to the create form for Books.Create and shows no add link without it', async () => {
     mocks.permissions = ['Books.Edit', 'Books.Create'];
     serve([book(1)]);
     const view = render(<AdminBooksPage />);
     await screen.findAllByText('كتاب 1');
 
-    expect(screen.getByRole('button', { name: copy.add })).toBeDisabled();
+    expect(screen.getByRole('link', { name: copy.add })).toHaveAttribute(
+      'href',
+      '/admin/books/new',
+    );
     view.unmount();
 
     mocks.permissions = ['Books.Edit'];
     render(<AdminBooksPage />);
     await screen.findAllByText('كتاب 1');
-    expect(screen.queryByRole('button', { name: copy.add })).toBeNull();
+    expect(screen.queryByRole('link', { name: copy.add })).toBeNull();
+  });
+
+  it('links each row to its edit form and keeps delete drawn but disabled', async () => {
+    serve([book(4)]);
+    render(<AdminBooksPage />);
+    await screen.findAllByText('كتاب 4');
+
+    expect(screen.getAllByRole('link', { name: copy.editBook })[0]).toHaveAttribute(
+      'href',
+      '/admin/books/4',
+    );
+    expect(screen.getAllByRole('button', { name: copy.deleteBook })[0]).toBeDisabled();
   });
 });

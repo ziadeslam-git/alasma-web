@@ -1,0 +1,226 @@
+/* Copied from design/AdmBookEdit.dc.html + design/admin.css: .two (form column + side column), .pan / .pan.t0 (white
+   cards), .pan h3, .fg (two-column field grid), .sw (switch), .trow (switch row), .drop. The values are the frame's. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-block-start: 18px;
+}
+
+.side {
+  display: grid;
+  gap: 18px;
+}
+
+.pan {
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+}
+
+.panT0 {
+  margin-block-start: 18px;
+}
+
+.pan h3 {
+  margin: 0 0 14px;
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+.fg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.ltr {
+  direction: ltr;
+  text-align: end;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-block-start: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--g-t);
+  color: var(--g);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.banner {
+  margin-block-start: 18px;
+}
+
+/* .trow + .sw: the publish switch */
+.trow {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 14px;
+  border-block-end: 1px solid var(--hair);
+}
+
+.trow b {
+  display: block;
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+.trow .d {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.sw {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+}
+
+.sw input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sw i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--hair);
+  transition: 0.2s;
+}
+
+.sw i::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: 0.2s;
+}
+
+.sw input:checked + i {
+  background: var(--g);
+}
+
+.sw input:checked + i::after {
+  inset-inline-start: 21px;
+}
+
+.sw input:focus-visible + i {
+  outline: 2px solid var(--g);
+  outline-offset: 2px;
+}
+
+.sw input:disabled {
+  cursor: not-allowed;
+}
+
+.sw input:disabled + i {
+  opacity: 0.6;
+}
+
+.state {
+  display: grid;
+  gap: 16px;
+  margin-block-start: 18px;
+}
+
+.stateCard {
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+}
+
+@media (width <= 1100px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .fg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pan,
+  .stateCard {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}
+
+/* .drop (design/AdmBookEdit.dc.html): the cover box. The frame's two colours have no token, so they are written as the
+   same rgb values. */
+.drop {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  place-items: center;
+  padding: 24px;
+  border: 2px dashed rgb(188 203 199);
+  border-radius: 14px;
+  background: rgb(250 252 251);
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dropInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+.dropTitle {
+  color: var(--ink);
+}
+
+.dropPreview {
+  inline-size: 100%;
+  max-block-size: 220px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.dropError {
+  margin: 8px 0 0;
+  color: var(--danger-ink);
+  font-size: 13px;
+}

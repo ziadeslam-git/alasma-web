@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
+import { routes } from '@/shared/config/routes';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { StatusPill } from '@/shared/ui/admin/status-pill';
@@ -114,15 +115,13 @@ export const BOOK_COLUMNS: readonly DataTableColumn<AdminBookListItem>[] = [
         <Link aria-label={copy.viewBook} className={styles.iconButton} href={bookHref(book)}>
           <Icon name="eye" size="sm" />
         </Link>
-        <button
+        <Link
           aria-label={copy.editBook}
           className={styles.iconButton}
-          disabled
-          title={copy.soon}
-          type="button"
+          href={`${routes.admin}/books/${book.id}`}
         >
           <Icon name="settings" size="sm" />
-        </button>
+        </Link>
         <button
           aria-label={copy.deleteBook}
           className={styles.iconButton}
