@@ -100,3 +100,32 @@ export async function cancelAdminOrder(id: string, reason: string): Promise<Admi
 
   return requireData(result.data);
 }
+
+export type AdminOrderAlertType = components['schemas']['OrderAlertType'];
+export type AdminOrderAlert = components['schemas']['OrderAlertDto'];
+export type RaiseAlertInput = { message: string; type: AdminOrderAlertType };
+
+// PATCH notes: replaces the whole internal note (at most 1000). No rowVersion is sent; the API answers with the order.
+export async function updateAdminOrderNote(id: string, note: string): Promise<AdminOrderDetails> {
+  const result = await getAdminApiClient().PATCH('/api/v1/admin/orders/{id}/notes', {
+    body: { note },
+    params: { path: { id } },
+  });
+
+  return requireData(result.data);
+}
+
+// POST alerts: an alert for the owners (type + message at most 1000). 201 with the alert; the owners get an email.
+export async function raiseAdminOrderAlert(
+  id: string,
+  alert: RaiseAlertInput,
+): Promise<AdminOrderAlert> {
+  const result = await getAdminApiClient().POST('/api/v1/admin/orders/{id}/alerts', {
+    body: { message: alert.message, type: alert.type },
+    params: { path: { id } },
+  });
+
+  if (!result.data) throw new Error('Missing order alert');
+
+  return result.data;
+}

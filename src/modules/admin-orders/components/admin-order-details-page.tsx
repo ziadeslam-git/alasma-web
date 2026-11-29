@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { useAuth } from '@/modules/auth';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
-import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { ADMIN_FLAGS, ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { formatDate } from '@/shared/lib/format';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { ConflictDialog, keepMineWithFreshVersion } from '@/shared/ui/admin/conflict-dialog';
@@ -14,11 +14,15 @@ import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { useToast } from '@/shared/ui/toast';
 
 import {
   cancelAdminOrder,
   getAdminOrder,
+  raiseAdminOrderAlert,
   shipAdminOrder,
+  updateAdminOrderNote,
+  type RaiseAlertInput,
   transitionAdminOrder,
   updateAdminOrderShipment,
   type ShipmentInput,
@@ -28,10 +32,12 @@ import { toAllowedActions, type TransitionAction } from '../lib/order-actions';
 import listStyles from './admin-orders.module.css';
 import { OrderActionBar } from './order-action-bar';
 import styles from './order-details.module.css';
-import { OrderCustomer, OrderNotes, OrderReceipt } from './order-info-panels';
+import { OrderCustomer, OrderReceipt } from './order-info-panels';
 import { OrderItems } from './order-items';
+import { OrderNotes } from './order-notes';
 import { OrderTimeline } from './order-timeline';
 import { OrdersSubNav } from './orders-sub-nav';
+import { RaiseAlertDialog } from './raise-alert-dialog';
 import { ShipmentForm, type ShipmentMode } from './shipment-form';
 
 const copy = messages.admin.orderDetails;
@@ -43,9 +49,16 @@ function OrderDetails({ id }: { id: string }) {
   const { user } = useAuth();
   const canChange = useCan(ADMIN_PERMISSIONS.ordersChangeStatus);
   const canCancel = useCan(ADMIN_PERMISSIONS.ordersCancel);
+  const canAddNote = useCan(ADMIN_PERMISSIONS.ordersAddNote);
+  const canRaiseAlert = useCan(ADMIN_PERMISSIONS.ordersRaiseAlert);
+  // The Orders.Alerts flag: an Admin gets it only when it is on (absent = hidden), the owner also gets it when it is
+  // off (present and disabled = the button is drawn faded).
+  const alertsFlag = user?.features.find((feature) => feature.key === ADMIN_FLAGS.ordersAlerts);
+  const { show } = useToast();
   const state = useAdminOrder(id);
   const { order } = state;
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [isAlertOpen, setAlertOpen] = useState(false);
   const [pendingShipment, setPendingShipment] = useState<ShipmentInput | null>(null);
   const allowed = useMemo(() => toAllowedActions(order?.allowedActions ?? []), [order]);
   const roleLabel = (user?.roles ?? []).map((role) => roleNames[role] ?? role).join(' / ');
@@ -112,6 +125,30 @@ function OrderDetails({ id }: { id: string }) {
     await state.perform(() => updateAdminOrderShipment(id, shipment));
   }
 
+  const shown = order;
+
+  // PATCH replaces the note and answers with the order, so the page shows exactly what the API saved.
+  async function saveNote(note: string): Promise<boolean> {
+    const isSaved = await state.perform(() => updateAdminOrderNote(id, note));
+
+    if (isSaved) show(copy.notes.saved, { closeLabel: messages.admin.toastClose, kind: 'success' });
+
+    return isSaved;
+  }
+
+  // POST alerts answers with the alert, not the order: the open-alerts banner is raised by one here, and the next load
+  // of the order brings the API's own count.
+  async function raiseAlert(alert: RaiseAlertInput) {
+    const isRaised = await state.perform(async () => {
+      await raiseAdminOrderAlert(id, alert);
+
+      return { ...shown, openAlertsCount: shown.openAlertsCount + 1 };
+    });
+
+    if (isRaised)
+      show(copy.alert.raised, { closeLabel: messages.admin.toastClose, kind: 'success' });
+  }
+
   function focusShipment() {
     document.getElementById('order-shipment-carrier')?.focus();
   }
@@ -164,15 +201,18 @@ function OrderDetails({ id }: { id: string }) {
             {copy.print}
           </button>
           {isViewOnly ? (
-            <button
-              className={`${styles.btn} ${styles.dark} ${styles.pill} ${styles.dis}`}
-              disabled
-              title={copy.soon}
-              type="button"
-            >
-              <Icon name="bell" size="sm" />
-              {copy.raiseAlert}
-            </button>
+            canRaiseAlert && alertsFlag ? (
+              <button
+                className={`${styles.btn} ${styles.dark} ${styles.pill} ${alertsFlag.isEnabled ? '' : styles.dis}`}
+                disabled={!alertsFlag.isEnabled}
+                onClick={() => setAlertOpen(true)}
+                title={alertsFlag.isEnabled ? undefined : copy.soon}
+                type="button"
+              >
+                <Icon name="bell" size="sm" />
+                {copy.raiseAlert}
+              </button>
+            ) : null
           ) : (
             <button
               className={`${styles.btn} ${styles.dark} ${styles.pill} ${styles.dis}`}
@@ -226,7 +266,7 @@ function OrderDetails({ id }: { id: string }) {
             roleLabel={roleLabel}
           />
           <OrderReceipt order={order} />
-          <OrderNotes order={order} />
+          <OrderNotes canAdd={canAddNote} onSave={saveNote} order={order} />
           <OrderTimeline order={order} />
         </div>
       </div>
@@ -250,6 +290,7 @@ function OrderDetails({ id }: { id: string }) {
         title={dialogCopy.title}
         tone={dialog === 'cancel' ? 'danger' : 'normal'}
       />
+      <RaiseAlertDialog onOpenChange={setAlertOpen} onSubmit={raiseAlert} open={isAlertOpen} />
       <ConflictDialog
         fields={[]}
         onKeepMine={async () => {

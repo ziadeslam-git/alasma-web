@@ -1,4 +1,4 @@
-import messages from '@/i18n/messages/ar.json';
+﻿import messages from '@/i18n/messages/ar.json';
 import { formatMoney } from '@/shared/lib/format';
 
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
@@ -66,49 +66,6 @@ export function OrderReceipt({ order }: { order: AdminOrderDetails }) {
       <div className={styles.rowc}>
         <span>{copy.receipt.amount}</span>
         <b>{formatMoney(payment.amount)}</b>
-      </div>
-    </section>
-  );
-}
-
-const EMPTY_META = '\u00A0';
-
-// design/AdmOrder.dc.html "ملاحظات داخلية". The note itself is shown; writing one is the notes task, so the field and
-// the button are drawn disabled.
-export function OrderNotes({ order }: { order: AdminOrderDetails }) {
-  return (
-    <section aria-labelledby="order-notes-title" className={PANEL}>
-      <h2 className={styles.panelTitle} id="order-notes-title">
-        {copy.notes.title}
-      </h2>
-      {order.adminNotes ? (
-        <div className={styles.tl}>
-          <div>
-            <i />
-            <span>
-              {order.adminNotes}
-              {/* The frame draws the author and the time here; the API sends the text only, so the line is empty. */}
-              <small aria-hidden="true">{EMPTY_META}</small>
-            </span>
-          </div>
-        </div>
-      ) : null}
-      <textarea
-        aria-label={copy.notes.title}
-        className={`${styles.field} ${styles.note}`}
-        disabled
-        placeholder={copy.notes.placeholder}
-        title={copy.soon}
-      />
-      <div className={styles.note}>
-        <button
-          className={`${styles.btn} ${styles.soft} ${styles.dis}`}
-          disabled
-          title={copy.soon}
-          type="button"
-        >
-          {copy.notes.add}
-        </button>
       </div>
     </section>
   );

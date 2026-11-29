@@ -1,4 +1,4 @@
-// The permission names the API puts in GET /me (permissions[]). One constant per name so a page never types the
+﻿// The permission names the API puts in GET /me (permissions[]). One constant per name so a page never types the
 // string itself. The list mirrors the backend's endpoint-permissions table; a page adds the names it needs.
 export const ADMIN_PERMISSIONS = {
   alertsResolve: 'Alerts.Resolve',
@@ -15,8 +15,10 @@ export const ADMIN_PERMISSIONS = {
   contentManage: 'Content.Manage',
   couponsManage: 'Coupons.Manage',
   dashboardView: 'Dashboard.View',
+  ordersAddNote: 'Orders.AddNote',
   ordersCancel: 'Orders.Cancel',
   ordersChangeStatus: 'Orders.ChangeStatus',
+  ordersRaiseAlert: 'Orders.RaiseAlert',
   ordersView: 'Orders.View',
   packageRequestsManage: 'PackageRequests.Manage',
   packagesManage: 'Packages.Manage',

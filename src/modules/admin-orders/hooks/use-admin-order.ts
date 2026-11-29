@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 
@@ -58,21 +58,23 @@ export function useAdminOrder(id: string) {
   );
 
   // Runs one write. Resolves when the write is done or fully explained on the page (a message, or the conflict dialog);
-  // throws only for what the user may simply try again.
+  // throws only for what the user may simply try again. The answer is true only when the write went through.
   const perform = useCallback(
-    async (call: OrderCall) => {
-      if (!order) return;
+    async (call: OrderCall): Promise<boolean> => {
+      if (!order) return false;
 
       try {
         replace(await call(order.rowVersion));
         setNotice(null);
+
+        return true;
       } catch (cause) {
         const mapped = mapApiError(cause);
 
         if (mapped.kind === 'conflict') {
           setConflict(() => call);
 
-          return;
+          return false;
         }
 
         if (!MESSAGE_KINDS.has(mapped.kind)) throw cause;
@@ -80,6 +82,8 @@ export function useAdminOrder(id: string) {
         setNotice(getAdminErrorMessage(mapped.messageKey));
 
         if (mapped.code && RELOAD_CODES.has(mapped.code)) reload();
+
+        return false;
       }
     },
     [order, reload, replace],

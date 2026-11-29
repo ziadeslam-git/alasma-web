@@ -1,19 +1,24 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+﻿import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/ar.json';
 import { server } from '@/mocks/server';
+import { ToastProvider } from '@/shared/ui/toast';
 import { axe } from '@/test/axe';
 
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
 import { AdminOrderDetailsPage } from './admin-order-details-page';
 
 const mocks = vi.hoisted(() => ({
-  auth: { status: 'authenticated', user: { permissions: [], roles: ['Admin'] } } as {
+  auth: { status: 'authenticated', user: { features: [], permissions: [], roles: ['Admin'] } } as {
     status: string;
-    user: { permissions: string[]; roles: string[] } | null;
+    user: {
+      features: { isEnabled: boolean; key: string }[];
+      permissions: string[];
+      roles: string[];
+    } | null;
   },
 }));
 
@@ -121,18 +126,30 @@ function problem(status: number, code: string) {
   );
 }
 
-function signIn(permissions: string[]) {
-  mocks.auth = { status: 'authenticated', user: { permissions, roles: ['Admin'] } };
+function renderPage() {
+  return render(
+    <ToastProvider label="toasts">
+      <AdminOrderDetailsPage id="o-1" />
+    </ToastProvider>,
+  );
+}
+
+function signIn(permissions: string[], features: { isEnabled: boolean; key: string }[] = []) {
+  mocks.auth = { status: 'authenticated', user: { features, permissions, roles: ['Admin'] } };
 }
 
 function serveOrder(order: Partial<AdminOrderDetails> = {}) {
   server.use(http.get(base, () => HttpResponse.json({ ...ORDER, ...order })));
 }
 
-async function openPage(order: Partial<AdminOrderDetails> = {}, permissions: string[] = ALL) {
-  signIn(permissions);
+async function openPage(
+  order: Partial<AdminOrderDetails> = {},
+  permissions: string[] = ALL,
+  features: { isEnabled: boolean; key: string }[] = [],
+) {
+  signIn(permissions, features);
   serveOrder(order);
-  const view = render(<AdminOrderDetailsPage id="o-1" />);
+  const view = renderPage();
 
   await screen.findByRole('heading', { level: 1, name: /AS-20418/ });
 
@@ -404,7 +421,7 @@ describe('AdminOrderDetailsPage', () => {
       http.post(`${base}/confirm`, () => problem(422, 'invalid_state_transition')),
     );
     signIn(ALL);
-    render(<AdminOrderDetailsPage id="o-1" />);
+    renderPage();
     await userEvent.click(
       await within(await screen.findByRole('region', { name: copy.status.title })).findByRole(
         'button',
@@ -447,7 +464,7 @@ describe('AdminOrderDetailsPage', () => {
       http.post(`${base}/confirm`, () => problem(409, 'order_concurrency_conflict')),
     );
     signIn(ALL);
-    render(<AdminOrderDetailsPage id="o-1" />);
+    renderPage();
     await userEvent.click(
       await within(await screen.findByRole('region', { name: copy.status.title })).findByRole(
         'button',
@@ -478,7 +495,7 @@ describe('AdminOrderDetailsPage', () => {
   it('shows the not-found state for an unknown order', async () => {
     signIn(ALL);
     server.use(http.get(base, () => problem(404, 'order_not_found')));
-    render(<AdminOrderDetailsPage id="o-1" />);
+    renderPage();
 
     expect(await screen.findByText(copy.notFoundTitle)).toBeInTheDocument();
   });
@@ -486,7 +503,7 @@ describe('AdminOrderDetailsPage', () => {
   it('shows the error state with a retry for a server failure', async () => {
     signIn(ALL);
     server.use(http.get(base, () => new HttpResponse(null, { status: 500 })));
-    render(<AdminOrderDetailsPage id="o-1" />);
+    renderPage();
 
     expect(await screen.findByText(copy.errorTitle)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: copy.retry })).toBeInTheDocument();
@@ -522,6 +539,136 @@ describe('AdminOrderDetailsPage', () => {
     expect(screen.getByText('الجزء الأول')).toBeInTheDocument();
   });
 
+  describe('internal note', () => {
+    const NOTE = ['Orders.View', 'Orders.AddNote'];
+
+    it('saves the first note straight away with PATCH and clears the field', async () => {
+      const seen: unknown[] = [];
+
+      server.use(
+        http.patch(`${base}/notes`, async ({ request }) => {
+          seen.push(await request.json());
+
+          return HttpResponse.json({ ...ORDER, adminNotes: 'تم التواصل مع العميل' });
+        }),
+      );
+      const user = userEvent.setup();
+
+      await openPage({ adminNotes: null }, NOTE);
+      await user.type(
+        screen.getByRole('textbox', { name: copy.notes.title }),
+        'تم التواصل مع العميل',
+      );
+      await user.click(screen.getByRole('button', { name: copy.notes.add }));
+
+      expect(await screen.findByText(copy.notes.saved)).toBeInTheDocument();
+      expect(seen).toEqual([{ note: 'تم التواصل مع العميل' }]);
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.getByRole('textbox', { name: copy.notes.title })).toHaveValue('');
+      expect(screen.getAllByText('تم التواصل مع العميل').length).toBeGreaterThan(0);
+    });
+
+    it('warns that the whole text is replaced and names the current note before saving', async () => {
+      const seen: unknown[] = [];
+
+      server.use(
+        http.patch(`${base}/notes`, async ({ request }) => {
+          seen.push(await request.json());
+
+          return HttpResponse.json({ ...ORDER, adminNotes: 'نص جديد' });
+        }),
+      );
+      const user = userEvent.setup();
+
+      await openPage({}, NOTE);
+      await user.type(screen.getByRole('textbox', { name: copy.notes.title }), 'نص جديد');
+      await user.click(screen.getByRole('button', { name: copy.notes.add }));
+
+      const dialog = await screen.findByRole('alertdialog');
+
+      expect(within(dialog).getByText(/هيتبدل النص كله/)).toBeInTheDocument();
+      expect(within(dialog).getByText(/الإيصال واضح والمبلغ مطابق/)).toBeInTheDocument();
+      expect(seen).toHaveLength(0);
+      await user.click(within(dialog).getByRole('button', { name: copy.notes.dialog.action }));
+
+      await waitFor(() => expect(seen).toEqual([{ note: 'نص جديد' }]));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    });
+
+    it('draws the field and the button disabled without Orders.AddNote', async () => {
+      await openPage({}, ['Orders.View']);
+
+      expect(screen.getByRole('textbox', { name: copy.notes.title })).toBeDisabled();
+      expect(screen.getByRole('button', { name: copy.notes.add })).toBeDisabled();
+    });
+
+    it('shows the note as plain text, never as HTML', async () => {
+      await openPage({ adminNotes: '<img src=x onerror=alert(1)>' }, NOTE);
+
+      expect(screen.getByText(/<img src=x onerror=alert\(1\)>/)).toBeInTheDocument();
+      expect(document.querySelector('img[src="x"]')).toBeNull();
+    });
+  });
+
+  describe('raise an alert', () => {
+    const RAISE = ['Orders.View', 'Orders.AddNote', 'Orders.RaiseAlert'];
+    const FLAG_ON = [{ isEnabled: true, key: 'Orders.Alerts' }];
+
+    it('needs a type and a message, sends them, then raises the open-alerts banner', async () => {
+      const seen: unknown[] = [];
+
+      server.use(
+        http.post(`${base}/alerts`, async ({ request }) => {
+          seen.push(await request.json());
+
+          return HttpResponse.json(
+            { id: 9, message: 'x', orderId: 'o-1', status: 'Open', type: 'Other' },
+            { status: 201 },
+          );
+        }),
+      );
+      const user = userEvent.setup();
+
+      await openPage({}, RAISE, FLAG_ON);
+      await user.click(screen.getByRole('button', { name: copy.raiseAlert }));
+
+      const dialog = await screen.findByRole('dialog');
+
+      await user.click(within(dialog).getByRole('button', { name: copy.alert.submit }));
+      expect(seen).toHaveLength(0);
+      expect(within(dialog).getByText(copy.alert.typeRequired)).toBeInTheDocument();
+
+      await user.selectOptions(within(dialog).getByRole('combobox'), 'PaymentMismatch');
+      await user.type(within(dialog).getByRole('textbox'), 'المبلغ المحوّل أقل من الإجمالي');
+      await user.click(within(dialog).getByRole('button', { name: copy.alert.submit }));
+
+      await waitFor(() =>
+        expect(seen).toEqual([
+          { message: 'المبلغ المحوّل أقل من الإجمالي', type: 'PaymentMismatch' },
+        ]),
+      );
+      expect(await screen.findByText(copy.alert.raised)).toBeInTheDocument();
+      expect(screen.getByText(copy.openAlerts.replace('{count}', '1'))).toBeInTheDocument();
+    });
+
+    it('hides the button when the Orders.Alerts flag is not in the list', async () => {
+      await openPage({}, RAISE, []);
+
+      expect(screen.queryByRole('button', { name: copy.raiseAlert })).toBeNull();
+    });
+
+    it('draws the button disabled when the flag is switched off', async () => {
+      await openPage({}, RAISE, [{ isEnabled: false, key: 'Orders.Alerts' }]);
+
+      expect(screen.getByRole('button', { name: copy.raiseAlert })).toBeDisabled();
+    });
+
+    it('hides the button from a user without Orders.RaiseAlert', async () => {
+      await openPage({}, ['Orders.View', 'Orders.AddNote'], FLAG_ON);
+
+      expect(screen.queryByRole('button', { name: copy.raiseAlert })).toBeNull();
+    });
+  });
   it('has no accessibility violations', async () => {
     const { container } = await openPage();
 
