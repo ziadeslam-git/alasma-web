@@ -157,18 +157,23 @@ test.describe('admin menu', () => {
 
       await expect(locked).toHaveCount(1);
       await expect(locked).toContainText(nav.soon);
-      await expect(sheet.getByRole('link', { name: nav.sheetItems.discounts })).toHaveCount(0);
+      await expect(sheet.getByRole('link', { name: nav.sheetItems.packages })).toHaveCount(0);
+      await expect(sheet.locator('a[href="/admin/coupons"]')).toHaveCount(1);
     } else {
       await expect(pills(page).locator('[data-nav-group]')).toHaveCount(8);
       await expect(pills(page).getByRole('link', { name: nav.groups.overview })).toHaveAttribute(
         'href',
         '/admin',
       );
-      await expect(pills(page).locator('[data-nav-group="offers"]')).toHaveAttribute(
+      await expect(pills(page).locator('[data-nav-group="packages"]')).toHaveAttribute(
         'aria-disabled',
         'true',
       );
-      await expect(pills(page).getByRole('link', { name: nav.groups.offers })).toHaveCount(0);
+      await expect(pills(page).getByRole('link', { name: nav.groups.packages })).toHaveCount(0);
+      await expect(pills(page).getByRole('link', { name: nav.groups.offers })).toHaveAttribute(
+        'href',
+        '/admin/coupons',
+      );
     }
   });
 

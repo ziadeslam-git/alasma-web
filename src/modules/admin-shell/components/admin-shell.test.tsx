@@ -88,12 +88,22 @@ describe('AdminShell (the design frame)', () => {
   it('draws a group with no built page inert, with the soon hint and no link', () => {
     renderShell(['SuperAdmin'], allPermissions);
 
-    const offers = topNav().querySelector('[data-nav-group="offers"]');
+    const packages = topNav().querySelector('[data-nav-group="packages"]');
 
-    expect(offers?.tagName).toBe('SPAN');
-    expect(offers).toHaveAttribute('aria-disabled', 'true');
-    expect(offers).toHaveAttribute('title', nav.soon);
-    expect(within(topNav()).queryByRole('link', { name: nav.groups.offers })).toBeNull();
+    expect(packages?.tagName).toBe('SPAN');
+    expect(packages).toHaveAttribute('aria-disabled', 'true');
+    expect(packages).toHaveAttribute('title', nav.soon);
+    expect(within(topNav()).queryByRole('link', { name: nav.groups.packages })).toBeNull();
+  });
+
+  it('draws the groups whose pages are built as live links to their first page', () => {
+    renderShell(['SuperAdmin'], allPermissions);
+
+    const link = (group: string) => within(topNav()).getByRole('link', { name: group });
+
+    expect(link(nav.groups.books)).toHaveAttribute('href', '/admin/books');
+    expect(link(nav.groups.offers)).toHaveAttribute('href', '/admin/discounts');
+    expect(link(nav.groups.people)).toHaveAttribute('href', '/admin/authors');
   });
 
   it('hides every group the user has no permission for', () => {
@@ -155,7 +165,11 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin/books',
     );
-    expect(within(sheet).queryByRole('link', { name: nav.sheetItems.discounts })).toBeNull();
+    expect(within(sheet).getByRole('link', { name: nav.sheetItems.discounts })).toHaveAttribute(
+      'href',
+      '/admin/discounts',
+    );
+    expect(within(sheet).queryByRole('link', { name: nav.sheetItems.banners })).toBeNull();
     expect(within(sheet).getByText(nav.sheetItems.orderDetail).closest('a')).toBeNull();
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));

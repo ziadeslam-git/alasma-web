@@ -326,4 +326,10 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('payments'),
   adminRoute('orders/prints'),
   adminRoute('books'),
+  adminRoute('stock'),
+  adminRoute('categories'),
+  adminRoute('publishers'),
+  adminRoute('authors'),
+  adminRoute('discounts'),
+  adminRoute('coupons'),
 ]);
