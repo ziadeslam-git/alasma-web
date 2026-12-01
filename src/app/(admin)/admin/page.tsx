@@ -1,8 +1,13 @@
-import messages from '@/i18n/messages/ar.json';
+import { Suspense } from 'react';
 
-import styles from './admin-landing.module.css';
+import { DashboardPage } from '@/modules/admin-dashboard';
+import { AdminFrameSkeleton } from '@/modules/admin-shell';
 
-// The empty frame of the first admin task: a title and nothing else. The real pages come with the next tasks.
+// The dashboard keeps its range in the URL (useSearchParams), so it sits inside Suspense.
 export default function AdminHomePage() {
-  return <h1 className={styles.title}>{messages.admin.shell.landingTitle}</h1>;
+  return (
+    <Suspense fallback={<AdminFrameSkeleton />}>
+      <DashboardPage />
+    </Suspense>
+  );
 }

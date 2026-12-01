@@ -6,7 +6,7 @@ export { ForbiddenState } from './components/forbidden-state';
 export { RequirePermission } from './components/require-permission';
 export type { RequirePermissionProps } from './components/require-permission';
 export { useCan } from './hooks/use-can';
-export { NAV_ITEMS } from './nav/nav-config';
+export { isBuiltAdminRoute, NAV_ITEMS } from './nav/nav-config';
 export { filterNav } from './nav/nav-filter';
 export type { NavContext, VisibleNavGroup, VisibleNavItem } from './nav/nav-filter';
 export { hasPermission, isStaff } from './permissions';

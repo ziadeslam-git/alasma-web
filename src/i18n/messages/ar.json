@@ -1901,6 +1901,119 @@
         "empty": "—"
       }
     },
+    "dashboard": {
+      "title": "أهلًا، دار الأسمى",
+      "subtitle": "تابع طلباتك وراقب الأداء وحالة المخزون من مكان واحد.",
+      "refresh": "تحديث",
+      "refreshing": "جاري التحديث",
+      "lastUpdated": "آخر تحديث: {time}",
+      "rangeLabel": "الفترة",
+      "ranges": {
+        "7d": "7 أيام",
+        "30d": "30 يوم",
+        "90d": "90 يوم",
+        "12m": "12 شهر"
+      },
+      "periods": {
+        "today": "اليوم",
+        "month": "هذا الشهر"
+      },
+      "metrics": {
+        "orders": "الطلبات",
+        "revenueRealized": "إيراد محقق",
+        "revenueExpected": "إيراد متوقع"
+      },
+      "definitionLabel": "تعريف: {name}",
+      "definitions": {
+        "orders": "عدد الطلبات المسجّلة في الفترة.",
+        "revenueRealized": "إيراد الطلبات اللي اتسلّمت فعلاً (حالة تم التسليم) بس.",
+        "revenueExpected": "إيراد الطلبات المؤكدة وقيد التجهيز وتم شحنها، واللي لسه ما اتسلّمتش."
+      },
+      "balance": {
+        "title": "إجمالي المبيعات",
+        "caption": "الإيراد المحقق هذا الشهر",
+        "addBook": "إضافة كتاب"
+      },
+      "kpis": {
+        "sales": "إجمالي المبيعات",
+        "orders": "الطلبات الجديدة",
+        "books": "الكتب المباعة",
+        "customers": "عملاء جدد",
+        "soon": "قريباً"
+      },
+      "revenues": {
+        "title": "الإيرادات",
+        "subtitle": "تابع إيراداتك خلال فترة محددة",
+        "chartTitle": "الإيراد المحقق",
+        "legend": "إيراد محقق"
+      },
+      "recent": {
+        "title": "أحدث الطلبات",
+        "searchLabel": "بحث في الطلبات",
+        "searchPlaceholder": "بحث",
+        "filter": "تصفية",
+        "filterLabel": "تصفية بالحالة",
+        "allStatuses": "كل الحالات",
+        "itemsCount": "{count} كتب",
+        "empty": "مفيش طلبات مطابقة.",
+        "columns": {
+          "number": "رقم الطلب",
+          "customer": "الطلب",
+          "total": "المبلغ",
+          "status": "الحالة",
+          "date": "التاريخ"
+        }
+      },
+      "lowStock": {
+        "title": "مخزون منخفض",
+        "viewAll": "عرض الكل",
+        "left": "متبقي {count} نسخ",
+        "empty": "مفيش كتب مخزونها منخفض."
+      },
+      "actionsTitle": "محتاج تدخل",
+      "actionOpen": "افتح",
+      "actionSoon": "قريباً",
+      "actions": {
+        "pendingPaymentReviews": "بانتظار مراجعة دفع",
+        "openAlerts": "تنبيهات مفتوحة",
+        "lowStockBooks": "مخزون منخفض",
+        "newPackageRequests": "طلبات نشر جديدة"
+      },
+      "salesTitle": "المبيعات",
+      "salesSubtitle": "الإيراد المحقق في كل فترة",
+      "salesChartLabel": "أعمدة الإيراد المحقق خلال {range}",
+      "salesTableLabel": "جدول المبيعات",
+      "salesEmpty": "مفيش مبيعات في الفترة دي.",
+      "columns": {
+        "bucket": "الفترة",
+        "orders": "الطلبات",
+        "revenueRealized": "الإيراد المحقق",
+        "book": "الكتاب",
+        "quantity": "الكمية",
+        "revenue": "الإيراد",
+        "status": "الحالة",
+        "count": "العدد"
+      },
+      "statusTitle": "الطلبات حسب الحالة",
+      "statusSubtitle": "عدد الطلبات في كل حالة خلال الفترة",
+      "statusChartLabel": "أعمدة عدد الطلبات لكل حالة",
+      "statusTableLabel": "جدول الطلبات حسب الحالة",
+      "topTitle": "الأكثر مبيعاً",
+      "topSubtitle": "الكتب الأعلى مبيعاً في الفترة",
+      "topEmptyTitle": "مفيش مبيعات لسه",
+      "topEmptyDescription": "الكتب الأكثر مبيعاً هتظهر هنا أول ما تتسلّم طلبات في الفترة دي.",
+      "shortcuts": {
+        "title": "اختصارات الطلبات",
+        "subtitle": "لوحة الإحصائيات مش متاحة لحسابك، لكن دي أسرع طرق للشغل اليومي.",
+        "flagOff": "لوحة الإحصائيات مقفولة دلوقتي من إعدادات النظام (Reports.Dashboard).",
+        "empty": "مفيش اختصارات متاحة لحسابك دلوقتي.",
+        "items": {
+          "orders": "كل الطلبات",
+          "payments": "مراجعة الدفع",
+          "prints": "التقارير المطبوعة"
+        }
+      }
+    },
     "pages": {
       "title": "السياسات والصفحات الثابتة",
       "subtitle": "نصوص تظهر في تذييل المتجر.",
