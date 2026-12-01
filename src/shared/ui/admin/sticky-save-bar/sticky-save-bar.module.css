@@ -32,8 +32,9 @@
 }
 
 @media (width <= 760px) {
+  /* Clear the fixed admin bottom bar: 14px offset + 72px height (appbar.module.css) plus a gap. */
   .bar {
-    inset-block-end: var(--space-2);
+    inset-block-end: calc(86px + var(--space-2) + env(safe-area-inset-bottom));
     border-radius: var(--radius-lg);
   }
 

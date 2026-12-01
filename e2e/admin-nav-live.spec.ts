@@ -15,6 +15,7 @@ const PERMISSIONS = [
   'Categories.Manage',
   'Coupons.Manage',
   'Publishers.Manage',
+  'Shipping.Manage',
 ];
 
 // The pages the sheet lists as links; publishers has no sheet line (it is a pill of the people sub-nav).
@@ -24,6 +25,7 @@ const SHEET_PAGES = [
   '/admin/discounts',
   '/admin/coupons',
   '/admin/authors',
+  '/admin/shipping/zones',
 ] as const;
 
 const EMPTY_PAGE = {

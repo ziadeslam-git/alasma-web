@@ -1,0 +1,241 @@
+/* Copied from design/AdmShipRates.dc.html + design/admin.css: .sub-t, .ph3, .pan, .tbl cell, .field.sm, .sb2, .infon. The
+   values are the frame's own; the threshold column, the switch and the pending line are additions (the API has them,
+   the frame does not). */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  position: relative;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+.panel {
+  min-inline-size: 0;
+  margin-block-start: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+/* .infon of design/admin.css */
+.infon {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--g-t);
+  color: var(--g);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pending {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font: 600 14px/1.5 var(--font-sans);
+}
+
+.blocked {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.cellZone {
+  font: 700 15px/1.4 var(--font-sans);
+}
+
+.cellInput {
+  inline-size: 110px;
+  min-block-size: 44px;
+}
+
+.cellStack {
+  display: grid;
+  gap: 4px;
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 12px;
+}
+
+.statusCell {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* switch row (.sw) of design/admin.css */
+.sw {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+}
+
+/* the input is the 44px touch target around the 26px track */
+.sw input {
+  position: absolute;
+  inset-block: -9px;
+  inset-inline: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sw i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--hair);
+  transition: 0.2s;
+}
+
+.sw i::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: 0.2s;
+}
+
+.sw input:checked + i {
+  background: var(--g);
+}
+
+.sw input:checked + i::after {
+  inset-inline-start: 21px;
+}
+
+.sw input:focus-visible + i {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  block-size: 26px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--font-sans);
+}
+
+.chipOk {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.chipOff {
+  background: var(--admin-row-line);
+  color: var(--ink-muted);
+}
+
+@media (width <= 760px) {
+  .subNav {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subLink {
+    flex: none;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .cellInput {
+    inline-size: 100%;
+  }
+}

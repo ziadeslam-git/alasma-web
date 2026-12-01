@@ -130,7 +130,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: p.couponsManage,
   },
   {
-    href: adminRoute('shipping'),
+    href: adminRoute('shipping/zones'),
     labelKey: 'shipping',
     group: 'settings',
     permission: p.shippingManage,
@@ -264,7 +264,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
       { key: 'orderDetail', page: 'orders', soon: true },
       { key: 'adminView', page: 'orders', soon: true },
       { key: 'paymentReview', page: 'payments' },
-      { key: 'shipping', page: 'shipping' },
+      { key: 'shipping', page: 'shipping', soon: true },
       { key: 'abandonedCarts', page: 'orders', soon: true },
       { key: 'reservations', page: 'reservations' },
       { key: 'printedReports', page: 'prints' },
@@ -308,7 +308,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'settings',
     items: [
       { key: 'storeSettings', page: 'settings' },
-      { key: 'shippingRates', page: 'shipping', soon: true },
+      { key: 'shippingRates', page: 'shipping' },
       { key: 'paymentMethods', page: 'settings', soon: true },
       { key: 'adminPermissions', page: 'permissions' },
       { key: 'alerts', page: 'alerts' },
@@ -332,4 +332,5 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('authors'),
   adminRoute('discounts'),
   adminRoute('coupons'),
+  adminRoute('shipping/zones'),
 ]);
