@@ -1,0 +1,295 @@
+/* Copied from design/AdmSettings.dc.html + design/admin.css: .sub-t, .ph3, .two, .pan, .pan h3, .fg, .lbl, .lbl small.
+   The values are the frame's own. The group tabs, the preview card and the pending line are additions: the frame shows
+   fixed example cards, the screen shows the keys the API returns. */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  position: relative;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 18px;
+}
+
+.tab {
+  min-block-size: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  cursor: pointer;
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--g);
+  color: var(--card);
+}
+
+/* .two of the frame: the fields on the wide side, the preview on the narrow one */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-block-start: 18px;
+}
+
+/* .pan of the frame */
+.pan {
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.pan h2 {
+  margin: 0 0 14px;
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+.fg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.lbl {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 600 13px/1.4 var(--font-sans);
+}
+
+.lbl legend {
+  padding: 0;
+  font: 600 13px/1.4 var(--font-sans);
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.subFields {
+  display: grid;
+  gap: 12px;
+}
+
+.pending {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font: 600 14px/1.5 var(--font-sans);
+}
+
+.blocked {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* the preview card */
+.previewTitle {
+  margin: 0 0 6px;
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+.previewNote {
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.previewList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previewRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--admin-row-line);
+  font-size: 14px;
+}
+
+.previewRow:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.previewName {
+  color: var(--ink-muted);
+}
+
+.previewValue {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.previewHidden {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.previewCurrent {
+  margin-block-start: 18px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--admin-row-line);
+}
+
+.previewCurrent h3 {
+  margin: 0 0 10px;
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+@media (width <= 1000px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .subNav {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subLink {
+    flex: none;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex: none;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .pan {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .fg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1816,6 +1816,91 @@
       "deactivateDescription": "العملاء مش هيقدروا يطلبوا لـ{name} طول ما المحافظة متوقفة. تقدر ترجّعها في أي وقت.",
       "deactivateConfirm": "إيقاف"
     },
+    "settings": {
+      "subNavLabel": "أقسام فرعية",
+      "soon": "قريباً",
+      "subNav": {
+        "settings": "إعدادات المتجر",
+        "rates": "أسعار الشحن",
+        "payMethods": "طرق الدفع",
+        "permissions": "صلاحيات الأدمن",
+        "alerts": "التنبيهات",
+        "audit": "سجل التدقيق",
+        "dev": "لوحة المطوّر"
+      },
+      "title": "إعدادات المتجر",
+      "subtitle": "قيم تتحكم في سلوك المتجر. كل تغيير يُسجَّل في سجل التدقيق.",
+      "tabsLabel": "مجموعات الإعدادات",
+      "groups": {
+        "Shipping": "الشحن",
+        "Order": "الطلبات",
+        "Coupon": "الكوبونات",
+        "Reservation": "الحجز",
+        "Payment": "التحويلات",
+        "Store": "التواصل"
+      },
+      "labels": {
+        "Shipping.FreeThreshold": "حد الشحن المجاني العام (ج.م)",
+        "Order.PendingExpiryHours": "مهلة الطلب غير المدفوع (ساعة)",
+        "Order.CustomerCancelWindowHours": "نافذة إلغاء العميل (ساعة)",
+        "Order.LastCancelableStatus": "آخر حالة يقدر العميل يلغي فيها",
+        "Coupon.MaxUsesPerUserDefault": "أقصى استخدامات الكوبون لكل عميل (افتراضي)",
+        "Reservation.DurationDays": "مدة حجز الكتاب (أيام)",
+        "Payment.TransferNumbers": "أرقام التحويل",
+        "Store.ContactInfo": "بيانات التواصل"
+      },
+      "hints": {
+        "Shipping.FreeThreshold": "صفر معناه إن الحد العام معطّل. كل محافظة ممكن يبقى لها حد خاص من صفحة أسعار الشحن.",
+        "Order.PendingExpiryHours": "بعدها الطلب غير المدفوع بيتلغي تلقائياً. الدفع عند الاستلام مستثنى. من 1 لـ 720.",
+        "Order.CustomerCancelWindowHours": "عدد الساعات من إنشاء الطلب اللي العميل يقدر يلغي فيها. من 1 لـ 168.",
+        "Order.LastCancelableStatus": "بعد الحالة دي العميل مش هيقدر يلغي بنفسه.",
+        "Coupon.MaxUsesPerUserDefault": "القيمة الافتراضية للكوبون الجديد. من 1 لـ 100.",
+        "Reservation.DurationDays": "من 1 لـ 30 يوم.",
+        "Payment.TransferNumbers": "أرقام ومسافات و + و - بس، لحد 30 حرف. سيب الخانة فاضية لو الوسيلة مش متاحة.",
+        "Store.ContactInfo": "لحد 300 حرف لكل خانة. الخانة الفاضية مش بتظهر للعميل."
+      },
+      "statuses": {
+        "PendingPayment": "في انتظار الدفع",
+        "PaymentReview": "مراجعة الدفع",
+        "Confirmed": "مؤكد"
+      },
+      "subFields": {
+        "vodafoneCash": "رقم فودافون كاش",
+        "instaPay": "رقم إنستاباي",
+        "whatsapp": "واتساب",
+        "phone": "تليفون",
+        "facebook": "فيسبوك",
+        "instagram": "إنستغرام"
+      },
+      "issues": {
+        "decimal": "اكتب رقم صحيح (صفر أو أكتر، بحد أقصى رقمين بعد العلامة).",
+        "integer": "اكتب رقم صحيح من {min} لـ {max}.",
+        "status": "اختار حالة من القايمة.",
+        "transferChars": "أرقام ومسافات و + و - بس.",
+        "maxLength": "لحد {max} حرف."
+      },
+      "pending": "{count} تعديل مستني الحفظ",
+      "hasErrors": "في خانات فيها أخطاء. صحّحها قبل الحفظ.",
+      "saveFailed": "ما اتحفظش. تعديلاتك لسه موجودة، صحّح اللي لازم وجرّب تاني.",
+      "partial": "اتحفظ {saved} من {total} إعداد. لسه ماتحفظش: {keys}. تعديلاتهم لسه موجودة.",
+      "saved": "اتحفظت الإعدادات.",
+      "empty": "مفيش إعدادات.",
+      "preview": {
+        "title": "كده العميل هيشوفها",
+        "note": "المعاينة بتتغير مع اللي بتكتبه، والعميل مش هيشوفها غير بعد الحفظ.",
+        "hidden": "مش هتظهر",
+        "currentTitle": "المتاح للعميل دلوقتي (آخر نسخة محفوظة)",
+        "methods": {
+          "ManualTransfer": "التحويل اليدوي",
+          "CashOnDelivery": "الدفع عند الاستلام"
+        },
+        "expires": "مدة انتظار التحويل: {hours} ساعة",
+        "noMethods": "كل طرق الدفع مقفولة دلوقتي."
+      },
+      "conflictFields": {
+        "empty": "—"
+      }
+    },
     "pricing": {
       "subNavLabel": "أقسام فرعية",
       "subNav": {

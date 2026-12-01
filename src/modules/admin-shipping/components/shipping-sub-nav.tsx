@@ -11,9 +11,9 @@ type SubNavKey = keyof typeof copy.subNav;
 
 // design/AdmShipRates.dc.html .sub-t, in the frame's order. Only the shipping rates screen exists today: the other
 // pills are inert with the soon hint (null href), never a link to a page that does not exist.
-const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
-  { href: null, key: 'settings' },
-  { href: `${routes.admin}/shipping/zones`, key: 'rates' },
+const ITEMS: readonly { current?: boolean; href: string | null; key: SubNavKey }[] = [
+  { href: `${routes.admin}/settings`, key: 'settings' },
+  { current: true, href: `${routes.admin}/shipping/zones`, key: 'rates' },
   { href: null, key: 'payMethods' },
   { href: null, key: 'permissions' },
   { href: null, key: 'alerts' },
@@ -24,9 +24,14 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
 export function ShippingSubNav() {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
-      {ITEMS.map(({ href, key }) =>
+      {ITEMS.map(({ current, href, key }) =>
         href ? (
-          <Link key={key} aria-current="page" className={styles.subLink} href={href}>
+          <Link
+            key={key}
+            aria-current={current ? 'page' : undefined}
+            className={styles.subLink}
+            href={href}
+          >
             {copy.subNav[key]}
           </Link>
         ) : (
