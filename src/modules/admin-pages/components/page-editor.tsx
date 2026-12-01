@@ -100,7 +100,7 @@ function EditorForm({ onDirtyChange, onSaved, page }: EditorFormProps) {
   const titleError = shouldShowErrors && titleProblem ? copy.titleErrors[titleProblem] : undefined;
 
   return (
-    <>
+    <div className={styles.form}>
       <div className={styles.fg}>
         <div className={styles.full}>
           <Field error={titleError} label={copy.titleLabel} required>
@@ -155,7 +155,7 @@ function EditorForm({ onDirtyChange, onSaved, page }: EditorFormProps) {
         onSave={() => void save()}
       />
       <UnsavedChangesGuard isDirty={isDirty} />
-    </>
+    </div>
   );
 }
 

@@ -71,6 +71,16 @@ describe('filterNav', () => {
     expect(result).toEqual(['/admin/quotes', '/admin/banners', '/admin/events']);
   });
 
+  it('shows Pages to Pages.Manage even when Cms.StaticPages is switched off', () => {
+    const result = hrefs({
+      features: flagsWith(ADMIN_FLAGS.cmsStaticPages),
+      permissions: [ADMIN_PERMISSIONS.pagesManage],
+      roles: ['Admin'],
+    });
+
+    expect(result).toEqual(['/admin/pages']);
+  });
+
   it('shows the owner a switched-off flag as a locked item', () => {
     const groups = filterNav({
       features: flagsWith('Marketing.Banners'),

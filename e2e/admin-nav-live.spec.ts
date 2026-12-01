@@ -14,6 +14,7 @@ const PERMISSIONS = [
   'Books.ManageStock',
   'Categories.Manage',
   'Coupons.Manage',
+  'Pages.Manage',
   'Publishers.Manage',
   'Settings.Manage',
   'Shipping.Manage',
@@ -28,6 +29,7 @@ const SHEET_PAGES = [
   '/admin/authors',
   '/admin/shipping/zones',
   '/admin/settings',
+  '/admin/pages',
 ] as const;
 
 const EMPTY_PAGE = {

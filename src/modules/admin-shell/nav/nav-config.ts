@@ -140,8 +140,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: adminRoute('pages'),
     labelKey: 'pages',
     group: 'content',
+    // No flag on purpose: Cms.StaticPages only switches the public pages. The admin edits them regardless.
     permission: p.pagesManage,
-    flag: f.cmsStaticPages,
   },
   {
     href: adminRoute('banners'),
@@ -293,7 +293,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
       { key: 'banners', page: 'banners' },
       { key: 'events', page: 'events' },
       { key: 'whereToFind', page: 'pages', soon: true },
-      { key: 'policies', page: 'pages', soon: true },
+      { key: 'policies', page: 'pages' },
       { key: 'newsletter', page: 'newsletter' },
     ],
   },
@@ -336,3 +336,8 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('settings'),
   adminRoute('pages'),
 ]);
+
+// True for a route that has a screen today (a dashboard card never links to a page that is not built yet).
+export function isBuiltAdminRoute(path: string): boolean {
+  return BUILT_ADMIN_ROUTES.has(path);
+}

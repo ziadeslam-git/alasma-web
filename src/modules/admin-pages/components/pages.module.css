@@ -207,3 +207,8 @@ a.subLink:hover {
     border-radius: 20px;
   }
 }
+
+/* Room under the form: the sticky save bar rests here at the end of the page instead of covering the last notice. */
+.form {
+  padding-block-end: var(--space-20);
+}
