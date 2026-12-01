@@ -1,0 +1,209 @@
+/* Copied from design/AdmPolicies.dc.html + design/admin.css: .sub-t, .ph3, .two, .pan, .pan h3, .rowc, .fg, .lbl.
+   The values are the frame's own. The warning, the notices and the dirty-switch dialog are additions: the frame has no
+   save feedback. The list keeps the frame's wide side (2fr) and the editor the narrow one (1fr). */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  position: relative;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+/* .two of the frame: the list, then the form */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-block-start: 18px;
+}
+
+/* .pan of the frame */
+.pan {
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.pan h2 {
+  margin: 0 0 14px;
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* .rowc of the frame */
+.rowc {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.rowc b {
+  color: var(--ink);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.fg {
+  display: grid;
+  gap: 16px;
+}
+
+.full {
+  min-inline-size: 0;
+}
+
+.lbl {
+  margin: 0 0 8px;
+  font: 600 13px/1.4 var(--font-sans);
+}
+
+.error {
+  margin: 6px 0 0;
+  color: var(--danger-ink);
+  font-size: 12px;
+}
+
+.warning {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--admin-wait-bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.noticeChanged,
+.noticeSame {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.noticeChanged {
+  background: var(--admin-wait-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.noticeSame {
+  background: var(--admin-row-line);
+  color: var(--ink);
+}
+
+.blocked {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (width <= 1000px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .subNav {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subLink {
+    flex: none;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .pan {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}
