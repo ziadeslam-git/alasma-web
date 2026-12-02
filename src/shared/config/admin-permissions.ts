@@ -55,6 +55,7 @@ export const ADMIN_FLAGS = {
   publishingManuscriptRequests: 'Publishing.ManuscriptRequests',
   publishingPackages: 'Publishing.Packages',
   reportsDashboard: 'Reports.Dashboard',
+  reportsExport: 'Reports.Export',
 } as const;
 
 export type AdminFlag = (typeof ADMIN_FLAGS)[keyof typeof ADMIN_FLAGS];

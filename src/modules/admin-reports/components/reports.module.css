@@ -1,0 +1,224 @@
+/* The frames have no reports screen. It is built from the same pieces as the other admin screens: the frame's .pan
+   panel, .tbl table and .pill/.btn controls, with the admin tokens. */
+.page {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.head {
+  margin-block-start: 18px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 44px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 17px;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pan {
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.panTitle {
+  margin: 0;
+  font: 500 20px/1.4 var(--font-sans);
+}
+
+.definition {
+  max-inline-size: 78ch;
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  margin-block-start: 18px;
+}
+
+.select {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 14px/1 var(--font-sans);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 13px;
+}
+
+.resultHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exportBar {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.exportButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.meta {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.muted {
+  margin: 16px 0 0;
+  color: var(--ink-muted);
+}
+
+/* .tbl of the frame */
+.tableScroll {
+  margin-block-start: 14px;
+  overflow-x: auto;
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 15px 14px;
+  background: var(--admin-frame);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+}
+
+.table th:last-child {
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+}
+
+.table td {
+  padding: 15px 14px;
+  border-block-end: 1px solid var(--admin-row-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tfoot td {
+  border-block-end: 0;
+  background: var(--admin-frame);
+  font-weight: 600;
+}
+
+.totalLabel {
+  margin-inline-end: 8px;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  background: var(--admin-frame);
+  font-size: 14px;
+}
+
+@media (width <= 1000px) {
+  .title {
+    font-size: 36px;
+  }
+}
+
+@media (width <= 760px) {
+  .title {
+    font-size: 30px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .pan {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .exportBar {
+    justify-items: start;
+    inline-size: 100%;
+  }
+}
