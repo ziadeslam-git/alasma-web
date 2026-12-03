@@ -13,6 +13,7 @@ import { parseRange, RANGE_PARAM, type DashboardRange } from '../lib/range';
 import { ActionCards } from './action-cards';
 import { BalancePanel } from './balance-panel';
 import styles from './dashboard.module.css';
+import { GoalCard } from './goal-card';
 import { KpiGrid } from './kpi-grid';
 import { LowStock } from './low-stock';
 import { RecentOrders } from './recent-orders';
@@ -69,6 +70,7 @@ export function DashboardView() {
       </div>
       <div className={styles.g2}>
         <div className={styles.stack}>
+          <GoalCard state={summary} />
           <LowStock refreshKey={refreshKey} />
         </div>
         <RecentOrders refreshKey={refreshKey} />

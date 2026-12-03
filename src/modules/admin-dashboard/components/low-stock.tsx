@@ -24,13 +24,16 @@ function StockCard({ book, isDark }: { book: LowStockBook; isDark: boolean }) {
       <span className={styles.st}>
         {copy.lowStock.left.replace('{count}', formatNumber(book.stockQuantity))}
       </span>
-      <div className={styles.skTitle}>{book.title}</div>
+      <div>
+        <div className={styles.skTitle}>{book.title}</div>
+        <small className={styles.skMeta}>{copy.lowStock.meta}</small>
+      </div>
     </div>
   );
 }
 
 // "مخزون منخفض" of the frame: the first books the API says are low on stock. The frame's author line and "restock"
-// button have no backend (no authors in the list item, no restock endpoint): the button is "view all" instead.
+// button have no backend (no authors in the list item, no restock endpoint): they are drawn inert, next to "view all".
 export function LowStock({ refreshKey }: { refreshKey: number }) {
   const { user } = useAuth();
   const canSee = hasPermission(user?.permissions ?? [], ADMIN_PERMISSIONS.booksEdit);
@@ -50,9 +53,15 @@ export function LowStock({ refreshKey }: { refreshKey: number }) {
           </span>
           {copy.lowStock.title}
         </h2>
-        <Link className={styles.btnSoft} href={LIST_PATH}>
-          {copy.lowStock.viewAll}
-        </Link>
+        <div className={styles.panActions}>
+          <button className={styles.btnSoft} disabled type="button">
+            <Icon name="plus" size="sm" />
+            {copy.lowStock.restock}
+          </button>
+          <Link className={styles.btnSoft} href={LIST_PATH}>
+            {copy.lowStock.viewAll}
+          </Link>
+        </div>
       </div>
       <CardState
         error={card.error}

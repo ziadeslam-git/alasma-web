@@ -198,6 +198,25 @@ describe('admin dashboard', () => {
     ).toBeInTheDocument();
   });
 
+  it('draws the frame parts the API cannot fill as inert placeholders with no numbers', async () => {
+    serve();
+    render(<DashboardPage />);
+
+    const balance = await screen.findByRole('region', { name: copy.balance.title });
+    const payments = within(balance).getByRole('group', { name: copy.balance.paymentsTitle });
+    const goal = region(copy.balance.goalTitle);
+
+    for (const name of copy.balance.paymentMethods) {
+      expect(within(payments).getByText(name)).toBeInTheDocument();
+    }
+    expect(within(payments).getAllByText('—')).toHaveLength(3);
+    expect(within(balance).getByText(copy.balance.deltaNote)).toBeInTheDocument();
+    // The goal shows the real month revenue; its target has no source yet.
+    expect(within(goal).getByText(formatMoney(45000))).toBeInTheDocument();
+    expect(within(goal).getByText(copy.actionSoon)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: copy.lowStock.restock })).toBeDisabled();
+  });
+
   it('defines realized and expected revenue in a tooltip the button points to', async () => {
     serve();
     render(<DashboardPage />);

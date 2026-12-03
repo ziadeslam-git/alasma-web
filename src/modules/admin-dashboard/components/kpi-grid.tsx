@@ -30,7 +30,10 @@ function Kpi({ icon, isAccent = false, label, note, value }: KpiProps) {
         </span>
       </div>
       <div className={styles.big}>{value}</div>
-      <small className={styles.kpNote}>{note}</small>
+      <div className={styles.kpFoot}>
+        <span className={styles.dl}>{NO_VALUE}</span>
+        <small className={styles.kpNote}>{note}</small>
+      </div>
     </div>
   );
 }
