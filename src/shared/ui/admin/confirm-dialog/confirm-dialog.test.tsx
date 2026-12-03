@@ -153,11 +153,17 @@ describe('ConfirmDialog', () => {
       expect(confirm).toBeDisabled();
       expect(field).toHaveAttribute('maxlength', '500');
       expect(screen.getByText('0 من 500')).toBeInTheDocument();
+      // Nothing is said before the user has touched the field.
+      expect(screen.queryByText(copy.reasonRequired)).not.toBeInTheDocument();
+
+      fireEvent.blur(field);
+
       expect(screen.getByText(copy.reasonRequired)).toBeInTheDocument();
 
       fireEvent.change(field, { target: { value: '   ' } });
 
       expect(confirm).toBeDisabled();
+      expect(screen.getByText(copy.reasonRequired)).toBeInTheDocument();
 
       fireEvent.change(field, { target: { value: '  late delivery ' } });
 

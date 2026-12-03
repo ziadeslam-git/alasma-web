@@ -48,6 +48,8 @@ export function ConfirmDialog({
   const [text, setText] = useState('');
   const [isPending, setPending] = useState(false);
   const [hasFailed, setFailed] = useState(false);
+  // The "reason required" hint waits until the user has touched the field (typed, or left it empty).
+  const [isTouched, setTouched] = useState(false);
   // A ref, not state: two clicks in the same tick both see the old state, but only one sees the ref set.
   const inFlight = useRef(false);
   const counterId = useId();
@@ -59,6 +61,7 @@ export function ConfirmDialog({
   function reset() {
     setText('');
     setFailed(false);
+    setTouched(false);
   }
 
   async function confirm() {
@@ -122,7 +125,11 @@ export function ConfirmDialog({
     >
       {reason ? (
         <Field
-          hint={isReasonMissing && reason.mode === 'required' ? copy.reasonRequired : undefined}
+          hint={
+            isReasonMissing && isTouched && reason.mode === 'required'
+              ? copy.reasonRequired
+              : undefined
+          }
           label={
             reason.mode === 'optional' ? `${reason.label} ${copy.reasonOptional}` : reason.label
           }
@@ -133,7 +140,11 @@ export function ConfirmDialog({
             data-autofocus=""
             disabled={isPending}
             maxLength={max}
-            onChange={(event) => setText(event.target.value)}
+            onBlur={() => setTouched(true)}
+            onChange={(event) => {
+              setTouched(true);
+              setText(event.target.value);
+            }}
             placeholder={reason.placeholder}
             value={text}
           />
