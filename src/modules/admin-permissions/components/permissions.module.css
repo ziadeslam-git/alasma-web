@@ -1,0 +1,314 @@
+/* Values copied from design/AdmPermissions.dc.html + design/admin.css (.sub-t, .ph3, .pan, .infon, .sw). The feature
+   cards, state chips and history panel are additions (the API has them, the frame does not). */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  position: relative;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+.infon {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--g-t);
+  color: var(--g);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.panel {
+  min-inline-size: 0;
+  margin-block-start: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.panelTitle {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 700 18px/1.4 var(--font-sans);
+}
+
+.hint {
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--admin-row-line);
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.featureHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+}
+
+.featureName {
+  margin: 0;
+  color: var(--ink);
+  font: 700 15px/1.4 var(--font-sans);
+}
+
+.featureMeta {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.blockedNote {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.group {
+  margin-block-start: 18px;
+}
+
+.groupTitle {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 700 15px/1.4 var(--font-sans);
+}
+
+.permName {
+  display: grid;
+  gap: 2px;
+  font: 600 14px/1.5 var(--font-sans);
+}
+
+.permDescription {
+  color: var(--ink-muted);
+  font: 400 12px/1.6 var(--font-sans);
+}
+
+.code {
+  color: var(--ink-muted);
+  font: 500 12px/1.4 monospace;
+}
+
+.allow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+/* switch (.sw) of design/admin.css */
+.sw {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+}
+
+/* the input is the 44px touch target around the 26px track */
+.sw input {
+  position: absolute;
+  inset-block: -9px;
+  inset-inline: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sw i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--hair);
+  transition: 0.2s;
+}
+
+.sw i::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: 0.2s;
+}
+
+.swPartial i {
+  background: var(--g-t);
+}
+
+.swPartial i::after {
+  inset-inline-start: 12px;
+  background: var(--g);
+}
+
+.sw input:checked + i {
+  background: var(--g);
+}
+
+.sw input:checked + i::after {
+  inset-inline-start: 21px;
+}
+
+.sw input:focus-visible + i {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sw input:disabled {
+  cursor: not-allowed;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  block-size: 26px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.chipOn {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.chipOff {
+  background: var(--admin-row-line);
+  color: var(--ink-muted);
+}
+
+.chipPartial {
+  background: var(--g-t);
+  color: var(--g);
+}
+
+.chipSensitive {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+@media (width <= 760px) {
+  .subNav {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subLink {
+    flex: none;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
