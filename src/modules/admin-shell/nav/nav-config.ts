@@ -334,6 +334,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('coupons'),
   adminRoute('shipping/zones'),
   adminRoute('permissions'),
+  adminRoute('alerts'),
   adminRoute('settings'),
   adminRoute('pages'),
   adminRoute('reports'),

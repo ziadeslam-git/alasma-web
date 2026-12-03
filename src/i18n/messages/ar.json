@@ -1901,6 +1901,40 @@
         "empty": "—"
       }
     },
+    "alertsPage": {
+      "title": "التنبيهات",
+      "subtitle": "تنبيهات الطلبات اللي محتاجة مراجعة.",
+      "listLabel": "قائمة التنبيهات",
+      "filterStatus": "الحالة",
+      "search": "ابحث في التنبيهات",
+      "typeFilter": "النوع",
+      "soon": "قريباً",
+      "status": { "Open": "مفتوح", "Resolved": "اتحل" },
+      "types": {
+        "PaymentMismatch": "عدم تطابق الدفع",
+        "SuspiciousOrder": "طلب مشبوه",
+        "CustomerIssue": "مشكلة عميل",
+        "Other": "أخرى"
+      },
+      "columns": {
+        "from": "من",
+        "alert": "التنبيه",
+        "when": "الوقت",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "resolutionNote": "ملاحظة الحل: {note}",
+      "resolve": "تم",
+      "openOrder": "فتح الطلب",
+      "resolved": "اتقفل التنبيه.",
+      "dialog": {
+        "title": "قفل التنبيه",
+        "description": "هتقفل التنبيه الخاص بالطلب {order}.",
+        "noteLabel": "ملاحظة الحل",
+        "notePlaceholder": "اكتب اللي اتعمل لحل المشكلة",
+        "action": "قفل التنبيه"
+      }
+    },
     "permissionsPage": {
       "title": "صلاحيات الأدمن",
       "subtitle": "الأدمن افتراضيًا «مراجع فقط». كل صلاحية إضافية يمنحها المالك.",
@@ -2542,6 +2576,8 @@
       "payment_proof_already_submitted": "تم رفع إيصال لهذا الطلب من قبل، وهو قيد المراجعة.",
       "payment_reference_taken": "رقم العملية مستخدم في دفعة أخرى. راجع الرقم وحاول مرة أخرى.",
       "payment_receipt_not_available": "الإيصال يتوفر بعد اعتماد الدفع فقط.",
+      "alert_already_resolved": "التنبيه ده اتقفل قبل كده. حدّثنا القائمة.",
+      "alert_not_found": "لم نعثر على هذا التنبيه.",
       "payment_not_found": "لم نعثر على هذه الدفعة.",
       "payment_not_submitted": "الدفعة دي اتراجعت قبل كده. حدّثنا القائمة.",
       "invoice_not_available": "الفاتورة تتوفر بعد تأكيد الطلب فقط، ولا تتوفر للطلب الملغي.",
