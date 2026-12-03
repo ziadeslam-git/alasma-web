@@ -109,14 +109,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: p.publishersManage,
   },
   {
-    href: adminRoute('offers'),
-    labelKey: 'offers',
-    group: 'offers',
-    permission: p.bundlesManage,
-    flag: f.catalogBundles,
-  },
-
-  {
     href: adminRoute('discounts'),
     labelKey: 'discounts',
     group: 'offers',
@@ -128,6 +120,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'coupons',
     group: 'offers',
     permission: p.couponsManage,
+  },
+  {
+    href: adminRoute('bundles'),
+    labelKey: 'offers',
+    group: 'offers',
+    permission: p.bundlesManage,
+    flag: f.catalogBundles,
   },
   {
     href: adminRoute('shipping/zones'),
@@ -332,6 +331,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('authors'),
   adminRoute('discounts'),
   adminRoute('coupons'),
+  adminRoute('bundles'),
   adminRoute('shipping/zones'),
   adminRoute('permissions'),
   adminRoute('alerts'),

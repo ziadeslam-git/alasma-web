@@ -1937,7 +1937,10 @@
       "search": "ابحث في التنبيهات",
       "typeFilter": "النوع",
       "soon": "قريباً",
-      "status": { "Open": "مفتوح", "Resolved": "اتحل" },
+      "status": {
+        "Open": "مفتوح",
+        "Resolved": "اتحل"
+      },
       "types": {
         "PaymentMismatch": "عدم تطابق الدفع",
         "SuspiciousOrder": "طلب مشبوه",
@@ -2292,7 +2295,8 @@
       "subNavLabel": "أقسام فرعية",
       "subNav": {
         "discounts": "الخصومات",
-        "coupons": "الكوبونات"
+        "coupons": "الكوبونات",
+        "bundles": "العروض المجمّعة"
       },
       "retry": "إعادة المحاولة",
       "saved": "تم حفظ التغييرات.",
@@ -2534,6 +2538,82 @@
         "searchLabel": "ابحث باسم الناشر",
         "cancelEdit": "إلغاء التعديل"
       }
+    },
+    "bundles": {
+      "title": "العروض المجمّعة",
+      "subtitle": "مجموعة كتب بسعر خاص، لرفع قيمة الطلب.",
+      "searchLabel": "ابحث بعنوان العرض",
+      "filterStatus": "الحالة",
+      "add": "عرض جديد",
+      "empty": "لا توجد عروض بعد.",
+      "status": {
+        "Active": "فعّال",
+        "Inactive": "موقوف",
+        "Expired": "منتهي"
+      },
+      "stateActive": "فعّال",
+      "stateInactive": "موقوف",
+      "stateExpired": "منتهي",
+      "fixedLabel": "سعر ثابت",
+      "percentLabel": "خصم",
+      "books": "{count} كتب",
+      "ends": "حتى {date}",
+      "noEnd": "بدون تاريخ نهاية",
+      "deleteBlockedTitle": "تعذّر حذف العرض",
+      "confirmDeleteTitle": "حذف العرض «{title}»؟",
+      "confirmDeleteBody": "العرض هيتشال من المتجر. الصورة القديمة بتفضل مخزنة.",
+      "confirmDelete": "حذف العرض",
+      "formNew": "عرض جديد",
+      "formEdit": "تعديل العرض",
+      "fields": {
+        "title": "عنوان العرض",
+        "description": "الوصف",
+        "pricingType": "نوع التسعير",
+        "fixedPrice": "السعر الثابت (ج.م)",
+        "discountPercent": "نسبة الخصم %",
+        "startsAt": "يبدأ في",
+        "endsAt": "ينتهي في",
+        "image": "صورة العرض"
+      },
+      "pricingTypes": {
+        "FixedPrice": "سعر ثابت",
+        "PercentOff": "نسبة % من الأسعار الأصلية"
+      },
+      "isActive": "العرض فعّال",
+      "isActiveHint": "الموقوف لا يظهر في المتجر.",
+      "picker": {
+        "label": "الكتب",
+        "search": "ابحث عن كتاب لإضافته",
+        "add": "إضافة",
+        "remove": "إزالة",
+        "quantity": "الكمية",
+        "noResults": "لا كتب مطابقة.",
+        "none": "لم تضف كتباً بعد.",
+        "searchFailed": "تعذر البحث عن الكتب. حاول مرة أخرى.",
+        "alreadyAdded": "مضاف"
+      },
+      "image": {
+        "drop": "اختر صورة للعرض",
+        "replace": "استبدال الصورة",
+        "remove": "إزالة الصورة الحالية",
+        "willRemove": "ستُزال الصورة عند الحفظ."
+      },
+      "preview": {
+        "booksTotal": "مجموع أسعار الكتب",
+        "price": "سعر العرض",
+        "saving": "الوفر"
+      },
+      "errors": {
+        "title": "اكتب عنوان العرض.",
+        "valuePercent": "اكتب نسبة أكبر من 0 وحتى 100.",
+        "valueFixed": "اكتب مبلغاً أكبر من 0 بحد أقصى خانتين عشريتين.",
+        "items": "أضف كتاباً واحداً على الأقل.",
+        "quantity": "الكمية رقم من 1 إلى 99.",
+        "range": "تاريخ النهاية قبل تاريخ البداية.",
+        "duplicate": "اسم العرض مستخدم في عرض آخر. غيّر العنوان.",
+        "loadFailed": "تعذر تحميل العرض. حاول مرة أخرى."
+      },
+      "emptyDescription": "اضغط «عرض جديد» لإنشاء أول عرض."
     }
   },
   "apiErrors": {
@@ -2696,7 +2776,11 @@
       "stock_reason_required": "السبب مطلوب.",
       "stock_reason_too_long": "السبب أطول من المسموح.",
       "stock_type_invalid": "المسموح فقط: شراء وتعديل ومرتجع.",
-      "stock_limit_exceeded": "لا يمكن أن يتجاوز المخزون الحد الأقصى المسموح به."
+      "stock_limit_exceeded": "لا يمكن أن يتجاوز المخزون الحد الأقصى المسموح به.",
+      "bundle_slug_taken": "اسم العرض مستخدم في عرض آخر. غيّر العنوان.",
+      "bundle_pricing_invalid": "تسعير العرض غير صالح: السعر أو النسبة خارج المسموح، أو الوفر أقل من صفر.",
+      "bundle_items_invalid": "كتب العرض غير صالحة. اختر كتاباً واحداً على الأقل وبكميات صحيحة.",
+      "bundle_dates_invalid": "تاريخ نهاية العرض قبل تاريخ بدايته."
     },
     "status": {
       "400": "البيانات المدخلة غير صحيحة. راجع الحقول وحاول مرة أخرى.",
