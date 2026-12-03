@@ -1,6 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
+import { useAuth } from '@/modules/auth';
+import { ROLES } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
 
 import styles from './settings.module.css';
@@ -18,13 +22,17 @@ const ITEMS: readonly { current?: boolean; href: string | null; key: SubNavKey }
   { href: `${routes.admin}/permissions`, key: 'permissions' },
   { href: `${routes.admin}/alerts`, key: 'alerts' },
   { href: null, key: 'audit' },
-  { href: null, key: 'dev' },
+  { href: `${routes.admin}/dev`, key: 'dev' },
 ];
 
 export function SettingsSubNav() {
+  const { user } = useAuth();
+  // The developer section is for the Developer role only: nobody else is shown that it exists.
+  const isDeveloper = user?.roles.includes(ROLES.developer) ?? false;
+
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
-      {ITEMS.map(({ current, href, key }) =>
+      {ITEMS.filter(({ key }) => key !== 'dev' || isDeveloper).map(({ current, href, key }) =>
         href ? (
           <Link
             key={key}
