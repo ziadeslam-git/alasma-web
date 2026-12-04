@@ -23,7 +23,7 @@ const ITEMS: readonly SubNavItem[] = [
   { href: `${routes.admin}/payments`, key: 'payments' },
   { href: null, key: 'shipping' },
   { href: null, key: 'carts' },
-  { href: null, key: 'reservations' },
+  { href: `${routes.admin}/reservations`, key: 'reservations' },
   { href: `${routes.admin}/orders/prints`, key: 'prints' },
 ];
 

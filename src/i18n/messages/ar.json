@@ -2626,7 +2626,12 @@
       "deleteTitle": "حذف مراجعة {name} نهائيًا؟",
       "deleteBody": "الحذف نهائي ومش هينفع التراجع عنه.",
       "deleteConfirm": "حذف نهائي",
-      "noticeClose": "إغلاق"
+      "noticeClose": "إغلاق",
+      "soon": "قريباً",
+      "searchLabel": "ابحث في المراجعات",
+      "selectRow": "تحديد",
+      "selectAll": "تحديد الكل",
+      "kpiUnavailable": "غير متاح"
     },
     "reservationsPage": {
       "title": "حجوزات الكتب",
@@ -2673,6 +2678,10 @@
       "bookNoResults": "لا كتب مطابقة.",
       "bookSearchFailed": "تعذر البحث عن الكتب. حاول مرة أخرى.",
       "daysSoon": "قريباً",
+      "soon": "قريباً",
+      "edit": "تعديل",
+      "bookPlaceholder": "اختر الكتاب",
+      "noDate": "—",
       "info": "المدة الافتراضية من إعدادات المتجر. تُخصم من المخزون المتاح.",
       "submit": "إنشاء الحجز",
       "errors": {

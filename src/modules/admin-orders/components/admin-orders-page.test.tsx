@@ -197,7 +197,11 @@ describe('AdminOrdersPage', () => {
       'aria-current',
       'page',
     );
-    expect(within(nav).getAllByRole('link')).toHaveLength(3);
+    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getByRole('link', { name: copy.subNav.reservations })).toHaveAttribute(
+      'href',
+      '/admin/reservations',
+    );
     expect(within(nav).getByRole('link', { name: copy.subNav.prints })).toHaveAttribute(
       'href',
       '/admin/orders/prints',
@@ -207,7 +211,7 @@ describe('AdminOrdersPage', () => {
       '/admin/payments',
     );
 
-    for (const key of ['details', 'adminView', 'shipping', 'carts', 'reservations'] as const) {
+    for (const key of ['details', 'adminView', 'shipping', 'carts'] as const) {
       expect(within(nav).getByText(copy.subNav[key])).toHaveAttribute('aria-disabled', 'true');
     }
   });

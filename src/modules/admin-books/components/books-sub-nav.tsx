@@ -17,13 +17,13 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: `${routes.admin}/categories`, key: 'categories' },
   { href: `${routes.admin}/stock`, key: 'stock' },
   { href: null, key: 'quotes' },
-  { href: null, key: 'reviews' },
+  { href: `${routes.admin}/reviews`, key: 'reviews' },
 ];
 
 export function BooksSubNav({
   current = 'all',
 }: {
-  current?: 'all' | 'categories' | 'edit' | 'stock';
+  current?: 'all' | 'categories' | 'edit' | 'reviews' | 'stock';
 }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
