@@ -9,25 +9,25 @@ const copy = messages.admin.pages;
 
 type SubNavKey = keyof typeof copy.subNav;
 
-// design/AdmPolicies.dc.html .sub-t, in the frame's order. Only the policies screen exists today: the other pills are
-// inert with the soon hint (no href), never a link to a page that does not exist.
-const ITEMS: readonly { current?: boolean; href: string | null; key: SubNavKey }[] = [
+// design/AdmPolicies.dc.html .sub-t, in the frame's order. The policies and the events screens exist today: the other
+// pills are inert with the soon hint (no href), never a link to a page that does not exist.
+const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: null, key: 'home' },
   { href: null, key: 'banners' },
-  { href: null, key: 'events' },
+  { href: `${routes.admin}/events`, key: 'events' },
   { href: null, key: 'stores' },
-  { current: true, href: `${routes.admin}/pages`, key: 'policies' },
+  { href: `${routes.admin}/pages`, key: 'policies' },
   { href: null, key: 'newsletter' },
 ];
 
-export function PagesSubNav() {
+export function PagesSubNav({ current = 'policies' }: { current?: 'events' | 'policies' }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
-      {ITEMS.map(({ current, href, key }) =>
+      {ITEMS.map(({ href, key }) =>
         href ? (
           <Link
             key={key}
-            aria-current={current ? 'page' : undefined}
+            aria-current={key === current ? 'page' : undefined}
             className={styles.subLink}
             href={href}
           >

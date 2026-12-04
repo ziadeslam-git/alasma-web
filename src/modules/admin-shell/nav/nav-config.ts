@@ -341,6 +341,8 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('reports'),
   adminRoute('reviews'),
   adminRoute('reservations'),
+  adminRoute('quotes'),
+  adminRoute('events'),
 ]);
 
 // True for a route that has a screen today (a dashboard card never links to a page that is not built yet).
