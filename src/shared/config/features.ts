@@ -18,6 +18,7 @@ export const features = {
   'compare-books': 'soon', // Compare action in catalog and product designs.
   'wishlist-clear': 'soon', // Clear-all action on the wishlist page: the API has no bulk delete.
   'wishlist-add-available': 'soon', // Add-available-to-cart action on the wishlist page: no bulk endpoint.
+  'banner-button-text': 'soon', // Button-text field of the banner form: the banners API has no such field.
   'quick-view': 'hidden', // Quick-view modal action on book cards (not planned).
 
   // Account and discovery

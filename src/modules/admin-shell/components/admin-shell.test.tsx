@@ -169,7 +169,10 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin/discounts',
     );
-    expect(within(sheet).queryByRole('link', { name: nav.sheetItems.banners })).toBeNull();
+    expect(within(sheet).getByRole('link', { name: nav.sheetItems.banners })).toHaveAttribute(
+      'href',
+      '/admin/banners',
+    );
     expect(within(sheet).getByText(nav.sheetItems.orderDetail).closest('a')).toBeNull();
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));
