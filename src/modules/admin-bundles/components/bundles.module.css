@@ -1,5 +1,5 @@
-/* Copied from design/AdmAuthors.dc.html, AdmAuthorEdit.dc.html, AdmCategories.dc.html + design/admin.css: .sub-t, .ph3,
-   .pan, .two, .fg, .tbl cells, .avatar, .sb2, .ibtn, .trow/.sw, .drop. The values are the frames' own. */
+/* Copied from design/AdmBundles.dc.html + design/admin.css: .ph3, .pan, .thr, .th4, .rowc, .acts, .fg, .sb2, .ibtn.
+   The values are the frame's own. The frame's 1100px step is the project's 1000px breakpoint. */
 .page {
   min-inline-size: 0;
 }
@@ -13,37 +13,7 @@
   white-space: nowrap;
 }
 
-.subNav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 18px 0 6px;
-}
-
-.subLink {
-  position: relative;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: var(--admin-shadow);
-  color: var(--ink-muted);
-  font: 500 14px/1 var(--font-sans);
-  white-space: nowrap;
-}
-
-a.subLink:hover {
-  color: var(--ink);
-}
-
-.subLink[aria-current='page'] {
-  background: var(--green-950);
-  color: var(--card);
-}
-
-.subSoon {
-  cursor: default;
-}
-
+/* .ph3 */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -101,15 +71,7 @@ a.subLink:hover {
   color: var(--g);
 }
 
-.panel {
-  min-inline-size: 0;
-  margin-block-start: 18px;
-  padding: 22px;
-  border-radius: 24px;
-  background: var(--card);
-  box-shadow: var(--admin-shadow-panel);
-}
-
+/* .pan */
 .pan {
   padding: 22px;
   border-radius: 24px;
@@ -117,29 +79,17 @@ a.subLink:hover {
   box-shadow: var(--admin-shadow);
 }
 
-.panT0 {
-  margin-block-start: 0;
-}
-
-.pan h3,
-.panel h3 {
+/* .pan h3 */
+.pan h2 {
   margin: 0 0 14px;
   font: 600 16px/1.4 var(--font-sans);
 }
 
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
+.formPanel {
   margin-block-start: 18px;
 }
 
-.side {
-  display: grid;
-  gap: 18px;
-}
-
+/* .fg */
 .fg {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -150,76 +100,9 @@ a.subLink:hover {
   grid-column: 1 / -1;
 }
 
-.banner {
-  margin-block-start: 18px;
-}
-
-.alertWrap {
-  margin-block-start: var(--space-4);
-}
-
-.hint {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 12px;
-}
-
-.note {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin-block-start: 16px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--g-t);
-  color: var(--g);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* .infon of design/admin.css: the hint line under a field */
-.infon {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin: 12px 0 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--g-t);
-  color: var(--g);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* the coupon's own numbers under the form (orders, discount given, uses left): read-only, as the API sends them */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 14px 0 0;
-}
-
-.stats div {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--g-t);
-}
-
-.stats dt {
-  color: var(--ink-muted);
-  font-size: 12px;
-}
-
-.stats dd {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font: 700 16px/1.3 var(--font-sans);
-}
-
-.state {
-  display: grid;
-  gap: 16px;
-  margin-block-start: 18px;
+.fieldLabel {
+  margin: 0 0 8px;
+  font: 600 13px/1.4 var(--font-sans);
 }
 
 .error {
@@ -228,43 +111,27 @@ a.subLink:hover {
   font-size: 13px;
 }
 
-/* table cells */
-.cellBook {
+.cardActions {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 14px;
+}
+
+.blocked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
+  margin-block-start: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
 }
 
-.cellBook b {
-  display: block;
-  font: 600 15px/1.4 var(--font-sans);
-}
-
-.cellBook small {
-  display: block;
-  color: var(--ink-muted);
-  font-size: 12px;
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 38px;
-  block-size: 38px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--g-t);
-  color: var(--g);
-  font: 700 15px/1 var(--font-sans);
-}
-
-.avatar img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
+/* .sb2 */
 .chip {
   display: inline-flex;
   gap: 6px;
@@ -290,6 +157,7 @@ a.subLink:hover {
   color: var(--danger-ink);
 }
 
+/* .ibtn at 34px */
 .iconButton {
   display: grid;
   place-items: center;
@@ -303,275 +171,94 @@ a.subLink:hover {
   cursor: pointer;
 }
 
-a.iconButton:hover,
 button.iconButton:hover:not(:disabled) {
   background: var(--pg);
 }
 
-.iconButton:disabled {
-  color: var(--ink-subtle);
-  cursor: not-allowed;
-}
-
-.indent {
-  display: inline-block;
-}
-
-/* switch row (.trow + .sw) */
-.trow {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: 14px;
-  border-block-end: 1px solid var(--hair);
-}
-
-.trow b {
-  display: block;
-  font: 600 14px/1.4 var(--font-sans);
-}
-
-.sw {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  inline-size: 44px;
-  block-size: 26px;
-}
-
-.sw input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.sw i {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--hair);
-  transition: 0.2s;
-}
-
-.sw i::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
-  transition: 0.2s;
-}
-
-.sw input:checked + i {
-  background: var(--g);
-}
-
-.sw input:checked + i::after {
-  inset-inline-start: 21px;
-}
-
-.sw input:focus-visible + i {
-  outline: 2px solid var(--g);
-  outline-offset: 2px;
-}
-
-/* .drop: the photo box */
-.drop {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  place-items: center;
-  padding: 24px;
-  border: 2px dashed rgb(188 203 199);
-  border-radius: 14px;
-  background: rgb(250 252 251);
-  color: var(--ink-muted);
-  font-size: 13px;
-  text-align: center;
-  cursor: pointer;
-}
-
-.drop:focus-within {
+.addButton:focus-visible,
+.softButton:focus-visible,
+.iconButton:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.dropInput {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  opacity: 0;
-}
-
-.dropTitle {
-  color: var(--ink);
-}
-
-.dropPreview {
-  inline-size: 100%;
-  max-block-size: 220px;
-  border-radius: 10px;
-  object-fit: contain;
-}
-
-.cardActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-block-start: 14px;
-}
-
-.blocked {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: center;
-  margin-block-end: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--danger-soft);
-  color: var(--danger-ink);
-  font-size: 14px;
-}
-
-.toolbar {
-  margin-block-end: 14px;
-}
-
-@media (width <= 1100px) {
-  .two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (width <= 760px) {
-  .subNav {
-    flex-wrap: nowrap;
-    margin-inline: -14px;
-    padding-inline: 14px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .subLink {
-    flex: none;
-  }
-
-  .title {
-    font-size: 28px;
-    line-height: 1.35;
-  }
-
-  .subtitle {
-    font-size: 14px;
-  }
-
-  .head > :last-child {
-    inline-size: 100%;
-  }
-
-  .fg {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel,
-  .pan {
-    padding: 16px;
-    border-radius: 20px;
-  }
-
-  .iconButton {
-    inline-size: 44px;
-    block-size: 44px;
-  }
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-.two > .panel {
-  margin-block-start: 0;
-}
-
-/* design/AdmBundles.dc.html: the cards of the list, the picker of the form. */
-.cards {
+/* .thr: three cards in a row */
+.thr {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin: 18px 0 0;
   padding: 0;
-  margin: 0;
   list-style: none;
 }
 
 .bundleCard {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  padding: 16px;
-  border-radius: 18px;
+  min-inline-size: 0;
+  margin-block-start: 18px; /* .pan.t0 inside .thr */
+  padding: 18px;
+  border-radius: 24px;
   background: var(--card);
   box-shadow: var(--admin-shadow);
 }
 
-.bundleImage {
-  inline-size: 100%;
-  block-size: 140px;
-  border-radius: 10px;
-  object-fit: cover;
+/* the row of .th4 covers */
+.covers {
+  display: flex;
+  gap: 6px;
+  margin-block-end: 12px;
 }
 
-.bundleBody {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
+.cover {
+  flex: none;
+  inline-size: 38px;
 }
 
 .bundleTitle {
-  margin: 0;
+  display: block;
   color: var(--ink);
-  font: 800 16px/1.4 var(--font-sans);
 }
 
-.fieldset {
+.rowc {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding-block: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.rowc b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.was {
+  color: var(--ink-subtle);
+  text-decoration: line-through;
+}
+
+.cardFoot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-block-start: 10px;
+}
+
+/* .acts */
+.cardFoot .actionsRow {
+  gap: 6px;
+}
+
+.chosen {
   display: grid;
   gap: 8px;
-  min-inline-size: 0;
   padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.fieldset legend {
-  padding: 0;
-  margin-block-end: 6px;
-  font: 700 13px/1.4 var(--font-sans);
-}
-
-.picker {
-  display: grid;
-  gap: 10px;
-}
-
-.pickList {
-  display: grid;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
+  margin: 10px 0 0;
   list-style: none;
 }
 
-.pickList li {
+.chosen li {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -586,7 +273,42 @@ button.iconButton:hover:not(:disabled) {
   inline-size: 120px;
 }
 
-.imageField {
-  display: grid;
-  gap: 8px;
+@media (width <= 1000px) {
+  .thr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 760px) {
+  .thr,
+  .fg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .title {
+    font-size: 26px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .head > :last-child {
+    inline-size: 100%;
+  }
+
+  .pan {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .iconButton {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+.stateBox {
+  margin-block-start: 18px;
 }

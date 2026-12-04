@@ -37,6 +37,7 @@ vi.mock('@/modules/auth', async () => {
 });
 
 const copy = messages.admin.bundles;
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const BASE = 'http://localhost/api/v1';
 const PROBLEM = { 'Content-Type': 'application/problem+json' };
 
@@ -69,7 +70,6 @@ function details(over: Record<string, unknown> = {}) {
   return {
     ...bundle(),
     booksTotal: 400,
-    createdAt: '2026-10-01T10:00:00Z',
     description: null,
     items: [
       {
@@ -93,7 +93,14 @@ function details(over: Record<string, unknown> = {}) {
 }
 
 function page(items: unknown[]) {
-  return { hasNextPage: false, items, page: 1, pageSize: 20, totalCount: items.length };
+  return {
+    hasNextPage: false,
+    items,
+    page: 1,
+    pageSize: 6,
+    totalCount: items.length,
+    totalPages: 1,
+  };
 }
 
 function book() {
@@ -125,7 +132,10 @@ function renderPage() {
 }
 
 function useList(items: unknown[]) {
-  server.use(http.get(`${BASE}/admin/bundles`, () => HttpResponse.json(page(items))));
+  server.use(
+    http.get(`${BASE}/admin/bundles`, () => HttpResponse.json(page(items))),
+    http.get(`${BASE}/admin/bundles/:id`, () => HttpResponse.json(details())),
+  );
 }
 
 beforeEach(() => {
@@ -152,25 +162,7 @@ describe('bundle multipart body', () => {
     expect(form.get('items')).toBe('[{"bookId":9,"quantity":2}]');
     expect(form.get('discountPercent')).toBe('15');
     expect(form.get('fixedPrice')).toBeNull();
-    expect(form.get('pricingType')).toBe('PercentOff');
     expect(form.get('title')).toBe('عرض');
-    expect(form.get('isActive')).toBe('true');
-    expect(form.get('removeImage')).toBeNull();
-  });
-
-  it('asks the PUT to drop the image only when editing', () => {
-    const values = { ...EMPTY_BUNDLE_VALUES, fixedPrice: '10', title: 'a' };
-
-    expect(
-      buildBundleFormData(values, { image: null, isEdit: true, removeImage: true }).get(
-        'removeImage',
-      ),
-    ).toBe('true');
-    expect(
-      buildBundleFormData(values, { image: null, isEdit: false, removeImage: true }).get(
-        'removeImage',
-      ),
-    ).toBeNull();
   });
 
   it('reads a quantity from 1 to 99 only', () => {
@@ -183,18 +175,18 @@ describe('bundle multipart body', () => {
 });
 
 describe('BundlesPage', () => {
-  it('shows the cards of the list with the state from the API flags', async () => {
+  it('shows a card per bundle with the state, the books and the price from the details', async () => {
     useList([bundle(), bundle({ id: 5, isExpired: true, title: 'عرض قديم' })]);
 
     renderPage();
 
-    expect(await screen.findByText('عرض الصيف')).toBeInTheDocument();
-    expect(screen.getByText('عرض قديم')).toBeInTheDocument();
+    const active = (await screen.findByText('عرض الصيف')).closest('li') as HTMLElement;
     const expired = screen.getByText('عرض قديم').closest('li') as HTMLElement;
-    const active = screen.getByText('عرض الصيف').closest('li') as HTMLElement;
 
-    expect(within(expired).getByText(copy.stateExpired)).toBeInTheDocument();
-    expect(within(active).getByText(copy.stateActive)).toBeInTheDocument();
+    expect(within(expired).getByText(copy.state.expired)).toBeInTheDocument();
+    expect(within(active).getByText(copy.state.active)).toBeInTheDocument();
+    expect(await within(active).findByText(/300/)).toBeInTheDocument();
+    expect(within(active).getByText(/400/)).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {
@@ -207,181 +199,127 @@ describe('BundlesPage', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('shows the forbidden state without Bundles.Manage', () => {
-    mocks.permissions = [];
+  it('shows the empty state', async () => {
+    useList([]);
 
     renderPage();
 
-    expect(screen.queryByText(copy.title)).not.toBeInTheDocument();
+    expect(await screen.findByText(copy.empty)).toBeInTheDocument();
   });
 
-  it('refuses a save with no books before any request', async () => {
-    useList([]);
-    const create = vi.fn();
+  it('shows the error state with a retry', async () => {
+    server.use(http.get(`${BASE}/admin/bundles`, () => problem(500, 'internal_error')));
 
-    server.use(
-      http.post(`${BASE}/admin/bundles`, () => {
-        create();
+    renderPage();
 
-        return HttpResponse.json(details(), { status: 201 });
-      }),
-    );
+    expect(await screen.findByText(messages.admin.table.errorTitle)).toBeInTheDocument();
+  });
+
+  it('creates a bundle: name, price, one book', async () => {
     const user = userEvent.setup();
+    let posted: FormData | null = null;
 
-    renderPage();
-
-    await user.type(await screen.findByLabelText(new RegExp(`^${copy.fields.title}`)), 'عرض جديد');
-    await user.type(
-      screen.getByLabelText(new RegExp(`^${copy.fields.fixedPrice.replace(/[()]/g, '\\$&')}`)),
-      '100',
-    );
-    await user.click(screen.getByRole('button', { name: messages.admin.pricing.save }));
-
-    expect(await screen.findByText(copy.errors.items)).toBeInTheDocument();
-    expect(create).not.toHaveBeenCalled();
-  });
-
-  it('creates a bundle: items travel as JSON in a multipart body', async () => {
     useList([]);
-    let received: FormData | null = null;
-
     server.use(
       http.post(`${BASE}/admin/bundles`, async ({ request }) => {
-        received = await request.formData();
+        posted = await request.formData();
 
         return HttpResponse.json(details(), { status: 201 });
       }),
     );
-    const user = userEvent.setup();
-
     renderPage();
+    await screen.findByText(copy.empty);
 
-    await user.type(await screen.findByLabelText(new RegExp(`^${copy.fields.title}`)), 'عرض جديد');
-    await user.type(screen.getByLabelText(copy.picker.search), 'ظلال');
-    await user.click(await screen.findByRole('button', { name: copy.picker.add }));
-    await user.type(
-      screen.getByLabelText(new RegExp(`^${copy.fields.fixedPrice.replace(/[()]/g, '\\$&')}`)),
-      '250',
-    );
-    await user.click(screen.getByRole('button', { name: messages.admin.pricing.save }));
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.title))), 'عرض جديد');
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.fixedPrice))), '250');
+    const select = await screen.findByLabelText(copy.fields.books);
 
-    await waitFor(() => expect(received).not.toBeNull());
+    await waitFor(() => expect(within(select).getAllByRole('option').length).toBeGreaterThan(1));
+    await user.selectOptions(select, 'ظلال الحكاية');
+    await user.click(screen.getByRole('button', { name: copy.save }));
 
-    const form = received as unknown as FormData;
-
-    expect(form.get('title')).toBe('عرض جديد');
-    expect(form.get('items')).toBe('[{"bookId":9,"quantity":1}]');
-    expect(form.get('fixedPrice')).toBe('250');
-    expect(form.get('pricingType')).toBe('FixedPrice');
+    await waitFor(() => expect(posted).not.toBeNull());
+    expect((posted as unknown as FormData).get('title')).toBe('عرض جديد');
+    expect((posted as unknown as FormData).get('items')).toBe('[{"bookId":9,"quantity":1}]');
   });
 
-  it('puts a taken name on the title field (409 bundle_slug_taken)', async () => {
-    useList([]);
-    server.use(http.post(`${BASE}/admin/bundles`, () => problem(409, 'bundle_slug_taken')));
+  it('asks for at least one book', async () => {
     const user = userEvent.setup();
 
+    useList([]);
     renderPage();
+    await screen.findByText(copy.empty);
 
-    await user.type(await screen.findByLabelText(new RegExp(`^${copy.fields.title}`)), 'عرض');
-    await user.type(screen.getByLabelText(copy.picker.search), 'ظلال');
-    await user.click(await screen.findByRole('button', { name: copy.picker.add }));
-    await user.type(
-      screen.getByLabelText(new RegExp(`^${copy.fields.fixedPrice.replace(/[()]/g, '\\$&')}`)),
-      '100',
-    );
-    await user.click(screen.getByRole('button', { name: messages.admin.pricing.save }));
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.title))), 'عرض');
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.fixedPrice))), '250');
+    await user.click(screen.getByRole('button', { name: copy.save }));
+
+    expect(await screen.findByText(copy.errors.items)).toBeInTheDocument();
+  });
+
+  it('shows the duplicate name on the name field (409)', async () => {
+    const user = userEvent.setup();
+
+    useList([]);
+    server.use(http.post(`${BASE}/admin/bundles`, () => problem(409, 'bundle_slug_taken')));
+    renderPage();
+    await screen.findByText(copy.empty);
+
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.title))), 'عرض');
+    await user.type(screen.getByLabelText(new RegExp(escapeRe(copy.fields.fixedPrice))), '250');
+    const select = await screen.findByLabelText(copy.fields.books);
+
+    await waitFor(() => expect(within(select).getAllByRole('option').length).toBeGreaterThan(1));
+    await user.selectOptions(select, 'ظلال الحكاية');
+    await user.click(screen.getByRole('button', { name: copy.save }));
 
     expect(await screen.findByText(copy.errors.duplicate)).toBeInTheDocument();
   });
 
-  it('shows the API message of a 422 in the banner', async () => {
-    useList([]);
-    server.use(http.post(`${BASE}/admin/bundles`, () => problem(422, 'bundle_pricing_invalid')));
+  it('deletes after the confirmation', async () => {
     const user = userEvent.setup();
+    let didDelete = false;
 
-    renderPage();
-
-    await user.type(await screen.findByLabelText(new RegExp(`^${copy.fields.title}`)), 'عرض');
-    await user.type(screen.getByLabelText(copy.picker.search), 'ظلال');
-    await user.click(await screen.findByRole('button', { name: copy.picker.add }));
-    await user.type(
-      screen.getByLabelText(new RegExp(`^${copy.fields.fixedPrice.replace(/[()]/g, '\\$&')}`)),
-      '100',
-    );
-    await user.click(screen.getByRole('button', { name: messages.admin.pricing.save }));
-
-    expect(
-      await screen.findByText(messages.apiErrors.adminCodes.bundle_pricing_invalid),
-    ).toBeInTheDocument();
-  });
-
-  it('edits: loads the details, shows the computed price and saving, and sends a PUT', async () => {
     useList([bundle()]);
-    server.use(http.get(`${BASE}/admin/bundles/4`, () => HttpResponse.json(details())));
-    let putUrl = '';
-
     server.use(
-      http.put(`${BASE}/admin/bundles/4`, ({ request }) => {
-        putUrl = request.url;
+      http.delete(`${BASE}/admin/bundles/4`, () => {
+        didDelete = true;
 
-        return HttpResponse.json(details());
+        return new HttpResponse(null, { status: 204 });
       }),
     );
-    const user = userEvent.setup();
-
     renderPage();
+    await screen.findByText('عرض الصيف');
 
     await user.click(
-      await screen.findByRole('button', { name: `${messages.admin.pricing.edit} عرض الصيف` }),
+      screen.getByRole('button', { name: `${messages.admin.pricing.delete} عرض الصيف` }),
     );
+    await user.click(await screen.findByRole('button', { name: copy.confirmDelete }));
 
-    expect(await screen.findByText(copy.preview.saving)).toBeInTheDocument();
-    expect(screen.getAllByText('ظلال الحكاية').length).toBeGreaterThan(0);
-
-    await user.click(screen.getByRole('button', { name: messages.admin.pricing.save }));
-
-    await waitFor(() => expect(putUrl).toContain('/admin/bundles/4'));
+    await waitFor(() => expect(didDelete).toBe(true));
   });
 
-  it('switches a bundle off with PATCH status', async () => {
-    useList([bundle()]);
-    server.use(http.get(`${BASE}/admin/bundles/4`, () => HttpResponse.json(details())));
-    let body: unknown = null;
-
-    server.use(
-      http.patch(`${BASE}/admin/bundles/4/status`, async ({ request }) => {
-        body = await request.json();
-
-        return HttpResponse.json(details({ isActive: false }));
-      }),
-    );
+  it('opens the panel with the bundle when the edit button is pressed', async () => {
     const user = userEvent.setup();
 
+    useList([bundle()]);
     renderPage();
+    await screen.findByText('عرض الصيف');
 
     await user.click(
-      await screen.findByRole('button', { name: `${messages.admin.pricing.edit} عرض الصيف` }),
+      screen.getByRole('button', { name: `${messages.admin.pricing.edit} عرض الصيف` }),
     );
-    await user.click(await screen.findByRole('switch'));
 
-    await waitFor(() => expect(body).toEqual({ isActive: false }));
+    expect(await screen.findByRole('heading', { name: copy.formEdit })).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('عرض الصيف')).toBeInTheDocument();
   });
 
-  it('deletes after a confirm, and shows the API reason when it refuses', async () => {
+  it('refuses without the Bundles.Manage permission', () => {
+    mocks.permissions = [];
     useList([bundle()]);
-    server.use(http.delete(`${BASE}/admin/bundles/4`, () => problem(409, 'bundle_unavailable')));
-    const user = userEvent.setup();
 
     renderPage();
 
-    await user.click(
-      await screen.findByRole('button', { name: `${messages.admin.pricing.delete} عرض الصيف` }),
-    );
-
-    const dialog = await screen.findByRole('alertdialog');
-
-    await user.click(within(dialog).getByRole('button', { name: copy.confirmDelete }));
-
-    expect(await screen.findByText(copy.deleteBlockedTitle)).toBeInTheDocument();
+    expect(screen.queryByText('عرض الصيف')).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+﻿import { expect, test, type Page } from '@playwright/test';
 
 import messages from '../src/i18n/messages/ar.json';
 
@@ -46,8 +46,9 @@ const paged = (items: unknown[]) => ({
   hasNextPage: false,
   items,
   page: 1,
-  pageSize: 20,
+  pageSize: 6,
   totalCount: items.length,
+  totalPages: 1,
 });
 
 async function signIn(page: Page) {
@@ -89,6 +90,14 @@ async function serveApi(page: Page, posts: string[]) {
       return route.fulfill({ json: { ...BUNDLE, items: [] }, status: 201 });
     }
 
+    if (/\/admin\/bundles\/\d+/.test(route.request().url())) {
+      const item = { bookId: 9, quantity: 1, slug: BOOK.slug, title: BOOK.title };
+
+      return route.fulfill({
+        json: { ...BUNDLE, booksTotal: 300, items: [item], price: 300, saving: 0 },
+      });
+    }
+
     return route.fulfill({ json: paged([BUNDLE]) });
   });
 }
@@ -103,11 +112,10 @@ test('lists the bundles and creates one with a book', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: copy.title })).toBeVisible();
   await expect(page.getByText('عرض الصيف')).toBeVisible();
 
-  await page.getByLabel(new RegExp(`^${copy.fields.title}`)).fill('عرض جديد');
-  await page.getByLabel(copy.picker.search).fill('ظلال');
-  await page.getByRole('button', { name: copy.picker.add }).click();
-  await page.getByLabel(/^السعر الثابت/).fill('250');
-  await page.getByRole('button', { name: messages.admin.pricing.save }).click();
+  await page.getByLabel(/^الاسم/).fill('عرض جديد');
+  await page.getByLabel(copy.fields.books).selectOption({ label: 'ظلال الحكاية' });
+  await page.getByLabel(/^السعر/).fill('250');
+  await page.getByRole('button', { name: copy.save }).click();
 
   await expect.poll(() => posts.length).toBe(1);
   expect(posts[0]).toContain('[{"bookId":9,"quantity":1}]');

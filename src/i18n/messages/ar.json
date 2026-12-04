@@ -2296,7 +2296,7 @@
       "subNav": {
         "discounts": "الخصومات",
         "coupons": "الكوبونات",
-        "bundles": "العروض المجمّعة"
+        "bundles": "الـ Bundles"
       },
       "retry": "إعادة المحاولة",
       "saved": "تم حفظ التغييرات.",
@@ -2540,80 +2540,147 @@
       }
     },
     "bundles": {
-      "title": "العروض المجمّعة",
-      "subtitle": "مجموعة كتب بسعر خاص، لرفع قيمة الطلب.",
-      "searchLabel": "ابحث بعنوان العرض",
-      "filterStatus": "الحالة",
-      "add": "عرض جديد",
-      "empty": "لا توجد عروض بعد.",
-      "status": {
-        "Active": "فعّال",
-        "Inactive": "موقوف",
-        "Expired": "منتهي"
-      },
-      "stateActive": "فعّال",
-      "stateInactive": "موقوف",
-      "stateExpired": "منتهي",
-      "fixedLabel": "سعر ثابت",
-      "percentLabel": "خصم",
+      "title": "الـ Bundles",
+      "subtitle": "مجموعات كتب بسعر خاص.",
+      "add": "Bundle جديد",
+      "empty": "لسه مفيش Bundles",
+      "emptyDescription": "اضغط «Bundle جديد» لإنشاء أول مجموعة.",
+      "listLabel": "قائمة الـ Bundles",
       "books": "{count} كتب",
-      "ends": "حتى {date}",
-      "noEnd": "بدون تاريخ نهاية",
+      "coversLabel": "كتب المجموعة",
+      "priceUnavailable": "السعر غير متاح",
+      "retryDetails": "إعادة المحاولة",
+      "state": {
+        "active": "نشط",
+        "inactive": "موقوف",
+        "expired": "منتهٍ"
+      },
       "deleteBlockedTitle": "تعذّر حذف العرض",
-      "confirmDeleteTitle": "حذف العرض «{title}»؟",
-      "confirmDeleteBody": "العرض هيتشال من المتجر. الصورة القديمة بتفضل مخزنة.",
-      "confirmDelete": "حذف العرض",
-      "formNew": "عرض جديد",
-      "formEdit": "تعديل العرض",
+      "confirmDeleteTitle": "حذف «{title}»؟",
+      "confirmDeleteBody": "الـ Bundle هيتشال من المتجر. الصورة القديمة بتفضل مخزنة.",
+      "confirmDelete": "حذف",
+      "deleted": "تم حذف الـ Bundle.",
+      "formNew": "إنشاء Bundle",
+      "formEdit": "تعديل Bundle",
       "fields": {
-        "title": "عنوان العرض",
-        "description": "الوصف",
-        "pricingType": "نوع التسعير",
-        "fixedPrice": "السعر الثابت (ج.م)",
+        "title": "الاسم",
+        "fixedPrice": "السعر (ج.م)",
         "discountPercent": "نسبة الخصم %",
-        "startsAt": "يبدأ في",
-        "endsAt": "ينتهي في",
-        "image": "صورة العرض"
+        "books": "الكتب"
       },
-      "pricingTypes": {
-        "FixedPrice": "سعر ثابت",
-        "PercentOff": "نسبة % من الأسعار الأصلية"
-      },
-      "isActive": "العرض فعّال",
-      "isActiveHint": "الموقوف لا يظهر في المتجر.",
-      "picker": {
-        "label": "الكتب",
-        "search": "ابحث عن كتاب لإضافته",
-        "add": "إضافة",
-        "remove": "إزالة",
-        "quantity": "الكمية",
-        "noResults": "لا كتب مطابقة.",
-        "none": "لم تضف كتباً بعد.",
-        "searchFailed": "تعذر البحث عن الكتب. حاول مرة أخرى.",
-        "alreadyAdded": "مضاف"
-      },
-      "image": {
-        "drop": "اختر صورة للعرض",
-        "replace": "استبدال الصورة",
-        "remove": "إزالة الصورة الحالية",
-        "willRemove": "ستُزال الصورة عند الحفظ."
-      },
-      "preview": {
-        "booksTotal": "مجموع أسعار الكتب",
-        "price": "سعر العرض",
-        "saving": "الوفر"
-      },
+      "addBooks": "أضف كتبًا…",
+      "booksLoading": "جاري تحميل الكتب",
+      "booksFailed": "تعذر تحميل الكتب. حاول مرة أخرى.",
+      "none": "لم تضف كتبًا بعد.",
+      "quantity": "الكمية",
+      "remove": "إزالة",
+      "save": "حفظ",
+      "cancelEdit": "إلغاء التعديل",
       "errors": {
-        "title": "اكتب عنوان العرض.",
+        "title": "اكتب اسم الـ Bundle.",
         "valuePercent": "اكتب نسبة أكبر من 0 وحتى 100.",
-        "valueFixed": "اكتب مبلغاً أكبر من 0 بحد أقصى خانتين عشريتين.",
-        "items": "أضف كتاباً واحداً على الأقل.",
+        "valueFixed": "اكتب مبلغًا أكبر من 0 بحد أقصى خانتين عشريتين.",
+        "items": "أضف كتابًا واحدًا على الأقل.",
         "quantity": "الكمية رقم من 1 إلى 99.",
-        "range": "تاريخ النهاية قبل تاريخ البداية.",
-        "duplicate": "اسم العرض مستخدم في عرض آخر. غيّر العنوان.",
-        "loadFailed": "تعذر تحميل العرض. حاول مرة أخرى."
+        "duplicate": "الاسم مستخدم في Bundle آخر. غيّر الاسم.",
+        "loadFailed": "تعذر تحميل الـ Bundle. حاول مرة أخرى."
+      }
+    },
+    "reviewsPage": {
+      "title": "المراجعات والتقييمات",
+      "subtitle": "اعتماد أو إخفاء أو حذف نهائي.",
+      "kpiLabel": "ملخص المراجعات",
+      "kpiUnavailable": "غير متاح",
+      "kpis": {
+        "pending": "بانتظار المراجعة",
+        "approved": "معتمدة",
+        "hidden": "مخفية",
+        "average": "متوسط التقييم"
       },
-      "emptyDescription": "اضغط «عرض جديد» لإنشاء أول عرض."
+      "searchPlaceholder": "ابحث في المراجعات",
+      "filterStatus": "الحالة",
+      "status": {
+        "Pending": "انتظار",
+        "Approved": "معتمد",
+        "Rejected": "مخفي"
+      },
+      "columns": {
+        "customer": "العميل",
+        "book": "الكتاب",
+        "rating": "التقييم",
+        "comment": "التعليق",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "approve": "اعتماد",
+      "hide": "إخفاء",
+      "delete": "حذف",
+      "noComment": "بدون تعليق",
+      "verified": "شراء موثّق",
+      "approved": "تم اعتماد المراجعة.",
+      "hidden": "تم إخفاء المراجعة.",
+      "deleted": "تم حذف المراجعة نهائيًا.",
+      "hideTitle": "إخفاء مراجعة {name}؟",
+      "hideBody": "المراجعة مش هتظهر للعملاء، ومش هينفع تتعتمد بعد كده. سبب الإخفاء مش بيتسجل.",
+      "hideConfirm": "إخفاء",
+      "deleteTitle": "حذف مراجعة {name} نهائيًا؟",
+      "deleteBody": "الحذف نهائي ومش هينفع التراجع عنه.",
+      "deleteConfirm": "حذف نهائي",
+      "noticeClose": "إغلاق"
+    },
+    "reservationsPage": {
+      "title": "حجوزات الكتب",
+      "subtitle": "ينشئها المالك (أو الأدمن بصلاحية Reservations.Manage) وتنتهي تلقائيًا.",
+      "add": "حجز جديد",
+      "filterStatus": "الحالة",
+      "status": {
+        "Active": "نشط",
+        "Fulfilled": "منفّذ",
+        "Expired": "منتهٍ",
+        "Cancelled": "ملغي"
+      },
+      "columns": {
+        "book": "الكتاب",
+        "customer": "العميل",
+        "quantity": "الكمية",
+        "duration": "المدة",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "expiresOn": "ينتهي {date}",
+      "expiredOn": "انتهى {date}",
+      "fulfill": "تنفيذ",
+      "cancel": "إلغاء",
+      "fulfilled": "تم تنفيذ الحجز.",
+      "cancelled": "تم إلغاء الحجز.",
+      "created": "تم إنشاء الحجز.",
+      "fulfillTitle": "تنفيذ حجز «{book}»؟",
+      "fulfillBody": "الحجز هيتسجل منفّذًا ومش هينفع تغييره بعد كده.",
+      "fulfillConfirm": "تنفيذ الحجز",
+      "cancelTitle": "إلغاء حجز «{book}»؟",
+      "cancelBody": "الكمية المحجوزة هترجع للمتاح.",
+      "cancelConfirm": "إلغاء الحجز",
+      "formTitle": "حجز جديد",
+      "fields": {
+        "book": "الكتاب",
+        "customer": "بريد العميل الإلكتروني",
+        "quantity": "الكمية",
+        "days": "المدة (أيام)"
+      },
+      "bookSearch": "ابحث عن كتاب",
+      "bookChosen": "الكتاب المختار: {title}",
+      "bookClear": "تغيير الكتاب",
+      "bookNoResults": "لا كتب مطابقة.",
+      "bookSearchFailed": "تعذر البحث عن الكتب. حاول مرة أخرى.",
+      "daysSoon": "قريباً",
+      "info": "المدة الافتراضية من إعدادات المتجر. تُخصم من المخزون المتاح.",
+      "submit": "إنشاء الحجز",
+      "errors": {
+        "book": "اختر الكتاب.",
+        "email": "اكتب بريدًا إلكترونيًا صحيحًا.",
+        "quantity": "اكتب كمية صحيحة من 1 إلى 1000.",
+        "insufficient": "المتاح من هذا الكتاب {available} فقط."
+      }
     }
   },
   "apiErrors": {
@@ -2780,7 +2847,12 @@
       "bundle_slug_taken": "اسم العرض مستخدم في عرض آخر. غيّر العنوان.",
       "bundle_pricing_invalid": "تسعير العرض غير صالح: السعر أو النسبة خارج المسموح، أو الوفر أقل من صفر.",
       "bundle_items_invalid": "كتب العرض غير صالحة. اختر كتاباً واحداً على الأقل وبكميات صحيحة.",
-      "bundle_dates_invalid": "تاريخ نهاية العرض قبل تاريخ بدايته."
+      "bundle_dates_invalid": "تاريخ نهاية العرض قبل تاريخ بدايته.",
+      "review_not_pending": "المراجعة اتراجعت بالفعل (اتعتمدت أو اتخفت). حدّثنا القايمة.",
+      "review_not_found": "المراجعة دي مبقتش موجودة. حدّثنا القايمة.",
+      "reservation_user_not_found": "العميل ما عندوش حساب بالبريد ده.",
+      "reservation_not_active": "الحجز مبقاش نشط (اتنفّذ أو اتلغى أو انتهى). حدّثنا القايمة.",
+      "reservation_not_found": "الحجز ده مبقاش موجود. حدّثنا القايمة."
     },
     "status": {
       "400": "البيانات المدخلة غير صحيحة. راجع الحقول وحاول مرة أخرى.",

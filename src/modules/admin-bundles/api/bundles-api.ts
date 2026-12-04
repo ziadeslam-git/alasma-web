@@ -91,11 +91,14 @@ export async function deleteAdminBundle(id: number): Promise<void> {
   await getAdminApiClient().DELETE('/api/v1/admin/bundles/{id}', { params: { path: { id } } });
 }
 
-// GET /api/v1/admin/books: the book picker of the form (search by title, one short page).
-export async function searchAdminBooks(q: string, pageSize: number): Promise<AdminBookList> {
+export const BOOK_OPTIONS_LIMIT = 100;
+
+// GET /api/v1/admin/books: the books of the form's select. One page of the published books (the central page limit is
+// 100): there is no options endpoint, so a shop with more books than that needs one (BACKEND REQUEST).
+export async function listBookOptions(): Promise<AdminBookList> {
   const result = await getAdminApiClient().GET('/api/v1/admin/books', {
     cache: 'no-store',
-    params: { query: { page: 1, pageSize, q } },
+    params: { query: { page: 1, pageSize: BOOK_OPTIONS_LIMIT, status: 'Published' } },
   });
 
   if (!result.data) throw new Error('Missing book list');

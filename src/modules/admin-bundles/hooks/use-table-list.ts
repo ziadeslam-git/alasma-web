@@ -13,8 +13,9 @@ export function useTableList<Query, Data>(
   filters: FilterDef[],
   toQuery: (state: TableState) => Query,
   fetcher: (query: Query) => Promise<Data>,
+  defaultPageSize?: number,
 ) {
-  const table = useTableUrlState(filters);
+  const table = useTableUrlState(filters, defaultPageSize);
   const [settled, setSettled] = useState<Settled<Data> | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const fetcherRef = useRef(fetcher);
