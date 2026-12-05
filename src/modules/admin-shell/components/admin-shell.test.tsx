@@ -173,6 +173,10 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin/banners',
     );
+    expect(within(sheet).getByRole('link', { name: nav.sheetItems.customers })).toHaveAttribute(
+      'href',
+      '/admin/users',
+    );
     expect(within(sheet).getByText(nav.sheetItems.orderDetail).closest('a')).toBeNull();
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));

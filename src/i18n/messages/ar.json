@@ -2871,6 +2871,97 @@
       "selectRow": "تحديد",
       "delete": "حذف",
       "soon": "قريباً"
+    },
+    "usersPage": {
+      "title": "العملاء",
+      "subtitle": "بيانات الحسابات وسجل الطلبات.",
+      "subNavLabel": "أقسام فرعية",
+      "subNav": {
+        "customers": "العملاء",
+        "authors": "المؤلفون",
+        "authorPage": "صفحة مؤلف"
+      },
+      "soon": "قريباً",
+      "export": "تصدير",
+      "addStaff": "إضافة موظف",
+      "kpiLabel": "ملخص العملاء",
+      "kpiUnavailable": "غير متاح",
+      "kpis": {
+        "total": "إجمالي العملاء",
+        "newThisMonth": "جدد هذا الشهر",
+        "subscribed": "اشتركوا بالنشرة",
+        "suspended": "موقوفون"
+      },
+      "searchLabel": "ابحث بالاسم أو البريد أو الهاتف",
+      "filterRole": "الدور",
+      "filterStatus": "الحالة",
+      "status": {
+        "active": "نشط",
+        "inactive": "موقوف"
+      },
+      "columns": {
+        "user": "الحساب",
+        "phone": "الهاتف",
+        "role": "الدور",
+        "status": "الحالة",
+        "confirmed": "تأكيد البريد",
+        "createdAt": "تاريخ التسجيل",
+        "actions": "إجراءات"
+      },
+      "emailConfirmed": "مؤكد",
+      "emailPending": "غير مؤكد",
+      "selectAll": "تحديد الكل",
+      "selectRow": "تحديد",
+      "actions": {
+        "view": "عرض",
+        "message": "رسالة",
+        "disable": "إيقاف الحساب",
+        "enable": "تفعيل الحساب"
+      },
+      "details": {
+        "title": "تفاصيل الحساب",
+        "close": "إغلاق",
+        "orders": "عدد الطلبات",
+        "total": "إجمالي الطلبات",
+        "totalHint": "من غير الطلبات الملغية",
+        "lastLogin": "آخر دخول",
+        "neverLoggedIn": "لم يسجّل الدخول بعد",
+        "recent": "آخر 5 طلبات",
+        "noOrders": "ما فيش طلبات للحساب ده لسه.",
+        "orderNumber": "رقم الطلب",
+        "orderStatus": "الحالة",
+        "orderTotal": "الإجمالي",
+        "orderDate": "التاريخ",
+        "loading": "جاري تحميل الحساب",
+        "retry": "إعادة المحاولة"
+      },
+      "disableTitle": "إيقاف الحساب؟",
+      "disableBody": "هتنتهي كل جلسات الحساب فوراً ومش هيقدر يسجّل الدخول. لكن رمز الدخول الحالي ممكن يفضل شغال لحد 5 دقايق قبل ما ينتهي.",
+      "disableConfirm": "إيقاف الحساب",
+      "enableTitle": "تفعيل الحساب؟",
+      "enableBody": "الحساب هيقدر يسجّل الدخول تاني.",
+      "enableConfirm": "تفعيل الحساب",
+      "disabled": "تم إيقاف الحساب.",
+      "enabled": "تم تفعيل الحساب.",
+      "roleLabel": "تغيير الدور",
+      "roleSave": "حفظ الدور",
+      "roleChanged": "تم تغيير الدور.",
+      "staff": {
+        "title": "إضافة موظف",
+        "description": "هنبعت للموظف إيميل علشان يحدّد كلمة المرور بنفسه.",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "رقم الهاتف",
+        "phoneHint": "اختياري",
+        "submit": "إنشاء الحساب",
+        "cancel": "إلغاء",
+        "close": "إغلاق",
+        "created": "تم إنشاء حساب الموظف وإرسال إيميل تعيين كلمة المرور.",
+        "errors": {
+          "name": "اكتب الاسم.",
+          "email": "اكتب بريد إلكتروني صحيح."
+        }
+      }
     }
   },
   "apiErrors": {
@@ -2950,6 +3041,11 @@
     },
     "couponFallback": "تعذر استخدام رمز الخصم. تحقق منه وحاول مرة أخرى.",
     "adminCodes": {
+      "users_cannot_disable": "مش مسموح توقف الحساب ده: ممنوع توقف حسابك أو حساب مطوّر أو مدير نظام.",
+      "users_role_change_forbidden": "مش مسموح تغيّر دور الحساب ده.",
+      "users_role_unavailable": "الدور المطلوب مش متاح حالياً. اختار دور تاني.",
+      "users_concurrency_conflict": "الحساب اتغيّر من شخص تاني. حمّل القائمة من جديد وحاول مرة تانية.",
+      "users_email_taken": "البريد ده مستخدم في حساب تاني. اكتب بريد مختلف.",
       "invalid_state_transition": "تغيّرت حالة الطلب من شخص آخر. حمّلنا الطلب من جديد، راجع الحالة وحاول مرة أخرى.",
       "order_not_cash_on_delivery": "الطلب ده تحويل يدوي: بيتأكد باعتماد الدفعة، مش من هنا.",
       "order_shipment_not_editable": "بيانات الشحن بتتعدّل والطلب في الطريق بس.",

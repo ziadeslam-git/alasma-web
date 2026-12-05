@@ -1,0 +1,471 @@
+/* Copied from design/AdmUsers.dc.html + design/admin.css: .ph3, .ks/.k, .pan.t0, .tb/.sr, .chk, .sb2, .ibtn at
+   34px, .btn--soft. The values are the frame's own; the admin shell draws the grey page and the rounded frame these sit
+   on, and the shared DataTable draws the phone cards and the pagination. The frame's 900px/1100px steps are the
+   project's 1000px breakpoint. */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* .ph3 */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* .btn.btn--soft with the 999px radius */
+.softButton {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--g-t);
+  color: var(--g);
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.softButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.softButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* .btn (the primary pill) */
+.primaryButton {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--g);
+  color: var(--card);
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* .pan */
+.panel {
+  min-inline-size: 0;
+  margin-block-start: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+/* .ks / .k: the frame has three cards in a four-column grid. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-block-start: 20px;
+}
+
+.kpi {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+.kpiLabel {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.kpiValue {
+  display: block;
+  color: var(--ink);
+  font: 500 30px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* .tb, .tb .sr */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block: 16px;
+}
+
+.select {
+  flex: none;
+  inline-size: auto;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-inline-size: 220px;
+  max-inline-size: 340px;
+}
+
+.searchIcon {
+  z-index: 1;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 14px;
+  color: var(--ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.toolbar .search input {
+  inline-size: 100%;
+  padding-inline-start: 40px;
+  background: var(--card);
+}
+
+/* .cellb and .avatar (design/site.css) */
+.cellUser {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.cellUser b {
+  display: block;
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+.cellUser small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green-300), var(--green-600));
+  color: var(--card);
+  font: 700 15px/1 var(--font-sans);
+}
+
+/* .chk (inert: the API has no bulk action) */
+.checkbox {
+  display: grid;
+  appearance: none;
+  place-content: center;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  border: 1.5px solid var(--admin-check-line);
+  border-radius: 5px;
+  background: var(--card);
+  cursor: not-allowed;
+}
+
+/* The address is always left-to-right text. */
+.email {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* .sb2 */
+.chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  block-size: 26px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.chipOk {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.chipNo {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.chipIn {
+  background: var(--g-t);
+  color: var(--g);
+}
+
+.chipGray {
+  background: var(--admin-row-line);
+  color: var(--ink-muted);
+}
+
+/* .acts and .ibtn at 34px */
+.acts {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.iconButton:disabled {
+  color: var(--ink-subtle);
+  cursor: not-allowed;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--g-t);
+  color: var(--g);
+}
+
+@media (width <= 1000px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 760px) {
+  .title {
+    font-size: 26px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .head > :last-child {
+    inline-size: 100%;
+  }
+
+  .kpis {
+    gap: 10px;
+  }
+
+  .kpi {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .kpiValue {
+    font-size: 24px;
+  }
+
+  .kpiLabel {
+    font-size: 12.5px;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .search {
+    flex: 1 0 100%;
+    max-inline-size: none;
+  }
+
+  .iconButton {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* .sub-t (the people sub-navigation, same look as the content one) */
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+/* The details panel: the frame has none, so it uses the drawer with the frame's .k card values. */
+.details {
+  display: grid;
+  gap: 18px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--pg);
+}
+
+.stats dt {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.stats dd {
+  margin: 0;
+  color: var(--ink);
+  font: 500 20px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.sectionTitle {
+  margin: 0 0 8px;
+  font: 600 16px/1.4 var(--font-sans);
+}
+
+.orders {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orders li {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pg);
+  font-size: 14px;
+}
+
+.orders a {
+  color: var(--g);
+  font-weight: 600;
+}
+
+.panelNote {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.roleChange {
+  display: grid;
+  gap: 10px;
+}
+
+.formError {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 14px;
+}
+
+.staffForm {
+  display: grid;
+  gap: 14px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
