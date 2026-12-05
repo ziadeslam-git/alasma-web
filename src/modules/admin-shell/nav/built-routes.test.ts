@@ -23,7 +23,7 @@ describe('BUILT_ADMIN_ROUTES', () => {
       (item) => !existsSync(join(ADMIN_APP_DIR, item.href, 'page.tsx')),
     );
 
-    expect(missing.length).toBeGreaterThan(0);
+    // every page of the menu is built now, so the list is empty; a new nav item without a page must stay out of the set
     expect(missing.filter((item) => BUILT_ADMIN_ROUTES.has(item.href))).toEqual([]);
   });
 

@@ -1,0 +1,276 @@
+/* Copied from design/AdmAudit.dc.html + design/admin.css: .sub-t, .ph3, .btn--soft, .pan.t0, .tb/.sr, .sel, .sb2, .ibtn
+   at 34px. The values are the frame's own; the admin shell draws the grey page and the rounded frame these sit on, and the
+   shared DataTable draws the phone cards and the pagination. The frame's 900px/1100px steps are the project's 1000px
+   breakpoint. The email log has no frame: it reuses the same table, toolbar and chips. */
+.page {
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* .sub-t */
+.subNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.subLink {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow);
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+a.subLink:hover {
+  color: var(--ink);
+}
+
+.subLink[aria-current='page'] {
+  background: var(--green-950);
+  color: var(--card);
+}
+
+.subSoon {
+  cursor: default;
+}
+
+/* .ph3 */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 38px/1.3 var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* .btn--soft with the 999px radius (inert: the API has no export) */
+.softButton {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--g-t);
+  color: var(--g);
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.softButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.softButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* .pan.t0 */
+.panel {
+  min-inline-size: 0;
+  margin-block-start: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--admin-shadow-panel);
+}
+
+/* .tb, .tb .sr */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block: 16px;
+}
+
+.select {
+  flex: none;
+  inline-size: auto;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-inline-size: 220px;
+  max-inline-size: 340px;
+}
+
+.searchIcon {
+  z-index: 1;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 14px;
+  color: var(--ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.toolbar .search input {
+  inline-size: 100%;
+  padding-inline-start: 40px;
+  background: var(--card);
+}
+
+/* the server refusing a range anyway (the date picker blocks a longer one itself) */
+.alert {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
+}
+
+/* names, addresses and ids are left-to-right text */
+.ltr {
+  unicode-bidi: isolate;
+  direction: ltr;
+  overflow-wrap: anywhere;
+}
+
+/* .sb2 */
+.chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  block-size: 26px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.chipOk {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.chipNo {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.chipWait {
+  background: var(--admin-wait-bg);
+  color: var(--admin-wait-ink);
+}
+
+/* .acts and .ibtn at 34px */
+.acts {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--g-t);
+  color: var(--g);
+}
+
+@media (width <= 760px) {
+  .subNav {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subLink {
+    flex: none;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .head > :last-child {
+    inline-size: 100%;
+  }
+
+  .head::after {
+    content: '';
+    inline-size: 100%;
+  }
+
+  /* .tbl td>.acts */
+  .acts {
+    inline-size: 100%;
+    justify-content: space-around;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .search {
+    flex: 1 0 100%;
+    max-inline-size: none;
+  }
+
+  .iconButton {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}

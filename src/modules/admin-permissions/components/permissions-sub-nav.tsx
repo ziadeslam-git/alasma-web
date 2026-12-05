@@ -21,7 +21,7 @@ const ITEMS: readonly { current?: boolean; href: string | null; key: SubNavKey }
   { href: null, key: 'payMethods' },
   { current: true, href: `${routes.admin}/permissions`, key: 'permissions' },
   { href: `${routes.admin}/alerts`, key: 'alerts' },
-  { href: null, key: 'audit' },
+  { href: `${routes.admin}/audit-log`, key: 'audit' },
   { href: `${routes.admin}/dev`, key: 'dev' },
 ];
 
