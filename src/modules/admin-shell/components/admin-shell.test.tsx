@@ -86,7 +86,8 @@ describe('AdminShell (the design frame)', () => {
   });
 
   it('draws a group with no built page inert, with the soon hint and no link', () => {
-    renderShell(['SuperAdmin'], allPermissions);
+    // the publishing requests page is not built, so a user who only has that permission gets an inert pill
+    renderShell(['Admin'], [ADMIN_PERMISSIONS.packageRequestsManage]);
 
     const packages = topNav().querySelector('[data-nav-group="packages"]');
 
@@ -104,6 +105,7 @@ describe('AdminShell (the design frame)', () => {
     expect(link(nav.groups.books)).toHaveAttribute('href', '/admin/books');
     expect(link(nav.groups.offers)).toHaveAttribute('href', '/admin/discounts');
     expect(link(nav.groups.people)).toHaveAttribute('href', '/admin/authors');
+    expect(link(nav.groups.packages)).toHaveAttribute('href', '/admin/packages');
   });
 
   it('hides every group the user has no permission for', () => {
