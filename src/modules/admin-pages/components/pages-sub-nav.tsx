@@ -9,7 +9,7 @@ const copy = messages.admin.pages;
 
 type SubNavKey = keyof typeof copy.subNav;
 
-// design/AdmPolicies.dc.html .sub-t, in the frame's order. The policies, banners and events screens exist today: the other
+// design/AdmPolicies.dc.html .sub-t, in the frame's order. The policies, banners, events and newsletter screens exist today: the other
 // pills are inert with the soon hint (no href), never a link to a page that does not exist.
 const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: null, key: 'home' },
@@ -17,13 +17,13 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: `${routes.admin}/events`, key: 'events' },
   { href: null, key: 'stores' },
   { href: `${routes.admin}/pages`, key: 'policies' },
-  { href: null, key: 'newsletter' },
+  { href: `${routes.admin}/newsletter`, key: 'newsletter' },
 ];
 
 export function PagesSubNav({
   current = 'policies',
 }: {
-  current?: 'banners' | 'events' | 'policies';
+  current?: 'banners' | 'events' | 'newsletter' | 'policies';
 }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>

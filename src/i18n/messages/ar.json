@@ -2839,6 +2839,38 @@
         "link": "الرابط لازم يبدأ بـ / أو https://.",
         "dates": "تاريخ النهاية قبل تاريخ البداية."
       }
+    },
+    "newsletterPage": {
+      "title": "النشرة البريدية",
+      "subtitle": "مشتركو النشرة عبر Gmail.",
+      "export": "تصدير CSV",
+      "exportTitle": "تصدير المشتركين؟",
+      "exportBody": "الملف فيه عناوين بريد المشتركين (بيانات شخصية) وهيتسجّل في سجل التدقيق. هيتصدّر المشتركين المطابقين للفلتر الحالي.",
+      "exportConfirm": "تصدير",
+      "exported": "تم تنزيل الملف.",
+      "kpiLabel": "ملخص المشتركين",
+      "kpiUnavailable": "غير متاح",
+      "kpis": {
+        "subscribers": "مشتركون",
+        "newThisMonth": "جدد هذا الشهر",
+        "unsubscribed": "ألغوا الاشتراك"
+      },
+      "searchLabel": "ابحث بالبريد",
+      "filterStatus": "الحالة",
+      "status": {
+        "Active": "مشترك",
+        "Unsubscribed": "ألغى الاشتراك"
+      },
+      "columns": {
+        "email": "البريد",
+        "date": "تاريخ الاشتراك",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "selectAll": "تحديد الكل",
+      "selectRow": "تحديد",
+      "delete": "حذف",
+      "soon": "قريباً"
     }
   },
   "apiErrors": {
