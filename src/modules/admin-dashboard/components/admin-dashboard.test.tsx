@@ -249,8 +249,13 @@ describe('admin dashboard', () => {
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
 
-    expect(links).toEqual(['/admin/payments', '/admin/alerts', '/admin/books?view=lowStock']);
-    expect(within(actions).getAllByText(copy.actionSoon)).toHaveLength(1);
+    expect(links).toEqual([
+      '/admin/payments',
+      '/admin/alerts',
+      '/admin/books?view=lowStock',
+      '/admin/publishing-requests',
+    ]);
+    expect(within(actions).queryAllByText(copy.actionSoon)).toHaveLength(0);
     expect(within(actions).getByText(formatNumber(2))).toBeInTheDocument();
     expect(within(actions).getByText(formatNumber(4))).toBeInTheDocument();
   });

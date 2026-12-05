@@ -86,15 +86,15 @@ describe('AdminShell (the design frame)', () => {
   });
 
   it('draws a group with no built page inert, with the soon hint and no link', () => {
-    // the publishing requests page is not built, so a user who only has that permission gets an inert pill
-    renderShell(['Admin'], [ADMIN_PERMISSIONS.packageRequestsManage]);
+    // the audit log page is not built, so a user who only has that permission gets an inert pill
+    renderShell(['Admin'], [ADMIN_PERMISSIONS.auditView]);
 
-    const packages = topNav().querySelector('[data-nav-group="packages"]');
+    const packages = topNav().querySelector('[data-nav-group="settings"]');
 
     expect(packages?.tagName).toBe('SPAN');
     expect(packages).toHaveAttribute('aria-disabled', 'true');
     expect(packages).toHaveAttribute('title', nav.soon);
-    expect(within(topNav()).queryByRole('link', { name: nav.groups.packages })).toBeNull();
+    expect(within(topNav()).queryByRole('link', { name: nav.groups.settings })).toBeNull();
   });
 
   it('draws the groups whose pages are built as live links to their first page', () => {

@@ -1,6 +1,10 @@
 'use client';
 
+import Link from 'next/link';
+
 import messages from '@/i18n/messages/ar.json';
+
+import { routes } from '@/shared/config/routes';
 
 import styles from './packages.module.css';
 
@@ -16,8 +20,7 @@ const LABELS: Record<PackageView, string> = {
 };
 
 // design/AdmPackages.dc.html .sub-t: the packages and the publishing requests. The sections and the manuscript types are
-// two more pills of the same row (one control, no second tab row). The requests screen is not built yet, so that pill is
-// inert with the soon hint, never a link to a page that does not exist.
+// two more pills of the same row (one control, no second tab row). The requests pill opens the publishing requests page.
 export function PackagesSubNav({
   onSelect,
   view,
@@ -38,14 +41,9 @@ export function PackagesSubNav({
           {LABELS[key]}
         </button>
       ))}
-      <span
-        aria-disabled="true"
-        className={`${styles.subLink} ${styles.subSoon}`}
-        title={copy.soon}
-      >
+      <Link className={styles.subLink} href={`${routes.admin}/publishing-requests`}>
         {copy.subNav.requests}
-        <span className={styles.srOnly}>{` (${copy.soon})`}</span>
-      </span>
+      </Link>
     </nav>
   );
 }

@@ -148,8 +148,11 @@ describe('AdminPackagesPage: packages', () => {
     expect(screen.getByText('تواصل معنا')).toBeInTheDocument();
     expect(screen.getByText(copy.empty)).toBeInTheDocument();
     expect(screen.getAllByText(copy.status.active).length).toBeGreaterThan(0);
-    // the frame's second sub page has no screen yet: inert, not a link
-    expect(screen.getByText(copy.subNav.requests).closest('a')).toBeNull();
+    // the requests pill links to the publishing requests page
+    expect(screen.getByRole('link', { name: copy.subNav.requests })).toHaveAttribute(
+      'href',
+      '/admin/publishing-requests',
+    );
   });
 
   it('duplicates a package and says the copy is hidden at the end of the section', async () => {
