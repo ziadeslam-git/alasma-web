@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { metadata as accountLayout } from './layout';
+import { dynamic as accountDynamic, metadata as accountLayout } from './layout';
+import { dynamic as checkoutDynamic } from '../(site)/checkout/layout';
+import { dynamic as cartDynamic } from '../(site)/cart/page';
 import { metadata as account } from './account/page';
 import { metadata as addresses } from './account/addresses/page';
 import { metadata as orders } from './account/orders/page';
@@ -25,5 +27,13 @@ describe('private route metadata', () => {
     checkoutSuccess,
   ])('disables indexing and following', (metadata) => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it('renders the customer area on every request, so no CDN keeps a copy (Task 38)', () => {
+    expect([accountDynamic, cartDynamic, checkoutDynamic]).toEqual([
+      'force-dynamic',
+      'force-dynamic',
+      'force-dynamic',
+    ]);
   });
 });

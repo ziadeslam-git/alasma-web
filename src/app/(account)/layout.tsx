@@ -18,6 +18,8 @@ import { MobileNav } from '@/shared/layout/mobile-nav';
 import { PageFrame, PageFrameGrow } from '@/shared/layout/page-frame';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+// Customer area: never served from a shared cache (Task 38). The shell holds no user data, but it must not sit in a CDN.
+export const dynamic = 'force-dynamic';
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
