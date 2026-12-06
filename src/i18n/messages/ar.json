@@ -52,6 +52,7 @@
   "account": {
     "title": "حسابي",
     "navigation": "قائمة الحساب",
+    "dashboard": "لوحة التحكم",
     "overview": "نظرة عامة",
     "addresses": "عناويني",
     "orders": "طلباتي",

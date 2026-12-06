@@ -270,6 +270,25 @@
   outline-offset: 2px;
 }
 
+/* The dashboard entry for staff (an addition outside the design frames, Task 37): a 44px icon link like the bell. */
+.adminLink {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+}
+
+.adminLink:hover {
+  background: var(--pg);
+}
+
+.adminLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* The notifications bell of the design; it has no API yet, so it only shows through the soon rule. */
 .bell {
   display: grid;

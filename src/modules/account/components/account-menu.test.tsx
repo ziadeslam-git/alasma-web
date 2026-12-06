@@ -9,7 +9,10 @@ import { AccountMenu } from './account-menu';
 
 const auth = vi.hoisted(() => ({
   status: 'authenticated',
-  user: { fullName: 'Test Customer' } as { fullName: string } | null,
+  user: { fullName: 'Test Customer', roles: ['Customer'] } as {
+    fullName: string;
+    roles: string[];
+  } | null,
   logout: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/modules/auth', () => ({ useAuth: () => auth }));
@@ -17,7 +20,7 @@ vi.mock('@/modules/auth', () => ({ useAuth: () => auth }));
 describe('AccountMenu', () => {
   beforeEach(() => {
     auth.status = 'authenticated';
-    auth.user = { fullName: 'Test Customer' };
+    auth.user = { fullName: 'Test Customer', roles: ['Customer'] };
     auth.logout.mockClear();
   });
 
@@ -42,6 +45,26 @@ describe('AccountMenu', () => {
     expect(
       screen.getByRole('img', { name: new RegExp(messages.account.notifications) }),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['SuperAdmin', true],
+    ['Admin', true],
+    ['Developer', true],
+    ['Customer', false],
+  ])('the dashboard link for a %s: %s', (role, isShown) => {
+    auth.user = { fullName: 'Test Customer', roles: [role] };
+    render(<AccountMenu />);
+    const link = screen.queryByRole('link', { name: messages.account.dashboard });
+    if (isShown) expect(link).toHaveAttribute('href', '/admin');
+    else expect(link).toBeNull();
+  });
+
+  it('shows no dashboard link to a guest', () => {
+    auth.status = 'anonymous';
+    auth.user = null;
+    render(<AccountMenu />);
+    expect(screen.queryByRole('link', { name: messages.account.dashboard })).toBeNull();
   });
 
   it('opens account links and signs out', async () => {

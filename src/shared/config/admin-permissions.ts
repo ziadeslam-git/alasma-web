@@ -67,3 +67,8 @@ export const ROLES = {
   developer: 'Developer',
   superAdmin: 'SuperAdmin',
 } as const;
+
+// True when any role is not Customer: such a user may open /admin (the admin gate and the public header use it).
+export function hasStaffRole(roles: readonly string[]): boolean {
+  return roles.some((role) => role !== ROLES.customer);
+}

@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { useAuth } from '@/modules/auth';
+import { hasStaffRole } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
 import { ButtonLink } from '@/shared/ui/button';
 import { Drawer } from '@/shared/ui/drawer';
@@ -35,6 +36,16 @@ export function AccountMenu() {
 
   return (
     <>
+      {hasStaffRole(user.roles) ? (
+        <Link
+          aria-label={text.dashboard}
+          className={styles.adminLink}
+          href={routes.admin}
+          title={text.dashboard}
+        >
+          <Icon name="grid" />
+        </Link>
+      ) : null}
       {bellState === 'hidden' ? null : (
         <span
           aria-label={`${text.notifications} (${messages.site.soon})`}

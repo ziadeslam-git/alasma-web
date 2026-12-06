@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { AccountMenu, AccountShell, MenuAccountTile, MenuLogout } from '@/modules/account';
+import {
+  AccountMenu,
+  AccountShell,
+  MenuAccountTile,
+  MenuDashboardLink,
+  MenuLogout,
+} from '@/modules/account';
 import { RequireAuth } from '@/modules/auth';
 import { CartCountBadge, MiniCart } from '@/modules/cart';
 import { NewsletterForm } from '@/modules/newsletter';
@@ -20,6 +26,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         accountArea={<AccountMenu />}
         cart={<MiniCart />}
         cartBadge={<CartCountBadge />}
+        menuAccount={<MenuDashboardLink />}
         menuAccountTile={<MenuAccountTile />}
         menuFooter={<MenuLogout />}
         search={<SearchOverlay />}
