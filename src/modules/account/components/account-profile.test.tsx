@@ -58,8 +58,11 @@ describe('account overview', () => {
       'href',
       '/account/wishlist',
     );
-    // The three sidebar entries without an API (my books, notifications and the reading goal) carry the soon label.
-    expect(screen.getAllByText(messages.site.soon)).toHaveLength(3);
+    // My books, notifications and the reading goal have no API: they are V2 and not shown at all (Task 41).
+    expect(screen.queryByText(messages.account.myBooks)).toBeNull();
+    expect(screen.queryByText(messages.account.notifications)).toBeNull();
+    expect(screen.queryByText(messages.account.readingGoal)).toBeNull();
+    expect(screen.queryByText(messages.site.soon)).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
   it('shows the confirmation notice with a working resend action for an unconfirmed address', () => {

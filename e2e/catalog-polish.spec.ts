@@ -252,12 +252,20 @@ test.describe('without the API', () => {
       await expect(page.locator('main [data-feature]')).toHaveCount(0);
       for (const label of [
         messages.home.spotlight.heading,
-        messages.home.trending.heading,
         messages.home.teamPicks.heading,
         messages.home.showcase.bookOfMonthTitle,
         messages.home.showcase.eventTitle,
       ]) {
         await expect(page.getByText(label)).toHaveCount(0);
+      }
+      // "most popular" is live (Task 95): the band exists only with books, so an API that is up shows it with items and an API that is
+      // down shows nothing. Either way there is never a band with a heading and no book. The header link also carries the label.
+      const band = page.locator('main #home-trending-heading');
+      if ((await band.count()) > 0) {
+        await expect(page.locator('main a[href^="/books/"]').first()).toBeVisible();
+        await expect(
+          page.locator('main section[aria-labelledby="home-trending-heading"] a'),
+        ).not.toHaveCount(0);
       }
       // the live parts stay
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -93,3 +93,10 @@
   border-radius: var(--radius-xs) var(--radius-sm) var(--radius-sm) var(--radius-xs);
   box-shadow: var(--shadow-book);
 }
+
+/* The file is requested at 400x600 but shown at the card's width: without this the img kept those pixels and, wider
+   than 400px (a two-column grid at 1000px), left an empty strip beside and below the cover (Task 41). */
+.image :global(img) {
+  inline-size: 100%;
+  block-size: 100%;
+}

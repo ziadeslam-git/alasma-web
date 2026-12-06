@@ -22,7 +22,7 @@ export const features = {
   'quick-view': 'hidden', // Quick-view modal action on book cards (not planned).
 
   // Account and discovery
-  'notifications-center': 'soon', // Notifications icon in the header design.
+  'notifications-center': 'hidden', // V2: no notifications API (Task 41). The header bell, the account entry and the page are not shown.
   'language-switch-en': 'soon', // English language switch in the header design.
   'sort-popular': 'soon', // Popular sort option in the catalog design.
   'sort-best-selling': 'soon', // Best-selling sort option in the catalog design.
@@ -55,10 +55,10 @@ export const features = {
   'cart-page': 'live', // Cart entry points in the header and mobile app bar.
   'email-change': 'soon', // Change email: the confirmation link has no page yet (POST /auth/confirm-email-change), so it stays soon.
   'profile-edit': 'live', // Profile page: PUT /me, change email, change password, sign out everywhere (Task 88).
-  'reading-goal': 'soon', // Reading-goal card in the account sidebar: no goal or progress API.
+  'reading-goal': 'hidden', // V2: no goal or progress API (Task 41). The account sidebar card is not shown.
   'authors-search': 'soon', // Author search field on the authors list: GET /authors has no search parameter.
   'author-books-count': 'soon', // "N books in the store" on the author page: the author API sends no books total.
-  'my-books': 'soon', // "كتبي" entry in the account sidebar: no purchased-books library API.
+  'my-books': 'hidden', // V2: no purchased-books library API (Task 41). The account sidebar entry is not shown.
   'profile-extra-fields': 'soon', // First/last name, birth date and language on the profile: GET/PUT /me has only fullName.
   'reading-preferences': 'soon', // Reading-preferences switches on the profile: no preferences API.
   'account-delete': 'soon', // Delete-account action on the profile: no delete-account endpoint.

@@ -20,6 +20,13 @@
     box-shadow 0.35s;
 }
 
+/* Wishlist only (Task 41): the frame's ".sc__top" white tile (padding 12% 0 10%, cover 58% wide), so the card keeps the
+   frame's proportions. Every other card keeps the full-cover figure of Task 61. */
+.hasRemove .figure {
+  aspect-ratio: auto;
+  background: var(--surface);
+}
+
 .card:hover .figure {
   box-shadow: var(--shadow-md);
   transform: translateY(-4px);
@@ -62,6 +69,20 @@
 .outOfStock .cover {
   filter: grayscale(0.9);
   opacity: 0.75;
+}
+
+.hasRemove .top {
+  display: grid;
+  block-size: auto;
+  padding: 12% 0 10%;
+  place-items: center;
+}
+
+.hasRemove .figure .cover {
+  inline-size: 58%;
+  block-size: auto;
+  border-radius: var(--radius-xs) var(--radius-sm) var(--radius-sm) var(--radius-xs);
+  box-shadow: var(--shadow-book);
 }
 
 .badges {

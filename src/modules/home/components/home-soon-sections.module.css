@@ -165,12 +165,19 @@
   color: var(--surface);
 }
 
+/* Five slots as in the frame; when the API returns fewer books the row is centred instead of leaving a blank band (Task 41). */
 .trendRow {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  justify-content: center;
   align-items: stretch;
   gap: 0;
   margin-block-start: 28px;
+}
+
+.trendItem,
+.trendHighlight {
+  flex: 0 1 20%;
+  min-inline-size: 0;
 }
 
 .trendItem {
@@ -437,6 +444,7 @@
   .trendRow,
   .picksGrid {
     display: flex;
+    justify-content: flex-start;
     flex-wrap: nowrap;
     gap: var(--space-3);
     margin-inline: -16px;

@@ -38,13 +38,13 @@ describe('AccountMenu', () => {
     );
   });
 
-  it('shows the avatar button named after the customer and an inert notifications bell', () => {
+  it('shows the avatar button named after the customer and no notifications bell (V2, Task 41)', () => {
     render(<AccountMenu />);
 
     expect(screen.getByRole('button', { name: 'Test Customer' })).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: new RegExp(messages.account.notifications) }),
-    ).toBeInTheDocument();
+      screen.queryByRole('img', { name: new RegExp(messages.account.notifications) }),
+    ).toBeNull();
   });
 
   it.each([
