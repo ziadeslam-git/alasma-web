@@ -165,11 +165,11 @@ test.describe('admin menu', () => {
         'href',
         '/admin',
       );
-      await expect(pills(page).locator('[data-nav-group="packages"]')).toHaveAttribute(
-        'aria-disabled',
-        'true',
+      // Publishing packages are built (Task 32), so the group is a live link now.
+      await expect(pills(page).getByRole('link', { name: nav.groups.packages })).toHaveAttribute(
+        'href',
+        '/admin/packages',
       );
-      await expect(pills(page).getByRole('link', { name: nav.groups.packages })).toHaveCount(0);
       await expect(pills(page).getByRole('link', { name: nav.groups.offers })).toHaveAttribute(
         'href',
         '/admin/coupons',
