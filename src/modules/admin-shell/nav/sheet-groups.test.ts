@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN_PERMISSIONS, ROLES } from '@/shared/config/admin-permissions';
@@ -19,7 +22,7 @@ const entriesFor = (permissions: string[], roles: string[]): NavEntry[] =>
 describe('buildSheetEntries', () => {
   it('lists the frame groups in order with live links only for built pages', () => {
     const entries = entriesFor([ADMIN_PERMISSIONS.ordersView], [ROLES.superAdmin]);
-    const sheet = buildSheetEntries(entries, '/admin/orders');
+    const sheet = buildSheetEntries(entries, '/admin/orders', [ADMIN_PERMISSIONS.ordersView]);
 
     expect(sheet.map((group) => group.id)).toEqual(['orders']);
     expect(sheet[0]?.isCurrent).toBe(true);
@@ -37,7 +40,9 @@ describe('buildSheetEntries', () => {
   });
 
   it('hides lines and groups the user has no permission for', () => {
-    const sheet = buildSheetEntries(entriesFor([ADMIN_PERMISSIONS.ordersView], []), '/admin');
+    const sheet = buildSheetEntries(entriesFor([ADMIN_PERMISSIONS.ordersView], []), '/admin', [
+      ADMIN_PERMISSIONS.ordersView,
+    ]);
 
     expect(sheet.map((group) => group.id)).toEqual(['orders']);
     expect(sheet[0]?.lines.map((line) => line.key)).toContain('printedReports');
@@ -50,7 +55,7 @@ describe('publishers in the menu', () => {
       [ADMIN_PERMISSIONS.publishersManage, ADMIN_PERMISSIONS.authorsManage],
       [ROLES.superAdmin],
     );
-    const sheet = buildSheetEntries(entries, '/admin/publishers');
+    const sheet = buildSheetEntries(entries, '/admin/publishers', []);
 
     expect(entries.map((group) => group.id)).toEqual(['people']);
     expect(sheet[0]?.isCurrent).toBe(true);
@@ -58,5 +63,60 @@ describe('publishers in the menu', () => {
       'publishers',
       '/admin/publishers',
     ]);
+  });
+});
+
+describe('design pages that already have a screen', () => {
+  const everything = Object.values(ADMIN_PERMISSIONS);
+  const sheetFor = (permissions: string[], pathname: string) =>
+    buildSheetEntries(entriesFor(permissions, [ROLES.superAdmin]), pathname, permissions);
+  const lines = (permissions: string[], pathname = '/admin') =>
+    sheetFor(permissions, pathname).flatMap((group) => group.lines);
+  const hrefOf = (key: string) => lines(everything).find((line) => line.key === key)?.href;
+  const currentKeys = (pathname: string) =>
+    lines(everything, pathname)
+      .filter((line) => line.isCurrent)
+      .map((line) => line.key);
+
+  it.each([
+    ['editBook', '/admin/books/new'],
+    ['authorPage', '/admin/authors/new'],
+    ['paymentMethods', '/admin/settings'],
+  ])('links %s to %s', (key, href) => {
+    expect(hrefOf(key)).toBe(href);
+  });
+
+  it.each(['orderDetail', 'adminView', 'abandonedCarts', 'homeSections', 'whereToFind'])(
+    'keeps %s inert',
+    (key) => {
+      expect(hrefOf(key)).toBeNull();
+    },
+  );
+
+  it('keeps the order shipping line inert', () => {
+    const shipping = lines(everything).find((line) => line.key === 'shipping');
+
+    expect(shipping?.href).toBeNull();
+  });
+
+  it.each(['/admin/books/new', '/admin/authors/new'])('has a page.tsx for %s', (route) => {
+    expect(existsSync(join(process.cwd(), 'src', 'app', '(admin)', route, 'page.tsx'))).toBe(true);
+  });
+
+  it('hides the new book line without Books.Create', () => {
+    const keys = lines([ADMIN_PERMISSIONS.booksEdit]).map((line) => line.key);
+
+    expect(keys).toContain('allBooks');
+    expect(keys).not.toContain('editBook');
+  });
+
+  it.each([
+    ['/admin/books', ['allBooks']],
+    ['/admin/books/new', ['editBook']],
+    ['/admin/books/12', ['allBooks']],
+    ['/admin/authors/new', ['authorPage']],
+    ['/admin/settings', ['storeSettings']],
+  ])('marks one current line on %s', (pathname, keys) => {
+    expect(currentKeys(pathname)).toEqual(keys);
   });
 });

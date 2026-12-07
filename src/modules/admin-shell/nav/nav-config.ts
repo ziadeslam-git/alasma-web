@@ -238,8 +238,15 @@ export type SheetItemKey = keyof typeof messages.admin.nav.sheetItems;
 
 // One line of the phone sheet, exactly as the design lists it. `page` is the real nav item that decides the
 // permission, the flag and the target; `soon` marks a design page that has no screen of its own yet (it stays inert
-// even when its parent page is built).
-export type SheetItem = { key: SheetItemKey; page: NavItemKey; soon?: boolean };
+// even when its parent page is built). `href` points a line at its own screen under that page, and `permission` is the
+// extra one that screen checks.
+export type SheetItem = {
+  key: SheetItemKey;
+  page: NavItemKey;
+  soon?: boolean;
+  href?: string;
+  permission?: AdminPermission;
+};
 export type SheetGroup = { id: NavGroupId; items: readonly SheetItem[] };
 
 // The sheet lists of the design (.am__sheet), same groups, labels and order.
@@ -249,7 +256,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'books',
     items: [
       { key: 'allBooks', page: 'books' },
-      { key: 'editBook', page: 'books', soon: true },
+      { key: 'editBook', page: 'books', href: adminRoute('books/new'), permission: p.booksCreate },
       { key: 'categories', page: 'categories' },
       { key: 'inventory', page: 'inventory' },
       { key: 'quotes', page: 'quotes' },
@@ -282,7 +289,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     items: [
       { key: 'customers', page: 'users' },
       { key: 'authors', page: 'authors' },
-      { key: 'authorPage', page: 'authors', soon: true },
+      { key: 'authorPage', page: 'authors', href: adminRoute('authors/new') },
       // No frame draws publishers; without this line the phone menu has no way to reach them.
       { key: 'publishers', page: 'publishers' },
     ],
@@ -310,7 +317,8 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     items: [
       { key: 'storeSettings', page: 'settings' },
       { key: 'shippingRates', page: 'shipping' },
-      { key: 'paymentMethods', page: 'settings', soon: true },
+      // A tab of the settings screen, which keeps the tab in local state, so there is no deep link to it.
+      { key: 'paymentMethods', page: 'settings' },
       { key: 'adminPermissions', page: 'permissions' },
       { key: 'alerts', page: 'alerts' },
       { key: 'auditLog', page: 'auditLog' },

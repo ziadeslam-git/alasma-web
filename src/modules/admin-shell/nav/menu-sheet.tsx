@@ -6,13 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useId } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { useAuth } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
 import { Icon } from '@/shared/ui/icon';
 import { OverlayDialog } from '@/shared/ui/overlay/overlay-dialog';
 
 import styles from './menu-sheet.module.css';
 import { buildSheetEntries } from './sheet-groups';
-import { isCurrentPath, type NavEntry } from './use-admin-nav';
+import type { NavEntry } from './use-admin-nav';
 
 const shell = messages.admin.shell;
 const nav = messages.admin.nav;
@@ -32,7 +33,8 @@ type MenuSheetProps = {
 export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }: MenuSheetProps) {
   const titleId = useId();
   const pathname = usePathname() ?? '';
-  const sheetEntries = buildSheetEntries(entries, pathname);
+  const { user } = useAuth();
+  const sheetEntries = buildSheetEntries(entries, pathname, user?.permissions ?? []);
 
   return (
     <OverlayDialog
@@ -96,7 +98,7 @@ export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }
                 {entry.lines.map((line) =>
                   line.href !== null ? (
                     <Link
-                      aria-current={isCurrentPath(line.href, pathname) ? 'page' : undefined}
+                      aria-current={line.isCurrent ? 'page' : undefined}
                       className={styles.link}
                       href={line.href}
                       key={line.key}
@@ -112,7 +114,7 @@ export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }
                       title={nav.soon}
                     >
                       {line.label}
-                      <span className={styles.srOnly}>{nav.soon}</span>
+                      <span className={styles.badge}>{nav.soon}</span>
                     </span>
                   ),
                 )}
@@ -124,7 +126,7 @@ export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }
           <span aria-disabled="true" className={`${styles.footerLink}`} data-soon title={nav.soon}>
             <Icon name="grid" />
             {shell.allSections}
-            <span className={styles.srOnly}>{nav.soon}</span>
+            <span className={styles.badge}>{nav.soon}</span>
           </span>
           <Link className={styles.footerLink} href={routes.home}>
             <Icon name="globe" />
