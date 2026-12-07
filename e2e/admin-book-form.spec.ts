@@ -42,6 +42,14 @@ function details(over: Record<string, unknown> = {}) {
   };
 }
 
+const paged = (items: unknown[]) => ({
+  items,
+  page: 1,
+  pageSize: 100,
+  totalCount: items.length,
+  totalPages: 1,
+});
+
 async function signIn(page: Page, permissions: string[]) {
   await page
     .context()
@@ -70,18 +78,16 @@ async function signIn(page: Page, permissions: string[]) {
       },
     }),
   );
-  await page.route('**/api/v1/authors/options', (route) =>
-    route.fulfill({ json: [{ id: 7, name: 'سامي الحكيم', slug: 'sami' }] }),
+  await page.route('**/api/v1/admin/authors?*', (route) =>
+    route.fulfill({ json: paged([{ id: 7, name: 'سامي الحكيم' }]) }),
   );
   await page.route('**/api/v1/categories', (route) =>
     route.fulfill({
       json: [{ bookCount: 0, children: [], id: 30, imageUrl: null, name: 'روايات', slug: 'n' }],
     }),
   );
-  await page.route('**/api/v1/publishers', (route) =>
-    route.fulfill({
-      json: [{ bookCount: 0, id: 3, logoUrl: null, name: 'دار الأسمى', slug: 'asma' }],
-    }),
+  await page.route('**/api/v1/admin/publishers?*', (route) =>
+    route.fulfill({ json: paged([{ id: 3, name: 'دار الأسمى' }]) }),
   );
 }
 

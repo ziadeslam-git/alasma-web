@@ -86,17 +86,31 @@ async function signIn(page: Page, permissions: string[]) {
       },
     }),
   );
-  await page.route('**/api/v1/authors/options', (route) =>
-    route.fulfill({ json: [{ id: 7, name: 'سامي الحكيم', slug: 'sami' }] }),
+  await page.route('**/api/v1/admin/authors?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [{ id: 7, name: 'سامي الحكيم' }],
+        page: 1,
+        pageSize: 100,
+        totalCount: 1,
+        totalPages: 1,
+      },
+    }),
   );
   await page.route('**/api/v1/categories', (route) =>
     route.fulfill({
       json: [{ bookCount: 0, children: [], id: 30, imageUrl: null, name: 'روايات', slug: 'n' }],
     }),
   );
-  await page.route('**/api/v1/publishers', (route) =>
+  await page.route('**/api/v1/admin/publishers?*', (route) =>
     route.fulfill({
-      json: [{ bookCount: 0, id: 3, logoUrl: null, name: 'دار الأسمى', slug: 'asma' }],
+      json: {
+        items: [{ id: 3, name: 'دار الأسمى' }],
+        page: 1,
+        pageSize: 100,
+        totalCount: 1,
+        totalPages: 1,
+      },
     }),
   );
 }

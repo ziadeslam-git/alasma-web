@@ -67,12 +67,15 @@ function details(over: Record<string, unknown> = {}) {
   };
 }
 
+const paged = (items: unknown[], totalPages = 1) =>
+  HttpResponse.json({ items, page: 1, pageSize: 100, totalCount: items.length, totalPages });
+
 function serveOptions() {
   server.use(
-    http.get(`${BASE}/authors/options`, () =>
-      HttpResponse.json([
-        { id: 7, name: 'سامي الحكيم', slug: 'sami' },
-        { id: 8, name: 'عمر الشريف', slug: 'omar' },
+    http.get(`${BASE}/admin/authors`, () =>
+      paged([
+        { id: 7, name: 'سامي الحكيم' },
+        { id: 8, name: 'عمر الشريف' },
       ]),
     ),
     http.get(`${BASE}/categories`, () =>
@@ -89,9 +92,7 @@ function serveOptions() {
         },
       ]),
     ),
-    http.get(`${BASE}/publishers`, () =>
-      HttpResponse.json([{ bookCount: 0, id: 3, logoUrl: null, name: 'دار الأسمى', slug: 'asma' }]),
-    ),
+    http.get(`${BASE}/admin/publishers`, () => paged([{ id: 3, name: 'دار الأسمى' }])),
   );
 }
 
@@ -157,6 +158,51 @@ describe('AdminBookCreatePage', () => {
     expect(JSON.parse(String(sent.get('categories')))).toEqual([
       { categoryId: 30, isPrimary: true },
     ]);
+  });
+
+  it('lists publishers and authors that have no book yet, from every admin page', async () => {
+    const asked: string[] = [];
+
+    server.use(
+      http.get(`${BASE}/admin/publishers`, ({ request }) => {
+        const query = new URL(request.url).searchParams;
+
+        asked.push(`${query.get('page')}:${query.get('pageSize')}`);
+
+        return query.get('page') === '1'
+          ? paged([{ booksCount: 0, id: 3, name: 'دار الأسمى' }], 2)
+          : paged([{ booksCount: 0, id: 4, name: 'دار النور' }], 2);
+      }),
+    );
+    renderPage(<AdminBookCreatePage />);
+    const publisher = await findByLabel(copy.fields.publisher);
+
+    expect(within(publisher).getByRole('option', { name: 'دار الأسمى' })).toBeInTheDocument();
+    expect(within(publisher).getByRole('option', { name: 'دار النور' })).toBeInTheDocument();
+    expect(asked).toEqual(['1:100', '2:100']);
+  });
+
+  it('falls back to the public lists when the admin lists are forbidden', async () => {
+    server.use(
+      http.get(`${BASE}/admin/publishers`, () => problem(403, 'forbidden')),
+      http.get(`${BASE}/admin/authors`, () => problem(403, 'forbidden')),
+      http.get(`${BASE}/publishers`, () => HttpResponse.json([{ id: 9, name: 'دار عامة' }])),
+      http.get(`${BASE}/authors/options`, () => HttpResponse.json([{ id: 10, name: 'كاتب عام' }])),
+    );
+    renderPage(<AdminBookCreatePage />);
+    const publisher = await findByLabel(copy.fields.publisher);
+
+    expect(within(publisher).getByRole('option', { name: 'دار عامة' })).toBeInTheDocument();
+    expect(
+      within(byLabel(copy.fields.author)).getByRole('option', { name: 'كاتب عام' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the load failure when an admin list fails for another reason', async () => {
+    server.use(http.get(`${BASE}/admin/publishers`, () => problem(500, 'server_error')));
+    renderPage(<AdminBookCreatePage />);
+
+    expect(await screen.findByText(copy.optionsErrorTitle)).toBeInTheDocument();
   });
 
   it('checks the required boxes before sending anything', async () => {

@@ -82,16 +82,28 @@ function details(over: Record<string, unknown> = {}) {
 
 function serveOptions() {
   server.use(
-    http.get(`${BASE}/authors/options`, () =>
-      HttpResponse.json([{ id: 7, name: 'سامي الحكيم', slug: 'sami' }]),
+    http.get(`${BASE}/admin/authors`, () =>
+      HttpResponse.json({
+        items: [{ id: 7, name: 'سامي الحكيم' }],
+        page: 1,
+        pageSize: 100,
+        totalCount: 1,
+        totalPages: 1,
+      }),
     ),
     http.get(`${BASE}/categories`, () =>
       HttpResponse.json([
         { bookCount: 0, children: [], id: 30, imageUrl: null, name: 'روايات', slug: 'novels' },
       ]),
     ),
-    http.get(`${BASE}/publishers`, () =>
-      HttpResponse.json([{ bookCount: 0, id: 3, logoUrl: null, name: 'دار الأسمى', slug: 'asma' }]),
+    http.get(`${BASE}/admin/publishers`, () =>
+      HttpResponse.json({
+        items: [{ id: 3, name: 'دار الأسمى' }],
+        page: 1,
+        pageSize: 100,
+        totalCount: 1,
+        totalPages: 1,
+      }),
     ),
   );
 }

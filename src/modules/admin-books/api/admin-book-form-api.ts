@@ -1,11 +1,15 @@
 import { getAdminApiClient } from '@/modules/auth';
-import type { components } from '@/shared/lib/api';
+import { ApiError, type components } from '@/shared/lib/api';
 import { asBlob, multipartOptions } from '@/shared/lib/api/admin';
 
 export type AdminBookDetails = components['schemas']['BookAdminDetailsDto'];
-export type AuthorOption = components['schemas']['AuthorOptionDto'];
+// A pick box needs only these two, whichever list answered.
+export type AuthorOption = Pick<components['schemas']['AuthorAdminListItemDto'], 'id' | 'name'>;
 export type CategoryNode = components['schemas']['CategoryNodeDto'];
-export type PublisherOption = components['schemas']['PublisherDto'];
+export type PublisherOption = Pick<
+  components['schemas']['PublisherAdminListItemDto'],
+  'id' | 'name'
+>;
 
 // GET /api/v1/admin/books/{id}
 export async function getAdminBook(id: number): Promise<AdminBookDetails> {
@@ -43,11 +47,56 @@ export async function updateAdminBook(id: number, form: FormData): Promise<Admin
   return result.data;
 }
 
-// GET /api/v1/authors/options
-export async function listAuthorOptions(): Promise<AuthorOption[]> {
-  const result = await getAdminApiClient().GET('/api/v1/authors/options', { cache: 'no-store' });
+// The API's largest admin page.
+const OPTIONS_PAGE_SIZE = 100;
 
-  return result.data ?? [];
+async function readAllPages<T>(
+  getPage: (page: number) => Promise<{ items: T[]; totalPages?: number } | undefined>,
+): Promise<T[]> {
+  const first = await getPage(1);
+
+  if (!first) return [];
+
+  const rest = await Promise.all(
+    Array.from({ length: Math.max((first.totalPages ?? 1) - 1, 0) }, (_, index) =>
+      getPage(index + 2),
+    ),
+  );
+
+  return [first, ...rest].flatMap((result) => result?.items ?? []);
+}
+
+// The admin lists need Catalog.Authors / Catalog.Publishers, which a book editor may not hold. Only that refusal falls
+// back to the public list (which knows only names that already have a published book).
+async function unlessForbidden<T>(
+  admin: () => Promise<T[]>,
+  fallback: () => Promise<T[]>,
+): Promise<T[]> {
+  try {
+    return await admin();
+  } catch (cause) {
+    if (cause instanceof ApiError && cause.status === 403) return fallback();
+
+    throw cause;
+  }
+}
+
+// GET /api/v1/admin/authors (every page); GET /api/v1/authors/options on 403.
+export function listAuthorOptions(): Promise<AuthorOption[]> {
+  const api = getAdminApiClient();
+
+  return unlessForbidden<AuthorOption>(
+    () =>
+      readAllPages(async (page) => {
+        const result = await api.GET('/api/v1/admin/authors', {
+          cache: 'no-store',
+          params: { query: { page, pageSize: OPTIONS_PAGE_SIZE } },
+        });
+
+        return result.data;
+      }),
+    async () => (await api.GET('/api/v1/authors/options', { cache: 'no-store' })).data ?? [],
+  );
 }
 
 // GET /api/v1/categories: a tree. The form picks from the flat list of every node.
@@ -57,9 +106,20 @@ export async function listCategories(): Promise<CategoryNode[]> {
   return result.data ?? [];
 }
 
-// GET /api/v1/publishers
-export async function listPublishers(): Promise<PublisherOption[]> {
-  const result = await getAdminApiClient().GET('/api/v1/publishers', { cache: 'no-store' });
+// GET /api/v1/admin/publishers (every page); GET /api/v1/publishers on 403.
+export function listPublishers(): Promise<PublisherOption[]> {
+  const api = getAdminApiClient();
 
-  return result.data ?? [];
+  return unlessForbidden<PublisherOption>(
+    () =>
+      readAllPages(async (page) => {
+        const result = await api.GET('/api/v1/admin/publishers', {
+          cache: 'no-store',
+          params: { query: { page, pageSize: OPTIONS_PAGE_SIZE } },
+        });
+
+        return result.data;
+      }),
+    async () => (await api.GET('/api/v1/publishers', { cache: 'no-store' })).data ?? [],
+  );
 }
