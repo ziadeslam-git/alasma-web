@@ -6,6 +6,7 @@ import { notifyForbidden } from '../session/forbidden-events';
 import { sessionHint } from '../session/session-hint';
 import { sessionStore } from '../session/session-store';
 import { createAuthApi } from './auth-api';
+import { storefrontRefresh } from './storefront-refresh';
 
 type ApiClient = ReturnType<typeof createBrowserClient>;
 
@@ -61,16 +62,24 @@ export function getApiClient(): ApiClient {
   return client;
 }
 
+function withStorefrontRefresh(admin: AdminClient): AdminClient {
+  admin.use(storefrontRefresh);
+
+  return admin;
+}
+
 // The client of every /api/v1/admin/* call: the same hooks (token from memory, one shared refresh, onForbidden), plus an
 // X-Correlation-Id on each request. Admin file uploads pass `timeoutMs: UPLOAD_TIMEOUT_MS` through the second argument.
 export function getAdminApiClient(): AdminClient {
-  adminClient ??= createAdminClient(hooks);
+  adminClient ??= withStorefrontRefresh(createAdminClient(hooks));
 
   return adminClient;
 }
 
 export function getAdminUploadApiClient(): AdminClient {
-  adminUploadClient ??= createAdminClient(hooks, { timeoutMs: UPLOAD_TIMEOUT_MS });
+  adminUploadClient ??= withStorefrontRefresh(
+    createAdminClient(hooks, { timeoutMs: UPLOAD_TIMEOUT_MS }),
+  );
 
   return adminUploadClient;
 }

@@ -107,6 +107,9 @@ its own isolated API (not a service). The frontend serves on 3000 (`pnpm dev`), 
   from it. `pnpm api:sync` copies the contract from the sibling backend folder, `pnpm api:types` regenerates
   `schema.d.ts`, `pnpm api:check` (CI) fails when the committed `schema.d.ts` is stale. Never edit either file by hand
   (both are ignored by Prettier and ESLint). Codex and CI never need the backend folder.
+- Storefront freshness: every public server fetch passes `nextFetch({ revalidate, tags })`. After a successful admin
+  write the admin client calls `POST /revalidate`, which checks the caller's token with the API and expires the tags in
+  `src/shared/lib/revalidation/storefront-tags.ts`. A new cache tag must be added there.
 - Never type an API shape by hand: import `paths` / `components` from `schema.d.ts` (or `@/shared/lib/api`).
 - Two clients, both from `openapi-fetch`. `createServerClient()` is for Server Components and ISR: absolute
   `API_ORIGIN` (default `http://127.0.0.1:5198`), no cookies, no auth; pass Next caching per call with

@@ -5,8 +5,8 @@ export type NextFetchOptions = {
   tags?: string[];
 };
 
-export function nextFetch(options: NextFetchOptions): {
-  requestInitExt: { next: NextFetchOptions };
-} {
-  return { requestInitExt: { next: options } };
+// openapi-fetch copies unknown options onto the Request it builds, and Next reads `next` from that Request. Do not wrap
+// it in `requestInitExt`: openapi-fetch only honours that on the client, so a per-call one never reaches fetch.
+export function nextFetch(options: NextFetchOptions): { next: NextFetchOptions } {
+  return { next: options };
 }
