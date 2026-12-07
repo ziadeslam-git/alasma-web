@@ -180,11 +180,6 @@ span.link {
   text-align: start;
 }
 
-span.footerLink {
-  cursor: default;
-  opacity: 0.45;
-}
-
 .srOnly {
   position: absolute;
   inline-size: 1px;

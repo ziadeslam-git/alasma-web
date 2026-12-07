@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { Icon } from '@/shared/ui/icon';
 
 import styles from './appbar.module.css';
-import type { NavGroupId } from './nav-config';
+import { ADMIN_MENU_ROUTE, type NavGroupId } from './nav-config';
 import type { NavEntry } from './use-admin-nav';
 
 const shell = messages.admin.shell;
@@ -45,6 +46,7 @@ function Tab({ entry, icon, label }: TabProps) {
 // The phone bottom bar of the design: home, orders, the round + (new book), books, and "more" that opens the menu.
 // A tab whose page is not built yet is inert.
 export function Appbar({ entries, onMore }: AppbarProps) {
+  const pathname = usePathname();
   const find = (id: NavGroupId) => entries.find((entry) => entry.id === id);
 
   return (
@@ -56,7 +58,12 @@ export function Appbar({ entries, onMore }: AppbarProps) {
         <span className={styles.srOnly}>{`${shell.newBook} - ${nav.soon}`}</span>{' '}
       </span>
       <Tab entry={find('books')} icon={<Icon name="book" size="lg" />} label={nav.groups.books} />
-      <button className={styles.item} onClick={onMore} type="button">
+      <button
+        aria-current={pathname === ADMIN_MENU_ROUTE ? 'page' : undefined}
+        className={styles.item}
+        onClick={onMore}
+        type="button"
+      >
         <Icon name="grid" size="lg" />
         {shell.more}
       </button>

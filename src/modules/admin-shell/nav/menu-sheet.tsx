@@ -12,6 +12,7 @@ import { Icon } from '@/shared/ui/icon';
 import { OverlayDialog } from '@/shared/ui/overlay/overlay-dialog';
 
 import styles from './menu-sheet.module.css';
+import { ADMIN_MENU_ROUTE } from './nav-config';
 import { buildSheetEntries } from './sheet-groups';
 import type { NavEntry } from './use-admin-nav';
 
@@ -123,11 +124,14 @@ export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }
           ))}
         </nav>
         <div className={styles.footer}>
-          <span aria-disabled="true" className={`${styles.footerLink}`} data-soon title={nav.soon}>
+          <Link
+            aria-current={pathname === ADMIN_MENU_ROUTE ? 'page' : undefined}
+            className={styles.footerLink}
+            href={ADMIN_MENU_ROUTE}
+          >
             <Icon name="grid" />
             {shell.allSections}
-            <span className={styles.badge}>{nav.soon}</span>
-          </span>
+          </Link>
           <Link className={styles.footerLink} href={routes.home}>
             <Icon name="globe" />
             {shell.viewStore}

@@ -50,6 +50,10 @@ export const RAIL_GROUP_IDS: readonly NavGroupId[] = [
 ];
 
 const adminRoute = (segment: string) => `${routes.admin}/${segment}`;
+
+// The full menu page (AdmMore). It is the menu itself, not one of its entries, so it is not in NAV_ITEMS or
+// BUILT_ADMIN_ROUTES (built-routes.test.ts keeps that set to nav items).
+export const ADMIN_MENU_ROUTE = adminRoute('menu');
 const p = ADMIN_PERMISSIONS;
 const f = ADMIN_FLAGS;
 
