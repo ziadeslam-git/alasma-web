@@ -163,7 +163,7 @@ describe('getBook and BookDetailsView with the book samples', () => {
 });
 
 describe('getHomeData and HomeView', () => {
-  it('renders the featured, new-arrivals and category samples', async () => {
+  it('reads the featured sample and renders the new-arrivals and category samples', async () => {
     server.use(
       http.get(`${ORIGIN}/api/v1/books/featured`, () =>
         HttpResponse.json(sample('books-featured.json')),
@@ -181,10 +181,11 @@ describe('getHomeData and HomeView', () => {
     expect(data.categories.status).toBe('ok');
 
     const { container } = render(<HomeView data={data} />);
-    const featured = sample<BookCardItem[]>('books-featured.json');
-    // the home shelves show one row of five (the design's .new5 grid)
-    for (const book of featured.slice(0, 5)) {
-      // the home shelves use the mini card, whose single link's name is the title followed by the author and the price
+    const newArrivals = sample<BookCardItem[]>('books-new-arrivals.json');
+    // the home shelf shows one row of five (the design's .new5 grid); featured books have no shelf until an API
+    // exists for the design's book of the month
+    for (const book of newArrivals.slice(0, 5)) {
+      // the home shelf uses the mini card, whose single link's name is the title followed by the author and the price
       expect(
         screen.getAllByRole('link', { name: (name) => name.includes(book.title) }).length,
       ).toBeGreaterThan(0);
