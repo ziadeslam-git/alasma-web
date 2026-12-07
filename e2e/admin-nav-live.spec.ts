@@ -20,16 +20,18 @@ const PERMISSIONS = [
   'Shipping.Manage',
 ];
 
-// The pages the sheet lists as links; publishers has no sheet line (it is a pill of the people sub-nav).
-const SHEET_PAGES = [
-  '/admin/categories',
-  '/admin/stock',
-  '/admin/discounts',
-  '/admin/coupons',
-  '/admin/authors',
-  '/admin/shipping/zones',
-  '/admin/settings',
-  '/admin/pages',
+// The sheet rows that open a built page, each found by its own label: two rows (store settings and payment methods)
+// share one target, so a row cannot be told apart by its href. Publishers is covered by the sheet's unit tests.
+const SHEET_ROWS = [
+  { item: 'categories', path: '/admin/categories' },
+  { item: 'inventory', path: '/admin/stock' },
+  { item: 'discounts', path: '/admin/discounts' },
+  { item: 'coupons', path: '/admin/coupons' },
+  { item: 'authors', path: '/admin/authors' },
+  { item: 'shippingRates', path: '/admin/shipping/zones' },
+  { item: 'storeSettings', path: '/admin/settings' },
+  { item: 'paymentMethods', path: '/admin/settings' },
+  { item: 'policies', path: '/admin/pages' },
 ] as const;
 
 const EMPTY_PAGE = {
@@ -85,15 +87,20 @@ test.describe('admin menu: built pages are live links', () => {
     test.skip(!isCompact(page), 'the sheet lists every page; the wide layout shows group pills');
     await signIn(page);
 
-    for (const path of SHEET_PAGES) {
+    for (const { item, path } of SHEET_ROWS) {
       await page.goto('/admin');
       await page.getByRole('button', { name: messages.admin.shell.openMenu }).click();
 
       const sheet = page.getByRole('dialog', { name: messages.admin.shell.sheet });
-      const group = sheet.locator('details').filter({ has: page.locator(`a[href="${path}"]`) });
+      const name = nav.sheetItems[item];
+      const group = sheet
+        .locator('details')
+        .filter({ has: page.getByRole('link', { name, exact: true, includeHidden: true }) });
 
       await group.locator('summary').click();
-      await group.locator(`a[href="${path}"]`).click();
+      const link = group.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', path);
+      await link.click();
       await expectPageOpened(page, path);
     }
   });
