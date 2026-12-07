@@ -51,7 +51,9 @@
 .searchSlot {
   position: relative;
   flex: 1;
-  min-inline-size: 0;
+
+  /* nine links push this to nothing at 1280px without a floor; narrower screens let it shrink to the icon */
+  min-inline-size: clamp(44px, 100vw - 1120px, 160px);
   max-inline-size: 460px;
 }
 
@@ -82,15 +84,15 @@
 
 .links {
   margin-inline-start: auto;
-  gap: 6px;
+  gap: clamp(0px, 0.4vw, 6px);
   flex: none;
 }
 
 .links a,
 .links [data-feature] {
-  padding: 9px 11px;
+  padding: 9px clamp(4px, 0.6vw, 11px);
   border-radius: var(--radius-pill);
-  font-size: 14px;
+  font-size: clamp(12px, 1.1vw, 14px);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;

@@ -2,6 +2,7 @@ export {
   buildBooksCatalogMetadata,
   buildCategoryBreadcrumbJsonLd,
   buildCategoryCatalogMetadata,
+  buildLibraryCatalogMetadata,
   resolveCatalogSeoRule,
   type BreadcrumbEntry,
   type CatalogSeoRuleResult,

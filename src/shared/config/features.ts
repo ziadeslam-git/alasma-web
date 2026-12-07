@@ -38,6 +38,7 @@ export const features = {
   'home-banners': 'soon', // Promotional banner area on the home design.
   'home-quotes': 'soon', // Quote section on the home design.
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).
+  'catalog-library': 'live', // Al-Asma library page and header link: GET /books?scope=library.
   'events-news-filter': 'soon', // The events/news tabs: the API has no news and no event type.
   'event-book-link': 'soon', // «Order the book» on an event: the API links no book to an event.
   'home-event-card': 'live', // Upcoming event card in the home hero: GET /events?when=upcoming (Task 93).

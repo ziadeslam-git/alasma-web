@@ -111,6 +111,7 @@ export function SiteHeader({
         <nav aria-label={text.header.home} className={styles.links}>
           <HeaderLink href={routes.home} isExact label={text.header.home} />
           <HeaderLink href={routes.books} label={text.header.store} />
+          <HeaderLink feature="catalog-library" href={routes.library} label={text.header.library} />
           <HeaderLink
             feature="home-most-popular"
             href={routes.bestsellers}
@@ -165,6 +166,13 @@ export function SiteHeader({
             <Link href={routes.books}>
               <MenuItem icon="book" label={text.header.store} />
             </Link>
+            <DeferredLink
+              feature="catalog-library"
+              href={routes.library}
+              icon="book-open"
+              inline
+              label={text.header.library}
+            />
             <DeferredLink
               feature="home-most-popular"
               href={routes.bestsellers}

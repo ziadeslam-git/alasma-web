@@ -784,6 +784,7 @@
     "header": {
       "home": "الرئيسية",
       "store": "المتجر",
+      "library": "مكتبة الأسمى",
       "authors": "المؤلفون",
       "categories": "الأقسام",
       "bestSellers": "الأكثر مبيعاً",
@@ -1325,7 +1326,10 @@
       "allSections": "كل الأقسام",
       "viewStore": "عرض المتجر",
       "sheet": "قائمة لوحة التحكم",
-      "closeSheet": "إغلاق"
+      "closeSheet": "إغلاق",
+      "menuPageTitle": "القائمة",
+      "menuPageSubtitle": "كل أقسام لوحة التحكم في مكان واحد.",
+      "menuPageAccount": "الحساب"
     },
     "table": {
       "filters": "تصفية النتائج",
@@ -3534,6 +3538,10 @@
     "errorLabel": "خطأ"
   },
   "catalog": {
+    "library": {
+      "title": "مكتبة الأسمى",
+      "description": "كتب وإصدارات دار الأسمى للنشر والتوزيع."
+    },
     "authorPrefix": "تأليف: ",
     "authorSeparator": "، ",
     "currency": "ج.م",

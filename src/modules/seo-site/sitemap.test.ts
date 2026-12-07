@@ -39,11 +39,12 @@ describe('sitemap builders and fetcher', () => {
 
     const entries = collectSitemapEntries(data);
 
-    // 4 static + 4 books + 3 authors + 3 categories + 3 valid pages (3 invalid pages skipped) = 17
-    expect(entries).toHaveLength(17);
-    expect(entries.slice(0, 4).map((e) => e.loc)).toEqual([
+    // 5 static + 4 books + 3 authors + 3 categories + 3 valid pages (3 invalid pages skipped) = 18
+    expect(entries).toHaveLength(18);
+    expect(entries.slice(0, 5).map((e) => e.loc)).toEqual([
       'https://alasma.com/',
       'https://alasma.com/books',
+      'https://alasma.com/library',
       'https://alasma.com/authors',
       'https://alasma.com/categories',
     ]);

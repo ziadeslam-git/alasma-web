@@ -30,6 +30,7 @@ export const MAX_SITEMAP_URLS = 50_000;
 export const STATIC_SITEMAP_PATHS = [
   routes.home,
   routes.books,
+  routes.library,
   routes.authors,
   routes.categories,
 ] as const;

@@ -48,6 +48,7 @@ const samplePublisher: PublisherOption = {
   id: 30,
   slug: 'dar-al-asma',
   name: 'دار الأسمى',
+  isOwn: false,
   logoUrl: null,
   bookCount: 0,
 };

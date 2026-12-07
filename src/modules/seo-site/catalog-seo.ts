@@ -125,6 +125,19 @@ export function buildBooksCatalogMetadata(rawSearchParams: RawSearchParams = {})
   });
 }
 
+export function buildLibraryCatalogMetadata(rawSearchParams: RawSearchParams = {}): Metadata {
+  const parsed = parseCatalogParams(rawSearchParams);
+  const rule = resolveCatalogSeoRule(routes.library, parsed, rawSearchParams);
+
+  return buildPageMetadata({
+    title: messages.catalog.library.title,
+    description: messages.catalog.library.description,
+    path: rule.canonicalPath,
+    noindex: rule.noindex,
+    follow: rule.follow,
+  });
+}
+
 export function buildCategoryCatalogMetadata(
   category: { name: string; slug: string; imageUrl?: string | null },
   rawSearchParams: RawSearchParams = {},

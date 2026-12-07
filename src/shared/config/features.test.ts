@@ -6,6 +6,7 @@ const expectedLiveKeys = [
   'reviews-section',
   'wishlist-heart',
   'home-events',
+  'catalog-library',
   'home-event-card',
   'home-newsletter',
   'home-most-popular',

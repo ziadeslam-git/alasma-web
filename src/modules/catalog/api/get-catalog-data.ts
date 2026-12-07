@@ -22,6 +22,8 @@ export const CATALOG_CACHE_TAGS = {
 
 export type GetCatalogDataOptions = ServerClientOptions & {
   pageSize?: number;
+  // 'library' lists the own publisher's books only; without it the API lists the whole store.
+  scope?: 'library';
 };
 
 function getErrorStatus(reason: unknown): number | 'network' {
@@ -108,9 +110,12 @@ export async function getCatalogData(
   params: CatalogParams,
   options: GetCatalogDataOptions = {},
 ): Promise<CatalogData> {
-  const { pageSize, ...clientOptions } = options;
+  const { pageSize, scope, ...clientOptions } = options;
   const client = createServerClient(clientOptions);
-  const query = toApiQuery(params, pageSize !== undefined ? { pageSize } : undefined);
+  const query = {
+    ...toApiQuery(params, pageSize !== undefined ? { pageSize } : undefined),
+    ...(scope ? { scope } : {}),
+  };
   const fallbackPageSize = query.pageSize ?? DEFAULT_CATALOG_PAGE_SIZE;
 
   const [booksSettled, categoriesSettled, authorsSettled, publishersSettled] =

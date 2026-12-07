@@ -25,6 +25,7 @@ export type FilterPanelProps = {
   options: FilterOptions;
   params: CatalogParams;
   hideCategory?: boolean;
+  hidePublisher?: boolean;
   // The real result count for the filters now in the URL; shown on the sheet's apply button while the draft is unchanged.
   resultCount?: number;
 };
@@ -36,6 +37,7 @@ export function FilterPanel({
   options,
   params,
   hideCategory = false,
+  hidePublisher = false,
   resultCount,
 }: FilterPanelProps) {
   const text = messages.catalog.filters;
@@ -102,6 +104,7 @@ export function FilterPanel({
         </div>
         <FilterFields
           hideCategory={hideCategory}
+          hidePublisher={hidePublisher}
           onChange={navigate}
           options={options}
           params={params}
@@ -127,6 +130,7 @@ export function FilterPanel({
       >
         <FilterFields
           hideCategory={hideCategory}
+          hidePublisher={hidePublisher}
           onChange={setDraft}
           options={options}
           params={draft}

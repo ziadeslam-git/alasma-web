@@ -27,7 +27,14 @@ export const testFilterOptions: FilterOptions = {
     { id: 2, slug: 'omar-alsharif', name: text.authorTwo },
   ],
   publishers: [
-    { id: 1, slug: 'dar-al-asma', name: text.publisherOne, logoUrl: null, bookCount: 0 },
+    {
+      id: 1,
+      slug: 'dar-al-asma',
+      name: text.publisherOne,
+      isOwn: true,
+      logoUrl: null,
+      bookCount: 0,
+    },
   ],
 };
 

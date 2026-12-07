@@ -21,6 +21,7 @@ export const routes = {
   bestsellers: '/bestsellers',
   offers: '/offers',
   events: '/events',
+  library: '/library',
   admin: '/admin',
 } as const;
 

@@ -20,6 +20,7 @@ export type CatalogViewProps = {
   isLoading?: boolean;
   params: CatalogParams;
   hideCategory?: boolean;
+  hidePublisher?: boolean;
   heading?: string;
 };
 
@@ -65,6 +66,7 @@ export function CatalogView({
   isLoading = false,
   params,
   hideCategory = false,
+  hidePublisher = false,
   heading,
 }: CatalogViewProps) {
   const text = messages.catalog.page;
@@ -82,6 +84,7 @@ export function CatalogView({
         <div className={styles.filterColumn}>
           <FilterPanel
             hideCategory={hideCategory}
+            hidePublisher={hidePublisher}
             basePath={basePath}
             options={options}
             params={params}

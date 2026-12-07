@@ -43,6 +43,7 @@ const publisher = (id: number, slug: string, name: string): PublisherOption => (
   id,
   slug,
   name,
+  isOwn: false,
   logoUrl: null,
   bookCount: 0,
 });

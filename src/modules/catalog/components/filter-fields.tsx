@@ -20,6 +20,7 @@ export type FilterFieldsProps = {
   params: CatalogParams;
   priceDebounceMs?: number;
   hideCategory?: boolean;
+  hidePublisher?: boolean;
 };
 
 // Every filter group of the design, controlled by `params`. The sidebar feeds it the URL; the mobile sheet feeds it a
@@ -30,6 +31,7 @@ export function FilterFields({
   params,
   priceDebounceMs,
   hideCategory = false,
+  hidePublisher = false,
 }: FilterFieldsProps) {
   const text = messages.catalog.filters;
   const groups = text.groups;
@@ -78,14 +80,16 @@ export function FilterFields({
           onChange={() => onChange(withFilter(params, { hasDiscount: !params.hasDiscount }))}
         />
       </FilterGroup>
-      <FilterGroup title={groups.publisher}>
-        <FilterRadioList
-          allLabel={groups.publisherAll}
-          onChange={(publisher) => onChange(withFilter(params, { publisher }))}
-          options={selectOptions.publishers}
-          value={params.publisher}
-        />
-      </FilterGroup>
+      {!hidePublisher ? (
+        <FilterGroup title={groups.publisher}>
+          <FilterRadioList
+            allLabel={groups.publisherAll}
+            onChange={(publisher) => onChange(withFilter(params, { publisher }))}
+            options={selectOptions.publishers}
+            value={params.publisher}
+          />
+        </FilterGroup>
+      ) : null}
       <SoonFilterGroups />
     </div>
   );

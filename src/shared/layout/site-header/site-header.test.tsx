@@ -70,6 +70,7 @@ describe('SiteHeader', () => {
     ).toEqual([
       messages.site.header.home,
       messages.site.header.store,
+      messages.site.header.library,
       messages.site.header.bestSellers,
       messages.site.header.offers,
       messages.site.header.authors,
