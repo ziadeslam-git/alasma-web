@@ -17,7 +17,6 @@ export type HomeViewProps = {
 // SiteShell owns the only <main>, so HomeView renders a wrapper <div> with section children.
 export function HomeView({ data }: HomeViewProps) {
   const newArrivalsText = messages.home.newArrivals;
-  const featuredText = messages.home.featured;
 
   return (
     <div className={styles.page}>
@@ -33,16 +32,6 @@ export function HomeView({ data }: HomeViewProps) {
         subtitle={newArrivalsText.subtitle}
         viewAllHref={routes.books}
         viewAllLabel={newArrivalsText.viewAll}
-      />
-      <HomeBooksShelf
-        emptyDescription={featuredText.emptyDescription}
-        emptyTitle={featuredText.emptyTitle}
-        heading={featuredText.heading}
-        headingId="home-featured-heading"
-        result={data.featured}
-        subtitle={featuredText.subtitle}
-        viewAllHref={routes.books}
-        viewAllLabel={featuredText.viewAll}
       />
       <HomeSoonSections bestSellers={data.bestSellers.items} />
     </div>

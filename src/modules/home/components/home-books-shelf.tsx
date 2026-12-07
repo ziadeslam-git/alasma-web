@@ -24,7 +24,7 @@ export type HomeBooksShelfProps = {
 // One row of the design's ".new5" grid: five cards.
 const SHELF_SIZE = 5;
 
-// REAL book shelf (used for both GET /books/new-arrivals and GET /books/featured).
+// REAL book shelf (GET /books/new-arrivals).
 // Uses CSS grid on desktop/tablet and CSS scroll-snap horizontal swipe on mobile (<= 760px), with zero JS.
 export function HomeBooksShelf({
   emptyDescription,
