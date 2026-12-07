@@ -25,6 +25,7 @@ describe('proxy segment guard', () => {
       `/books/${encodeURIComponent('\u0643\u062a\u0627\u0628')}`,
       '/authors/valid',
       '/categories/valid',
+      '/events/valid',
       '/pages/about',
       '/books',
       '/api/other',
@@ -38,6 +39,7 @@ describe('proxy segment guard', () => {
       '/books/:slug',
       '/authors/:slug',
       '/categories/:slug',
+      '/events/:slug',
       '/pages/:key',
     ]);
   });

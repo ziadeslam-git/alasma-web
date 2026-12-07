@@ -4,11 +4,13 @@ export const BOOK_SEGMENT_MAX_LENGTH = 350;
 export const AUTHOR_SEGMENT_MAX_LENGTH = 200;
 export const CATEGORY_SEGMENT_MAX_LENGTH = 200;
 export const PAGE_KEY_MAX_LENGTH = 50;
+export const EVENT_SEGMENT_MAX_LENGTH = 350;
 
 export const segmentRules: Readonly<Record<string, SegmentRule>> = {
   books: { maxLength: BOOK_SEGMENT_MAX_LENGTH },
   authors: { maxLength: AUTHOR_SEGMENT_MAX_LENGTH },
   categories: { maxLength: CATEGORY_SEGMENT_MAX_LENGTH },
+  events: { maxLength: EVENT_SEGMENT_MAX_LENGTH },
   pages: { maxLength: PAGE_KEY_MAX_LENGTH, pattern: /^[a-z0-9-]+$/ },
 };
 

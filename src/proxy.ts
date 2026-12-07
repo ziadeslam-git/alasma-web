@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/books/:slug', '/authors/:slug', '/categories/:slug', '/pages/:key'],
+  matcher: ['/books/:slug', '/authors/:slug', '/categories/:slug', '/events/:slug', '/pages/:key'],
 };

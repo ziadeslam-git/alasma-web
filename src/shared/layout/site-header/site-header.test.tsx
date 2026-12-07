@@ -59,9 +59,10 @@ describe('SiteHeader', () => {
     const nav = screen.getByRole('navigation', { name: messages.site.header.home });
     expect(nav.querySelector('[data-feature]')).toBeNull();
     expect(nav.querySelector('[data-soon-badge]')).toBeNull();
-    for (const label of [messages.site.header.events]) {
-      expect(within(nav).queryByText(label)).toBeNull();
-    }
+    expect(within(nav).getByRole('link', { name: messages.site.header.events })).toHaveAttribute(
+      'href',
+      '/events',
+    );
     expect(
       within(nav)
         .getAllByRole('link')
@@ -72,6 +73,7 @@ describe('SiteHeader', () => {
       messages.site.header.bestSellers,
       messages.site.header.offers,
       messages.site.header.authors,
+      messages.site.header.events,
       messages.site.header.publishPackages,
       messages.site.header.categories,
     ]);

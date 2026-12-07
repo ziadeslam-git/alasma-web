@@ -1,0 +1,30 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import messages from '@/i18n/messages/ar.json';
+import { EventsView, getEvents, getEventsPageCount } from '@/modules/events';
+import { routes } from '@/shared/config/routes';
+import { buildPageMetadata } from '@/shared/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: messages.events.title,
+  description: messages.events.subtitle,
+  path: routes.events,
+});
+
+type EventsPageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+// Reads ?page, so it renders per request; the event data itself stays cached.
+export default async function EventsPage({ searchParams }: EventsPageProps) {
+  const { page: raw } = await searchParams;
+  const events = await getEvents();
+
+  if (!events) notFound();
+
+  const asked = Number(Array.isArray(raw) ? raw[0] : raw);
+  const page = Number.isInteger(asked)
+    ? Math.min(Math.max(asked, 1), getEventsPageCount(events))
+    : 1;
+
+  return <EventsView events={events} page={page} />;
+}

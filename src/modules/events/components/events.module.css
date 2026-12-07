@@ -1,0 +1,367 @@
+/* design/Events.dc.html and design/EventDetail.dc.html, with the shared classes of design/site.css they use. */
+.wrap {
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding-inline: 32px;
+  padding-block: 28px 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 24px;
+}
+
+.head h1 {
+  font: 700 40px/1.4 var(--font-sans);
+}
+
+.head p {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.tabs > * {
+  padding: 8px 16px;
+  border-radius: 9px;
+  font: 600 13px/1 var(--font-sans);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* The inert tabs carry the soon badge, which must not make the strip taller than the frame's. */
+.tabs > :not([aria-current]) {
+  padding-block: 4px;
+}
+
+.tabs [aria-current='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+}
+
+.featuredImage {
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: linear-gradient(160deg, var(--brass-100), var(--event-stage-end));
+}
+
+.featuredImage > * {
+  inline-size: 44%;
+}
+
+.featuredImage .featuredCover {
+  transform: rotate(-5deg);
+  background: var(--green-700);
+  color: var(--cream-200);
+}
+
+.featuredText {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  justify-items: start;
+  padding: 44px;
+}
+
+.featuredText h2 {
+  font: 700 30px/1.5 var(--font-sans);
+}
+
+.featuredText p {
+  color: var(--ink-muted);
+  line-height: 1.9;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  block-size: 22px;
+  padding-inline: 9px;
+  border-radius: 6px;
+  background: var(--g-t);
+  color: var(--g);
+  font: 700 11px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.tagUpcoming {
+  background: var(--discount);
+  color: var(--on-discount);
+}
+
+.button,
+.outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  block-size: 46px;
+  padding-inline: 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.button {
+  background: var(--g);
+  color: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+.outline {
+  background: var(--card);
+  border-color: var(--hair);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.outline:hover {
+  border-color: var(--g);
+  color: var(--g);
+}
+
+.large {
+  block-size: 52px;
+  padding-inline: 28px;
+  font-size: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-block-start: 28px;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+}
+
+.cardImage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 170px;
+  overflow: hidden;
+  background: var(--g-t);
+  color: var(--g);
+}
+
+.cardPhoto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.date {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 18px/1.1 var(--font-sans);
+  text-align: center;
+}
+
+.date small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cardText {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+}
+
+.cardText h3 {
+  font: 700 17px/1.6 var(--font-sans);
+}
+
+.cardText p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 44px;
+}
+
+.pages a {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+}
+
+.pages a:hover {
+  background: var(--g-t);
+}
+
+.pages a[aria-current='page'] {
+  background: var(--g);
+  color: var(--card);
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 18px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.crumbLink {
+  margin-block: -4px;
+  padding-block: 4px;
+}
+
+.crumb b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.article {
+  display: grid;
+  gap: 20px;
+  max-inline-size: 820px;
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  place-items: center;
+  block-size: 340px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--brass-100), var(--event-stage-end));
+}
+
+.hero > * {
+  inline-size: 150px;
+}
+
+.hero .heroCover {
+  transform: rotate(-5deg);
+  background: var(--green-700);
+  color: var(--cream-200);
+}
+
+.start {
+  justify-self: start;
+}
+
+.article h1 {
+  font: 700 38px/1.5 var(--font-sans);
+}
+
+.article p {
+  margin: 0;
+  color: var(--event-body-ink);
+  font-size: 17px;
+  line-height: 2.1;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.info small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.outline:focus-visible,
+.featured:focus-visible,
+.card:focus-visible,
+.pages a:focus-visible,
+.crumbLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (width <= 1000px) {
+  .featured,
+  .grid,
+  .info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+
+  .head {
+    align-items: center;
+    flex-wrap: wrap;
+    margin-block-end: 14px;
+  }
+
+  .head p,
+  .crumb {
+    display: none;
+  }
+
+  .tabs {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+}

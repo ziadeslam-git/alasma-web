@@ -5,6 +5,7 @@ import { features, getFeatureState, isLive, type FeatureKey, type FeatureState }
 const expectedLiveKeys = [
   'reviews-section',
   'wishlist-heart',
+  'home-events',
   'home-event-card',
   'home-newsletter',
   'home-most-popular',

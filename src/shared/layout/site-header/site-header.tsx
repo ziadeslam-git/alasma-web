@@ -9,7 +9,7 @@ import { MobileNavMenu, MobileQuickTiles } from '@/shared/layout/mobile-nav';
 import { HeaderLink } from './header-link';
 import { ButtonLink } from '@/shared/ui/button';
 import { Icon, type IconName } from '@/shared/ui/icon';
-import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
+import { FeatureLink } from '@/shared/ui/soon';
 
 import styles from './site-header.module.css';
 
@@ -118,9 +118,7 @@ export function SiteHeader({
           />
           <HeaderLink feature="offers-bundles" href={routes.offers} label={text.header.offers} />
           <HeaderLink feature="catalog-authors" href={routes.authors} label={text.header.authors} />
-          <FeatureGate badge="inline" feature="home-events" label={text.soon} whenSoon="hide">
-            <span>{text.header.events}</span>
-          </FeatureGate>
+          <HeaderLink feature="home-events" href={routes.events} label={text.header.events} />
           <HeaderLink
             feature="publish-packages"
             href={routes.publish}
@@ -187,6 +185,13 @@ export function SiteHeader({
               icon="users"
               inline
               label={text.header.authors}
+            />
+            <DeferredLink
+              feature="home-events"
+              href={routes.events}
+              icon="calendar"
+              inline
+              label={text.header.events}
             />
             <DeferredLink
               feature="catalog-categories-index"

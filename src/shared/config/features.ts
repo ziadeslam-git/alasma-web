@@ -37,7 +37,9 @@ export const features = {
   // Home page sections (home-banners and home-quotes are not rendered by the home page any more: not in the design)
   'home-banners': 'soon', // Promotional banner area on the home design.
   'home-quotes': 'soon', // Quote section on the home design.
-  'home-events': 'soon', // Events navigation link and events pages: no /events page yet.
+  'home-events': 'live', // Events navigation link and the /events pages (Task 47).
+  'events-news-filter': 'soon', // The events/news tabs: the API has no news and no event type.
+  'event-book-link': 'soon', // «Order the book» on an event: the API links no book to an event.
   'home-event-card': 'live', // Upcoming event card in the home hero: GET /events?when=upcoming (Task 93).
   'event-register': 'soon', // Register action on the event card: the API has no registration endpoint.
   'home-newsletter': 'live', // Footer newsletter form: POST /newsletter/subscribe (Task 93).

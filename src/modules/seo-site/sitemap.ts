@@ -5,6 +5,7 @@ import {
   categoryRoute,
   routes,
   staticPageRoute,
+  eventRoute,
 } from '@/shared/config/routes';
 import { absoluteUrl } from '@/shared/config/site';
 import {
@@ -124,6 +125,23 @@ export function collectSitemapEntries(data: SitemapData): SitemapUrlEntry[] {
     const lastmod = normalizeUtcTimestamp(category.updatedAt);
     entries.push({
       loc: absoluteUrl(categoryRoute(slug)),
+      ...(lastmod ? { lastmod } : {}),
+    });
+  }
+
+  // The events list is empty while the feature is off, so /events is listed only when there is something on it.
+  if (data.events.length > 0) {
+    entries.push({ loc: absoluteUrl(routes.events) });
+  }
+
+  for (const event of data.events) {
+    const slug = event.slug.trim();
+    if (!slug) {
+      continue;
+    }
+    const lastmod = normalizeUtcTimestamp(event.updatedAt);
+    entries.push({
+      loc: absoluteUrl(eventRoute(slug)),
       ...(lastmod ? { lastmod } : {}),
     });
   }
