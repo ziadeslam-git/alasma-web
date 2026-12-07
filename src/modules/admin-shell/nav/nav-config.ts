@@ -105,7 +105,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: adminRoute('publishers'),
     labelKey: 'publishers',
-    group: 'books',
+    group: 'people',
     permission: p.publishersManage,
   },
   {
@@ -283,6 +283,8 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
       { key: 'customers', page: 'users' },
       { key: 'authors', page: 'authors' },
       { key: 'authorPage', page: 'authors', soon: true },
+      // No frame draws publishers; without this line the phone menu has no way to reach them.
+      { key: 'publishers', page: 'publishers' },
     ],
   },
   {

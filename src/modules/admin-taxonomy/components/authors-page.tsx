@@ -86,6 +86,7 @@ function AuthorsList() {
         />
         <DataTable
           columns={columns}
+          empty={{ description: authorsCopy.emptyHint, title: authorsCopy.empty }}
           getRowKey={(author) => String(author.id)}
           isError={error !== null}
           isFiltered={isFiltered}

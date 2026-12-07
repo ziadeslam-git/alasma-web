@@ -15,6 +15,8 @@ const copy = messages.admin.table;
 
 export type DataTableProps<Row> = {
   columns: readonly DataTableColumn<Row>[];
+  // What to say when the list itself is empty. A search with no match keeps the shared "no results" text.
+  empty?: { title: string; description: string };
   getRowHref?: (row: Row) => string;
   getRowKey: (row: Row) => string;
   isError?: boolean;
@@ -83,6 +85,7 @@ function renderCell<Row>(
 
 export function DataTable<Row>({
   columns,
+  empty,
   getRowHref,
   getRowKey,
   isError = false,
@@ -113,9 +116,11 @@ export function DataTable<Row>({
   if (!isLoading && rows.length === 0) {
     return (
       <EmptyState
-        description={isFiltered ? copy.emptyFilteredDescription : copy.emptyDescription}
+        description={
+          isFiltered ? copy.emptyFilteredDescription : (empty?.description ?? copy.emptyDescription)
+        }
         icon="search"
-        title={isFiltered ? copy.emptyFilteredTitle : copy.emptyTitle}
+        title={isFiltered ? copy.emptyFilteredTitle : (empty?.title ?? copy.emptyTitle)}
         variant={isFiltered ? 'search' : 'empty'}
       />
     );

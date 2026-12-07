@@ -399,3 +399,34 @@ describe('publishers', () => {
     );
   });
 });
+
+describe('empty lists and the group tabs', () => {
+  beforeEach(() => {
+    mocks.permissions = ['Authors.Manage', 'Publishers.Manage'];
+  });
+
+  it('says there are no authors yet, not that a search found nothing', async () => {
+    server.use(http.get(`${BASE}/admin/authors`, () => HttpResponse.json(page([]))));
+    renderWithToasts(<AuthorsPage />);
+
+    expect(await screen.findByText(copy.authors.empty)).toBeInTheDocument();
+    expect(screen.getByText(copy.authors.emptyHint)).toBeInTheDocument();
+    expect(screen.queryByText(messages.admin.table.emptyTitle)).not.toBeInTheDocument();
+  });
+
+  it('says there are no publishers yet and links the whole group', async () => {
+    server.use(http.get(`${BASE}/admin/publishers`, () => HttpResponse.json(page([]))));
+    renderWithToasts(<PublishersPage />);
+
+    expect(await screen.findByText(copy.publishers.empty)).toBeInTheDocument();
+
+    const tabs = within(screen.getByRole('navigation', { name: copy.subNavLabel }));
+
+    expect(tabs.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/admin/users',
+      '/admin/authors',
+      '/admin/authors/new',
+      '/admin/publishers',
+    ]);
+  });
+});

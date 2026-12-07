@@ -150,6 +150,7 @@ function PublishersList() {
           />
           <DataTable
             columns={columns}
+            empty={{ description: publishersCopy.emptyHint, title: publishersCopy.empty }}
             getRowKey={(publisher) => String(publisher.id)}
             isError={error !== null}
             isFiltered={isFiltered}

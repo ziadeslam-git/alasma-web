@@ -43,3 +43,20 @@ describe('buildSheetEntries', () => {
     expect(sheet[0]?.lines.map((line) => line.key)).toContain('printedReports');
   });
 });
+
+describe('publishers in the menu', () => {
+  it('sit with the authors, in the nav group and in the phone sheet', () => {
+    const entries = entriesFor(
+      [ADMIN_PERMISSIONS.publishersManage, ADMIN_PERMISSIONS.authorsManage],
+      [ROLES.superAdmin],
+    );
+    const sheet = buildSheetEntries(entries, '/admin/publishers');
+
+    expect(entries.map((group) => group.id)).toEqual(['people']);
+    expect(sheet[0]?.isCurrent).toBe(true);
+    expect(sheet[0]?.lines.map((line) => [line.key, line.href])).toContainEqual([
+      'publishers',
+      '/admin/publishers',
+    ]);
+  });
+});

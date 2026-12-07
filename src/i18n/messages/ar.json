@@ -1552,6 +1552,7 @@
         "customers": "العملاء",
         "authors": "المؤلفون",
         "authorPage": "صفحة مؤلف",
+        "publishers": "الناشرون",
         "homeSections": "أقسام الرئيسية",
         "banners": "البنرات",
         "events": "الأحداث والأخبار",
@@ -2466,6 +2467,8 @@
         "pagePublished": "منشورة",
         "pageHidden": "مخفية",
         "accountDash": "غير متاح",
+        "empty": "لا يوجد مؤلفون بعد.",
+        "emptyHint": "أضف أول مؤلف من زر «مؤلف جديد».",
         "house": "مؤلف الدار",
         "editTitle": "صفحة مؤلف: {name}",
         "createTitle": "مؤلف جديد",
@@ -2536,6 +2539,7 @@
         "isOwn": "دار النشر الخاصة",
         "isOwnHint": "ناشر واحد فقط يمكن أن يكون الدار الخاصة.",
         "empty": "لا يوجد ناشرون بعد.",
+        "emptyHint": "أضف أول ناشر من نموذج «ناشر جديد».",
         "searchLabel": "ابحث باسم الناشر",
         "cancelEdit": "إلغاء التعديل"
       }
@@ -3164,7 +3168,8 @@
       "subNav": {
         "customers": "العملاء",
         "authors": "المؤلفون",
-        "authorPage": "صفحة مؤلف"
+        "authorPage": "صفحة مؤلف",
+        "publishers": "الناشرون"
       },
       "soon": "قريباً",
       "export": "تصدير",

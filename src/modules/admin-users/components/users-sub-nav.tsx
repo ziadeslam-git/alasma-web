@@ -7,8 +7,8 @@ import styles from './users.module.css';
 
 const copy = messages.admin.usersPage;
 
-// design/AdmUsers.dc.html .sub-t: the customers, the authors and the author page. «صفحة مؤلف» has no screen of its own
-// (authors are edited from their list), so it is inert with the soon hint, never a link to a page that does not exist.
+// design/AdmUsers.dc.html .sub-t: the customers, the authors and the author page. «الناشرون» has no frame: it is the
+// same pill, so the row is the same on every screen of this group.
 export function UsersSubNav() {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
@@ -18,14 +18,12 @@ export function UsersSubNav() {
       <Link className={styles.subLink} href={`${routes.admin}/authors`}>
         {copy.subNav.authors}
       </Link>
-      <span
-        aria-disabled="true"
-        className={`${styles.subLink} ${styles.subSoon}`}
-        title={copy.soon}
-      >
+      <Link className={styles.subLink} href={`${routes.admin}/authors/new`}>
         {copy.subNav.authorPage}
-        <span className={styles.srOnly}>{` (${copy.soon})`}</span>
-      </span>
+      </Link>
+      <Link className={styles.subLink} href={`${routes.admin}/publishers`}>
+        {copy.subNav.publishers}
+      </Link>
     </nav>
   );
 }
