@@ -5,6 +5,54 @@
   padding-inline: var(--space-8);
 }
 
+.picksSection {
+  padding-block-start: var(--space-16);
+}
+
+.featherFly,
+.featherLow {
+  position: absolute;
+  aspect-ratio: 1;
+  fill: currentcolor;
+  pointer-events: none;
+}
+
+.featherFly {
+  inset-block-start: -16%;
+  inset-inline-start: -22%;
+  inline-size: 125%;
+  color: var(--surface);
+  opacity: 0.13;
+}
+
+.featherLow {
+  inset-block-end: -30%;
+  inset-inline-end: -8%;
+  inline-size: 55%;
+  color: var(--green-100);
+  opacity: 0.08;
+  transform: scaleX(-1) rotate(12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .featherFly {
+    animation: feather-float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes feather-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+
+  50% {
+    translate: 6px -12px;
+    rotate: 2deg;
+  }
+}
+
 .sectionHeader {
   display: flex;
   align-items: flex-end;
@@ -23,8 +71,7 @@
 }
 
 .sectionSubtitle {
-  margin-block: var(--space-1) 0;
-  margin-inline: 0;
+  margin: 0;
   color: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -113,11 +160,6 @@
   background: var(--g);
 }
 
-/* When the band is the last section (team picks hidden) it reaches the footer: cancel the page bottom padding. */
-.band:last-child {
-  margin-block-end: calc((var(--space-12) + var(--space-16)) * -1);
-}
-
 .bandWrap {
   max-inline-size: 1280px;
   margin-inline: auto;
@@ -202,9 +244,9 @@
   gap: 14px;
   margin-block: -8px;
   padding: 22px 18px;
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   background: var(--g);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--home-highlight-shadow);
   color: var(--surface);
   text-align: center;
   text-decoration: none;
@@ -218,7 +260,6 @@
 
 .trendItemHeader {
   display: grid;
-  gap: var(--space-1);
 }
 
 .trendItemTitle {
@@ -232,7 +273,9 @@
 .trendItemSubtitle {
   color: var(--ink-muted);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .trendHighlightSubtitle {
@@ -247,25 +290,50 @@
   place-items: center;
   inline-size: 100%;
   padding-block: 12%;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
 }
 
 .trendBox {
-  background: var(--soft);
+  background: var(--home-trend-box);
 }
 
 .trendHighlightBox {
-  background: var(--green-800);
+  padding-block: 10%;
+  border-radius: 14px;
+  background: var(--home-glass);
 }
 
-.trendCover {
+.trendBox .trendCover {
   inline-size: 56%;
 }
 
+.trendHighlightBox .trendCover {
+  inline-size: 60%;
+}
+
 .trendPrice {
+  display: grid;
+  min-inline-size: 70px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.trendPrice b {
+  padding: 6px 10px;
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.trendPrice > span {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-1);
+  background: var(--green-950);
+  color: var(--surface);
 }
 
 .trendFooter {
@@ -317,7 +385,7 @@
   align-items: center;
   gap: 18px;
   padding: var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   background: var(--card);
   box-shadow: var(--shadow-card);
 }
@@ -327,8 +395,6 @@
 }
 
 .pickBody {
-  display: grid;
-  gap: var(--space-2);
   min-inline-size: 0;
 }
 
@@ -341,8 +407,22 @@
   line-height: 1.5;
 }
 
+.pickAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green-300), var(--green-600));
+  color: var(--surface);
+}
+
 .pickQuote {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: var(--space-3);
   padding: 10px var(--space-3);
   border-radius: var(--radius-md);
   background: var(--pg);
@@ -353,10 +433,8 @@
 }
 
 @media (width <= 1000px) {
-  .wrapSection,
-  /* When the band is the last section (team picks hidden) it reaches the footer: cancel the page bottom padding. */
-.band:last-child {
-    margin-block-end: calc((var(--space-12) + var(--space-16)) * -1);
+  .wrapSection {
+    padding-inline: var(--space-4);
   }
 
   .bandWrap {
@@ -377,6 +455,7 @@
   }
 
   .trendRow {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
@@ -388,7 +467,7 @@
 
 @media (width <= 760px) {
   .wrapSection {
-    padding-block: 30px var(--space-2);
+    margin-block-start: 30px;
   }
 
   .sectionHeader {
@@ -419,10 +498,6 @@
     padding: var(--space-5) 18px;
   }
 
-  .spotHeading {
-    font-size: 24px;
-  }
-
   .band {
     margin-block-start: 34px;
     padding-block: 28px;
@@ -431,14 +506,6 @@
   .trend {
     padding: var(--space-5) var(--space-4);
     border-radius: 22px;
-  }
-
-  .trendHeading {
-    font-size: 32px;
-  }
-
-  .trendControls {
-    margin-block-start: var(--space-3);
   }
 
   .trendRow,
@@ -463,13 +530,14 @@
 
   .trendItem,
   .trendHighlight {
-    flex: 0 0 156px;
+    flex: 0 0 150px;
     margin-block: 0;
     scroll-snap-align: start;
   }
 
   .pickCard {
     flex: 0 0 280px;
+    border-radius: 20px;
     grid-template-columns: 76px minmax(0, 1fr);
     gap: var(--space-3);
     padding: 14px;

@@ -95,8 +95,8 @@ function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeDat
     case 'partial':
       return {
         categories: { items: sampleCategories, status: 'ok' },
-        featured: { items: [], status: 'error' },
-        newArrivals: { items: sampleBooks, status: 'ok' },
+        featured: { items: sampleBooks, status: 'ok' },
+        newArrivals: { items: [], status: 'error' },
         events: { items: [], status: 'empty' },
         bestSellers: { items: [], status: 'empty' },
       };
@@ -126,9 +126,8 @@ describe('HomeView', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: messages.home.newArrivals.heading }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: messages.home.featured.heading }),
-    ).toBeInTheDocument();
+    // task 57b: no featured shelf until there is a book-of-the-month API, even though the data has featured books
+    expect(screen.queryByRole('heading', { name: messages.home.featured.heading })).toBeNull();
 
     expect(screen.getByRole('link', { name: messages.devHome.categories.novels })).toHaveAttribute(
       'href',
@@ -137,33 +136,29 @@ describe('HomeView', () => {
 
     const storeLinks = screen.getAllByRole('link', { name: messages.home.newArrivals.viewAll });
     expect(storeLinks.length).toBeGreaterThanOrEqual(2);
-    // the shelves link to the store; the trending band's own link goes to the best sellers page (Task 95)
+    // the shelf links to the store; the trending band's own link goes to the best sellers page (Task 95)
     expect(storeLinks.map((link) => link.getAttribute('href')).sort()).toEqual([
       '/bestsellers',
-      '/books',
       '/books',
     ]);
 
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('hides every unfinished section instead of showing it dimmed, and leaves no empty wrapper (Task 76)', () => {
+  it('shows the frame sections that have no API inert and labelled, with no link inside (task 57)', () => {
     const { container } = render(<HomeView data={buildTestHomeData('ok')} />);
 
-    // the only dimmed piece is the event card's register action (no API for it yet)
     const dimmed = Array.from(container.querySelectorAll('[data-feature]'));
-    expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual(['event-register']);
-    for (const label of [
-      messages.home.spotlight.heading,
-      messages.home.teamPicks.heading,
-      messages.home.showcase.bookOfMonthTitle,
-      messages.home.showcase.eventTitle,
-    ]) {
-      expect(screen.queryByText(label)).toBeNull();
-    }
-    // no section is left without content (an empty wrapper is the blank band)
-    for (const section of Array.from(container.querySelectorAll('section'))) {
-      expect(section.textContent?.trim().length ?? 0).toBeGreaterThan(0);
+    expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual([
+      'home-book-of-month',
+      'event-register',
+      'home-editor-pick',
+      'home-team-picks',
+    ]);
+    for (const node of dimmed) {
+      expect(node).toHaveAttribute('inert');
+      expect(node.querySelector('a')).toBeNull();
+      expect(node).toHaveTextContent(messages.site.soon);
     }
     // the live parts stay: the publish call to action links to the packages page (Task 94)
     expect(screen.getByRole('link', { name: messages.home.manifesto.publishCta })).toHaveAttribute(
@@ -220,7 +215,7 @@ describe('HomeView', () => {
     }
   });
 
-  it('brings a hidden section back once its feature is live', () => {
+  it('drops the soon wrapper once a feature is live', () => {
     const stateSpy = vi
       .spyOn(featureConfig, 'getFeatureState')
       .mockImplementation((key) => (key === 'home-editor-pick' ? 'live' : 'soon'));
@@ -228,7 +223,7 @@ describe('HomeView', () => {
     expect(
       screen.getByRole('heading', { name: messages.home.spotlight.heading }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(messages.home.trending.heading)).toBeNull();
+    expect(document.querySelector('[data-feature="home-editor-pick"]')).toBeNull();
     stateSpy.mockRestore();
   });
 
@@ -242,9 +237,6 @@ describe('HomeView', () => {
     expect(
       screen.getByRole('heading', { level: 3, name: messages.home.newArrivals.emptyTitle }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 3, name: messages.home.featured.emptyTitle }),
-    ).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
 
     // Task 67: a failed section is an error state with a retry, never the "nothing here yet" empty state
@@ -255,15 +247,14 @@ describe('HomeView', () => {
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('heading', { level: 3, name: messages.home.booksErrorTitle }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     for (const emptyTitle of [
       messages.home.categories.emptyTitle,
       messages.home.newArrivals.emptyTitle,
-      messages.home.featured.emptyTitle,
     ]) {
       expect(screen.queryByRole('heading', { level: 3, name: emptyTitle })).toBeNull();
     }
-    expect(screen.getAllByRole('button', { name: messages.site.loadError.retry })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: messages.site.loadError.retry })).toHaveLength(2);
     expect(await axe(container)).toHaveNoViolations();
   });
 

@@ -15,7 +15,7 @@
 .mainCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  min-block-size: 400px;
+  min-block-size: 430px;
   border-radius: var(--radius-xl);
   background: var(--card);
   box-shadow: var(--shadow-card);
@@ -53,7 +53,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 40px;
+  font-size: 56px;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -81,7 +81,7 @@
   gap: var(--space-2);
   block-size: 52px;
   padding-inline: 28px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 600;
@@ -91,6 +91,7 @@
 
 .primaryAction {
   background: var(--g);
+  box-shadow: var(--home-button-shadow);
   color: var(--surface);
 }
 
@@ -102,14 +103,54 @@
 
 .mainVisual {
   position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
-  padding: var(--space-6);
+  perspective: 1100px;
 }
 
-.cover {
+.mainSlot > *,
+.mainSlot > * > .mainCard {
+  block-size: 100%;
+}
+
+.mainVisual::after {
+  position: absolute;
+  inset-block-end: 16%;
+  inset-inline: 22%;
+  block-size: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--home-cover-floor), transparent);
+  content: '';
+  filter: blur(6px);
+}
+
+.mainVisual .cover {
   inline-size: 58%;
-  box-shadow: var(--shadow-book-lift);
+  margin-block-start: -150px;
+  box-shadow: var(--home-cover-shadow);
+  transform: rotateY(-28deg) rotateX(6deg) rotateZ(5deg) translateY(-4px);
+  transform-style: preserve-3d;
+}
+
+.mainVisual:hover .cover {
+  box-shadow: var(--home-cover-shadow-lift);
+  transform: translateY(-10px) scale(1.03);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mainVisual .cover {
+    animation: book-float 5s ease-in-out infinite;
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.6s ease;
+  }
+}
+
+@keyframes book-float {
+  50% {
+    translate: 0 -14px;
+  }
 }
 
 /* One card or two: each takes an equal share of the column's height, so the live "new releases" card fills the column
@@ -120,23 +161,11 @@
   gap: var(--space-6);
 }
 
-/* With the book-of-the-month card hidden, the side column is the only child and takes the whole row. */
-.side:only-child {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: auto;
-}
-
-/* A lone card (no event) still takes the whole row. */
-.side:only-child > :only-child {
-  grid-column: 1 / -1;
-}
-
 .eventCard {
   position: relative;
   display: grid;
   align-content: center;
-  gap: var(--space-2);
+  gap: 10px;
   min-block-size: 100%;
   padding: 28px;
   overflow: hidden;
@@ -206,7 +235,7 @@
   inline-size: 46px;
   block-size: 46px;
   border-radius: 50%;
-  background: var(--green-800);
+  background: var(--home-glass);
 }
 
 @media (width <= 1000px) {
@@ -219,9 +248,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .side,
-  .side:only-child {
-    grid-template-columns: minmax(0, 1fr);
+  .side {
     grid-auto-rows: auto;
   }
 
@@ -230,13 +257,34 @@
   }
 
   .mainVisual {
-    min-block-size: 260px;
+    min-block-size: 300px;
   }
 }
 
 @media (width <= 760px) {
+  .section {
+    margin-block-start: 30px;
+  }
+
   .grid {
     gap: 14px;
+  }
+
+  .side {
+    display: flex;
+    gap: var(--space-3);
+    margin-inline: -16px;
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-4);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .side > * {
+    flex: 0 0 82%;
+    min-block-size: 150px;
+    scroll-snap-align: start;
   }
 
   .mainCard {
@@ -246,12 +294,13 @@
   }
 
   .mainVisual {
-    min-block-size: 220px;
-    padding-block-end: var(--space-4);
+    min-block-size: 250px;
+    padding-block-end: var(--space-6);
   }
 
-  .cover {
+  .mainVisual .cover {
     inline-size: 46%;
+    margin-block-start: -64px;
   }
 
   .mainText {
@@ -260,24 +309,48 @@
   }
 
   .mainTitle {
-    font-size: 28px;
+    font-size: 30px;
   }
 }
 
-/* Feather watermark of the design (.ic-feather 150px, end/bottom corner, bleeding out). The design colour has no token:
-   a brass tint between the card and brass-300 is the closest. */
+/* Feather watermark of the design (.ic-feather 150px, end/bottom corner, bleeding out). */
 .eventFeather {
   position: absolute;
   inset-block-end: -24px;
   inset-inline-end: -18px;
   inline-size: 150px;
   block-size: 150px;
-  fill: color-mix(in srgb, var(--brass-300) 45%, var(--brass-100));
+  fill: var(--home-event-feather);
   pointer-events: none;
 }
 
 .eventCard > :not(.eventFeather) {
   position: relative;
+}
+
+/* The title link covers the whole card; its h2 must not be the containing block. */
+.eventCard > h2 {
+  position: static;
+}
+
+.eventLink {
+  color: inherit;
+}
+
+.eventLink::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  content: '';
+}
+
+.eventLink:focus-visible {
+  outline: none;
+}
+
+.eventLink:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 /* The soon mark of the register action is kept as quiet as possible: plain small text, no pill. */

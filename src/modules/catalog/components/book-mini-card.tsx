@@ -13,8 +13,8 @@ export type BookMiniCardProps = {
   priority?: boolean;
 };
 
-// The compact card of the home shelves (".mini" in design/site.css): the cover itself is the card (Task 61), then title,
-// author and price. Everything shown comes from the API item.
+// The compact card of the home shelves (".mini" in design/site.css): a tinted box holding the cover, then title, author
+// and price (task 57 restored the frame over Task 61). Everything shown comes from the API item.
 export function BookMiniCard({ book, priority = false }: BookMiniCardProps) {
   const text = messages.catalog;
   const hasDiscount = book.discountPercent > 0 && book.finalPrice < book.price;

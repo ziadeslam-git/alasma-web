@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
-import { routes } from '@/shared/config/routes';
+import { eventRoute, routes } from '@/shared/config/routes';
 import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
@@ -20,35 +20,37 @@ export function HomeShowcaseSection({ event }: { event?: HomeEvent }) {
   return (
     <section aria-label={text.ariaLabel} className={styles.section}>
       <div className={styles.grid}>
-        <FeatureGate feature="home-book-of-month" label={soonLabel} whenSoon="hide">
-          <div className={styles.mainCard}>
-            <div className={styles.mainText}>
-              <div className={styles.badgeRow}>
-                <span className={styles.badge}>{text.bookOfMonthBadge}</span>
+        <div className={styles.mainSlot}>
+          <FeatureGate feature="home-book-of-month" label={soonLabel}>
+            <div className={styles.mainCard}>
+              <div className={styles.mainText}>
+                <div className={styles.badgeRow}>
+                  <span className={styles.badge}>{text.bookOfMonthBadge}</span>
+                </div>
+                <h2 className={styles.mainTitle}>{text.bookOfMonthTitle}</h2>
+                <p className={styles.mainDescription}>{text.bookOfMonthDescription}</p>
+                <div className={styles.mainActions}>
+                  <span className={styles.primaryAction}>
+                    <span>{text.orderNow}</span>
+                    <Icon name="arrow" size="sm" />
+                  </span>
+                  <span className={styles.outlineAction}>
+                    <Icon name="heart" size="sm" />
+                    <span>{text.addToWishlist}</span>
+                  </span>
+                </div>
               </div>
-              <h2 className={styles.mainTitle}>{text.bookOfMonthTitle}</h2>
-              <p className={styles.mainDescription}>{text.bookOfMonthDescription}</p>
-              <div className={styles.mainActions}>
-                <span className={styles.primaryAction}>
-                  <span>{text.orderNow}</span>
-                  <Icon name="arrow" size="sm" />
-                </span>
-                <span className={styles.outlineAction}>
-                  <Icon name="heart" size="sm" />
-                  <span>{text.addToWishlist}</span>
-                </span>
+              <div aria-hidden="true" className={styles.mainVisual}>
+                <BookCover
+                  as="div"
+                  className={styles.cover}
+                  title={text.bookOfMonthTitle}
+                  variantKey="book-of-month"
+                />
               </div>
             </div>
-            <div aria-hidden="true" className={styles.mainVisual}>
-              <BookCover
-                as="div"
-                className={styles.cover}
-                title={text.bookOfMonthBadge}
-                variantKey="book-of-month"
-              />
-            </div>
-          </div>
-        </FeatureGate>
+          </FeatureGate>
+        </div>
 
         <div className={styles.side}>
           {event ? (
@@ -57,7 +59,11 @@ export function HomeShowcaseSection({ event }: { event?: HomeEvent }) {
                 <svg aria-hidden="true" className={styles.eventFeather} viewBox="33 33 640 640">
                   <path d={QUILL_PATH} fillRule="evenodd" />
                 </svg>
-                <h2 className={styles.sideTitle}>{event.title}</h2>
+                <h2 className={styles.sideTitle}>
+                  <Link className={styles.eventLink} href={eventRoute(event.slug)}>
+                    {event.title}
+                  </Link>
+                </h2>
                 <p className={styles.eventDescription}>{event.summary}</p>
                 <FeatureGate badge="inline" feature="event-register" label={soonLabel}>
                   <span className={styles.eventAction}>{text.eventAction}</span>

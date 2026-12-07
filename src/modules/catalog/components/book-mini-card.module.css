@@ -6,21 +6,33 @@
   text-decoration: none;
 }
 
-/* The cover is the card (Task 61): a 2:3 box the image fills, with the radius and shadow on the box. */
+/* ".mini .box" of the design: a tinted stage with the cover at 56% of its width. */
 .box {
   position: relative;
+  display: grid;
   overflow: hidden;
-  aspect-ratio: 2 / 3;
+  place-items: center;
+  padding-block: 9%;
   border-radius: 14px;
-  background: var(--surface-sunken);
+  background: var(--green-100);
   box-shadow: var(--shadow-card);
 }
 
+:nth-child(4n + 2) > .card .box {
+  background: var(--home-tint-cream);
+}
+
+:nth-child(4n + 3) > .card .box {
+  background: var(--brass-100);
+}
+
+:nth-child(4n) > .card .box {
+  background: var(--green-200);
+}
+
 .box .cover {
-  inline-size: 100%;
-  block-size: 100%;
-  border-radius: 0;
-  box-shadow: none;
+  z-index: 1;
+  inline-size: 56%;
 }
 
 .tag {

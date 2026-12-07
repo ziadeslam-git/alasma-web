@@ -13,7 +13,7 @@ export type HomeCategoriesSectionProps = {
   result: HomeSectionResult<CategoryNode>;
 };
 
-const categoryIcons: readonly IconName[] = ['book', 'book-open', 'bulb', 'lib', 'brain', 'smile'];
+const categoryIcons: readonly IconName[] = ['book', 'feather', 'bulb', 'lib', 'brain', 'smile'];
 
 // REAL section: top-level categories from GET /categories, rendered as the ".gchip" pills of Main.dc.html.
 export function HomeCategoriesSection({ result }: HomeCategoriesSectionProps) {

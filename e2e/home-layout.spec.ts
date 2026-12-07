@@ -66,7 +66,7 @@ for (const width of widths) {
       .count();
     expect(cardCounts).toBeLessThanOrEqual(5);
 
-    // the cover is the mini card too: each image fills its 2:3 box
+    // each mini card holds a 2:3 cover inside its tinted box (task 57)
     const shelfImages = page.locator('section[aria-labelledby^="home-"] a[href^="/books/"] img');
     for (let index = 0; index < (await shelfImages.count()); index += 1) {
       // below-the-fold images are lazy: bring each one into view before waiting for it
@@ -77,13 +77,14 @@ for (const width of widths) {
         )
         .toBeGreaterThan(0);
     }
-    // every shelf cover fills its 2:3 box, whether it is an image or the designed fallback: measuring images only found
+    // every shelf cover is 2:3 and its image fills it, whether it is an image or the designed fallback: measuring images only found
     // nothing to measure when the shelf books had no cover image (Task 72)
     const shelfFills = await page
-      .locator('section[aria-labelledby^="home-"] a[href^="/books/"]')
+      .locator('section[aria-labelledby="home-new-arrivals-heading"] a[href^="/books/"]')
       .evaluateAll((links) =>
         links.map((link) => {
-          const box = link.firstElementChild as HTMLElement;
+          // card > tinted box > (optional tag, cover)
+          const box = link.firstElementChild!.lastElementChild as HTMLElement;
           const media = (box.querySelector('img') ?? box.lastElementChild) as HTMLElement;
           const a = media.getBoundingClientRect();
           const b = box.getBoundingClientRect();

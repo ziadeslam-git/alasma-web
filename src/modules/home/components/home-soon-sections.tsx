@@ -8,17 +8,18 @@ import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
 
+import { QUILL_PATH } from './quill-path';
+import { TrendControls } from './trend-controls';
 import styles from './home-soon-sections.module.css';
 
 // The design highlights the middle slot of the five.
 const HIGHLIGHT_INDEX = 2;
 const TRENDING_SLOTS = 5;
 const TEAM_PICK_SLOTS = [1, 2, 3] as const;
+const TREND_ROW_ID = 'home-trending-row';
 
-// All non-delivered Main.dc.html sections. Each is hidden (not dimmed) while its feature is soon, and the gate wraps the
-// whole <section>, so a hidden one leaves no empty wrapper behind (that was the blank band, Task 76). No fake book data and
-// no live links: Editor's Pick (.spot), Trending/Most Popular (.band/.trend), Team Picks (.picks).
-// (The campaign placeholders that are not in the design were removed; their features stay registered as soon.)
+// The lower sections of Main.dc.html. Editor's Pick (.spot) and Team Picks (.picks) have no API: they keep the frame's
+// markup, inert and labelled soon, with no book data and no live link. The trending band (.band) shows the best sellers.
 export function HomeSoonSections({
   bestSellers: allBestSellers,
 }: {
@@ -33,8 +34,8 @@ export function HomeSoonSections({
 
   return (
     <>
-      <FeatureGate feature="home-editor-pick" label={soonLabel} whenSoon="hide">
-        <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
+      <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
+        <FeatureGate feature="home-editor-pick" label={soonLabel}>
           <div className={styles.spot}>
             <div className={styles.spotText}>
               <span className={styles.spotEyebrow}>{spotlight.eyebrow}</span>
@@ -48,11 +49,16 @@ export function HomeSoonSections({
               </span>
             </div>
             <div aria-hidden="true" className={styles.spotVisual}>
+              {[styles.featherFly, styles.featherLow].map((className) => (
+                <svg className={className} key={className} viewBox="33 33 640 640">
+                  <path d={QUILL_PATH} fillRule="evenodd" />
+                </svg>
+              ))}
               <p className={styles.spotQuote}>{spotlight.quote}</p>
             </div>
           </div>
-        </section>
-      </FeatureGate>
+        </FeatureGate>
+      </section>
 
       {bestSellers.length > 0 ? (
         <FeatureGate feature="home-most-popular" label={soonLabel} whenSoon="hide">
@@ -62,7 +68,12 @@ export function HomeSoonSections({
                 <h2 className={styles.trendHeading} id="home-trending-heading">
                   {trending.heading}
                 </h2>
-                <div className={styles.trendRow}>
+                <TrendControls
+                  nextLabel={trending.next}
+                  previousLabel={trending.previous}
+                  rowId={TREND_ROW_ID}
+                />
+                <div className={styles.trendRow} id={TREND_ROW_ID}>
                   {bestSellers.map((book, index) => {
                     const isHighlight = index === HIGHLIGHT_INDEX;
                     const authors = book.authors.join(messages.catalog.authorSeparator);
@@ -96,7 +107,12 @@ export function HomeSoonSections({
                           />
                         </div>
                         {isHighlight ? (
-                          <b className={styles.trendPrice}>{formatMoney(book.finalPrice)}</b>
+                          <span className={styles.trendPrice}>
+                            <b>{formatMoney(book.finalPrice)}</b>
+                            <span aria-hidden="true">
+                              <Icon name="arrow" size="sm" />
+                            </span>
+                          </span>
                         ) : null}
                       </Link>
                     );
@@ -116,8 +132,11 @@ export function HomeSoonSections({
         </FeatureGate>
       ) : null}
 
-      <FeatureGate feature="home-team-picks" label={soonLabel} whenSoon="hide">
-        <section aria-labelledby="home-team-picks-heading" className={styles.wrapSection}>
+      <section
+        aria-labelledby="home-team-picks-heading"
+        className={`${styles.wrapSection} ${styles.picksSection}`}
+      >
+        <FeatureGate feature="home-team-picks" label={soonLabel}>
           <div className={styles.sectionHeader}>
             <div>
               <h2 className={styles.sectionHeading} id="home-team-picks-heading">
@@ -137,13 +156,18 @@ export function HomeSoonSections({
                 />
                 <div className={styles.pickBody}>
                   <h3 className={styles.pickTitle}>{teamPicks.placeholderTitle}</h3>
-                  <p className={styles.pickQuote}>{teamPicks.placeholderQuote}</p>
+                  <div className={styles.pickQuote}>
+                    <span aria-hidden="true" className={styles.pickAvatar}>
+                      <Icon name="feather" size="sm" />
+                    </span>
+                    <span>{teamPicks.placeholderQuote}</span>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-        </section>
-      </FeatureGate>
+        </FeatureGate>
+      </section>
     </>
   );
 }
