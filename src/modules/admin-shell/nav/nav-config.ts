@@ -57,7 +57,7 @@ export const ADMIN_MENU_ROUTE = adminRoute('menu');
 const p = ADMIN_PERMISSIONS;
 const f = ADMIN_FLAGS;
 
-// Not listed on purpose: customer carts, stores and the global admin search have no endpoint yet.
+// Not listed on purpose: customer carts and stores have no endpoint yet (the global search is a top-bar sheet).
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: routes.admin,

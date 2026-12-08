@@ -596,6 +596,172 @@
         ],
         "type": "object"
       },
+      "AdminSearchAuthorDto": {
+        "properties": {
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "AdminSearchBookDto": {
+        "properties": {
+          "coverImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isbn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookStatus"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "isbn",
+          "slug",
+          "status",
+          "coverImageUrl"
+        ],
+        "type": "object"
+      },
+      "AdminSearchCustomerDto": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "phone",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "AdminSearchDto": {
+        "properties": {
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSearchAuthorDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "books": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSearchBookDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSearchCustomerDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSearchOrderDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "orders",
+          "books",
+          "customers",
+          "authors"
+        ],
+        "type": "object"
+      },
+      "AdminSearchOrderDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "recipientName",
+          "status",
+          "total",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "AuditAction": {
         "enum": [
           "Create",
@@ -977,6 +1143,38 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "AuthorSuggestionDto": {
+        "properties": {
+          "booksCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "photoUrl",
+          "booksCount"
+        ],
         "type": "object"
       },
       "BannerAdminDto": {
@@ -1805,11 +2003,35 @@
       },
       "BookSuggestionDto": {
         "properties": {
+          "authorNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "coverImageUrl": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "discountPercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "finalPrice": {
+            "format": "double",
+            "type": "number"
+          },
+          "isbn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "format": "double",
+            "type": "number"
           },
           "slug": {
             "type": "string"
@@ -1821,7 +2043,12 @@
         "required": [
           "title",
           "slug",
-          "coverImageUrl"
+          "coverImageUrl",
+          "isbn",
+          "price",
+          "finalPrice",
+          "discountPercent",
+          "authorNames"
         ],
         "type": "object"
       },
@@ -2330,14 +2557,24 @@
             },
             "type": "array"
           },
+          "itemsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
           "subtotal": {
             "format": "double",
             "type": "number"
+          },
+          "totalQuantity": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "subtotal"
+          "subtotal",
+          "itemsCount",
+          "totalQuantity"
         ],
         "type": "object"
       },
@@ -2979,6 +3216,9 @@
           "rowVersion": {
             "type": "string"
           },
+          "scope": {
+            "$ref": "#/components/schemas/CouponScope"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
@@ -3018,7 +3258,8 @@
           "ordersCount",
           "rowVersion",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "scope"
         ],
         "type": "object"
       },
@@ -3080,6 +3321,9 @@
               "number"
             ]
           },
+          "scope": {
+            "$ref": "#/components/schemas/CouponScope"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
@@ -3103,7 +3347,8 @@
           "usedCount",
           "isActive",
           "isExpired",
-          "createdAt"
+          "createdAt",
+          "scope"
         ],
         "type": "object"
       },
@@ -3154,6 +3399,13 @@
         "enum": [
           "Percent",
           "Fixed"
+        ],
+        "type": "string"
+      },
+      "CouponScope": {
+        "enum": [
+          "Store",
+          "Library"
         ],
         "type": "string"
       },
@@ -3229,6 +3481,13 @@
           "discountType": {
             "$ref": "#/components/schemas/CouponDiscountType"
           },
+          "eligibleSubtotal": {
+            "format": "double",
+            "type": "number"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/CouponScope"
+          },
           "subtotal": {
             "format": "double",
             "type": "number"
@@ -3243,7 +3502,9 @@
           "discountType",
           "discountAmount",
           "subtotal",
-          "subtotalAfterDiscount"
+          "subtotalAfterDiscount",
+          "scope",
+          "eligibleSubtotal"
         ],
         "type": "object"
       },
@@ -3558,6 +3819,16 @@
             "type": [
               "null",
               "number"
+            ]
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
             ]
           },
           "startsAt": {
@@ -4553,11 +4824,6 @@
             ]
           }
         },
-        "required": [
-          "city",
-          "addressLine",
-          "landmark"
-        ],
         "type": "object"
       },
       "OrderAlertDto": {
@@ -8278,6 +8544,27 @@
         ],
         "type": "object"
       },
+      "SearchSuggestionsDto": {
+        "properties": {
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorSuggestionDto"
+            },
+            "type": "array"
+          },
+          "books": {
+            "items": {
+              "$ref": "#/components/schemas/BookSuggestionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "books",
+          "authors"
+        ],
+        "type": "object"
+      },
       "SetBundleStatusRequest": {
         "properties": {
           "isActive": {
@@ -9409,6 +9696,16 @@
               "string"
             ]
           },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
+            ]
+          },
           "startsAt": {
             "type": [
               "null",
@@ -9567,12 +9864,7 @@
           }
         },
         "required": [
-          "rowVersion",
-          "recipientName",
-          "phone",
-          "addressFields",
-          "zoneId",
-          "notes"
+          "rowVersion"
         ],
         "type": "object"
       },
@@ -14293,7 +14585,7 @@
     },
     "/api/v1/admin/coupons": {
       "get": {
-        "description": "Filter by status (All, Active, Inactive, Expired) and q (part of the code).",
+        "description": "Filter by status (All, Active, Inactive, Expired), scope (Store, Library) and q (part of the code).",
         "operationId": "listAdminCoupons",
         "parameters": [
           {
@@ -14327,6 +14619,13 @@
               "default": 20,
               "format": "int32",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -14392,7 +14691,7 @@
         ]
       },
       "post": {
-        "description": "maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start.",
+        "description": "maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start. scope is Store (default, every item) or Library (only the own publisher\u0027s books).",
         "operationId": "createAdminCoupon",
         "requestBody": {
           "content": {
@@ -14681,7 +14980,7 @@
         ]
       },
       "put": {
-        "description": "A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used.",
+        "description": "A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used. A missing scope means Store.",
         "operationId": "updateAdminCoupon",
         "parameters": [
           {
@@ -23832,6 +24131,90 @@
         ]
       }
     },
+    "/api/v1/admin/search": {
+      "get": {
+        "description": "One search over orders, books, customers and authors. q is 2 to 100 characters (wildcards are literal); limit is the rows per group, 1 to 10 (default 5). A group is returned only with the permission of its admin list. Every response is no-store.",
+        "operationId": "getAdminSearch",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 5,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSearchDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Search"
+        ]
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "operationId": "listAdminSettings",
@@ -26463,6 +26846,7 @@
         ]
       },
       "get": {
+        "description": "The caller\u0027s cart with live prices and warnings. itemsCount is the number of lines and totalQuantity the sum of their quantities, unavailable lines included (the subtotal leaves those out). Every route that returns the cart carries the same fields.",
         "operationId": "getCart",
         "responses": {
           "200": {
@@ -27056,6 +27440,7 @@
     },
     "/api/v1/coupons/validate": {
       "post": {
+        "description": "Checks a coupon against the cart without using it. A Library coupon discounts only the books of the own publisher (eligibleSubtotal) and answers 422 coupon_not_applicable_to_cart when there are none.",
         "operationId": "validateCoupon",
         "requestBody": {
           "content": {
@@ -28639,7 +29024,7 @@
         ]
       },
       "put": {
-        "description": "Edits the shipping details of the caller\u0027s order before preparation (PendingPayment, PaymentReview or Confirmed; later = 422 order_not_editable). rowVersion (base64) is required and must be the one the details returned (stale = 409 order_concurrency_conflict). Only the supplied fields change: recipientName, phone, addressFields {city, addressLine, landmark}, zoneId, notes (empty notes or an empty landmark clear the value). A body with no field is 400. A zoneId that differs from the order\u0027s zone is allowed only in PendingPayment (otherwise 422 order_zone_change_locked); it recomputes only the shipping fee and the total from the stored subtotal and coupon discount. An edit that changes nothing returns 200 with the unchanged order and the same rowVersion.",
+        "description": "Edits the shipping details of the caller\u0027s order before preparation (PendingPayment, PaymentReview or Confirmed; later = 422 order_not_editable). rowVersion (base64) is required and must be the one the details returned (stale = 409 order_concurrency_conflict). Only the supplied fields change: recipientName, phone, addressFields {city, addressLine, landmark}, zoneId, notes (empty notes or an empty landmark clear the value; an omitted or null field is kept; an empty recipientName, phone, city or addressLine is 400). A body with no field is 400. A zoneId that differs from the order\u0027s zone is allowed only in PendingPayment (otherwise 422 order_zone_change_locked); it recomputes only the shipping fee and the total from the stored subtotal and coupon discount. An edit that changes nothing returns 200 with the unchanged order and the same rowVersion.",
         "operationId": "updateMyOrder",
         "parameters": [
           {
@@ -29849,6 +30234,56 @@
         ]
       }
     },
+    "/api/v1/search/suggestions": {
+      "get": {
+        "description": "Up to 8 published books (by title, author or category words, or ISBN prefix) and up to 4 authors with a public page and a published book. q is 2 to 100 characters.",
+        "operationId": "getSearchSuggestions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchSuggestionsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "tags": [
+          "Search"
+        ]
+      }
+    },
     "/api/v1/settings/public": {
       "get": {
         "operationId": "getPublicSettings",
@@ -30276,6 +30711,9 @@
     },
     {
       "name": "Admin Roles"
+    },
+    {
+      "name": "Admin Search"
     },
     {
       "name": "Admin Settings"

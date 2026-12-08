@@ -1,11 +1,13 @@
 'use client';
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { useAuth } from '@/modules/auth';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { ADMIN_USER_PARAM } from '@/shared/config/routes';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
@@ -48,7 +50,13 @@ function UsersList() {
   const { user: me } = useAuth();
   const canManage = useCan(ADMIN_PERMISSIONS.usersManage);
   const { show } = useToast();
-  const [viewId, setViewId] = useState<number | null>(null);
+  const [selectedId, setViewId] = useState<number | null>(null);
+  // The admin search links here with a customer's id in the URL.
+  const router = useRouter();
+  const pathname = usePathname() ?? '';
+  const searchParams = useSearchParams();
+  const linkedId = Number(searchParams.get(ADMIN_USER_PARAM));
+  const viewId = selectedId ?? (Number.isInteger(linkedId) && linkedId > 0 ? linkedId : null);
   const [toggleTarget, setToggleTarget] = useState<ToggleTarget | null>(null);
   const [isStaffOpen, setStaffOpen] = useState(false);
   const [detailsReload, setDetailsReload] = useState(0);
@@ -76,6 +84,16 @@ function UsersList() {
       () => table.setFilters({ [SEARCH_KEY]: value.trim() || null }),
       SEARCH_DEBOUNCE_MS,
     );
+  }
+
+  function closeDetails() {
+    setViewId(null);
+    if (!searchParams.has(ADMIN_USER_PARAM)) return;
+
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete(ADMIN_USER_PARAM);
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
   function refresh() {
@@ -217,7 +235,7 @@ function UsersList() {
           reloadCount={detailsReload}
           userId={viewId}
           onChanged={refresh}
-          onClose={() => setViewId(null)}
+          onClose={closeDetails}
           onToggle={setToggleTarget}
         />
       ) : null}

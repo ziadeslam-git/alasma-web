@@ -27,4 +27,22 @@
   --admin-appbar-bubble-shadow: 0 10px 18px -6px rgb(0 71 67 / 55%);
   --admin-star: #e7a712;
   --admin-star-track: #cfd9d6;
+  --admin-search-backdrop: rgb(0 30 28 / 50%);
+  --admin-search-shadow: 0 34px 70px -22px rgb(0 30 28 / 55%);
+  --admin-search-field-shadow: 0 1px 2px rgb(0 30 28 / 8%), inset 0 0 0 1.5px rgb(0 71 67 / 10%);
+  --admin-search-focus-shadow: 0 0 0 3px rgb(0 71 67 / 18%), inset 0 0 0 1.5px #004743;
+  --admin-search-close-shadow: 0 1px 2px rgb(0 30 28 / 8%);
+  --admin-search-chip-shadow: 0 1px 2px rgb(0 30 28 / 7%);
+  --admin-search-count-bg: rgb(0 71 67 / 10%);
+  --admin-search-count-on: rgb(255 255 255 / 20%);
+  --admin-search-grab: rgb(0 71 67 / 25%);
+  --admin-search-order-bg: #e6f1ef;
+  --admin-search-book-bg: #f3ead2;
+  --admin-search-book-ink: #7a5a12;
+  --admin-search-customer-bg: #e3ecf5;
+  --admin-search-customer-ink: #2d5a85;
+  --admin-search-author-bg: #ece4f3;
+  --admin-search-author-ink: #5d3e84;
+  --admin-search-page-bg: #e6eae9;
+  --admin-search-setting-bg: #e1efe6;
 }

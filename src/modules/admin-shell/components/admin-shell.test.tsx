@@ -130,12 +130,12 @@ describe('AdminShell (the design frame)', () => {
     expect(mocks.logout).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the brand chip with the role and keeps search and alerts inert', () => {
+  it('shows the brand chip with the role and opens search and keeps alerts inert', () => {
     renderShell(['SuperAdmin'], allPermissions);
 
     expect(screen.getByText(shell.chipName)).toBeInTheDocument();
     expect(screen.getAllByText(messages.admin.roles.SuperAdmin).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: shell.search })).toBeDisabled();
+    expect(screen.getByRole('button', { name: shell.search })).toBeEnabled();
     expect(screen.getByRole('button', { name: shell.alerts })).toBeDisabled();
   });
 

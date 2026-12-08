@@ -490,10 +490,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Filter by status (All, Active, Inactive, Expired) and q (part of the code). */
+        /** @description Filter by status (All, Active, Inactive, Expired), scope (Store, Library) and q (part of the code). */
         get: operations["listAdminCoupons"];
         put?: never;
-        /** @description maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start. */
+        /** @description maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start. scope is Store (default, every item) or Library (only the own publisher's books). */
         post: operations["createAdminCoupon"];
         delete?: never;
         options?: never;
@@ -510,7 +510,7 @@ export interface paths {
         };
         /** @description The coupon with its statistics and the rowVersion (base64) for the next update. */
         get: operations["getAdminCoupon"];
-        /** @description A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used. */
+        /** @description A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used. A missing scope means Store. */
         put: operations["updateAdminCoupon"];
         post?: never;
         /** @description A soft delete: the uses and the orders keep their history and the usages list still works. A coupon used at the same moment can answer 409 coupon_concurrency_conflict. */
@@ -1733,6 +1733,23 @@ export interface paths {
         patch: operations["setAdminRolePermission"];
         trace?: never;
     };
+    "/api/v1/admin/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One search over orders, books, customers and authors. q is 2 to 100 characters (wildcards are literal); limit is the rows per group, 1 to 10 (default 5). A group is returned only with the permission of its admin list. Every response is no-store. */
+        get: operations["getAdminSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/settings": {
         parameters: {
             query?: never;
@@ -2333,6 +2350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description The caller's cart with live prices and warnings. itemsCount is the number of lines and totalQuantity the sum of their quantities, unavailable lines included (the subtotal leaves those out). Every route that returns the cart carries the same fields. */
         get: operations["getCart"];
         put?: never;
         post?: never;
@@ -2433,6 +2451,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Checks a coupon against the cart without using it. A Library coupon discounts only the books of the own publisher (eligibleSubtotal) and answers 422 coupon_not_applicable_to_cart when there are none. */
         post: operations["validateCoupon"];
         delete?: never;
         options?: never;
@@ -2698,7 +2717,7 @@ export interface paths {
         };
         /** @description One order of the caller. An order that does not exist and an order of another user both answer 404 order_not_found. An id that is not a guid does not match the route (404 without a body). */
         get: operations["getMyOrder"];
-        /** @description Edits the shipping details of the caller's order before preparation (PendingPayment, PaymentReview or Confirmed; later = 422 order_not_editable). rowVersion (base64) is required and must be the one the details returned (stale = 409 order_concurrency_conflict). Only the supplied fields change: recipientName, phone, addressFields {city, addressLine, landmark}, zoneId, notes (empty notes or an empty landmark clear the value). A body with no field is 400. A zoneId that differs from the order's zone is allowed only in PendingPayment (otherwise 422 order_zone_change_locked); it recomputes only the shipping fee and the total from the stored subtotal and coupon discount. An edit that changes nothing returns 200 with the unchanged order and the same rowVersion. */
+        /** @description Edits the shipping details of the caller's order before preparation (PendingPayment, PaymentReview or Confirmed; later = 422 order_not_editable). rowVersion (base64) is required and must be the one the details returned (stale = 409 order_concurrency_conflict). Only the supplied fields change: recipientName, phone, addressFields {city, addressLine, landmark}, zoneId, notes (empty notes or an empty landmark clear the value; an omitted or null field is kept; an empty recipientName, phone, city or addressLine is 400). A body with no field is 400. A zoneId that differs from the order's zone is allowed only in PendingPayment (otherwise 422 order_zone_change_locked); it recomputes only the shipping fee and the total from the stored subtotal and coupon discount. An edit that changes nothing returns 200 with the unchanged order and the same rowVersion. */
         put: operations["updateMyOrder"];
         post?: never;
         delete?: never;
@@ -2934,6 +2953,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["suggestBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Up to 8 published books (by title, author or category words, or ISBN prefix) and up to 4 authors with a public page and a published book. q is 2 to 100 characters. */
+        get: operations["getSearchSuggestions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3203,6 +3239,45 @@ export interface components {
             /** Format: int32 */
             userId: number;
         };
+        AdminSearchAuthorDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
+        AdminSearchBookDto: {
+            coverImageUrl: null | string;
+            /** Format: int32 */
+            id: number;
+            isbn: null | string;
+            slug: string;
+            status: components["schemas"]["BookStatus"];
+            title: string;
+        };
+        AdminSearchCustomerDto: {
+            email: string;
+            fullName: string;
+            /** Format: int32 */
+            id: number;
+            isActive: boolean;
+            phone: null | string;
+        };
+        AdminSearchDto: {
+            authors: null | components["schemas"]["AdminSearchAuthorDto"][];
+            books: null | components["schemas"]["AdminSearchBookDto"][];
+            customers: null | components["schemas"]["AdminSearchCustomerDto"][];
+            orders: null | components["schemas"]["AdminSearchOrderDto"][];
+        };
+        AdminSearchOrderDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            orderNumber: string;
+            recipientName: string;
+            status: components["schemas"]["OrderStatus"];
+            /** Format: double */
+            total: number;
+        };
         /** @enum {string} */
         AuditAction: "Create" | "Update" | "Delete" | "StatusChange";
         AuditLogItemDto: {
@@ -3296,6 +3371,15 @@ export interface components {
         };
         AuthorPhotoForm: {
             photo?: null | components["schemas"]["IFormFile"];
+        };
+        AuthorSuggestionDto: {
+            /** Format: int32 */
+            booksCount: number;
+            /** Format: int32 */
+            id: number;
+            name: string;
+            photoUrl: null | string;
+            slug: string;
         };
         BannerAdminDto: {
             /** Format: date-time */
@@ -3504,7 +3588,15 @@ export interface components {
         /** @enum {string} */
         BookStockStatus: "InStock" | "LowStock" | "OutOfStock";
         BookSuggestionDto: {
+            authorNames: string[];
             coverImageUrl: null | string;
+            /** Format: double */
+            discountPercent: number;
+            /** Format: double */
+            finalPrice: number;
+            isbn: null | string;
+            /** Format: double */
+            price: number;
             slug: string;
             title: string;
         };
@@ -3643,8 +3735,12 @@ export interface components {
         };
         CartDto: {
             items: components["schemas"]["CartLineDto"][];
+            /** Format: int32 */
+            itemsCount: number;
             /** Format: double */
             subtotal: number;
+            /** Format: int32 */
+            totalQuantity: number;
         };
         /** @enum {string} */
         CartItemType: "Book" | "Bundle";
@@ -3828,6 +3924,7 @@ export interface components {
             /** Format: int32 */
             remainingUses: null | number;
             rowVersion: string;
+            scope: components["schemas"]["CouponScope"];
             /** Format: date-time */
             startsAt: string;
             /** Format: double */
@@ -3858,6 +3955,7 @@ export interface components {
             maxUsesTotal: null | number;
             /** Format: double */
             minOrderAmount: null | number;
+            scope: components["schemas"]["CouponScope"];
             /** Format: date-time */
             startsAt: string;
             /** Format: int32 */
@@ -3875,6 +3973,8 @@ export interface components {
         };
         /** @enum {string} */
         CouponDiscountType: "Percent" | "Fixed";
+        /** @enum {string} */
+        CouponScope: "Store" | "Library";
         /** @enum {string} */
         CouponStatusFilter: "All" | "Active" | "Inactive" | "Expired";
         CouponUsageDto: {
@@ -3898,6 +3998,9 @@ export interface components {
             /** Format: double */
             discountAmount: number;
             discountType: components["schemas"]["CouponDiscountType"];
+            /** Format: double */
+            eligibleSubtotal: number;
+            scope: components["schemas"]["CouponScope"];
             /** Format: double */
             subtotal: number;
             /** Format: double */
@@ -3978,6 +4081,7 @@ export interface components {
             maxUsesTotal: null | number;
             /** Format: double */
             minOrderAmount: null | number;
+            scope?: null | components["schemas"]["CouponScope"];
             startsAt: null | string;
         };
         CreateOrderRequest: {
@@ -4231,9 +4335,9 @@ export interface components {
             shippingZoneId: number;
         };
         OrderAddressFieldsRequest: {
-            addressLine: null | string;
-            city: null | string;
-            landmark: null | string;
+            addressLine?: null | string;
+            city?: null | string;
+            landmark?: null | string;
         };
         OrderAlertDto: {
             /** Format: date-time */
@@ -5274,6 +5378,10 @@ export interface components {
             isActive: null | boolean;
             name: null | string;
         };
+        SearchSuggestionsDto: {
+            authors: components["schemas"]["AuthorSuggestionDto"][];
+            books: components["schemas"]["BookSuggestionDto"][];
+        };
         SetBundleStatusRequest: {
             isActive: null | boolean;
         };
@@ -5555,6 +5663,7 @@ export interface components {
             /** Format: double */
             minOrderAmount: null | number;
             rowVersion: null | string;
+            scope?: null | components["schemas"]["CouponScope"];
             startsAt: null | string;
         };
         UpdateEventForm: {
@@ -5578,13 +5687,13 @@ export interface components {
             note: null | string;
         };
         UpdateOrderRequest: {
-            addressFields: null | components["schemas"]["OrderAddressFieldsRequest"];
-            notes: null | string;
-            phone: null | string;
-            recipientName: null | string;
+            addressFields?: null | components["schemas"]["OrderAddressFieldsRequest"];
+            notes?: null | string;
+            phone?: null | string;
+            recipientName?: null | string;
             rowVersion: string;
             /** Format: int32 */
-            zoneId: null | number;
+            zoneId?: null | number;
         };
         UpdatePageRequest: {
             body: null | string;
@@ -8928,6 +9037,7 @@ export interface operations {
                 q?: string;
                 page?: number;
                 pageSize?: number;
+                scope?: string;
             };
             header?: never;
             path?: never;
@@ -16043,6 +16153,65 @@ export interface operations {
             };
         };
     };
+    getAdminSearch: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSearchDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     listAdminSettings: {
         parameters: {
             query?: never;
@@ -20712,6 +20881,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookSuggestionDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getSearchSuggestions: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchSuggestionsDto"];
                 };
             };
             /** @description Bad Request */

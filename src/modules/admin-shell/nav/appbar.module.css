@@ -117,3 +117,8 @@
     cursor: default;
   }
 }
+
+/* The frame hides the bar while the search sheet is open (.ax.is-open). */
+:global(body:has([data-admin-search])) .appbar {
+  display: none;
+}

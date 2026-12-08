@@ -15,6 +15,7 @@ import { MenuSheet } from '../nav/menu-sheet';
 import { Rail } from '../nav/rail';
 import { TopNav } from '../nav/top-nav';
 import { useAdminNav } from '../nav/use-admin-nav';
+import { AdminSearch } from '../search/admin-search';
 import styles from './admin-shell.module.css';
 
 const roleNames: Record<string, string> = messages.admin.roles;
@@ -22,8 +23,7 @@ const LOGO_SRC = '/logo-alasma.svg';
 
 // The admin frame of the design: logo, pill top navigation, search/bell/menu pill and the brand chip on top; the slim
 // icon rail beside the page; the menu sheet and the bottom bar on phones. It only renders for a signed-in staff user
-// (AdminGate), so reading the user here loads nothing sensitive. Search and alerts have no page yet, so they are
-// inert.
+// (AdminGate), so reading the user here loads nothing sensitive. The bell has no page yet, so it is inert.
 export function AdminShell({ children }: { children: ReactNode }) {
   const text = messages.admin.shell;
   const { user, logout } = useAuth();
@@ -52,15 +52,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <TopNav entries={entries} />
           <div className={styles.tools}>
             <div className={`${styles.pill} ${styles.toolPill}`}>
-              <button
-                aria-label={text.search}
-                className={styles.ibtn}
-                disabled
-                title={messages.admin.nav.soon}
-                type="button"
-              >
-                <Icon name="search" />
-              </button>
+              <AdminSearch buttonClassName={styles.ibtn} entries={entries} />
               <button
                 aria-label={text.alerts}
                 className={styles.ibtn}

@@ -35,6 +35,11 @@ export default function SearchDevPage() {
               title: messages.devCatalog.fixtures.plainTitle,
               slug: 'sample-book',
               coverImageUrl: null,
+              authorNames: [],
+              discountPercent: 0,
+              finalPrice: 100,
+              isbn: null,
+              price: 100,
             },
           ]}
         />

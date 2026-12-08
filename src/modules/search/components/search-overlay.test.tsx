@@ -87,7 +87,18 @@ describe('SearchOverlay', () => {
   it('shows an error state whose retry re-runs the same query', async () => {
     vi.mocked(getSuggestions)
       .mockRejectedValueOnce(new Error('down'))
-      .mockResolvedValueOnce([{ title: 'Book', slug: 'book', coverImageUrl: null }]);
+      .mockResolvedValueOnce([
+        {
+          authorNames: [],
+          coverImageUrl: null,
+          discountPercent: 0,
+          finalPrice: 100,
+          isbn: null,
+          price: 100,
+          slug: 'book',
+          title: 'Book',
+        },
+      ]);
     render(<SearchOverlay />);
     fireEvent.keyDown(screen.getByRole('searchbox', { name: messages.site.search.label }), {
       key: 'Enter',

@@ -31,7 +31,12 @@ export default async function DevCart({
     <main id="main-content">
       <CartView
         readOnly
-        cart={{ items: state === 'empty' ? [] : [item], subtotal: state === 'empty' ? 0 : 100 }}
+        cart={{
+          items: state === 'empty' ? [] : [item],
+          itemsCount: state === 'empty' ? 0 : 1,
+          subtotal: state === 'empty' ? 0 : 100,
+          totalQuantity: state === 'empty' ? 0 : 1,
+        }}
       />
     </main>
   );

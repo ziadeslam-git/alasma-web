@@ -29,7 +29,12 @@ const line = (itemId: number, quantity: number) => ({
   warnings: [],
 });
 const cartOf = (...quantities: number[]) =>
-  ({ items: quantities.map((quantity, index) => line(index + 1, quantity)), subtotal: 0 }) as Cart;
+  ({
+    items: quantities.map((quantity, index) => line(index + 1, quantity)),
+    itemsCount: quantities.length,
+    subtotal: 0,
+    totalQuantity: quantities.reduce((sum, quantity) => sum + quantity, 0),
+  }) as Cart;
 
 describe('MiniCart counter', () => {
   beforeEach(() => {
