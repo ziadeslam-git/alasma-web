@@ -48,3 +48,8 @@
     gap: var(--space-3);
   }
 }
+
+/* Written after the media queries: the Search frame keeps three columns on every width. */
+.grid.search {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

@@ -154,6 +154,40 @@ describe('CatalogView', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('says what the search looked in and lays the results out as the Search frame', () => {
+    const params = makeParams({ q: testText.poetry });
+    render(<CatalogView data={makeCatalogData({ totalPages: 1 })} params={params} />);
+
+    expect(screen.getByTestId('catalog-result-count')).toHaveTextContent(
+      `${text.resultsCount.replace('{count}', '42')} ${text.searchHitsMark} ${text.searchHitsRest}`,
+    );
+    expect(screen.getByText(text.searchHitsMark).tagName).toBe('MARK');
+  });
+
+  it('shows the SearchEmpty frame when a search finds nothing', async () => {
+    const params = makeParams({ q: testText.poetry });
+    const { container } = render(
+      <CatalogView
+        data={makeCatalogData({ status: 'empty', items: [], totalCount: 0, totalPages: 0 })}
+        params={params}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: text.searchEmptyHeading.replace('{query}', testText.poetry),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(text.searchEmptyHits)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: text.searchEmptyTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(text.searchEmptyDescription)).toBeInTheDocument();
+    expect(screen.queryByTestId('catalog-result-count')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('renders the filtered empty state with a reset link when active filters return zero books', async () => {
     const params = makeParams({ category: 'novels', inStock: true, sort: 'price_desc' });
     const { container } = render(

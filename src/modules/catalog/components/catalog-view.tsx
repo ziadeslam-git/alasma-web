@@ -12,6 +12,7 @@ import { ActiveFilterChips } from './active-filter-chips';
 import { BookGrid } from './book-grid';
 import styles from './catalog-view.module.css';
 import { FilterPanel } from './filter-panel';
+import { SearchEmptyCard } from './search-empty-card';
 import { SortSelect } from './sort-select';
 
 export type CatalogViewProps = {
@@ -70,8 +71,16 @@ export function CatalogView({
   heading,
 }: CatalogViewProps) {
   const text = messages.catalog.page;
-  const headingText = heading ?? resolveHeadingText(data.options.categories, params);
   const { books, options } = data;
+  // /books?q= wears the Search and SearchEmpty frames: the title stays the search even with a category filter (it
+  // shows as a chip, as in the frame). The store and the category pages are untouched.
+  const isSearch = basePath === routes.books && heading === undefined && params.q !== undefined;
+  const isSearchEmpty = isSearch && !isLoading && books.status === 'empty';
+  const searchTemplate = isSearchEmpty ? text.searchEmptyHeading : text.searchHeading;
+  const headingText = isSearch
+    ? searchTemplate.replace('{query}', params.q ?? '')
+    : (heading ?? resolveHeadingText(options.categories, params));
+  const gridLayout = isSearch ? 'search' : 'store';
   const hasActiveCriteria = countActiveFilters(params) > 0 || params.q !== undefined;
   const resetHref = buildCatalogHref(basePath, { ...clearFilters(params), q: undefined });
   const retryHref = buildCatalogHref(basePath, params);
@@ -80,7 +89,7 @@ export function CatalogView({
 
   return (
     <div className={styles.container}>
-      <div className={styles.layout}>
+      <div className={isSearch ? `${styles.layout} ${styles.search}` : styles.layout}>
         <div className={styles.filterColumn}>
           <FilterPanel
             hideCategory={hideCategory}
@@ -106,9 +115,18 @@ export function CatalogView({
                   {headingText}
                 </h1>
               )}
-              {shouldShowResultCount ? (
+              {isSearchEmpty ? (
+                <p className={styles.resultCount}>{text.searchEmptyHits}</p>
+              ) : shouldShowResultCount ? (
                 <p className={styles.resultCount} data-testid="catalog-result-count">
                   {text.resultsCount.replace('{count}', formatNumber(books.totalCount))}
+                  {isSearch ? (
+                    <>
+                      {' '}
+                      <mark className={styles.mark}>{text.searchHitsMark}</mark>{' '}
+                      {text.searchHitsRest}
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </div>
@@ -130,10 +148,10 @@ export function CatalogView({
           </h2>
 
           {isLoading ? (
-            <BookGrid isLoading items={[]} />
+            <BookGrid isLoading items={[]} layout={gridLayout} />
           ) : books.status === 'ok' ? (
             <>
-              <BookGrid items={books.items} />
+              <BookGrid items={books.items} layout={gridLayout} />
               {books.totalPages > 1 ? (
                 <div className={styles.paginationWrap}>
                   <Pagination
@@ -148,7 +166,9 @@ export function CatalogView({
               ) : null}
             </>
           ) : books.status === 'empty' ? (
-            hasActiveCriteria ? (
+            isSearch ? (
+              <SearchEmptyCard />
+            ) : hasActiveCriteria ? (
               <EmptyState
                 action={
                   <ButtonLink href={resetHref} variant="outline">

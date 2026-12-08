@@ -15,6 +15,8 @@ export type BookGridProps = {
   emptyTitle?: string;
   isLoading?: boolean;
   items: readonly BookCardItem[];
+  // 'search' is the three-column grid of design/Search.dc.html, at every width.
+  layout?: 'store' | 'search';
   skeletonCount?: number;
 };
 
@@ -23,14 +25,17 @@ export function BookGrid({
   emptyTitle = messages.catalog.emptyTitle,
   isLoading = false,
   items,
+  layout = 'store',
   skeletonCount = DEFAULT_SKELETON_COUNT,
 }: BookGridProps) {
+  const gridClass = layout === 'search' ? `${styles.grid} ${styles.search}` : styles.grid;
+
   if (isLoading) {
     return (
       <div
         aria-busy="true"
         aria-label={messages.catalog.loadingLabel}
-        className={styles.grid}
+        className={gridClass}
         role="status"
       >
         {Array.from({ length: skeletonCount }, (_, index) => (
@@ -54,9 +59,14 @@ export function BookGrid({
   }
 
   return (
-    <div className={styles.grid}>
+    <div className={gridClass}>
       {items.map((book, index) => (
-        <BookCard key={book.id} book={book} priority={index < FIRST_ROW_PRIORITY_COUNT} />
+        <BookCard
+          key={book.id}
+          book={book}
+          isTile={layout === 'search'}
+          priority={index < FIRST_ROW_PRIORITY_COUNT}
+        />
       ))}
     </div>
   );
