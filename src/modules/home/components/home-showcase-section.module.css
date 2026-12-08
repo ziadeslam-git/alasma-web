@@ -329,7 +329,7 @@
 }
 
 /* The title link covers the whole card; its h2 must not be the containing block. */
-.eventCard > h2 {
+.eventCard > h2.sideTitle {
   position: static;
 }
 
