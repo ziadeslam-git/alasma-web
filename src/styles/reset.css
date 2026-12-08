@@ -12,7 +12,7 @@ html {
 body {
   margin: 0;
   min-block-size: 100vh;
-  background: var(--bg);
+  background: var(--pg);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;

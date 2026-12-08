@@ -281,17 +281,18 @@
 /* The count on the cart item of the phone app bar (design/site.css .nb). */
 .barCount {
   position: absolute;
-  inset-block-start: 6px;
-  inset-inline-start: calc(50% + 6px);
-  min-inline-size: 16px;
-  block-size: 16px;
+  inset-block-start: 2px;
+  inset-inline-end: calc(50% - 26px);
+  min-inline-size: 18px;
+  block-size: 18px;
   padding-inline: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--g);
-  color: var(--on-primary);
+  border-radius: 9px;
+  background: var(--discount);
+  color: var(--on-discount);
+  box-shadow: 0 0 0 2px var(--cream-50);
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 18px;
   text-align: center;
 }

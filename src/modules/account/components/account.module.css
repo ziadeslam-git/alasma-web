@@ -237,6 +237,11 @@
 }
 
 @media (width <= 760px) {
+  .profile h1 {
+    font-size: var(--title-mobile);
+    line-height: 1.35;
+  }
+
   .shell {
     margin-block-end: -34px;
   }

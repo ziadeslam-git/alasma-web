@@ -459,7 +459,8 @@
 
 @media (width <= 760px) {
   .titleRow h1 {
-    font-size: 30px;
+    font-size: var(--title-mobile);
+    line-height: 1.35;
   }
 
   .item {

@@ -100,7 +100,8 @@
 
 @media (width <= 760px) {
   .title {
-    font-size: 28px;
+    font-size: var(--title-mobile);
+    line-height: 1.35;
   }
 }
 

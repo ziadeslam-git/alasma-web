@@ -225,3 +225,10 @@
     font-size: 32px;
   }
 }
+
+@media (width <= 760px) {
+  .banner h1 {
+    font-size: var(--title-mobile);
+    line-height: 1.35;
+  }
+}

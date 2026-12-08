@@ -149,6 +149,41 @@ for (const alias of siteCss.matchAll(/\.ic-([a-z0-9-]+)\{--m:var\((--[\w-]+)\)\}
   }
 }
 
+// The phone tab bar overrides its five icons per link, with an outline (--m) and a filled (--mf) shape for the current
+// page. Its SVGs set the paint on a wrapping <g>, which is moved to the root so every shape inherits it.
+const tabNames = {
+  Main: 'home',
+  Store: 'store',
+  Cart: 'cart',
+  Wishlist: 'wishlist',
+  Account: 'account',
+};
+
+function tabIcon(encodedSvg) {
+  const svg = decodeURIComponent(encodedSvg);
+  const group = svg.match(/<g(?=[ >])([^>]*)>/)?.[1] ?? '';
+  const icon = sanitiseSvg(
+    svg.replace(/<\/?g(?=[ >])[^>]*>/g, '').replace('<svg', () => `<svg${group}`),
+  );
+  // Icon paints a stroke by default: a filled shape has to switch it off.
+  return {
+    ...icon,
+    body: icon.body.replace(/<[\w-]+(?![^>]*stroke=)/g, (tag) => `${tag} stroke="none"`),
+  };
+}
+
+for (const rule of siteCss.matchAll(
+  /\[href\^="(\w+)"\] \.ic\{--m:url\("data:image\/svg\+xml,([^"]+)"\);--mf:url\("data:image\/svg\+xml,([^"]+)"\)\}/g,
+)) {
+  const [, link, outline, filled] = rule;
+  const name = tabNames[link];
+  if (!name || !outline || !filled) {
+    continue;
+  }
+
+  icons.push([`tab-${name}`, tabIcon(outline)], [`tab-${name}-f`, tabIcon(filled)]);
+}
+
 if (failures.length > 0) {
   throw new Error(`Could not convert icons:\n${failures.join('\n')}`);
 }

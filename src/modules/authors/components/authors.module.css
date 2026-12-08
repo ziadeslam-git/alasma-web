@@ -221,7 +221,8 @@
   }
 
   .head h1 {
-    font-size: 32px;
+    font-size: var(--title-mobile);
+    line-height: 1.35;
   }
 
   .search {

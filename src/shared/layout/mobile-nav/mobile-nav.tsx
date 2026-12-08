@@ -14,14 +14,16 @@ export function MobileNav({ cartBadge }: { cartBadge?: ReactNode }) {
     <nav aria-label={text.header.menu} className={styles.appBar}>
       <MobileNavItem
         href={routes.home}
-        icon="lib"
+        icon="tab-home"
+        iconCurrent="tab-home-f"
         isExact
         label={text.header.home}
         soonLabel={text.soon}
       />
       <MobileNavItem
         href={routes.books}
-        icon="book"
+        icon="tab-store"
+        iconCurrent="tab-store-f"
         label={text.header.store}
         soonLabel={text.soon}
       />
@@ -29,15 +31,16 @@ export function MobileNav({ cartBadge }: { cartBadge?: ReactNode }) {
         badge={cartBadge}
         feature="cart-page"
         href={routes.cart}
-        icon="bag"
+        icon="tab-cart"
+        iconCurrent="tab-cart-f"
         label={text.header.cart}
         soonLabel={text.soon}
       />
       <MobileNavItem
         feature="wishlist-heart"
         href={routes.accountWishlist}
-        icon="heart"
-        iconCurrent="heart-f"
+        icon="tab-wishlist"
+        iconCurrent="tab-wishlist-f"
         label={text.header.wishlist}
         soonLabel={text.soon}
       />
@@ -45,7 +48,8 @@ export function MobileNav({ cartBadge }: { cartBadge?: ReactNode }) {
         excludePrefixes={[routes.accountWishlist]}
         feature="account-area"
         href={routes.account}
-        icon="user"
+        icon="tab-account"
+        iconCurrent="tab-account-f"
         label={messages.account.title}
         soonLabel={text.soon}
       />

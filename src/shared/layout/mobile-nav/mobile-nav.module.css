@@ -54,6 +54,11 @@
     opacity: 0.68;
   }
 
+  .appBar svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
   /* a deferred item is dimmed by the soon rule; its label sits inside the bar, not over the icon */
   .appBar [data-feature] > * {
     display: flex;
@@ -79,8 +84,8 @@
 
   .appBar a[aria-current='page'] svg {
     box-sizing: content-box;
-    margin-block: -9px;
-    padding: 9px;
+    margin-block: -8px -10px;
+    padding: 8px 9px 10px;
     border-radius: 50%;
     background: var(--g);
     box-shadow: 0 10px 18px -6px color-mix(in srgb, var(--g) 55%, transparent);
@@ -187,6 +192,7 @@
   block-size: 18px;
   background: var(--discount);
   color: var(--on-discount);
+  box-shadow: none;
   font-size: 10px;
   font-weight: 700;
 }
