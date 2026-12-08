@@ -23,5 +23,16 @@ describe('(site) not-found', () => {
       'href',
       '/books',
     );
+    expect(screen.getByRole('link', { name: messages.site.header.bestSellers })).toHaveAttribute(
+      'href',
+      '/bestsellers',
+    );
+    // the search posts to the store listing, which reads its filters from the URL
+    const form = screen.getByRole('search');
+    expect(form).toHaveAttribute('action', '/books');
+    expect(screen.getByRole('searchbox', { name: messages.site.search.label })).toHaveAttribute(
+      'name',
+      'q',
+    );
   });
 });

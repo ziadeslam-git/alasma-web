@@ -1,0 +1,139 @@
+/* design/NotFound.dc.html (.nf) with .wrap, .field, .btn--p and .btn--o of design/site.css. */
+.wrap {
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.nf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  justify-items: center;
+  max-inline-size: 760px;
+  margin-block-start: 60px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.number {
+  position: relative;
+  color: var(--g);
+  font-family: var(--font-display);
+  font-size: 160px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.number .feather {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -40px;
+  inline-size: 70px;
+  block-size: 70px;
+  color: var(--accent);
+  transform: rotate(-20deg);
+}
+
+.nf h1 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.nf p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 17px;
+}
+
+.form {
+  display: flex;
+  gap: 10px;
+  inline-size: 100%;
+  max-inline-size: 520px;
+}
+
+.form input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 46px;
+  padding-inline: 16px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--pg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.form button,
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding-inline: 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.form button {
+  background: var(--g);
+  color: var(--surface);
+  box-shadow: var(--home-button-shadow);
+}
+
+.form button:hover {
+  background: var(--g-d);
+}
+
+.link {
+  border-color: var(--hair);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+a.link:hover {
+  border-color: var(--g);
+  color: var(--g);
+}
+
+.form input:focus-visible,
+.form button:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+@media (width <= 760px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+
+  .nf h1 {
+    font-size: var(--title-mobile);
+    line-height: 1.35;
+  }
+
+  .form input {
+    block-size: 48px;
+    font-size: 16px;
+  }
+}

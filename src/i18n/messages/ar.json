@@ -821,6 +821,7 @@
       "shippingPolicies": "الشحن والسياسات",
       "notFoundTitle": "هذه الصفحة غير موجودة",
       "notFoundDescription": "ربما انتقل الكتاب إلى رف آخر. جرّب البحث، أو عد إلى الرئيسية.",
+      "notFoundSearchPlaceholder": "ابحث عن كتاب أو مؤلف",
       "errorTitle": "حدث خطأ غير متوقع",
       "errorDescription": "تعذر عرض الصفحة الآن. حاول مرة أخرى بعد قليل.",
       "retry": "إعادة المحاولة",
