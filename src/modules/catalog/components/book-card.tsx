@@ -20,17 +20,9 @@ export type BookCardProps = {
   removeSlot?: ReactNode;
   /** Position in a ranked list (best sellers): shown as a round badge in the cover corner. */
   rank?: number;
-  /** The frame's ".sc" tile (white box, cover 58% wide), used by the search results. */
-  isTile?: boolean;
 };
 
-export function BookCard({
-  book,
-  priority = false,
-  removeSlot,
-  rank,
-  isTile = false,
-}: BookCardProps) {
+export function BookCard({ book, priority = false, removeSlot, rank }: BookCardProps) {
   const text = messages.catalog;
   const soonLabel = messages.site.soon;
   const href = bookRoute(book.slug);
@@ -46,7 +38,6 @@ export function BookCard({
     styles.card,
     isOutOfStock ? styles.outOfStock : '',
     removeSlot ? styles.hasRemove : '',
-    isTile || removeSlot ? styles.tile : '',
   ]
     .filter(Boolean)
     .join(' ');

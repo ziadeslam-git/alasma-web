@@ -6,30 +6,13 @@
   background: transparent;
 }
 
-/* The cover IS the card (Task 61): the figure is a 2:3 box that the cover image fills edge to edge. The radius and the
-   shadow belong to the figure, so they follow the image; the cover inside is square-cornered and flat. */
+/* design/site.css .sc__fig, .sc__top and .sc__top .cv: a white tile that holds the cover at 58% of its width. */
 .figure {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 2 / 3;
   border-radius: 12px;
-  background: var(--surface-sunken);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.35s;
-}
-
-/* The wishlist (Task 41) and the search results (Task 50): the frame's ".sc__top" white tile (padding 12% 0 10%, cover
-   58% wide), so the card keeps the frame's proportions. Every other card keeps the full-cover figure of Task 61. */
-.tile .figure {
-  aspect-ratio: auto;
   background: var(--surface);
-}
-
-.card:hover .figure {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
 }
 
 /* Rank badge of the best sellers design (.rk): 36px green circle with a white ring, in the cover corner. */
@@ -54,16 +37,19 @@
 }
 
 .top {
-  display: block;
-  block-size: 100%;
+  display: grid;
+  padding: 12% 0 10%;
+  place-items: center;
 }
 
-/* Beats the cover's own radius, shadow and inline size (same ratio, so the designed fallback fills the same box). */
+/* Two classes, to beat the cover's own radius, shadow and inline size. */
 .figure .cover {
-  inline-size: 100%;
-  block-size: 100%;
-  border-radius: 0;
-  box-shadow: none;
+  inline-size: 58%;
+  border-radius: 3px 8px 8px 3px;
+  box-shadow:
+    0 22px 24px -14px color-mix(in srgb, var(--green-950) 45%, transparent),
+    0 4px 8px color-mix(in srgb, var(--green-950) 18%, transparent);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .outOfStock .cover {
@@ -71,18 +57,8 @@
   opacity: 0.75;
 }
 
-.tile .top {
-  display: grid;
-  block-size: auto;
-  padding: 12% 0 10%;
-  place-items: center;
-}
-
-.tile .figure .cover {
-  inline-size: 58%;
-  block-size: auto;
-  border-radius: var(--radius-xs) var(--radius-sm) var(--radius-sm) var(--radius-xs);
-  box-shadow: var(--shadow-book);
+.card:hover .figure .cover {
+  transform: translateY(-4px) scale(1.02);
 }
 
 .badges {
@@ -93,7 +69,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -102,8 +78,8 @@
   align-items: center;
   gap: var(--space-1);
   block-size: 22px;
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-sm);
+  padding-inline: 9px;
+  border-radius: 6px;
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 700;
@@ -253,8 +229,8 @@
 
 .body {
   display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-3) var(--space-1);
+  gap: 3px;
+  padding-block: 14px 4px;
   padding-inline: 2px;
 }
 
@@ -263,7 +239,7 @@
   color: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -295,7 +271,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-block-start: var(--space-1);
+  margin-block-start: 6px;
 }
 
 .price {
@@ -327,25 +303,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .figure {
+  .figure .cover {
     transition: none;
   }
 
-  .card:hover .figure {
+  .card:hover .figure .cover {
     transform: none;
   }
-}
-
-/* design/site.css .sc__body and .sc__foot. */
-.tile .body {
-  gap: 3px;
-  padding-block: 14px 4px;
-}
-
-.tile .authors {
-  line-height: 1.6;
-}
-
-.tile .foot {
-  margin-block-start: 6px;
 }

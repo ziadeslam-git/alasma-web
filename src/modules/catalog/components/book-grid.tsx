@@ -61,12 +61,7 @@ export function BookGrid({
   return (
     <div className={gridClass}>
       {items.map((book, index) => (
-        <BookCard
-          key={book.id}
-          book={book}
-          isTile={layout === 'search'}
-          priority={index < FIRST_ROW_PRIORITY_COUNT}
-        />
+        <BookCard key={book.id} book={book} priority={index < FIRST_ROW_PRIORITY_COUNT} />
       ))}
     </div>
   );
