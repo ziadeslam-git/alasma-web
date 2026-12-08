@@ -249,6 +249,14 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
                   {text.couponResult}: {formatMoney(couponResult.discountAmount)}
                 </p>
               ) : null}
+              {couponResult?.scope === 'Library' ? (
+                <p className={styles.couponNote}>
+                  {text.couponLibraryOnly.replace(
+                    '{amount}',
+                    formatMoney(couponResult.eligibleSubtotal),
+                  )}
+                </p>
+              ) : null}
             </div>
             <div className={styles.total}>
               <span>{text.total}</span>

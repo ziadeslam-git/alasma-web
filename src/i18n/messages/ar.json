@@ -334,6 +334,7 @@
     "coupon": "رمز الخصم",
     "apply": "تطبيق",
     "couponResult": "قيمة الخصم",
+    "couponLibraryOnly": "رمز خاص بمكتبة الأسمى: الخصم على إصدارات الأسمى فقط بقيمة {amount}.",
     "added": "أضيف إلى السلة",
     "unavailable": "هذا المنتج غير متاح",
     "insufficient": "الكمية المتاحة محدودة",
@@ -2440,6 +2441,14 @@
           "Percent": "نسبة",
           "Fixed": "مبلغ ثابت"
         },
+        "scopes": {
+          "Store": "المتجر",
+          "Library": "مكتبة الأسمى"
+        },
+        "scopeOptions": {
+          "Store": "المتجر (كل الكتب)",
+          "Library": "مكتبة الأسمى فقط"
+        },
         "typeOptions": {
           "Percent": "نسبة %",
           "Fixed": "مبلغ ثابت"
@@ -2453,6 +2462,7 @@
           "codePlaceholder": "مثال: WELCOME10",
           "type": "النوع",
           "value": "القيمة",
+          "scope": "يُطبَّق على",
           "maxDiscount": "أقصى مبلغ للخصم (ج.م)",
           "minOrder": "حد أدنى للطلب (ج.م)",
           "maxTotal": "حد أقصى للاستخدام",
@@ -3389,6 +3399,7 @@
       "coupon_exhausted": "وصل رمز الخصم إلى الحد الأقصى للاستخدام.",
       "coupon_expired": "انتهت صلاحية رمز الخصم.",
       "coupon_inactive": "رمز الخصم غير متاح حالياً.",
+      "coupon_not_applicable_to_cart": "هذا الرمز خاص بإصدارات مكتبة الأسمى، وسلتك لا تحتوي على أي منها.",
       "coupon_not_found": "لم نعثر على رمز الخصم.",
       "coupon_not_started": "لم يبدأ موعد استخدام رمز الخصم بعد.",
       "coupon_user_limit_reached": "وصلت إلى الحد الأقصى لاستخدام رمز الخصم.",

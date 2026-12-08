@@ -198,3 +198,49 @@ it('shows the item count and the API totals: list price, coupon discount and the
     validate.mockRestore();
   }
 });
+
+it('says a Library coupon covers only the own books, with the eligible amount of the API', async () => {
+  const validate = vi.spyOn(cartApi, 'validateCoupon').mockResolvedValueOnce({
+    code: 'LIB',
+    discountAmount: 2,
+    discountType: 'Fixed',
+    eligibleSubtotal: 12,
+    scope: 'Library',
+    subtotal: 25,
+    subtotalAfterDiscount: 23,
+  });
+  try {
+    render(
+      <CartView
+        cart={{
+          subtotal: 25,
+          itemsCount: 1,
+          totalQuantity: 1,
+          items: [
+            {
+              itemId: 1,
+              kind: 'Book',
+              productId: 1,
+              slug: 'book',
+              title: 'Book',
+              coverImageUrl: null,
+              quantity: 1,
+              listUnitPrice: 25,
+              unitPrice: 25,
+              lineTotal: 25,
+              discountPercent: 0,
+              warnings: [],
+            },
+          ],
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(messages.cart.coupon), { target: { value: 'LIB' } });
+    fireEvent.click(screen.getByRole('button', { name: messages.cart.apply }));
+    const [before] = messages.cart.couponLibraryOnly.split('{amount}');
+
+    expect(await screen.findByText(before!.trim(), { exact: false })).toHaveTextContent('12');
+  } finally {
+    validate.mockRestore();
+  }
+});

@@ -10,6 +10,7 @@ export type AdminCouponUsageList = components['schemas']['PagedResultOfCouponUsa
 export type CouponBody = components['schemas']['CreateCouponRequest'];
 export type CouponDiscountType = components['schemas']['CouponDiscountType'];
 export type CouponStatusFilter = components['schemas']['CouponStatusFilter'];
+export type CouponScope = components['schemas']['CouponScope'];
 export type AdminCouponsQuery = NonNullable<
   paths['/api/v1/admin/coupons']['get']['parameters']['query']
 >;
@@ -24,6 +25,7 @@ export const COUPON_DISCOUNT_TYPES = [
   'Percent',
   'Fixed',
 ] as const satisfies readonly CouponDiscountType[];
+export const COUPON_SCOPES = ['Store', 'Library'] as const satisfies readonly CouponScope[];
 export const USAGES_PAGE_SIZE = 10;
 
 // GET /api/v1/admin/coupons (Coupons.Manage, even to read).

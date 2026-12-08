@@ -118,7 +118,13 @@ function CouponsList() {
 
   const columns: DataTableColumn<AdminCoupon>[] = [
     {
-      cell: (coupon) => <b dir="ltr">{coupon.code}</b>,
+      // The scope sits under the code: a column of its own pushes the row actions out of the frame's panel.
+      cell: (coupon) => (
+        <span>
+          <b dir="ltr">{coupon.code}</b>
+          <small className={styles.codeScope}>{couponsCopy.scopes[coupon.scope]}</small>
+        </span>
+      ),
       header: couponsCopy.columns.code,
       id: 'code',
       isPrimary: true,

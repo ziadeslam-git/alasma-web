@@ -64,6 +64,7 @@ function coupon(over: Record<string, unknown> = {}) {
     maxUsesPerUser: 1,
     maxUsesTotal: 500,
     minOrderAmount: 200,
+    scope: 'Store',
     startsAt: '2026-10-01T00:00:00Z',
     usedCount: 132,
     ...over,
@@ -290,6 +291,34 @@ describe('coupon form', () => {
       maxUsesTotal: 500,
       minOrderAmount: 200,
     });
+  });
+
+  it('shows the scope of each coupon and sends the one chosen in the form', async () => {
+    const user = userEvent.setup();
+    let body: Record<string, unknown> = {};
+
+    server.use(
+      http.get(`${BASE}/admin/coupons`, () =>
+        HttpResponse.json(page([coupon({ scope: 'Library' })])),
+      ),
+      http.get(`${BASE}/admin/coupons/5`, () => HttpResponse.json(details({ scope: 'Library' }))),
+      http.put(`${BASE}/admin/coupons/5`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+
+        return HttpResponse.json(details());
+      }),
+    );
+    renderWithToasts(<CouponsPage />);
+    expect(await screen.findAllByText(couponsCopy.scopes.Library)).not.toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: `${copy.edit} WELCOME10` }));
+
+    const scope = await screen.findByLabelText(startsWith(couponsCopy.fields.scope));
+
+    expect(scope).toHaveValue('Library');
+    await user.selectOptions(scope, 'Store');
+    await user.click(screen.getByRole('button', { name: copy.save }));
+
+    await waitFor(() => expect(body.scope).toBe('Store'));
   });
 
   it('switches a coupon off with the status route', async () => {

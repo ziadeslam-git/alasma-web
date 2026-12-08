@@ -20,6 +20,7 @@ import { Input, Select } from '@/shared/ui/input';
 
 import {
   COUPON_DISCOUNT_TYPES,
+  COUPON_SCOPES,
   createAdminCoupon,
   getAdminCoupon,
   setAdminCouponStatus,
@@ -171,6 +172,22 @@ function CouponFormBody({ details, editing, onCancel, onChanged, onSaved }: Body
                 setValue('code', event.target.value);
               }}
             />
+          </Field>
+        </div>
+        <div className={styles.full}>
+          <Field label={fieldsCopy.scope}>
+            <Select
+              value={values.scope}
+              onChange={(event) =>
+                setValue('scope', event.target.value as CouponFormValues['scope'])
+              }
+            >
+              {COUPON_SCOPES.map((scope) => (
+                <option key={scope} value={scope}>
+                  {couponsCopy.scopeOptions[scope]}
+                </option>
+              ))}
+            </Select>
           </Field>
         </div>
         <Field label={fieldsCopy.type}>

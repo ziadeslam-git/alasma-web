@@ -164,6 +164,13 @@ a.subLink:hover {
   font-size: 12px;
 }
 
+.codeScope {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .note {
   display: flex;
   gap: 10px;

@@ -1,6 +1,11 @@
 import { parseMoney } from '@/shared/ui/admin/form';
 
-import type { AdminCouponDetails, CouponBody, CouponDiscountType } from '../api/coupons-api';
+import type {
+  AdminCouponDetails,
+  CouponBody,
+  CouponDiscountType,
+  CouponScope,
+} from '../api/coupons-api';
 
 const CAIRO_TIME_ZONE = 'Africa/Cairo';
 const MAX_PERCENT = 100;
@@ -15,6 +20,7 @@ export type CouponFormValues = {
   maxUsesPerUser: string;
   maxUsesTotal: string;
   minOrderAmount: string;
+  scope: CouponScope;
   startsAt: string;
 };
 
@@ -27,6 +33,7 @@ export const EMPTY_COUPON_VALUES: CouponFormValues = {
   maxUsesPerUser: '1',
   maxUsesTotal: '',
   minOrderAmount: '',
+  scope: 'Store',
   startsAt: '',
 };
 
@@ -64,6 +71,7 @@ export function couponToValues(coupon: AdminCouponDetails): CouponFormValues {
     maxUsesPerUser: text(coupon.maxUsesPerUser),
     maxUsesTotal: text(coupon.maxUsesTotal),
     minOrderAmount: text(coupon.minOrderAmount),
+    scope: coupon.scope,
     startsAt: toCairoDate(coupon.startsAt),
   };
 }
@@ -123,6 +131,7 @@ export function valuesToBody(values: CouponFormValues): CouponBody {
     maxUsesPerUser: count(values.maxUsesPerUser),
     maxUsesTotal: count(values.maxUsesTotal),
     minOrderAmount: money(values.minOrderAmount),
+    scope: values.scope,
     startsAt: values.startsAt === '' ? null : values.startsAt,
   };
 }
