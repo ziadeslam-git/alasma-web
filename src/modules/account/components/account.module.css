@@ -247,14 +247,10 @@
   }
 }
 
-.guestLinks,
 .accountButton {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.accountButton {
   min-inline-size: 44px;
   min-block-size: 44px;
   justify-content: center;
@@ -307,7 +303,7 @@
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, var(--green-300), var(--green-600));
   color: var(--surface);
-  font-weight: 600;
+  font: 700 15px/1 var(--font-sans);
 }
 
 .accountMenu {

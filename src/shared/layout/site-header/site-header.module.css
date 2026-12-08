@@ -52,7 +52,7 @@
   position: relative;
   flex: 1;
 
-  /* nine links push this to nothing at 1280px without a floor; narrower screens let it shrink to the icon */
+  /* eight links push this to nothing at 1280px without a floor; narrower screens let it shrink to the icon */
   min-inline-size: clamp(44px, 100vw - 1120px, 160px);
   max-inline-size: 460px;
 }
@@ -61,22 +61,32 @@
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: var(--space-4);
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
   translate: 0 -50%;
 }
 
 .search input {
   inline-size: 100%;
   min-block-size: 44px;
-  padding-inline: var(--space-10) var(--space-4);
+  padding-inline: 46px 18px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--pg);
+  color: var(--ink);
+  font: 400 14px/1 var(--font-sans);
+}
+
+.search input::placeholder {
+  color: var(--ink-subtle);
+}
+
+.search input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 .links,
-.actions,
-.guestLinks {
+.actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -84,15 +94,16 @@
 
 .links {
   margin-inline-start: auto;
-  gap: clamp(0px, 0.4vw, 6px);
+  gap: clamp(2px, (100vw - 1000px) / 40, 6px);
   flex: none;
 }
 
 .links a,
 .links [data-feature] {
-  padding: 9px clamp(4px, 0.6vw, 11px);
+  padding: 9px clamp(7px, 7px + (100vw - 1024px) / 50, 11px);
   border-radius: var(--radius-pill);
-  font-size: clamp(12px, 1.1vw, 14px);
+  color: var(--ink);
+  font-size: clamp(13px, 13px + (100vw - 1000px) / 200, 14px);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -112,8 +123,8 @@
 
 .actions {
   flex: none;
-  gap: var(--space-1);
-  padding-inline-start: var(--space-2);
+  gap: clamp(2px, (100vw - 1000px) / 46, 6px);
+  padding-inline-start: clamp(8px, (100vw - 1000px) / 15, 18px);
   border-inline-start: 1px solid var(--hair);
 }
 
@@ -135,13 +146,28 @@
   white-space: nowrap;
 }
 
-.guestLinks {
-  flex: none;
-  gap: var(--space-1);
+/* The frame's .avatar; for a guest it is the link to login. */
+.guestLink {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: var(--radius-pill);
 }
 
-.guestLinks a {
-  white-space: nowrap;
+.guestLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--green-300), var(--green-600));
+  color: var(--surface);
 }
 
 /* The list inside the dark phone sheet (design .mn__list): icon, label, chevron per row. */
@@ -150,18 +176,25 @@
   gap: 2px;
 }
 
-.menuLinks a {
+.menuLinks a,
+.menuSoon {
   display: flex;
   gap: 14px;
   align-items: center;
   min-block-size: calc(var(--space-10) + var(--space-1));
   padding: 14px var(--space-3);
   border-radius: 14px;
-  color: var(--on-brand);
+  color: var(--cream-200);
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.menuSoon > svg:first-child {
+  inline-size: 22px;
+  block-size: 22px;
+  opacity: 0.85;
 }
 
 .menuLinks a:hover {
@@ -186,6 +219,25 @@
   opacity: 0.4;
 }
 
+.menuLinks a[aria-current='page'] {
+  background: color-mix(in srgb, var(--surface) 12%, transparent);
+  color: var(--surface);
+}
+
+.menuLinks a[aria-current='page'] > svg:first-child {
+  opacity: 1;
+}
+
+/* The soon row takes the whole line, like the links, with its badge at the end. */
+.menuLinks [data-feature='where-to-find'] {
+  display: flex;
+  padding-inline-end: var(--space-3);
+}
+
+.menuLinks [data-feature='where-to-find'] > :first-child {
+  flex: 1;
+}
+
 .links a:hover,
 .links a[aria-current='page'] {
   background: var(--g-t);
@@ -196,6 +248,7 @@
   .wrap {
     min-block-size: 60px;
     gap: var(--space-2);
+    padding-inline: var(--space-4);
   }
 
   .search,
@@ -223,11 +276,5 @@
 
   .logo img {
     block-size: 34px;
-  }
-}
-
-@media (width <= 760px) {
-  .wrap {
-    padding-inline: var(--space-4);
   }
 }

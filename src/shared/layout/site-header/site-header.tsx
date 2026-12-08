@@ -3,13 +3,13 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import type { FeatureKey } from '@/shared/config/features';
 import { routes, staticPageRoute } from '@/shared/config/routes';
 import { MobileNavMenu, MobileQuickTiles } from '@/shared/layout/mobile-nav';
+import { Icon } from '@/shared/ui/icon';
+import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
+
 import { HeaderLink } from './header-link';
-import { ButtonLink } from '@/shared/ui/button';
-import { Icon, type IconName } from '@/shared/ui/icon';
-import { FeatureLink } from '@/shared/ui/soon';
+import { MenuLink } from './menu-link';
 
 import styles from './site-header.module.css';
 
@@ -27,37 +27,6 @@ export type SiteHeaderProps = {
   cartBadge?: ReactNode;
 };
 
-// A menu entry of the phone sheet: icon, label, chevron (design .mn__list a). The icons are decorative.
-function MenuItem({ icon, label }: { icon: IconName; label: string }) {
-  return (
-    <>
-      <Icon name={icon} size="sm" />
-      <span>{label}</span>
-      <Icon name="chev-l" size="sm" />
-    </>
-  );
-}
-
-function DeferredLink({
-  feature,
-  href,
-  icon,
-  label,
-}: {
-  feature: FeatureKey;
-  href: string;
-  icon: IconName;
-  label: string;
-  inline?: boolean;
-}) {
-  // Header and menu: a soon destination is left out, not shown dimmed (Task 62). The footer keeps its soon entry.
-  return (
-    <FeatureLink feature={feature} href={href} label={messages.site.soon} whenSoon="hide">
-      <MenuItem icon={icon} label={label} />
-    </FeatureLink>
-  );
-}
-
 export function SiteHeader({
   accountArea,
   search,
@@ -68,15 +37,14 @@ export function SiteHeader({
   cartBadge,
 }: SiteHeaderProps) {
   const text = messages.site;
-  const guestLinks = (
-    <div className={styles.guestLinks}>
-      <ButtonLink href={routes.login} size="sm" variant="ghost">
-        {text.header.login}
-      </ButtonLink>
-      <ButtonLink href={routes.register} size="sm" variant="outline">
-        {text.header.register}
-      </ButtonLink>
-    </div>
+  // A guest sees the frame's round avatar, which leads to login (registration is offered there). The account module
+  // renders the same markup; this fallback exists because shared cannot import modules.
+  const guestAvatar = (
+    <Link aria-label={text.header.login} className={styles.guestLink} href={routes.login}>
+      <span className={styles.avatar}>
+        <Icon name="user" size="sm" />
+      </span>
+    </Link>
   );
 
   return (
@@ -125,11 +93,6 @@ export function SiteHeader({
             href={routes.publish}
             label={text.header.publishPackages}
           />
-          <HeaderLink
-            feature="catalog-categories-index"
-            href={routes.categories}
-            label={text.header.categories}
-          />
         </nav>
         <div className={styles.actions}>
           <FeatureLink
@@ -149,7 +112,7 @@ export function SiteHeader({
               </span>
             </FeatureLink>
           )}
-          {accountArea ?? guestLinks}
+          {accountArea ?? guestAvatar}
         </div>
         <MobileNavMenu
           closeLabel={text.header.closeMenu}
@@ -160,81 +123,67 @@ export function SiteHeader({
           <MobileQuickTiles accountTile={menuAccountTile} cartBadge={cartBadge} />
           <nav aria-label={text.header.menu} className={styles.menuLinks}>
             {menuAccount}
-            <Link href={routes.home}>
-              <MenuItem icon="lib" label={text.header.home} />
-            </Link>
-            <Link href={routes.books}>
-              <MenuItem icon="book" label={text.header.store} />
-            </Link>
-            <DeferredLink
+            <MenuLink href={routes.home} icon="lib" isExact label={text.header.home} />
+            <MenuLink href={routes.books} icon="book" label={text.header.store} />
+            <MenuLink
               feature="catalog-library"
               href={routes.library}
               icon="book-open"
-              inline
               label={text.header.library}
             />
-            <DeferredLink
+            <MenuLink
               feature="home-most-popular"
               href={routes.bestsellers}
               icon="sparkle"
-              inline
               label={text.header.bestSellers}
             />
-            <DeferredLink
+            <MenuLink
               feature="offers-bundles"
               href={routes.offers}
               icon="tag"
-              inline
               label={text.header.offers}
             />
-            <DeferredLink
+            <MenuLink
               feature="catalog-authors"
               href={routes.authors}
               icon="users"
-              inline
               label={text.header.authors}
             />
-            <DeferredLink
+            <MenuLink
               feature="home-events"
               href={routes.events}
               icon="calendar"
-              inline
               label={text.header.events}
             />
-            <DeferredLink
-              feature="catalog-categories-index"
-              href={routes.categories}
-              icon="grid"
-              inline
-              label={text.header.categories}
-            />
-            <DeferredLink
+            <MenuLink
               feature="publish-packages"
               href={routes.publish}
               icon="package"
-              inline
               label={text.header.publishPackages}
             />
-            <DeferredLink
+            <MenuLink
+              feature="catalog-categories-index"
+              href={routes.categories}
+              icon="grid"
+              label={text.header.categories}
+            />
+            <FeatureGate badge="inline" feature="where-to-find" label={text.soon}>
+              <span className={styles.menuSoon}>
+                <Icon name="pin" size="sm" />
+                <span>{text.header.whereToFind}</span>
+              </span>
+            </FeatureGate>
+            <MenuLink
               feature="static-pages"
               href={staticPageRoute('about')}
               icon="book-open"
-              inline
               label={text.footer.about}
             />
-            <DeferredLink
+            <MenuLink
               feature="static-pages"
               href={staticPageRoute('shipping-policy')}
               icon="shield"
-              inline
-              label={text.footer.shipping}
-            />
-            <DeferredLink
-              feature="static-pages"
-              href={staticPageRoute('contact')}
-              icon="mail"
-              inline
-              label={text.footer.contact}
+              label={text.footer.shippingPolicies}
             />
           </nav>
         </MobileNavMenu>

@@ -7,7 +7,6 @@ import messages from '@/i18n/messages/ar.json';
 import { useAuth } from '@/modules/auth';
 import { hasStaffRole } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/button';
 import { Drawer } from '@/shared/ui/drawer';
 import { Icon } from '@/shared/ui/icon';
 import { useResolvedFeatureState } from '@/shared/config/feature-flags';
@@ -23,14 +22,15 @@ export function AccountMenu() {
 
   if (status !== 'authenticated' || !user) {
     return (
-      <div className={styles.guestLinks}>
-        <ButtonLink href={routes.login} size="sm" variant="ghost">
-          {messages.site.header.login}
-        </ButtonLink>
-        <ButtonLink href={routes.register} size="sm" variant="outline">
-          {messages.site.header.register}
-        </ButtonLink>
-      </div>
+      <Link
+        aria-label={messages.site.header.login}
+        className={styles.accountButton}
+        href={routes.login}
+      >
+        <span className={styles.avatar}>
+          <Icon name="user" size="sm" />
+        </span>
+      </Link>
     );
   }
 

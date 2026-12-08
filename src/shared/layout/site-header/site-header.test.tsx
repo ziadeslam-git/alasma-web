@@ -8,7 +8,7 @@ import { axe } from '@/test/axe';
 import { SiteHeader } from './site-header';
 
 describe('SiteHeader', () => {
-  it('renders a GET search form with the q field and guest account links', () => {
+  it('renders a GET search form with the q field and the guest avatar', () => {
     render(<SiteHeader />);
 
     const search = screen.getByRole('search');
@@ -22,10 +22,8 @@ describe('SiteHeader', () => {
       'href',
       '/login',
     );
-    expect(screen.getByRole('link', { name: messages.site.header.register })).toHaveAttribute(
-      'href',
-      '/register',
-    );
+    // the frame shows one avatar: registration is offered on the login page
+    expect(screen.queryByRole('link', { name: messages.site.header.register })).toBeNull();
   });
 
   it('keeps deferred header actions inert and makes the skip link first', () => {
@@ -51,10 +49,8 @@ describe('SiteHeader', () => {
       'href',
       '/authors',
     );
-    expect(screen.getByRole('link', { name: messages.site.header.categories })).toHaveAttribute(
-      'href',
-      '/categories',
-    );
+    // Task 58: the categories index left the top bar (it is in the footer and the mobile menu)
+    expect(screen.queryByRole('link', { name: messages.site.header.categories })).toBeNull();
     // Task 62: soon destinations are left out of the header navigation, not shown dimmed with a badge
     const nav = screen.getByRole('navigation', { name: messages.site.header.home });
     expect(nav.querySelector('[data-feature]')).toBeNull();
@@ -76,7 +72,6 @@ describe('SiteHeader', () => {
       messages.site.header.authors,
       messages.site.header.events,
       messages.site.header.publishPackages,
-      messages.site.header.categories,
     ]);
   });
 
@@ -145,13 +140,45 @@ describe('SiteHeader', () => {
     ).toBeTruthy();
   });
 
-  it('uses an account slot instead of the guest links', () => {
+  it('uses an account slot instead of the guest avatar', () => {
     render(<SiteHeader accountArea={<span>Account menu</span>} />);
 
     expect(screen.getByText('Account menu')).toBeInTheDocument();
     expect(
       screen.queryByRole('link', { name: messages.site.header.login }),
     ).not.toBeInTheDocument();
+  });
+
+  it('lists the mobile menu in the frame order, with "where to find" inert (Task 58)', async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader />);
+    await user.click(screen.getByRole('button', { name: messages.site.header.menu }));
+    const nav = within(screen.getByRole('dialog')).getByRole('navigation', {
+      name: messages.site.header.menu,
+    });
+
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      messages.site.header.home,
+      messages.site.header.store,
+      messages.site.header.library,
+      messages.site.header.bestSellers,
+      messages.site.header.offers,
+      messages.site.header.authors,
+      messages.site.header.events,
+      messages.site.header.publishPackages,
+      messages.site.header.categories,
+      messages.site.footer.about,
+      messages.site.footer.shippingPolicies,
+    ]);
+    const soon = nav.querySelector('[data-feature="where-to-find"]');
+    expect(soon).toHaveAttribute('inert');
+    expect(soon).toHaveTextContent(messages.site.header.whereToFind);
+    expect(soon).toHaveTextContent(messages.site.soon);
+    expect(soon?.querySelector('a')).toBeNull();
   });
 
   it('has no accessibility violations', async () => {

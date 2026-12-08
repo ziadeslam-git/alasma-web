@@ -84,6 +84,7 @@ export const features = {
   'catalog-categories': 'live', // Category detail pages.
   'catalog-categories-index': 'live', // Category index.
   'static-pages': 'live', // Static information pages.
+  'where-to-find': 'soon', // "Where to find the books" entry of the mobile menu: no page yet.
   'auth-login': 'live', // Login page.
   'auth-register': 'live', // Registration page.
   'auth-password-reset': 'live', // Password reset flow.

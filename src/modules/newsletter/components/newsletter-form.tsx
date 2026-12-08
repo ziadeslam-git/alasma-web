@@ -71,7 +71,7 @@ export function NewsletterForm() {
           {error}
         </p>
       ) : null}
-      <Button fullWidth loading={isPending} onClick={() => void submit()}>
+      <Button className={styles.submit} fullWidth loading={isPending} onClick={() => void submit()}>
         {isPending ? text.submitting : text.submit}
       </Button>
     </form>

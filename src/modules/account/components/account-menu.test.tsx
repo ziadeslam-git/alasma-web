@@ -24,7 +24,7 @@ describe('AccountMenu', () => {
     auth.logout.mockClear();
   });
 
-  it('shows login and registration links for guests', () => {
+  it('shows the avatar that leads to login for guests (Task 58)', () => {
     auth.status = 'anonymous';
     auth.user = null;
     render(<AccountMenu />);
@@ -32,10 +32,7 @@ describe('AccountMenu', () => {
       'href',
       '/login',
     );
-    expect(screen.getByRole('link', { name: messages.site.header.register })).toHaveAttribute(
-      'href',
-      '/register',
-    );
+    expect(screen.queryByRole('link', { name: messages.site.header.register })).toBeNull();
   });
 
   it('shows the avatar button named after the customer and no notifications bell (V2, Task 41)', () => {

@@ -9,8 +9,21 @@
   text-align: start;
 }
 
+/* the empty field reads from the right like the frame; a typed address is left to right */
+.field:placeholder-shown {
+  text-align: end;
+}
+
 .field::placeholder {
   direction: rtl;
+}
+
+/* the frame's full-width primary button of the footer (.btn--p, 46px) */
+.form .submit {
+  block-size: 46px;
+  border-radius: 12px;
+  box-shadow: var(--home-button-shadow);
+  font-size: 14px;
 }
 
 .error {

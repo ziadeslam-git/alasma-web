@@ -15,28 +15,34 @@ export type SiteFooterProps = {
   newsletter?: ReactNode;
 };
 
-const catalogLinks = [
-  ['store', routes.books, undefined],
-  ['authors', routes.authors, 'catalog-authors'],
-  ['categories', routes.categories, 'catalog-categories-index'],
-  ['publishPackages', routes.publish, 'publish-packages'],
+// The four entries of the frame's column, then the categories index (it left the top bar). The catalog's default sort
+// is "newest", so the new-arrivals entry opens the store itself.
+const exploreLinks = [
+  [messages.site.header.bestSellers, routes.bestsellers, 'home-most-popular'],
+  [messages.site.footer.newArrivals, routes.books, undefined],
+  [messages.site.header.offers, routes.offers, 'offers-bundles'],
+  [messages.site.header.publishPackages, routes.publish, 'publish-packages'],
+  [messages.site.header.categories, routes.categories, 'catalog-categories-index'],
 ] as const;
 
 const helpLinks = [
-  ['about', staticPageRoute('about')],
-  ['contact', staticPageRoute('contact')],
-  ['privacy', staticPageRoute('privacy-policy')],
-  ['terms', staticPageRoute('terms')],
-  ['shipping', staticPageRoute('shipping-policy')],
-  ['returns', staticPageRoute('return-policy')],
-  ['payment', staticPageRoute('payment-methods')],
-  ['faq', staticPageRoute('faq')],
+  [messages.site.footer.helpCenter, staticPageRoute('faq')],
+  [messages.site.footer.shipping, staticPageRoute('shipping-policy')],
+  [messages.site.footer.payment, staticPageRoute('payment-methods')],
+  [messages.site.footer.contact, staticPageRoute('contact')],
+] as const;
+
+// Pages the frame's two columns do not list: small links on the bottom line.
+const bottomLinks = [
+  [messages.site.footer.about, staticPageRoute('about')],
+  [messages.site.footer.privacy, staticPageRoute('privacy-policy')],
+  [messages.site.footer.terms, staticPageRoute('terms')],
+  [messages.site.footer.returns, staticPageRoute('return-policy')],
 ] as const;
 
 export function SiteFooter({ newsletter: newsletterForm }: SiteFooterProps) {
   const text = messages.site;
   const newsletter = messages.home.campaigns;
-  const year = new Date().getFullYear();
 
   return (
     <footer className={styles.footer}>
@@ -51,14 +57,14 @@ export function SiteFooter({ newsletter: newsletterForm }: SiteFooterProps) {
           <section>
             <h2>{text.footer.explore}</h2>
             <nav aria-label={text.footer.explore} className={styles.links}>
-              {catalogLinks.map(([key, href, feature]) =>
+              {exploreLinks.map(([label, href, feature]) =>
                 feature ? (
-                  <FeatureLink feature={feature} href={href} key={key} label={text.soon}>
-                    {text.header[key]}
+                  <FeatureLink feature={feature} href={href} key={label} label={text.soon}>
+                    {label}
                   </FeatureLink>
                 ) : (
-                  <Link href={href} key={key}>
-                    {text.header[key]}
+                  <Link href={href} key={label}>
+                    {label}
                   </Link>
                 ),
               )}
@@ -67,14 +73,14 @@ export function SiteFooter({ newsletter: newsletterForm }: SiteFooterProps) {
           <section>
             <h2>{text.footer.help}</h2>
             <nav aria-label={text.footer.help} className={styles.links}>
-              {helpLinks.map(([key, href]) => (
-                <FeatureLink feature="static-pages" href={href} key={key} label={text.soon}>
-                  {text.footer[key]}
+              {helpLinks.map(([label, href]) => (
+                <FeatureLink feature="static-pages" href={href} key={label} label={text.soon}>
+                  {label}
                 </FeatureLink>
               ))}
             </nav>
           </section>
-          <section>
+          <section className={styles.signup}>
             <h2>{newsletter.newsletterTitle}</h2>
             <p className={styles.newsletterText}>{newsletter.newsletterDescription}</p>
             {/* Live: the form comes from the layout. Soon: dimmed and inert, no request. */}
@@ -89,9 +95,14 @@ export function SiteFooter({ newsletter: newsletterForm }: SiteFooterProps) {
           </section>
         </div>
         <div className={styles.bottom}>
-          <span>
-            {text.footer.copyright} {year}
-          </span>
+          <span>{text.footer.copyright}</span>
+          <nav aria-label={text.footer.legal} className={styles.legal}>
+            {bottomLinks.map(([label, href]) => (
+              <FeatureLink feature="static-pages" href={href} key={label} label={text.soon}>
+                {label}
+              </FeatureLink>
+            ))}
+          </nav>
           <span>{text.footer.paymentMethodsLine}</span>
         </div>
       </div>

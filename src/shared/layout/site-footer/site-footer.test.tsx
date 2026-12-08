@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { axe } from '@/test/axe';
@@ -9,7 +9,7 @@ import { FeatureFlagsProvider, resolveFeatureFlags } from '@/shared/config/featu
 import { SiteFooter } from './site-footer';
 
 describe('SiteFooter', () => {
-  it('renders the static-page and catalog links with server-computed copyright year', () => {
+  it('renders the static-page and catalog links of the frame', () => {
     render(<SiteFooter />);
 
     for (const [key, path] of [
@@ -20,19 +20,27 @@ describe('SiteFooter', () => {
       ['shipping', 'shipping-policy'],
       ['returns', 'return-policy'],
       ['payment', 'payment-methods'],
-      ['faq', 'faq'],
+      ['helpCenter', 'faq'],
     ] as const) {
       expect(screen.getByRole('link', { name: messages.site.footer[key] })).toHaveAttribute(
         'href',
         `/pages/${path}`,
       );
     }
-    expect(screen.getByRole('link', { name: messages.site.header.store })).toHaveAttribute(
-      'href',
-      '/books',
-    );
-    const year = String(new Date().getFullYear());
-    expect(screen.getByText(`${messages.site.footer.copyright} ${year}`)).toBeInTheDocument();
+    for (const [name, href] of [
+      [messages.site.header.bestSellers, '/bestsellers'],
+      [messages.site.footer.newArrivals, '/books'],
+      [messages.site.header.offers, '/offers'],
+    ] as const) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
+    // the frame's copyright line has no year
+    expect(screen.getByText(messages.site.footer.copyright)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: messages.site.footer.legal })).getAllByRole(
+        'link',
+      ),
+    ).toHaveLength(4);
     expect(screen.getByText(messages.site.footer.paymentMethodsLine)).toBeInTheDocument();
     expect(screen.getByAltText(messages.site.brand)).toHaveAttribute('src', '/logo-alasma.svg');
     expect(
