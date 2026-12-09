@@ -343,11 +343,11 @@
   }
 
   .ripple {
-    animation: mf-ripple 5s 4.7s infinite;
+    animation: mf-ripple 5s 6.45s infinite;
   }
 
   .rippleSecond {
-    animation-delay: 5.1s;
+    animation-delay: 6.85s;
   }
 
   .orb {
@@ -457,25 +457,30 @@
   }
 }
 
+/* Owner decision (beats the frame): the drop leaves the quill tip (90%) and falls to the ripple on the ground (108%),
+   so it animates the top inset (a share of the hero) instead of a pixel translate. */
 @keyframes mf-drop {
   0% {
+    inset-block-start: 90%;
     opacity: 0;
-    transform: translateY(-34px) scale(0.6);
+    transform: scale(0.6);
   }
 
-  15% {
+  12% {
     opacity: 1;
   }
 
   45% {
+    inset-block-start: 108%;
     opacity: 1;
-    transform: translateY(8px) scale(1);
+    transform: scale(1);
   }
 
-  55%,
+  52%,
   100% {
+    inset-block-start: 108%;
     opacity: 0;
-    transform: translateY(14px) scale(0.2);
+    transform: scale(0.2);
   }
 }
 

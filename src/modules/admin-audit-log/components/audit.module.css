@@ -120,7 +120,7 @@ a.subLink:hover {
   margin-block: 16px;
 }
 
-.select {
+.toolbar .select {
   flex: none;
   inline-size: auto;
 }

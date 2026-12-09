@@ -188,7 +188,7 @@
   margin-block: 16px;
 }
 
-.statusSelect {
+.toolbar .statusSelect {
   flex: none;
   inline-size: auto;
 }
