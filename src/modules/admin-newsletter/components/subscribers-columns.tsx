@@ -10,21 +10,53 @@ import styles from './newsletter.module.css';
 
 const copy = messages.admin.newsletterPage;
 
-// The columns of design/AdmNewsletter.dc.html: select box, email, date, status, actions. The select boxes and the
-// delete button are drawn inert and dimmed (no bulk or delete endpoint exists). Addresses are only rendered, never logged.
-export function buildSubscriberColumns(): DataTableColumn<Subscriber>[] {
+export type SubscriberColumnOptions = {
+  // Without Users.Manage the select boxes and the delete button are not drawn.
+  canDelete: boolean;
+  selected: ReadonlySet<number>;
+  rows: readonly Subscriber[];
+  onToggle: (id: number) => void;
+  onToggleAll: (isChecked: boolean) => void;
+  onDelete: (subscriber: Subscriber) => void;
+};
+
+// The columns of design/AdmNewsletter.dc.html: select box, email, date, status, actions. Selection and delete need
+// Users.Manage. Addresses are only rendered, never logged.
+export function buildSubscriberColumns(
+  options: SubscriberColumnOptions,
+): DataTableColumn<Subscriber>[] {
+  const { canDelete, onDelete, onToggle, onToggleAll, rows, selected } = options;
+  const isAll = rows.length > 0 && rows.every((row) => selected.has(row.id));
+  const selection: DataTableColumn<Subscriber>[] = canDelete
+    ? [
+        {
+          cell: (subscriber) => (
+            <input
+              aria-label={copy.selectRow}
+              checked={selected.has(subscriber.id)}
+              className={styles.checkbox}
+              type="checkbox"
+              onChange={() => onToggle(subscriber.id)}
+            />
+          ),
+          header: copy.selectRow,
+          headerContent: (
+            <input
+              aria-label={copy.selectAll}
+              checked={isAll}
+              className={styles.checkbox}
+              type="checkbox"
+              onChange={(event) => onToggleAll(event.target.checked)}
+            />
+          ),
+          id: 'select',
+          isSelection: true,
+        },
+      ]
+    : [];
+
   return [
-    {
-      cell: () => (
-        <input aria-label={copy.selectRow} className={styles.checkbox} disabled type="checkbox" />
-      ),
-      header: copy.selectRow,
-      headerContent: (
-        <input aria-label={copy.selectAll} className={styles.checkbox} disabled type="checkbox" />
-      ),
-      id: 'select',
-      isSelection: true,
-    },
+    ...selection,
     {
       cell: (subscriber) => (
         <span className={styles.email} dir="ltr">
@@ -48,21 +80,24 @@ export function buildSubscriberColumns(): DataTableColumn<Subscriber>[] {
       header: copy.columns.status,
       id: 'status',
     },
-    {
-      cell: () => (
-        <button
-          aria-label={copy.delete}
-          className={styles.iconButton}
-          disabled
-          title={copy.soon}
-          type="button"
-        >
-          <Icon name="trash" size="sm" />
-        </button>
-      ),
-      header: copy.columns.actions,
-      id: 'actions',
-      isActions: true,
-    },
+    ...(canDelete
+      ? [
+          {
+            cell: (subscriber: Subscriber) => (
+              <button
+                aria-label={`${copy.delete}: ${subscriber.email}`}
+                className={styles.iconButton}
+                type="button"
+                onClick={() => onDelete(subscriber)}
+              >
+                <Icon name="trash" size="sm" />
+              </button>
+            ),
+            header: copy.columns.actions,
+            id: 'actions',
+            isActions: true,
+          },
+        ]
+      : []),
   ];
 }

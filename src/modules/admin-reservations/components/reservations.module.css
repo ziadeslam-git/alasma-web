@@ -143,7 +143,50 @@
 }
 
 .muted {
+  display: block;
   color: var(--ink-subtle);
+  font-size: 12px;
+}
+
+.cellCustomer b {
+  display: block;
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+.dialogForm {
+  display: grid;
+  gap: 14px;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toolbar {
+  margin-block-end: 14px;
+}
+
+.search {
+  position: relative;
+  max-inline-size: 340px;
+}
+
+.searchIcon {
+  z-index: 1;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 14px;
+  color: var(--ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  inline-size: 100%;
+  padding-inline-start: 40px;
+  background: var(--card);
 }
 
 .actionsRow {

@@ -7,6 +7,7 @@ import { Input } from '@/shared/ui/input';
 import { Select } from '@/shared/ui/input/select';
 
 import {
+  BOOLEAN_VALUES,
   CANCELABLE_STATUSES,
   checkValue,
   kindOf,
@@ -100,7 +101,15 @@ export function SettingField({ item, onChange, value }: SettingFieldProps) {
   return (
     <div className={`${styles.lbl} ${kind === 'status' ? styles.full : ''}`}>
       <label htmlFor={id}>{label}</label>
-      {kind === 'status' ? (
+      {kind === 'boolean' ? (
+        <Select id={id} onChange={(event) => onChange(event.target.value)} value={value}>
+          {BOOLEAN_VALUES.map((option) => (
+            <option key={option} value={option}>
+              {copy.booleans[option]}
+            </option>
+          ))}
+        </Select>
+      ) : kind === 'status' ? (
         <Select
           aria-describedby={hint ? `${id}-hint` : undefined}
           error={issues.length > 0}

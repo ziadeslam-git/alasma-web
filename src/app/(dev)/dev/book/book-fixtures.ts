@@ -85,6 +85,7 @@ const baseBook: BookDetails = {
   publishYear: 2024,
   language: 'Arabic',
   coverType: 'Paperback',
+  isOwn: false,
 };
 
 export function buildDevBookData(state: DevBookState): {

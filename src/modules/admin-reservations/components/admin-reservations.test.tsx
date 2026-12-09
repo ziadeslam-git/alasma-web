@@ -40,10 +40,12 @@ const BASE = 'http://localhost/api/v1';
 function reservation(over: Record<string, unknown> = {}) {
   return {
     bookId: 9,
+    authorNames: ['منى سالم'],
     bookTitle: 'ظلال الحكاية',
     createdAt: '2026-10-01T10:00:00Z',
     customerEmail: 'ahmed@example.test',
     customerId: 3,
+    customerName: 'أحمد علي',
     expiresAt: '2026-10-04T10:00:00Z',
     id: 7,
     quantity: 2,
@@ -64,23 +66,7 @@ function page(items: unknown[]) {
 }
 
 function book() {
-  return {
-    coverImageUrl: null,
-    createdAt: '2026-10-01T10:00:00Z',
-    discountPercent: 0,
-    id: 9,
-    internalCode: 'B-9',
-    isDeleted: false,
-    isFeatured: false,
-    isNew: false,
-    isbn: null,
-    lowStockThreshold: 3,
-    price: 150,
-    slug: 'b9',
-    status: 'Published',
-    stockQuantity: 10,
-    title: 'ظلال الحكاية',
-  };
+  return { id: 9, title: 'ظلال الحكاية' };
 }
 
 function renderPage() {
@@ -94,7 +80,7 @@ function renderPage() {
 function useList(items: unknown[]) {
   server.use(
     http.get(`${BASE}/admin/reservations`, () => HttpResponse.json(page(items))),
-    http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+    http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
   );
 }
 
@@ -114,13 +100,155 @@ describe('AdminReservationsPage', () => {
     expect(screen.getByText(copy.status.Expired, { selector: 'span' })).toBeInTheDocument();
   });
 
-  it('keeps the edit button and the duration field inert', async () => {
+  it('shows the customer name with the e-mail under it, and the authors under the title', async () => {
     useList([reservation()]);
+    renderPage();
+
+    expect(await screen.findByText('أحمد علي')).toBeInTheDocument();
+    expect(screen.getByText('ahmed@example.test')).toBeInTheDocument();
+    expect(screen.getByText('منى سالم')).toBeInTheDocument();
+  });
+
+  it('sends the search text from the URL as q', async () => {
+    let query = '';
+
+    mocks.search = 'q=أحمد';
+    server.use(
+      http.get(`${BASE}/admin/reservations`, ({ request }) => {
+        query = new URL(request.url).search;
+
+        return HttpResponse.json(page([reservation()]));
+      }),
+      http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+
+    expect(screen.getByLabelText(copy.searchLabel)).toBeEnabled();
+    expect(decodeURIComponent(query)).toContain('q=أحمد');
+  });
+
+  it('edits an active reservation: quantity and duration go to PUT', async () => {
+    const user = userEvent.setup();
+    let body: unknown = null;
+
+    useList([reservation()]);
+    server.use(
+      http.put(`${BASE}/admin/reservations/7`, async ({ request }) => {
+        body = await request.json();
+
+        return HttpResponse.json(reservation({ quantity: 3 }));
+      }),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+
+    await user.click(screen.getByRole('button', { name: `${copy.edit}: ظلال الحكاية` }));
+
+    const dialog = await screen.findByRole('dialog');
+    const quantity = within(dialog).getByLabelText(copy.fields.quantity);
+
+    await user.clear(quantity);
+    await user.type(quantity, '3');
+    await user.type(within(dialog).getByLabelText(copy.fields.days), '10');
+    await user.click(within(dialog).getByRole('button', { name: copy.editDialog.save }));
+
+    await waitFor(() => expect(body).toEqual({ durationDays: 10, quantity: 3 }));
+    expect(await screen.findByText(copy.updated)).toBeInTheDocument();
+  });
+
+  it('refuses a quantity or duration outside the range before sending', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+
+    useList([reservation()]);
+    server.use(
+      http.put(`${BASE}/admin/reservations/7`, () => {
+        calls += 1;
+
+        return HttpResponse.json(reservation());
+      }),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+    await user.click(screen.getByRole('button', { name: `${copy.edit}: ظلال الحكاية` }));
+
+    const dialog = await screen.findByRole('dialog');
+    const quantity = within(dialog).getByLabelText(copy.fields.quantity);
+
+    await user.clear(quantity);
+    await user.type(quantity, '1001');
+    await user.type(within(dialog).getByLabelText(copy.fields.days), '366');
+    await user.click(within(dialog).getByRole('button', { name: copy.editDialog.save }));
+
+    expect(await within(dialog).findByText(copy.errors.quantity)).toBeInTheDocument();
+    expect(within(dialog).getByText(copy.errors.days)).toBeInTheDocument();
+    expect(calls).toBe(0);
+  });
+
+  it.each([
+    [404, 'reservation_not_found', messages.apiErrors.adminCodes.reservation_not_found],
+    [422, 'reservation_not_active', messages.apiErrors.adminCodes.reservation_not_active],
+  ])('shows the Arabic message of %s %s in the edit dialog', async (status, code, text) => {
+    const user = userEvent.setup();
+
+    useList([reservation()]);
+    server.use(
+      http.put(`${BASE}/admin/reservations/7`, () =>
+        HttpResponse.json(
+          { code, status, title: 'x', type: 'about:blank' },
+          { headers: { 'Content-Type': 'application/problem+json' }, status },
+        ),
+      ),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+    await user.click(screen.getByRole('button', { name: `${copy.edit}: ظلال الحكاية` }));
+
+    const dialog = await screen.findByRole('dialog');
+
+    await user.click(within(dialog).getByRole('button', { name: copy.editDialog.save }));
+
+    expect(await within(dialog).findByText(text)).toBeInTheDocument();
+  });
+
+  it('names the available copies on 409 stock_insufficient', async () => {
+    const user = userEvent.setup();
+
+    useList([reservation()]);
+    server.use(
+      http.put(`${BASE}/admin/reservations/7`, () =>
+        HttpResponse.json(
+          {
+            availableQuantity: 4,
+            code: 'stock_insufficient',
+            status: 409,
+            title: 'x',
+            type: 'about:blank',
+          },
+          { headers: { 'Content-Type': 'application/problem+json' }, status: 409 },
+        ),
+      ),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+    await user.click(screen.getByRole('button', { name: `${copy.edit}: ظلال الحكاية` }));
+
+    const dialog = await screen.findByRole('dialog');
+
+    await user.click(within(dialog).getByRole('button', { name: copy.editDialog.save }));
+
+    expect(
+      await within(dialog).findByText(copy.errors.insufficient.replace('{available}', '4')),
+    ).toBeInTheDocument();
+  });
+
+  it('does not let a non-active reservation be edited', async () => {
+    useList([reservation({ status: 'Fulfilled' })]);
     renderPage();
     await screen.findByText('ahmed@example.test');
 
     expect(screen.getByRole('button', { name: `${copy.edit}: ظلال الحكاية` })).toBeDisabled();
-    expect(screen.getByLabelText(copy.fields.days)).toBeDisabled();
   });
 
   it('sends the page from the URL', async () => {
@@ -133,7 +261,7 @@ describe('AdminReservationsPage', () => {
 
         return HttpResponse.json(page([reservation()]));
       }),
-      http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+      http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
     );
     renderPage();
     await screen.findByText('ahmed@example.test');
@@ -196,10 +324,16 @@ describe('AdminReservationsPage', () => {
     await waitFor(() => expect(within(select).getAllByRole('option').length).toBeGreaterThan(1));
     await user.selectOptions(select, 'ظلال الحكاية');
     await user.type(screen.getByLabelText(copy.fields.customer), 'ahmed@example.test');
+    await user.type(screen.getByLabelText(copy.fields.days), '14');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     await waitFor(() =>
-      expect(body).toEqual({ bookId: 9, customerEmail: 'ahmed@example.test', quantity: 1 }),
+      expect(body).toEqual({
+        bookId: 9,
+        customerEmail: 'ahmed@example.test',
+        durationDays: 14,
+        quantity: 1,
+      }),
     );
     expect(await screen.findByText(copy.created)).toBeInTheDocument();
   });
@@ -238,7 +372,7 @@ describe('AdminReservationsPage', () => {
 
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(page([]));
       }),
-      http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+      http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
     );
     renderPage();
 

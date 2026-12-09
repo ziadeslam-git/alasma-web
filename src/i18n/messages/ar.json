@@ -51,6 +51,7 @@
   },
   "account": {
     "title": "حسابي",
+    "memberSince": "عضو منذ {date}",
     "navigation": "قائمة الحساب",
     "dashboard": "لوحة التحكم",
     "overview": "نظرة عامة",
@@ -947,6 +948,11 @@
     "brandCopyright": "© دار الأسمى للنشر والتوزيع"
   },
   "admin": {
+    "bookPicker": {
+      "search": "ابحث عن كتاب",
+      "empty": "لا كتب مطابقة.",
+      "failed": "تعذر تحميل الكتب. حاول مرة أخرى."
+    },
     "orders": {
       "title": "الطلبات",
       "subtitle": "تابع الطلبات وراجع الدفع وحدّث الحالة.",
@@ -1939,13 +1945,21 @@
         "Coupon.MaxUsesPerUserDefault": "أقصى استخدامات الكوبون لكل عميل (افتراضي)",
         "Reservation.DurationDays": "مدة حجز الكتاب (أيام)",
         "Payment.TransferNumbers": "أرقام التحويل",
-        "Store.ContactInfo": "بيانات التواصل"
+        "Store.ContactInfo": "بيانات التواصل",
+        "Notifications.OwnerOrderEmails": "إيميلات الطلبات الجديدة للمالك",
+        "Cart.ReminderHours": "تذكير السلة المتروكة (ساعة)"
+      },
+      "booleans": {
+        "true": "مفعّل",
+        "false": "متوقف"
       },
       "hints": {
         "Shipping.FreeThreshold": "صفر معناه إن الحد العام معطّل. كل محافظة ممكن يبقى لها حد خاص من صفحة أسعار الشحن.",
         "Order.PendingExpiryHours": "بعدها الطلب غير المدفوع بيتلغي تلقائياً. الدفع عند الاستلام مستثنى. من 1 لـ 720.",
         "Order.CustomerCancelWindowHours": "عدد الساعات من إنشاء الطلب اللي العميل يقدر يلغي فيها. من 1 لـ 168.",
         "Order.LastCancelableStatus": "بعد الحالة دي العميل مش هيقدر يلغي بنفسه.",
+        "Notifications.OwnerOrderEmails": "لما تتفعّل، المالك بيوصله إيميل مع كل طلب جديد.",
+        "Cart.ReminderHours": "بعد كام ساعة من ترك السلة يوصل العميل تذكير. صفر معناه إن التذكير متوقف. من 0 لـ 168.",
         "Coupon.MaxUsesPerUserDefault": "القيمة الافتراضية للكوبون الجديد. من 1 لـ 100.",
         "Reservation.DurationDays": "من 1 لـ 30 يوم.",
         "Payment.TransferNumbers": "أرقام ومسافات و + و - بس، لحد 30 حرف. سيب الخانة فاضية لو الوسيلة مش متاحة.",
@@ -2010,6 +2024,8 @@
       "toggleLabel": "تفعيل {name}",
       "ownerOn": "ظاهرة للمالك",
       "ownerOff": "مخفية عن المالك",
+      "moduleEnabled": "اتفعّلت كل خصائص «{module}».",
+      "moduleDisabled": "اتقفلت كل خصائص «{module}».",
       "enabled": "اتفعّلت «{name}».",
       "disabled": "اتقفلت «{name}».",
       "dialog": {
@@ -2782,8 +2798,19 @@
       "bookNoResults": "لا كتب مطابقة.",
       "bookSearchFailed": "تعذر البحث عن الكتب. حاول مرة أخرى.",
       "daysSoon": "قريباً",
+      "daysHint": "اتركه فارغًا لتطبيق المدة الافتراضية من الإعدادات (من 1 إلى 365 يومًا).",
       "soon": "قريباً",
       "edit": "تعديل",
+      "updated": "تم تعديل الحجز.",
+      "searchLabel": "ابحث في الحجوزات",
+      "searchPlaceholder": "ابحث بالكتاب أو المؤلف أو العميل",
+      "editDialog": {
+        "title": "تعديل الحجز",
+        "close": "إغلاق",
+        "cancel": "إلغاء",
+        "save": "حفظ التعديل",
+        "daysHint": "اتركه فارغًا لإبقاء موعد الانتهاء كما هو (من 1 إلى 365 يومًا)."
+      },
       "bookPlaceholder": "اختر الكتاب",
       "noDate": "—",
       "info": "المدة الافتراضية من إعدادات المتجر. تُخصم من المخزون المتاح.",
@@ -2792,6 +2819,7 @@
         "book": "اختر الكتاب.",
         "email": "اكتب بريدًا إلكترونيًا صحيحًا.",
         "quantity": "اكتب كمية صحيحة من 1 إلى 1000.",
+        "days": "اكتب عدد أيام صحيحًا من 1 إلى 365.",
         "insufficient": "المتاح من هذا الكتاب {available} فقط."
       }
     },
@@ -2974,7 +3002,14 @@
       "selectAll": "تحديد الكل",
       "selectRow": "تحديد",
       "delete": "حذف",
-      "soon": "قريباً"
+      "soon": "قريباً",
+      "deleted": "تم حذف المشترك نهائيًا.",
+      "bulkDeleted": "تم حذف المشتركين المحددين نهائيًا.",
+      "bulkDelete": "حذف المحدد ({count})",
+      "removeTitle": "حذف المشترك {email} نهائيًا؟",
+      "bulkRemoveTitle": "حذف {count} مشترك نهائيًا؟",
+      "removeBody": "الحذف نهائي ومش هينفع التراجع عنه، والعنوان هيتشال من القايمة بالكامل.",
+      "removeConfirm": "حذف نهائي"
     },
     "packagesPage": {
       "title": "الباقات",
@@ -3291,6 +3326,9 @@
       "columns": {
         "user": "الحساب",
         "phone": "الهاتف",
+        "governorate": "المحافظة",
+        "orders": "الطلبات",
+        "spent": "إجمالي الإنفاق",
         "role": "الدور",
         "status": "الحالة",
         "confirmed": "تأكيد البريد",
@@ -3410,6 +3448,7 @@
       "coupon_expired": "انتهت صلاحية رمز الخصم.",
       "coupon_inactive": "رمز الخصم غير متاح حالياً.",
       "coupon_not_applicable_to_cart": "هذا الرمز خاص بإصدارات مكتبة الأسمى، وسلتك لا تحتوي على أي منها.",
+      "coupon_not_combinable_with_discount": "هذا الرمز لا يجتمع مع كتب عليها خصم. أزل الكتب المخفّضة أو لا تستخدم الرمز.",
       "coupon_not_found": "لم نعثر على رمز الخصم.",
       "coupon_not_started": "لم يبدأ موعد استخدام رمز الخصم بعد.",
       "coupon_user_limit_reached": "وصلت إلى الحد الأقصى لاستخدام رمز الخصم.",
@@ -3518,6 +3557,7 @@
       "settings_changes_empty": "لا توجد تغييرات لحفظها.",
       "settings_conflict": "عدّل شخص آخر الإعدادات. أعد تحميل الصفحة وحاول مرة أخرى.",
       "settings_invalid": "إحدى قيم الإعدادات غير صحيحة.",
+      "discount_exceeds_limit": "نسبة الخصم أعلى من الحد المسموح.",
       "settings_row_version_invalid": "بيانات النسخة لأحد الإعدادات مفقودة. أعد تحميل الصفحة.",
       "shipping_price_invalid": "سعر الشحن يجب أن يكون صفراً أو أكثر.",
       "shipping_price_required_to_activate": "لتفعيل المحافظة يجب أن يكون سعر الشحن أكبر من صفر.",
@@ -3544,6 +3584,8 @@
       "reservation_user_not_found": "العميل ما عندوش حساب بالبريد ده.",
       "reservation_not_active": "الحجز مبقاش نشط (اتنفّذ أو اتلغى أو انتهى). حدّثنا القايمة.",
       "reservation_not_found": "الحجز ده مبقاش موجود. حدّثنا القايمة.",
+      "feature_module_not_found": "المجموعة دي مش موجودة. حدّثنا الصفحة.",
+      "subscriber_not_found": "المشترك ده مبقاش موجود. حدّثنا القايمة.",
       "quote_reference_not_found": "الكتاب المختار لم يعد موجودًا. حدّث الصفحة واختر كتابًا آخر.",
       "quote_text_invalid": "نص الاقتباس غير صالح: اكتب نصًا لا يتجاوز 1000 حرف.",
       "events_slug_taken": "عنوان الحدث مستخدم في حدث آخر. غيّر العنوان.",

@@ -8,9 +8,7 @@ export type CreateReservationBody = components['schemas']['CreateReservationRequ
 export type AdminReservationsQuery = NonNullable<
   paths['/api/v1/admin/reservations']['get']['parameters']['query']
 >;
-export type BookOption = components['schemas']['BookAdminListItemDto'];
-
-export const BOOK_OPTIONS_LIMIT = 100;
+export type UpdateReservationBody = components['schemas']['UpdateReservationRequest'];
 
 // GET /api/v1/admin/reservations (Reservations.Manage).
 export async function listAdminReservations(
@@ -26,7 +24,7 @@ export async function listAdminReservations(
   return result.data;
 }
 
-// POST /api/v1/admin/reservations: the API checks the stock and sets the expiry (there is no duration field).
+// POST /api/v1/admin/reservations: the API checks the stock; `durationDays` (1..365) is optional, the store setting applies without it.
 export async function createAdminReservation(body: CreateReservationBody): Promise<void> {
   const result = await getAdminApiClient().POST('/api/v1/admin/reservations', { body });
 
@@ -47,15 +45,18 @@ export async function fulfillAdminReservation(id: number): Promise<void> {
   });
 }
 
-// GET /api/v1/admin/books: the form's book select. One page of the published books (the central page limit is 100):
-// there is no options endpoint, so a shop with more books than that needs one (BACKEND REQUEST).
-export async function listBookOptions(): Promise<readonly BookOption[]> {
-  const result = await getAdminApiClient().GET('/api/v1/admin/books', {
-    cache: 'no-store',
-    params: { query: { page: 1, pageSize: BOOK_OPTIONS_LIMIT, status: 'Published' } },
+// PUT /api/v1/admin/reservations/{id}: a new quantity and an optional new duration. 404 reservation_not_found, 409
+// stock_insufficient (carries availableQuantity), 422 reservation_not_active. Only the extra copies are checked against stock.
+export async function updateAdminReservation(
+  id: number,
+  body: UpdateReservationBody,
+): Promise<AdminReservation> {
+  const result = await getAdminApiClient().PUT('/api/v1/admin/reservations/{id}', {
+    body,
+    params: { path: { id } },
   });
 
-  if (!result.data) throw new Error('Missing book list');
+  if (!result.data) throw new Error('Missing updated reservation');
 
-  return result.data.items;
+  return result.data;
 }

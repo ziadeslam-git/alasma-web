@@ -24,6 +24,7 @@ const sampleBookDetails: BookDetails = {
   pageCount: 320,
   publishYear: 2025,
   coverType: 'Hardcover',
+  isOwn: false,
   language: 'Arabic',
   isbn: '978-1-23456-789-0',
   coverImageUrl: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',

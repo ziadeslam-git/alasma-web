@@ -9,11 +9,13 @@ const MOBILE_WIDTH = 390;
 const MOBILE_HEIGHT = 844;
 
 const RESERVATION = {
+  authorNames: ['منى سالم'],
   bookId: 9,
   bookTitle: 'ظلال الحكاية',
   createdAt: '2026-10-01T10:00:00Z',
   customerEmail: 'ahmed@example.test',
   customerId: 3,
+  customerName: 'أحمد علي',
   expiresAt: '2026-10-04T10:00:00Z',
   id: 7,
   quantity: 2,

@@ -210,12 +210,10 @@
   pointer-events: none;
 }
 
-.toolbar .search input,
-.toolbar .search input:disabled {
+.toolbar .search input {
   inline-size: 100%;
   padding-inline-start: 40px;
   background: var(--card);
-  cursor: not-allowed;
 }
 
 /* .chk */

@@ -50,6 +50,7 @@ const problem = (status: number, code: string) =>
 function bundle(over: Record<string, unknown> = {}) {
   return {
     bookCount: 2,
+    booksTotal: 400,
     createdAt: '2026-10-01T10:00:00Z',
     discountPercent: null,
     endsAt: '2026-12-31T21:59:59Z',
@@ -58,6 +59,8 @@ function bundle(over: Record<string, unknown> = {}) {
     imageUrl: null,
     isActive: true,
     isExpired: false,
+    items: [{ bookId: 9, coverImageUrl: null, quantity: 2, title: 'ظلال الحكاية' }],
+    price: 300,
     pricingType: 'FixedPrice',
     slug: 'summer',
     startsAt: '2026-10-01T00:00:00Z',
@@ -175,8 +178,17 @@ describe('bundle multipart body', () => {
 });
 
 describe('BundlesPage', () => {
-  it('shows a card per bundle with the state, the books and the price from the details', async () => {
+  it('shows a card per bundle from the list item alone, without calling the detail route', async () => {
+    const detailCalls = vi.fn();
+
     useList([bundle(), bundle({ id: 5, isExpired: true, title: 'عرض قديم' })]);
+    server.use(
+      http.get(`${BASE}/admin/bundles/:id`, () => {
+        detailCalls();
+
+        return HttpResponse.json(details());
+      }),
+    );
 
     renderPage();
 
@@ -185,8 +197,9 @@ describe('BundlesPage', () => {
 
     expect(within(expired).getByText(copy.state.expired)).toBeInTheDocument();
     expect(within(active).getByText(copy.state.active)).toBeInTheDocument();
-    expect(await within(active).findByText(/300/)).toBeInTheDocument();
+    expect(within(active).getByText(/300/)).toBeInTheDocument();
     expect(within(active).getByText(/400/)).toBeInTheDocument();
+    expect(detailCalls).not.toHaveBeenCalled();
   });
 
   it('has no axe violations', async () => {

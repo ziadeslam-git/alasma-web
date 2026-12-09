@@ -11,3 +11,6 @@ export {
 } from './api/admin-books-api';
 export { changeAdminBookPrice } from './api/admin-book-ops-api';
 export { parseDiscount, parsePrice } from './lib/book-price';
+
+// The searchable book select the admin forms share (GET /admin/books/options).
+export { BookOptionPicker } from './components/book-option-picker';

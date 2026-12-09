@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,6 +75,11 @@ beforeEach(() => {
   mocks.replace.mockReset();
   mocks.search = '';
   downloads.length = 0;
+  server.use(
+    http.get(`${BASE}/admin/subscribers/stats`, () =>
+      HttpResponse.json({ active: 40, newLast30Days: 6, total: 52, unsubscribed: 12 }),
+    ),
+  );
   vi.stubGlobal(
     'URL',
     Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: vi.fn() }),
@@ -104,8 +109,94 @@ describe('AdminNewsletterPage', () => {
     expect(await screen.findByText('ahmed@example.test')).toBeInTheDocument();
     expect(screen.getByText(copy.status.Active, { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText(copy.status.Unsubscribed, { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(3);
-    expect(screen.getAllByRole('button', { name: copy.delete })[0]).toBeDisabled();
+    // The cards come from GET /admin/subscribers/stats.
+    expect(await screen.findByText('40')).toBeInTheDocument();
+    expect(screen.queryByText(copy.kpiUnavailable)).not.toBeInTheDocument();
+    // Without Users.Manage there is no select box and no delete button.
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: new RegExp(copy.delete) })).not.toBeInTheDocument();
+  });
+
+  it('deletes one subscriber after the permanent confirmation (Users.Manage)', async () => {
+    const user = userEvent.setup();
+    let deleted = '';
+
+    mocks.permissions = ['Subscribers.View', 'Users.Manage'];
+    server.use(
+      http.get(`${BASE}/admin/subscribers`, () => HttpResponse.json(page([subscriber()]))),
+      http.delete(`${BASE}/admin/subscribers/:id`, ({ params }) => {
+        deleted = String(params.id);
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: `${copy.delete}: ahmed@example.test` }),
+    );
+
+    const dialog = await screen.findByRole('alertdialog');
+
+    expect(within(dialog).getByText(copy.removeBody)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: copy.removeConfirm }));
+
+    await waitFor(() => expect(deleted).toBe('1'));
+  });
+
+  it('keeps the dialog open with an alert when the subscriber is already gone (404)', async () => {
+    const user = userEvent.setup();
+
+    mocks.permissions = ['Subscribers.View', 'Users.Manage'];
+    server.use(
+      http.get(`${BASE}/admin/subscribers`, () => HttpResponse.json(page([subscriber()]))),
+      http.delete(`${BASE}/admin/subscribers/:id`, () =>
+        HttpResponse.json(
+          { code: 'subscriber_not_found', status: 404, title: 'x', type: 'about:blank' },
+          { headers: { 'Content-Type': 'application/problem+json' }, status: 404 },
+        ),
+      ),
+    );
+    renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: `${copy.delete}: ahmed@example.test` }),
+    );
+
+    const dialog = await screen.findByRole('alertdialog');
+
+    await user.click(within(dialog).getByRole('button', { name: copy.removeConfirm }));
+
+    // The dialog stays open and says the call failed (the shared confirm dialog's own message).
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('deletes the selected subscribers in one bulk call', async () => {
+    const user = userEvent.setup();
+    let body: unknown = null;
+
+    mocks.permissions = ['Subscribers.View', 'Users.Manage'];
+    server.use(
+      http.get(`${BASE}/admin/subscribers`, () =>
+        HttpResponse.json(page([subscriber(), subscriber({ email: 'b@example.test', id: 2 })])),
+      ),
+      http.post(`${BASE}/admin/subscribers/bulk-delete`, async ({ request }) => {
+        body = await request.json();
+
+        return HttpResponse.json({ deleted: 2 });
+      }),
+    );
+    renderPage();
+    await screen.findByText('ahmed@example.test');
+
+    await user.click(screen.getByRole('checkbox', { name: copy.selectAll }));
+    await user.click(screen.getByRole('button', { name: /حذف المحدد/ }));
+
+    const dialog = await screen.findByRole('alertdialog');
+
+    await user.click(within(dialog).getByRole('button', { name: copy.removeConfirm }));
+
+    await waitFor(() => expect(body).toEqual({ ids: [1, 2] }));
   });
 
   it('sends the status, the search and the page from the URL', async () => {

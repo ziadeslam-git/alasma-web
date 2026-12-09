@@ -28,6 +28,7 @@ export default async function AccountDevPage({
     roles: [],
     permissions: [],
     features: [],
+    memberSince: '2026-01-15T10:00:00Z',
   };
   return (
     <AccountShell>

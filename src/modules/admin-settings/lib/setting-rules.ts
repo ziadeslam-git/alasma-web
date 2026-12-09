@@ -7,7 +7,9 @@ export const SETTING_KEYS = {
   customerCancelWindowHours: 'Order.CustomerCancelWindowHours',
   freeShippingThreshold: 'Shipping.FreeThreshold',
   lastCancelableStatus: 'Order.LastCancelableStatus',
+  ownerOrderEmails: 'Notifications.OwnerOrderEmails',
   pendingExpiryHours: 'Order.PendingExpiryHours',
+  reminderHours: 'Cart.ReminderHours',
   reservationDays: 'Reservation.DurationDays',
   transferNumbers: 'Payment.TransferNumbers',
 } as const;
@@ -28,6 +30,7 @@ const INTEGER_LIMITS: Record<string, { max: number; min: number }> = {
   [SETTING_KEYS.couponMaxUsesPerUser]: { max: 100, min: 1 },
   [SETTING_KEYS.customerCancelWindowHours]: { max: 168, min: 1 },
   [SETTING_KEYS.pendingExpiryHours]: { max: 720, min: 1 },
+  [SETTING_KEYS.reminderHours]: { max: 168, min: 0 },
   [SETTING_KEYS.reservationDays]: { max: 30, min: 1 },
 };
 
@@ -43,11 +46,15 @@ const TRANSFER_PATTERN = /^[0-9 +-]*$/;
 const MONEY_PATTERN = new RegExp(`^\\d{1,${MAX_MONEY_DIGITS}}(\\.\\d{1,2})?$`);
 const INTEGER_PATTERN = /^\d{1,9}$/;
 
-export type SettingKind = 'contact' | 'decimal' | 'integer' | 'status' | 'text' | 'transfer';
+export type SettingKind =
+  'boolean' | 'contact' | 'decimal' | 'integer' | 'status' | 'text' | 'transfer';
+
+export const BOOLEAN_VALUES = ['true', 'false'] as const;
 
 export function kindOf(key: string): SettingKind {
   if (key === SETTING_KEYS.freeShippingThreshold) return 'decimal';
   if (key === SETTING_KEYS.lastCancelableStatus) return 'status';
+  if (key === SETTING_KEYS.ownerOrderEmails) return 'boolean';
   if (key === SETTING_KEYS.transferNumbers) return 'transfer';
   if (key === SETTING_KEYS.contactInfo) return 'contact';
   if (key in INTEGER_LIMITS) return 'integer';

@@ -4,14 +4,13 @@ import messages from '@/i18n/messages/ar.json';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
-import { Skeleton } from '@/shared/ui/skeleton';
 
-import { getAdminBundle, type AdminBundle } from '../api/bundles-api';
-import { useLoad } from '../hooks/use-load';
+import type { AdminBundle } from '../api/bundles-api';
 import styles from './bundles.module.css';
 
 const copy = messages.admin.bundles;
 const pricingCopy = messages.admin.pricing;
+const MAX_COVERS = 3;
 
 // design/AdmBundles.dc.html .sb2: ok / gray. The state comes from the API's own flags.
 function stateOf(bundle: AdminBundle): { className: string | undefined; label: string } {
@@ -28,46 +27,37 @@ export type BundleCardProps = {
 };
 
 // One card of the frame's three-card row: the covers, the name, "N books" with the price and the struck price before
-// the saving, the state chip and the edit and delete buttons. The list answer has no books and no computed price, so
-// the card reads the details of its own bundle (BACKEND REQUEST: books and prices in the list item).
+// the saving, the state chip and the edit and delete buttons, all from the list item (its books, its price and the
+// total of the books): there is no call per card.
 export function BundleCard({ bundle, onDelete, onEdit }: BundleCardProps) {
-  const details = useLoad(() => getAdminBundle(bundle.id));
   const state = stateOf(bundle);
-  const data = details.data;
 
   return (
     <li className={styles.bundleCard}>
       <div aria-label={copy.coversLabel} className={styles.covers} role="group">
-        {data ? (
-          data.items.map((item) => (
-            <span key={item.bookId} className={styles.cover}>
-              <BookCover as="div" title={item.title} variantKey={item.slug} />
-            </span>
-          ))
-        ) : details.error ? null : (
-          <Skeleton shape="block" size="lg" />
-        )}
+        {bundle.items.slice(0, MAX_COVERS).map((item) => (
+          <span key={item.bookId} className={styles.cover}>
+            <BookCover
+              as="div"
+              imageUrl={item.coverImageUrl}
+              title={item.title}
+              variantKey={String(item.bookId)}
+            />
+          </span>
+        ))}
       </div>
       <b className={styles.bundleTitle}>{bundle.title}</b>
       <div className={styles.rowc}>
         <span>{copy.books.replace('{count}', formatNumber(bundle.bookCount))}</span>
-        {data ? (
-          <span>
-            <b>{formatMoney(data.price)}</b>
-            {data.saving > 0 ? (
-              <>
-                {' '}
-                <s className={styles.was}>{formatNumber(data.booksTotal)}</s>
-              </>
-            ) : null}
-          </span>
-        ) : details.error ? (
-          <button className={styles.softButton} type="button" onClick={details.reload}>
-            {copy.retryDetails}
-          </button>
-        ) : (
-          <Skeleton shape="line" size="sm" />
-        )}
+        <span>
+          <b>{formatMoney(bundle.price)}</b>
+          {bundle.booksTotal > bundle.price ? (
+            <>
+              {' '}
+              <s className={styles.was}>{formatMoney(bundle.booksTotal)}</s>
+            </>
+          ) : null}
+        </span>
       </div>
       <div className={styles.cardFoot}>
         <span className={`${styles.chip} ${state.className}`}>{state.label}</span>

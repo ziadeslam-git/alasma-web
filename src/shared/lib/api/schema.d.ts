@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The order alerts, newest first. status (Open or Resolved; a name, never a number) defaults to Open. pageSize up to 100. Each item carries the order number and who raised the alert. */
+        /** @description The order alerts, newest first. status (Open or Resolved; a name, never a number) defaults to Open. type (an alert type name, any casing) and q (at most 100 characters: part of the order number, message or resolution note; wildcards are literal) narrow it. pageSize up to 100. Each item carries the order number and who raised the alert. */
         get: operations["getAdminAlerts"];
         put?: never;
         post?: never;
@@ -199,6 +199,7 @@ export interface paths {
         };
         get: operations["listAdminBooks"];
         put?: never;
+        /** @description A discountPercent above the store setting Store.MaxDiscountPercent answers 422 discount_exceeds_limit with maxDiscountPercent. */
         post: operations["createAdminBook"];
         delete?: never;
         options?: never;
@@ -214,6 +215,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listAdminLowStockBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/books/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Id and title of every book, for pickers. q matches the title; at most 100 per page. */
+        get: operations["listAdminBookOptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -299,6 +317,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description A discountPercent above the store setting Store.MaxDiscountPercent answers 422 discount_exceeds_limit with maxDiscountPercent. */
         patch: operations["changeAdminBookPrice"];
         trace?: never;
     };
@@ -493,7 +512,7 @@ export interface paths {
         /** @description Filter by status (All, Active, Inactive, Expired), scope (Store, Library) and q (part of the code). */
         get: operations["listAdminCoupons"];
         put?: never;
-        /** @description maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start. scope is Store (default, every item) or Library (only the own publisher's books). */
+        /** @description maxUsesPerUser is optional (the store setting Coupon.MaxUsesPerUserDefault when missing). startsAt and endsAt are a date (2026-01-15) or a date with a time. An endsAt date alone means the end of that day in Cairo; a startsAt date alone means its start. scope is Store (default, every item) or Library (only the own publisher's books). A percent above the store setting Store.MaxDiscountPercent answers 422 discount_exceeds_limit. */
         post: operations["createAdminCoupon"];
         delete?: never;
         options?: never;
@@ -510,7 +529,7 @@ export interface paths {
         };
         /** @description The coupon with its statistics and the rowVersion (base64) for the next update. */
         get: operations["getAdminCoupon"];
-        /** @description A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used. A missing scope means Store. */
+        /** @description A full replace. rowVersion (base64) is the one the details route returned. Every use of the coupon changes its rowVersion, so a coupon that is being used answers 409 coupon_concurrency_conflict: reload it and send again. A maxUsesTotal below the uses so far answers 422 coupon_total_below_used. A missing scope means Store. A percent above the store setting Store.MaxDiscountPercent answers 422 discount_exceeds_limit. */
         put: operations["updateAdminCoupon"];
         post?: never;
         /** @description A soft delete: the uses and the orders keep their history and the usages list still works. A coupon used at the same moment can answer 409 coupon_concurrency_conflict. */
@@ -595,7 +614,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The numbers of today and of this month (Cairo time) and what waits for the owner. Figures can be up to 60 seconds old (server cache). */
+        /** @description The numbers of today and of this month (Cairo time) and what waits for the owner. Figures can be up to 60 seconds old (server cache). openAlertsCount is null for a caller without Alerts.View or while the Orders.Alerts flag is closed. */
         get: operations["getAdminDashboardSummary"];
         put?: never;
         post?: never;
@@ -754,8 +773,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Newest first. Filters (all combined with AND): status, paymentMethod (names, never numbers), from and to (UTC days, from must not be after to, at most 366 days), zoneId, and q (at most 100 characters: an order number prefix, or part of the recipient name or phone; wildcards are literal). pageSize up to 100. Every response is no-store. */
+        /** @description Newest first. Filters (all combined with AND): status, paymentMethod (names, never numbers), from and to (Cairo days, both included, at most 366 days apart), zoneId, and q (at most 100 characters: an order number prefix, or part of the recipient name or phone; wildcards are literal). pageSize up to 100. Each item has the first 3 lines (books), the latest paymentStatus and hasProof. Every response is no-store. */
         get: operations["getAdminOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The number of orders per status (every status listed, zeros included) and their total, with the filters of the list except status: paymentMethod, from, to, zoneId and q. No-store. */
+        get: operations["getAdminOrderCounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1534,6 +1570,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reservations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Changes the quantity, and optionally the duration, of an Active, unexpired reservation. 409 stock_insufficient when the extra copies are not available, 422 reservation_not_active. */
+        put: operations["updateAdminReservation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reservations/{id}/cancel": {
         parameters: {
             query?: never;
@@ -1575,8 +1628,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Filter by status (Pending, Approved, Rejected) and bookId. Newest first, at most 100 per page. */
+        /** @description Filter by status (Pending, Approved, Rejected), bookId and q (comment, book title or reader name). Newest first, at most 100 per page. */
         get: operations["listAdminReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Reviews per status, with the same bookId and q filters as the list. */
+        get: operations["countAdminReviews"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1757,7 +1827,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Each item has valueType and the limits PUT enforces: min and max for numbers, maxLength for text (per field for the JSON settings). A null limit means there is none. A Bool value is true or false. */
         get: operations["listAdminSettings"];
+        /** @description All or nothing. A value outside the limits of GET answers 400. A stale rowVersion answers 409 and keys lists the settings that were changed by someone else: reload them and send again. */
         put: operations["updateAdminSettings"];
         post?: never;
         delete?: never;
@@ -1848,6 +1920,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/subscribers/bulk-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Removes up to 100 addresses for good. Unknown ids are skipped. */
+        post: operations["bulkAdminDeleteSubscribers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/subscribers/export": {
         parameters: {
             query?: never;
@@ -1865,6 +1954,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/subscribers/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminSubscriberStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscribers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Removes the address for good. */
+        delete: operations["deleteAdminSubscriber"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1874,6 +1996,23 @@ export interface paths {
         };
         /** @description Newest account first, paged (at most 100 per page). Filters: q (part of the name, the email or the phone; a phone is also tried in its 01xxxxxxxxx form; % and _ are literal), role (Customer, Admin, SuperAdmin or Developer) and isActive. Each item has id, name, email, phone, role, isActive, emailConfirmed and createdAt (null: the user table has no registration date). No password hash, security stamp or token is ever returned. */
         get: operations["listAdminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Customer accounts: total, active, unconfirmed and new in the last 30 days. */
+        get: operations["getAdminUserStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2451,7 +2590,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Checks a coupon against the cart without using it. A Library coupon discounts only the books of the own publisher (eligibleSubtotal) and answers 422 coupon_not_applicable_to_cart when there are none. */
+        /** @description Checks a coupon against the cart without using it. A Library coupon discounts only the books of the own publisher (eligibleSubtotal) and answers 422 coupon_not_applicable_to_cart when there are none. Discounts never stack: 422 coupon_not_combinable_with_discount when a covered book or bundle is already discounted. */
         post: operations["validateCoupon"];
         delete?: never;
         options?: never;
@@ -2468,6 +2607,23 @@ export interface paths {
         };
         get: operations["listDevFeatureFlags"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/feature-flags/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Switches every feature flag of one module on or off. */
+        put: operations["setDevFeatureModule"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2886,7 +3042,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Only the payment methods POST /orders would accept right now (the same rule). method is the exact name POST /orders takes: CashOnDelivery or ManualTransfer. ManualTransfer carries details: the non-blank transferNumbers (each { channel: VodafoneCash or InstaPay, number }), instructions (null for now) and expiresInHours. A disabled method is absent; both closed gives an empty array. */
+        /** @description Only the payment methods POST /orders would accept right now (the same rule). method is the exact name POST /orders takes: CashOnDelivery or ManualTransfer. ManualTransfer carries details: the non-blank transferNumbers (each { channel: VodafoneCash or InstaPay, number }), instructions (null for now) and expiresInHours. A disabled method is absent; both closed gives an empty array. A method is disabled by its feature flag or by the owner's switch in the store settings. */
         get: operations["listPaymentMethods"];
         put?: never;
         post?: never;
@@ -2985,6 +3141,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description The settings a visitor may read: the free shipping threshold, the transfer numbers, the contact details and the cancellation policy text (empty when not written yet; plain text, never HTML). */
         get: operations["getPublicSettings"];
         put?: never;
         post?: never;
@@ -3124,6 +3281,13 @@ export interface components {
             /** Format: int32 */
             parentId: null | number;
         };
+        AdminOrderCountsDto: {
+            byStatus: {
+                [key: string]: number | string;
+            };
+            /** Format: int32 */
+            total: number;
+        };
         AdminOrderDetailsDto: {
             address: components["schemas"]["OrderAddressDto"];
             adminNotes: null | string;
@@ -3151,18 +3315,25 @@ export interface components {
             status: components["schemas"]["OrderStatus"];
             timeline: components["schemas"]["OrderTimelineStepDto"][];
         };
+        AdminOrderListBookDto: {
+            coverImageUrl: null | string;
+            title: string;
+        };
         AdminOrderListItemDto: {
+            books: components["schemas"]["AdminOrderListBookDto"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             expiresAt: null | string;
             governorate: string;
+            hasProof: boolean;
             /** Format: int32 */
             itemsCount: number;
             /** Format: uuid */
             orderId: string;
             orderNumber: string;
             paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentStatus: null | components["schemas"]["PaymentStatus"];
             phone: string;
             recipientName: string;
             status: components["schemas"]["OrderStatus"];
@@ -3216,6 +3387,16 @@ export interface components {
             id: number;
             isOwn: boolean;
             name: string;
+        };
+        AdminReviewCountsDto: {
+            /** Format: int32 */
+            approved: number;
+            /** Format: int32 */
+            pending: number;
+            /** Format: int32 */
+            rejected: number;
+            /** Format: int32 */
+            total: number;
         };
         AdminReviewDto: {
             /** Format: int32 */
@@ -3547,6 +3728,8 @@ export interface components {
             images: components["schemas"]["BookImageDto"][];
             isFeatured: boolean;
             isNew: boolean;
+            /** @default false */
+            isOwn: boolean;
             isbn: null | string;
             language: null | components["schemas"]["BookLanguage"];
             /** Format: int16 */
@@ -3578,6 +3761,11 @@ export interface components {
         };
         /** @enum {null|string} */
         BookLanguage: "Arabic" | "English" | "Other" | null;
+        BookOptionDto: {
+            /** Format: int32 */
+            id: number;
+            title: string;
+        };
         BookPublisherDto: {
             name: string;
             shortDescription: null | string;
@@ -3662,9 +3850,19 @@ export interface components {
             status: components["schemas"]["BookStatus"];
             title: string;
         };
+        BundleAdminListBookDto: {
+            /** Format: int32 */
+            bookId: number;
+            coverImageUrl: null | string;
+            /** Format: int32 */
+            quantity: number;
+            title: string;
+        };
         BundleAdminListItemDto: {
             /** Format: int32 */
             bookCount: number;
+            /** Format: double */
+            booksTotal: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: double */
@@ -3678,6 +3876,9 @@ export interface components {
             imageUrl: null | string;
             isActive: boolean;
             isExpired: boolean;
+            items: components["schemas"]["BundleAdminListBookDto"][];
+            /** Format: double */
+            price: number;
             pricingType: components["schemas"]["PricingType"];
             slug: string;
             /** Format: date-time */
@@ -4101,6 +4302,8 @@ export interface components {
             bookId: number;
             customerEmail: string;
             /** Format: int32 */
+            durationDays?: null | number;
+            /** Format: int32 */
             quantity: number;
         };
         CreateReviewRequest: {
@@ -4132,8 +4335,17 @@ export interface components {
             /** Format: int32 */
             openAlerts: number;
             /** Format: int32 */
+            openAlertsCount: null | number;
+            /** Format: int32 */
             pendingPaymentReviews: number;
             today: components["schemas"]["DashboardPeriodDto"];
+        };
+        DeleteSubscribersRequest: {
+            ids: null | number[];
+        };
+        DeletedSubscribersDto: {
+            /** Format: int32 */
+            deleted: number;
         };
         EventAdminDetailsDto: {
             /** Format: date-time */
@@ -4275,6 +4487,8 @@ export interface components {
             fullName: string;
             /** Format: int32 */
             id: number;
+            /** Format: date-time */
+            memberSince: string;
             permissions: string[];
             phone: null | string;
             preferredLanguage: string;
@@ -4790,6 +5004,19 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        PagedResultOfBookOptionDto: {
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+            items: components["schemas"]["BookOptionDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         PagedResultOfBundleAdminListItemDto: {
             hasNextPage?: boolean;
             hasPreviousPage?: boolean;
@@ -5125,6 +5352,7 @@ export interface components {
             rating: number;
         };
         PublicStoreSettings: {
+            cancellationPolicy: string;
             contactInfo: components["schemas"]["ContactInfo"];
             /** Format: double */
             freeShippingThreshold: number;
@@ -5266,6 +5494,7 @@ export interface components {
             email: string;
         };
         ReservationDto: {
+            authorNames?: null | string[];
             /** Format: int32 */
             bookId: number;
             bookTitle: string;
@@ -5274,6 +5503,8 @@ export interface components {
             customerEmail: string;
             /** Format: int32 */
             customerId: number;
+            /** @default  */
+            customerName: string;
             /** Format: date-time */
             expiresAt: string;
             /** Format: int32 */
@@ -5394,6 +5625,10 @@ export interface components {
         SetFeatureFlagRequest: {
             enabled: null | boolean;
         };
+        SetFeatureModuleRequest: {
+            enabled: null | boolean;
+            module: null | string;
+        };
         SetPackageRequestNotesRequest: {
             notes: null | string;
         };
@@ -5513,6 +5748,12 @@ export interface components {
         StoreSettingItemDto: {
             description: string;
             key: string;
+            /** Format: double */
+            max: null | number;
+            /** Format: int32 */
+            maxLength: null | number;
+            /** Format: double */
+            min: null | number;
             rowVersion: string;
             /** Format: date-time */
             updatedAt: string;
@@ -5531,6 +5772,16 @@ export interface components {
             subscribedAt: string;
             /** Format: date-time */
             unsubscribedAt: null | string;
+        };
+        SubscriberStatsDto: {
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            newLast30Days: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            unsubscribed: number;
         };
         /** @enum {string} */
         SubscriberStatusFilter: "All" | "Active" | "Unsubscribed";
@@ -5704,6 +5955,12 @@ export interface components {
             name: null | string;
             shortDescription: null | string;
         };
+        UpdateReservationRequest: {
+            /** Format: int32 */
+            durationDays?: null | number;
+            /** Format: int32 */
+            quantity: number;
+        };
         UpdateSettingsRequest: {
             settings: null | components["schemas"]["SettingChangeItem"][];
         };
@@ -5741,12 +5998,23 @@ export interface components {
             createdAt: null | string;
             email: string;
             emailConfirmed: boolean;
+            governorate?: null | string;
             /** Format: int32 */
             id: number;
             isActive: boolean;
             name: string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            ordersCount: number;
             phone: null | string;
             role: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            totalSpent: number;
         };
         UserOrdersSummaryDto: {
             /** Format: int32 */
@@ -5764,6 +6032,16 @@ export interface components {
             status: string;
             /** Format: double */
             total: number;
+        };
+        UserStatsDto: {
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            newLast30Days: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            unconfirmed: number;
         };
         ValidateCouponRequest: {
             code: string;
@@ -5805,6 +6083,8 @@ export interface operations {
                 status?: components["schemas"]["OrderAlertStatus"];
                 page?: number;
                 pageSize?: number;
+                q?: string;
+                type?: string;
             };
             header?: never;
             path?: never;
@@ -7128,6 +7408,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Too Many Requests */
             429: {
                 headers: {
@@ -7158,6 +7447,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedResultOfBookAdminListItemDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listAdminBookOptions: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfBookOptionDto"];
                 };
             };
             /** @description Bad Request */
@@ -7752,6 +8101,15 @@ export interface operations {
             };
             /** @description Payload Too Large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10745,6 +11103,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedResultOfAdminOrderListItemDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminOrderCounts: {
+        parameters: {
+            query?: {
+                paymentMethod?: components["schemas"]["PaymentMethod"];
+                from?: null | string;
+                to?: null | string;
+                q?: string;
+                zoneId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderCountsDto"];
                 };
             };
             /** @description Bad Request */
@@ -15040,6 +15460,7 @@ export interface operations {
                 userId?: number;
                 page?: number;
                 pageSize?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -15183,6 +15604,86 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateAdminReservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReservationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15369,6 +15870,7 @@ export interface operations {
                 bookId?: number;
                 page?: number;
                 pageSize?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -15383,6 +15885,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedResultOfAdminReviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    countAdminReviews: {
+        parameters: {
+            query?: {
+                bookId?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewCountsDto"];
                 };
             };
             /** @description Bad Request */
@@ -16672,6 +17233,75 @@ export interface operations {
             };
         };
     };
+    bulkAdminDeleteSubscribers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteSubscribersRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedSubscribersDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     exportAdminSubscribers: {
         parameters: {
             query?: {
@@ -16731,6 +17361,120 @@ export interface operations {
             };
         };
     };
+    getAdminSubscriberStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriberStatsDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteAdminSubscriber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedSubscribersDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     listAdminUsers: {
         parameters: {
             query?: {
@@ -16762,6 +17506,53 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminUserStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserStatsDto"];
                 };
             };
             /** @description Unauthorized */
@@ -18823,6 +19614,75 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setDevFeatureModule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFeatureModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureFlagAdminDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -120,6 +120,11 @@ beforeEach(() => {
   mocks.roles = ['SuperAdmin'];
   mocks.replace.mockReset();
   mocks.search = '';
+  server.use(
+    http.get(`${BASE}/admin/users/stats`, () =>
+      HttpResponse.json({ active: 90, newLast30Days: 12, total: 100, unconfirmed: 4 }),
+    ),
+  );
 });
 
 afterEach(() => {
@@ -139,9 +144,25 @@ describe('AdminUsersPage: the list', () => {
     // the two nullable fields of the second row show a dash, never "Invalid Date" or "null"
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(/Invalid Date|null/)).toBeNull();
-    // the frame's KPI cards and the export have no API: inert
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(4);
+    // the cards come from GET /admin/users/stats (the newsletter card has no source and stays a dash)
+    expect(await screen.findByText('100')).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('10')).toBeInTheDocument();
+    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
+    // the export stays behind the Soon flag
     expect(screen.getByRole('button', { name: copy.export })).toBeDisabled();
+  });
+
+  it('shows the governorate, the orders count and the total spent, with a dash for a missing governorate', async () => {
+    useList([
+      account({ governorate: 'الجيزة', ordersCount: 3, totalSpent: 1250 }),
+      account({ governorate: null, id: 9, name: 'بلا محافظة', ordersCount: 0, totalSpent: 0 }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('الجيزة')).toBeInTheDocument();
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.getByText(/1[,٬.]?250/)).toBeInTheDocument();
   });
 
   it('sends the search, role, status and page from the URL', async () => {

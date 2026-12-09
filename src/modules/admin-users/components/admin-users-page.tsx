@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
@@ -11,11 +11,12 @@ import { ADMIN_USER_PARAM } from '@/shared/config/routes';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
+import { formatNumber } from '@/shared/lib/format';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
-import { setUserStatus } from '../api/users-api';
+import { getUserStats, setUserStatus, type UserStats } from '../api/users-api';
 import { ROLE_KEY, SEARCH_KEY, STATUS_KEY, STATUS_VALUES, useUsers } from '../hooks/use-users';
 import { canToggleStatus, ROLE_FILTERS, type Actor } from '../lib/user-rules';
 import { StaffModal } from './staff-modal';
@@ -31,13 +32,19 @@ const SEARCH_DEBOUNCE_MS = 300;
 // network or server failure) keeps the dialog open so the owner can try again.
 const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found'];
 
-function Kpi({ label }: { label: string }) {
+function Kpi({ label, value }: { label: string; value?: number }) {
   return (
     <div className={styles.kpi}>
       <span className={styles.kpiLabel}>{label}</span>
       <b className={styles.kpiValue}>
-        <span aria-hidden="true">—</span>
-        <span className={styles.srOnly}>{copy.kpiUnavailable}</span>
+        {value === undefined ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className={styles.srOnly}>{copy.kpiUnavailable}</span>
+          </>
+        ) : (
+          formatNumber(value)
+        )}
       </b>
     </div>
   );
@@ -62,7 +69,21 @@ function UsersList() {
   const [detailsReload, setDetailsReload] = useState(0);
   const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [stats, setStats] = useState<UserStats | null>(null);
   const actorId = me?.id ?? 0;
+
+  useEffect(() => {
+    let isActive = true;
+
+    getUserStats()
+      .then((next) => isActive && setStats(next))
+      .catch(() => isActive && setStats(null));
+
+    return () => {
+      isActive = false;
+    };
+    // A status change or a new staff member moves the totals: the list reload key follows `data`.
+  }, [data]);
   const actor = useMemo<Actor>(
     () => ({ id: actorId, roles: me?.roles ?? [] }),
     [actorId, me?.roles],
@@ -157,10 +178,10 @@ function UsersList() {
         </div>
       </header>
       <section aria-label={copy.kpiLabel} className={styles.kpis}>
-        <Kpi label={copy.kpis.total} />
-        <Kpi label={copy.kpis.newThisMonth} />
+        <Kpi label={copy.kpis.total} value={stats?.total} />
+        <Kpi label={copy.kpis.newThisMonth} value={stats?.newLast30Days} />
         <Kpi label={copy.kpis.subscribed} />
-        <Kpi label={copy.kpis.suspended} />
+        <Kpi label={copy.kpis.suspended} value={stats ? stats.total - stats.active : undefined} />
       </section>
       <div className={styles.panel}>
         <div className={styles.toolbar}>

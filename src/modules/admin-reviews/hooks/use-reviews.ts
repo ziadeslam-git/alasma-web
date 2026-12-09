@@ -14,6 +14,8 @@ import {
 } from '../api/reviews-api';
 
 export const STATUS_KEY = 'status';
+export const SEARCH_KEY = 'q';
+const SEARCH_MAX = 100;
 
 function isReviewStatus(value: string | undefined): value is ReviewStatus {
   return REVIEW_STATUSES.some((status) => status === value);
@@ -23,14 +25,17 @@ export function toReviewsQuery(state: TableState): AdminReviewsQuery {
   const status = state.values[STATUS_KEY];
   const query: AdminReviewsQuery = { page: state.page, pageSize: state.pageSize };
 
+  const text = state.values[SEARCH_KEY]?.trim().slice(0, SEARCH_MAX);
+
   if (isReviewStatus(status)) query.status = status;
+  if (text) query.q = text;
 
   return query;
 }
 
 type Settled = { data: AdminReviewList | null; error: MappedAdminError | null; key: string };
 
-// URL state (status, page) -> one request to GET /admin/reviews. `isLoading` is derived from the last answer's key.
+// URL state (q, status, page) -> one request to GET /admin/reviews. `isLoading` is derived from the last answer's key.
 export function useReviews() {
   const filters = useMemo<FilterDef[]>(
     () => [
@@ -40,6 +45,7 @@ export function useReviews() {
         options: REVIEW_STATUSES.map((value) => ({ label: value, value })),
         type: 'status',
       },
+      { key: SEARCH_KEY, label: SEARCH_KEY, type: 'text' },
     ],
     [],
   );

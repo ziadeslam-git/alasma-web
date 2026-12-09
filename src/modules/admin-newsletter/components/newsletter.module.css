@@ -152,7 +152,27 @@
   border: 1.5px solid var(--admin-check-line);
   border-radius: 5px;
   background: var(--card);
-  cursor: not-allowed;
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  border-color: var(--green-950);
+  background: var(--green-950);
+}
+
+/* The tick: two borders of a rotated box, in the card colour. */
+.checkbox:checked::after {
+  content: '';
+  inline-size: 5px;
+  block-size: 9px;
+  border: solid var(--card);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* The address is always left-to-right text. */

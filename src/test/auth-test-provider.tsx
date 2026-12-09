@@ -14,6 +14,7 @@ export const testUser: AuthUser = {
   roles: [],
   permissions: [],
   features: [],
+  memberSince: '2026-01-15T10:00:00Z',
 };
 
 // A signed-in auth context for component tests: the actions are spies, nothing touches the network.

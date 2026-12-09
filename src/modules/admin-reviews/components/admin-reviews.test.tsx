@@ -79,6 +79,11 @@ beforeEach(() => {
   mocks.permissions = ['Reviews.Moderate'];
   mocks.replace.mockReset();
   mocks.search = '';
+  server.use(
+    http.get(`${BASE}/admin/reviews/counts`, () =>
+      HttpResponse.json({ approved: 7, pending: 3, rejected: 2, total: 12 }),
+    ),
+  );
 });
 
 describe('AdminReviewsPage', () => {
@@ -88,8 +93,29 @@ describe('AdminReviewsPage', () => {
 
     expect(await screen.findByText('سارة جمال')).toBeInTheDocument();
     expect(screen.getByText(copy.status.Pending, { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getByLabelText(copy.searchLabel)).toBeDisabled();
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(4);
+    expect(screen.getByLabelText(copy.searchLabel)).toBeEnabled();
+    // The counters come from GET /admin/reviews/counts; only the average has no source.
+    expect(await screen.findByText('7')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
+  });
+
+  it('sends the search text from the URL as q', async () => {
+    let query = '';
+
+    mocks.search = 'q=سارة';
+    server.use(
+      http.get(`${BASE}/admin/reviews`, ({ request }) => {
+        query = new URL(request.url).search;
+
+        return HttpResponse.json(page([review()]));
+      }),
+    );
+    renderPage();
+    await screen.findByText('سارة جمال');
+
+    expect(decodeURIComponent(query)).toContain('q=سارة');
   });
 
   it('sends the status and the page from the URL', async () => {

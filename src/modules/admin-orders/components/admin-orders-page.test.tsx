@@ -40,8 +40,11 @@ const tableCopy = messages.admin.table;
 const base = 'http://localhost/api/v1';
 
 const ORDER: AdminOrderListItem = {
+  books: [],
   createdAt: '2026-10-12T10:00:00Z',
   expiresAt: null,
+  hasProof: false,
+  paymentStatus: null,
   governorate: 'القاهرة',
   itemsCount: 3,
   orderId: '11111111-1111-1111-1111-111111111111',

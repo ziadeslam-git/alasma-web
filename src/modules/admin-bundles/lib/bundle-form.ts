@@ -124,7 +124,7 @@ export function buildBundleFormData(
     {
       description: values.description.trim(),
       discountPercent: isFixed ? null : amountOf(values.discountPercent),
-      endsAt: values.endsAt === '' ? null : values.endsAt,
+      endsAt: values.endsAt === '' ? undefined : values.endsAt,
       fixedPrice: isFixed ? amountOf(values.fixedPrice) : null,
       image: options.image,
       isActive: values.isActive,

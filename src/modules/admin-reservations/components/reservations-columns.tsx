@@ -20,6 +20,7 @@ const chipClass: Record<ReservationStatus, string> = {
 
 export type ReservationHandlers = {
   onCancel: (reservation: AdminReservation) => void;
+  onEdit: (reservation: AdminReservation) => void;
   onFulfill: (reservation: AdminReservation) => void;
 };
 
@@ -62,9 +63,8 @@ function durationOf(reservation: AdminReservation) {
   return copy.noDate;
 }
 
-// The columns of design/AdmReservations.dc.html. The line under the title (the author) has no field in the contract and
-// is not drawn; the customer is the e-mail the API sends. The edit button has no endpoint, so it is inert. Fulfil is
-// not in the frame: the task asks for status-change actions and the API has `fulfill`.
+// The columns of design/AdmReservations.dc.html. The line under the title is the authors, the customer is the name with the e-mail under it. The edit button opens
+// the quantity/duration dialog of an active reservation. Fulfil is not in the frame: the task asks for status-change actions and the API has `fulfill`.
 export function buildReservationColumns(
   handlers: ReservationHandlers,
 ): DataTableColumn<AdminReservation>[] {
@@ -82,6 +82,11 @@ export function buildReservationColumns(
           </span>
           <div>
             <b>{reservation.bookTitle}</b>
+            {reservation.authorNames && reservation.authorNames.length > 0 ? (
+              <span className={styles.muted}>
+                {reservation.authorNames.join(messages.catalog.authorSeparator)}
+              </span>
+            ) : null}
           </div>
         </div>
       ),
@@ -89,7 +94,14 @@ export function buildReservationColumns(
       id: 'book',
     },
     {
-      cell: (reservation) => <span dir="ltr">{breakableEmail(reservation.customerEmail)}</span>,
+      cell: (reservation) => (
+        <div className={styles.cellCustomer}>
+          <b>{reservation.customerName}</b>
+          <span className={styles.muted} dir="ltr">
+            {breakableEmail(reservation.customerEmail)}
+          </span>
+        </div>
+      ),
       header: copy.columns.customer,
       id: 'customer',
     },
@@ -121,9 +133,9 @@ export function buildReservationColumns(
             <button
               aria-label={`${copy.edit}: ${reservation.bookTitle}`}
               className={styles.iconButton}
-              disabled
-              title={copy.soon}
+              disabled={!isActive}
               type="button"
+              onClick={() => handlers.onEdit(reservation)}
             >
               <Icon name="settings" size="sm" />
             </button>

@@ -25,6 +25,7 @@ const me = (fullName = 'Test Reader') => ({
   email: 'reader@example.test',
   emailConfirmed: true,
   features: [],
+  memberSince: '2026-01-15T10:00:00Z',
   fullName,
   id: 7,
   permissions: [],

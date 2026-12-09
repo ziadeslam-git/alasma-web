@@ -7,10 +7,8 @@ export type QuoteBody = components['schemas']['QuoteRequest'];
 export type AdminQuotesQuery = NonNullable<
   paths['/api/v1/admin/quotes']['get']['parameters']['query']
 >;
-export type BookOption = components['schemas']['BookAdminListItemDto'];
 
 export const QUOTE_TEXT_MAX = 1000;
-export const BOOK_OPTIONS_LIMIT = 100;
 
 // GET /api/v1/admin/quotes (Content.Manage + the Marketing.Quotes flag). The frame has no filter, so only the page goes.
 export async function listAdminQuotes(query: AdminQuotesQuery): Promise<AdminQuoteList> {
@@ -44,17 +42,4 @@ export async function updateAdminQuote(id: number, body: QuoteBody): Promise<voi
 // DELETE /api/v1/admin/quotes/{id}: permanent (204).
 export async function deleteAdminQuote(id: number): Promise<void> {
   await getAdminApiClient().DELETE('/api/v1/admin/quotes/{id}', { params: { path: { id } } });
-}
-
-// GET /api/v1/admin/books: the form's book select. One page of the published books (there is no options endpoint, so a
-// shop with more books than the page limit needs one: BACKEND REQUEST).
-export async function listBookOptions(): Promise<readonly BookOption[]> {
-  const result = await getAdminApiClient().GET('/api/v1/admin/books', {
-    cache: 'no-store',
-    params: { query: { page: 1, pageSize: BOOK_OPTIONS_LIMIT, status: 'Published' } },
-  });
-
-  if (!result.data) throw new Error('Missing book list');
-
-  return result.data.items;
 }

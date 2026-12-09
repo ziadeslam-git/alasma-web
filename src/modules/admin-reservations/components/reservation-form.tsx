@@ -1,21 +1,22 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { BookOptionPicker } from '@/modules/admin-books';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
-import { Input, Select } from '@/shared/ui/input';
+import { Input } from '@/shared/ui/input';
 
-import { createAdminReservation, listBookOptions, type BookOption } from '../api/reservations-api';
+import { createAdminReservation } from '../api/reservations-api';
+import { isQuantity, parseDuration } from '../lib/reservation-fields';
+import { reservationErrorMessage } from '../lib/reservation-errors';
 import styles from './reservations.module.css';
 
 const copy = messages.admin.reservationsPage;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_QUANTITY = 1000;
 
-type Errors = { book?: string; email?: string; quantity?: string };
+type Errors = { book?: string; days?: string; email?: string; quantity?: string };
 
 // The id the page's «حجز جديد» button moves the focus to.
 export const BOOK_FIELD_ID = 'reservation-book';
@@ -23,29 +24,16 @@ export const BOOK_FIELD_ID = 'reservation-book';
 export type ReservationFormProps = { onCreated: () => void };
 
 // The «حجز جديد» panel of design/AdmReservations.dc.html. The API takes the customer's e-mail (the frame's customer
-// select needs a customers list the page has no permission for) and sets the expiry itself, so the duration field is
-// drawn inert.
+// select needs a customers list the page has no permission for); the duration is optional, the store setting applies
+// without it.
 export function ReservationForm({ onCreated }: ReservationFormProps) {
-  const [books, setBooks] = useState<readonly BookOption[]>([]);
-  const [hasBooksFailed, setBooksFailed] = useState(false);
   const [bookId, setBookId] = useState('');
   const [email, setEmail] = useState('');
   const [quantity, setQuantity] = useState('1');
+  const [days, setDays] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    let isActive = true;
-
-    listBookOptions()
-      .then((items) => isActive && setBooks(items))
-      .catch(() => isActive && setBooksFailed(true));
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -55,9 +43,11 @@ export function ReservationForm({ onCreated }: ReservationFormProps) {
 
     if (!bookId) next.book = copy.errors.book;
     if (!EMAIL_PATTERN.test(email.trim())) next.email = copy.errors.email;
-    if (!Number.isInteger(count) || count < 1 || count > MAX_QUANTITY) {
-      next.quantity = copy.errors.quantity;
-    }
+    if (!isQuantity(count)) next.quantity = copy.errors.quantity;
+
+    const duration = parseDuration(days);
+
+    if (duration === null) next.days = copy.errors.days;
 
     setErrors(next);
     setFormError(null);
@@ -70,14 +60,16 @@ export function ReservationForm({ onCreated }: ReservationFormProps) {
       await createAdminReservation({
         bookId: Number(bookId),
         customerEmail: email.trim(),
+        durationDays: duration,
         quantity: count,
       });
       setBookId('');
       setEmail('');
       setQuantity('1');
+      setDays('');
       onCreated();
     } catch (cause) {
-      setFormError(getAdminErrorMessage(mapApiError(cause).messageKey));
+      setFormError(reservationErrorMessage(cause));
     } finally {
       setSubmitting(false);
     }
@@ -93,19 +85,12 @@ export function ReservationForm({ onCreated }: ReservationFormProps) {
       ) : null}
       <div className={styles.fg}>
         <div className={styles.full}>
-          <Field
-            error={errors.book ?? (hasBooksFailed ? copy.bookSearchFailed : undefined)}
-            id={BOOK_FIELD_ID}
-            label={copy.fields.book}
-          >
-            <Select value={bookId} onChange={(event) => setBookId(event.target.value)}>
-              <option value="">{copy.bookPlaceholder}</option>
-              {books.map((book) => (
-                <option key={book.id} value={book.id}>
-                  {book.title}
-                </option>
-              ))}
-            </Select>
+          <Field error={errors.book} id={BOOK_FIELD_ID} label={copy.fields.book}>
+            <BookOptionPicker
+              emptyLabel={copy.bookPlaceholder}
+              value={bookId}
+              onChange={setBookId}
+            />
           </Field>
         </div>
         <div className={styles.full}>
@@ -126,8 +111,12 @@ export function ReservationForm({ onCreated }: ReservationFormProps) {
             onChange={(event) => setQuantity(event.target.value)}
           />
         </Field>
-        <Field label={copy.fields.days}>
-          <Input disabled placeholder={copy.daysSoon} title={copy.soon} />
+        <Field error={errors.days} hint={copy.daysHint} label={copy.fields.days}>
+          <Input
+            inputMode="numeric"
+            value={days}
+            onChange={(event) => setDays(event.target.value)}
+          />
         </Field>
       </div>
       <p className={styles.infon}>

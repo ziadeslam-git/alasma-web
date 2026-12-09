@@ -15,7 +15,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useToast } from '@/shared/ui/toast';
 
-import { setDevFlag, type DevFlag } from '../api/dev-flags-api';
+import { setDevFlag, setDevModuleFlags, type DevFlag } from '../api/dev-flags-api';
 import { useDevFlags } from '../hooks/use-dev-flags';
 import styles from './dev.module.css';
 import { DevSubNav } from './dev-sub-nav';
@@ -68,6 +68,35 @@ function DevBody() {
   const [opened, setOpened] = useState<ReadonlySet<string> | null>(null);
   const flags = useDevFlags(reloadKey);
   const search = query.trim().toLowerCase();
+
+  // «تفعيل الكل / تعطيل الكل» of one module: one call, answered with the flags it changed.
+  async function setModule(module: string, enabled: boolean) {
+    try {
+      const saved = await setDevModuleFlags(module, enabled);
+
+      if (user) {
+        setUser({
+          ...user,
+          features: user.features.map((feature) => {
+            const match = saved.find((flag) => flag.key === feature.key);
+
+            return match ? { ...feature, isEnabled: match.isEnabled } : feature;
+          }),
+        });
+      }
+      setNotice(null);
+      show(fill(enabled ? copy.moduleEnabled : copy.moduleDisabled, { module }), {
+        closeLabel: messages.admin.toastClose,
+        kind: 'success',
+      });
+    } catch (cause) {
+      const mapped = mapApiError(cause);
+
+      setNotice(getAdminErrorMessage(mapped.messageKey));
+    }
+
+    setReloadKey((count) => count + 1);
+  }
 
   async function confirmChange() {
     if (!change) return;
@@ -216,14 +245,12 @@ function DevBody() {
           </summary>
           <div className={styles.groupBody}>
             <div className={styles.groupTools}>
-              {/* The frame's "enable all / disable all": the API has one flag per call, so these stay inert. */}
-              <Button disabled size="sm" variant="soft">
+              <Button size="sm" variant="soft" onClick={() => void setModule(group.module, true)}>
                 {copy.enableAll}
               </Button>
-              <Button disabled size="sm" variant="soft">
+              <Button size="sm" variant="soft" onClick={() => void setModule(group.module, false)}>
                 {copy.disableAll}
               </Button>
-              <span className={styles.soonTag}>{copy.soon}</span>
             </div>
             <ul aria-label={group.module} className={styles.list} role="list">
               {group.shown.map((flag) => (

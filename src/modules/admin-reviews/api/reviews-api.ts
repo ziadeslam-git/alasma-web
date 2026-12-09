@@ -8,6 +8,8 @@ export type AdminReviewsQuery = NonNullable<
   paths['/api/v1/admin/reviews']['get']['parameters']['query']
 >;
 
+export type AdminReviewCounts = components['schemas']['AdminReviewCountsDto'];
+
 // The exact names of the contract enum (the API reads them case-sensitively).
 export const REVIEW_STATUSES = [
   'Pending',
@@ -23,6 +25,17 @@ export async function listAdminReviews(query: AdminReviewsQuery): Promise<AdminR
   });
 
   if (!result.data) throw new Error('Missing review list');
+
+  return result.data;
+}
+
+// GET /api/v1/admin/reviews/counts: the totals per status for the cards (the average rating is not in it).
+export async function getAdminReviewCounts(): Promise<AdminReviewCounts> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/reviews/counts', {
+    cache: 'no-store',
+  });
+
+  if (!result.data) throw new Error('Missing review counts');
 
   return result.data;
 }

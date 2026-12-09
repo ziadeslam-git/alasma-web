@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
@@ -9,6 +9,7 @@ import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
+import { Input } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
 import {
@@ -16,21 +17,35 @@ import {
   fulfillAdminReservation,
   type AdminReservation,
 } from '../api/reservations-api';
-import { useReservations } from '../hooks/use-reservations';
+import { SEARCH_KEY, useReservations } from '../hooks/use-reservations';
+import { ReservationEditDialog } from './reservation-edit-dialog';
 import { BOOK_FIELD_ID, ReservationForm } from './reservation-form';
 import { buildReservationColumns } from './reservations-columns';
 import styles from './reservations.module.css';
 
 const copy = messages.admin.reservationsPage;
+const SEARCH_DEBOUNCE_MS = 300;
 
 type Pending = { kind: 'cancel' | 'fulfill'; reservation: AdminReservation };
 
 function ReservationsList({ subNav }: { subNav: ReactNode }) {
-  const { data, error, isLoading, reload, table } = useReservations();
+  const { data, error, isFiltered, isLoading, reload, table } = useReservations();
   const { show } = useToast();
   const [pending, setPending] = useState<Pending | null>(null);
+  const [editing, setEditing] = useState<AdminReservation | null>(null);
+  const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toast = (message: string) =>
     show(message, { closeLabel: messages.admin.toastClose, kind: 'success' });
+
+  function onSearch(value: string) {
+    setSearch(value);
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => table.setFilters({ [SEARCH_KEY]: value.trim() || null }),
+      SEARCH_DEBOUNCE_MS,
+    );
+  }
 
   async function confirm() {
     if (!pending) return;
@@ -51,6 +66,7 @@ function ReservationsList({ subNav }: { subNav: ReactNode }) {
     () =>
       buildReservationColumns({
         onCancel: (reservation) => setPending({ kind: 'cancel', reservation }),
+        onEdit: setEditing,
         onFulfill: (reservation) => setPending({ kind: 'fulfill', reservation }),
       }),
     [],
@@ -79,10 +95,26 @@ function ReservationsList({ subNav }: { subNav: ReactNode }) {
       </header>
       <div className={styles.two}>
         <div className={styles.panel}>
+          <div className={styles.toolbar}>
+            <div className={styles.search}>
+              <span aria-hidden="true" className={styles.searchIcon}>
+                <Icon name="search" size="sm" />
+              </span>
+              <Input
+                aria-label={copy.searchLabel}
+                maxLength={100}
+                placeholder={copy.searchPlaceholder}
+                type="search"
+                value={search}
+                onChange={(event) => onSearch(event.target.value)}
+              />
+            </div>
+          </div>
           <DataTable
             columns={columns}
             getRowKey={(reservation) => String(reservation.id)}
             isError={error !== null}
+            isFiltered={isFiltered}
             isLoading={isLoading}
             onRetry={reload}
             rows={data?.items ?? []}
@@ -110,6 +142,18 @@ function ReservationsList({ subNav }: { subNav: ReactNode }) {
           }}
         />
       </div>
+      {editing ? (
+        <ReservationEditDialog
+          key={editing.id}
+          reservation={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            toast(copy.updated);
+            reload();
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         confirmLabel={isCancel ? copy.cancelConfirm : copy.fulfillConfirm}
         description={isCancel ? copy.cancelBody : copy.fulfillBody}

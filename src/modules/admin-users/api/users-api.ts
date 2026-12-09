@@ -7,6 +7,17 @@ export type UserDetails = components['schemas']['UserDetailsDto'];
 export type UsersQuery = NonNullable<paths['/api/v1/admin/users']['get']['parameters']['query']>;
 export type CreateStaffBody = components['schemas']['CreateStaffRequest'];
 
+export type UserStats = components['schemas']['UserStatsDto'];
+
+// GET /api/v1/admin/users/stats (Users.View): the totals for the cards.
+export async function getUserStats(): Promise<UserStats> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/users/stats', { cache: 'no-store' });
+
+  if (!result.data) throw new Error('Missing user stats');
+
+  return result.data;
+}
+
 // GET /api/v1/admin/users (Users.View): newest first, with the search (name, email, phone), the role, the status and
 // the page. The answer holds names, emails and phones: nothing here logs it.
 export async function listUsers(query: UsersQuery): Promise<UserList> {

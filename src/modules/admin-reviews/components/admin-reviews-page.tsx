@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { formatNumber } from '@/shared/lib/format';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
@@ -15,25 +16,34 @@ import { useToast } from '@/shared/ui/toast';
 import {
   approveAdminReview,
   deleteAdminReview,
+  getAdminReviewCounts,
   rejectAdminReview,
   REVIEW_STATUSES,
   type AdminReview,
+  type AdminReviewCounts,
 } from '../api/reviews-api';
-import { STATUS_KEY, useReviews } from '../hooks/use-reviews';
+import { SEARCH_KEY, STATUS_KEY, useReviews } from '../hooks/use-reviews';
 import { buildReviewColumns } from './reviews-columns';
 import styles from './reviews.module.css';
 
 const copy = messages.admin.reviewsPage;
+const SEARCH_DEBOUNCE_MS = 300;
 
 type Pending = { kind: 'delete' | 'hide'; review: AdminReview };
 
-function Kpi({ label }: { label: string }) {
+function Kpi({ label, value }: { label: string; value?: number }) {
   return (
     <div className={styles.kpi}>
       <span className={styles.kpiLabel}>{label}</span>
       <b className={styles.kpiValue}>
-        <span aria-hidden="true">—</span>
-        <span className={styles.srOnly}>{copy.kpiUnavailable}</span>
+        {value === undefined ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className={styles.srOnly}>{copy.kpiUnavailable}</span>
+          </>
+        ) : (
+          formatNumber(value)
+        )}
       </b>
     </div>
   );
@@ -44,6 +54,32 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
   const { show } = useToast();
   const [pending, setPending] = useState<Pending | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [counts, setCounts] = useState<AdminReviewCounts | null>(null);
+  const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The cards follow the list: they are read again after every change.
+  const countsKey = data?.items.map((review) => `${review.id}${review.status}`).join() ?? '';
+
+  useEffect(() => {
+    let isActive = true;
+
+    getAdminReviewCounts()
+      .then((next) => isActive && setCounts(next))
+      .catch(() => isActive && setCounts(null));
+
+    return () => {
+      isActive = false;
+    };
+  }, [countsKey]);
+
+  function onSearch(value: string) {
+    setSearch(value);
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => table.setFilters({ [SEARCH_KEY]: value.trim() || null }),
+      SEARCH_DEBOUNCE_MS,
+    );
+  }
   const toast = (message: string, kind: 'error' | 'success') =>
     show(message, { closeLabel: messages.admin.toastClose, kind });
 
@@ -101,23 +137,24 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
         </div>
       </header>
       <section aria-label={copy.kpiLabel} className={styles.kpis}>
-        <Kpi label={copy.kpis.pending} />
-        <Kpi label={copy.kpis.approved} />
-        <Kpi label={copy.kpis.hidden} />
+        <Kpi label={copy.kpis.pending} value={counts?.pending} />
+        <Kpi label={copy.kpis.approved} value={counts?.approved} />
+        <Kpi label={copy.kpis.hidden} value={counts?.rejected} />
         <Kpi label={copy.kpis.average} />
       </section>
       <div className={styles.panel}>
         <div className={styles.toolbar}>
-          {/* The API has no text search: drawn like the frame, inert. */}
           <div className={styles.search}>
             <span aria-hidden="true" className={styles.searchIcon}>
               <Icon name="search" size="sm" />
             </span>
             <Input
               aria-label={copy.searchLabel}
-              disabled
+              maxLength={100}
               placeholder={copy.searchPlaceholder}
-              title={copy.soon}
+              type="search"
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
             />
           </div>
           <Select

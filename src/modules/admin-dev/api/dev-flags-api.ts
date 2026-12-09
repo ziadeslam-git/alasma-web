@@ -15,6 +15,18 @@ export async function listDevFlags(): Promise<DevFlag[]> {
   return result.data;
 }
 
+// PUT /api/v1/dev/feature-flags/bulk with { module, enabled }: every flag of one module at once. Answers the flags that
+// changed. 404 feature_module_not_found when the module is unknown.
+export async function setDevModuleFlags(module: string, enabled: boolean): Promise<DevFlag[]> {
+  const result = await getAdminApiClient().PUT('/api/v1/dev/feature-flags/bulk', {
+    body: { enabled, module },
+  });
+
+  if (!result.data) throw new Error('Missing saved feature flags');
+
+  return result.data;
+}
+
 // PUT /api/v1/dev/feature-flags/{key} with { enabled }. Answers the saved flag. 404 when the key is unknown.
 export async function setDevFlag(key: string, enabled: boolean): Promise<DevFlag> {
   const result = await getAdminApiClient().PUT('/api/v1/dev/feature-flags/{key}', {

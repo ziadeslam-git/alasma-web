@@ -88,6 +88,49 @@ beforeEach(() => {
 });
 
 describe('AdminDevPage', () => {
+  it('enables a whole module with one bulk call', async () => {
+    const user = userEvent.setup();
+    let body: unknown = null;
+
+    server.use(
+      http.put(`${BASE}/dev/feature-flags/bulk`, async ({ request }) => {
+        body = await request.json();
+
+        return HttpResponse.json([{ ...FLAGS[0], isEnabled: true }]);
+      }),
+    );
+    renderPage();
+    await screen.findByText('Catalog');
+
+    await user.click(screen.getAllByRole('button', { name: copy.enableAll })[0] as HTMLElement);
+
+    await waitFor(() => expect(body).toEqual({ enabled: true, module: 'Catalog' }));
+    expect(
+      await screen.findByText(copy.moduleEnabled.replace('{module}', 'Catalog')),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the Arabic message when the module is unknown (404 feature_module_not_found)', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.put(`${BASE}/dev/feature-flags/bulk`, () =>
+        HttpResponse.json(
+          { code: 'feature_module_not_found', status: 404, title: 'x', type: 'about:blank' },
+          { headers: PROBLEM, status: 404 },
+        ),
+      ),
+    );
+    renderPage();
+    await screen.findByText('Catalog');
+
+    await user.click(screen.getAllByRole('button', { name: copy.disableAll })[0] as HTMLElement);
+
+    expect(
+      await screen.findByText(messages.apiErrors.adminCodes.feature_module_not_found),
+    ).toBeInTheDocument();
+  });
+
   it('groups the flags by module with the first group open and shows the name, key, description and owner key', async () => {
     renderPage();
 

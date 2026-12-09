@@ -1,7 +1,7 @@
 'use client';
 
 import messages from '@/i18n/messages/ar.json';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
 import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
 
@@ -20,9 +20,9 @@ export type UserColumnsOptions = {
   onView: (user: UserListItem) => void;
 };
 
-// The columns of design/AdmUsers.dc.html: select box, customer (avatar, name, email), status and the actions. The frame's
-// orders, spend and governorate columns are not in the list answer (the details panel shows the orders), so the list
-// shows the account facts the API does send: phone, role, email confirmation and the registration date. The select
+// The columns of design/AdmUsers.dc.html: select box, customer (avatar, name, email), status and the actions. The list item carries the
+// governorate, the orders count and the total spent, besides the phone, the role, the email confirmation and the
+// registration date. The select
 // boxes and the mail button are drawn inert (no bulk or message endpoint). Names, emails and phones are only rendered.
 export function buildUserColumns({
   canToggle,
@@ -68,6 +68,24 @@ export function buildUserColumns({
         ),
       header: copy.columns.phone,
       id: 'phone',
+      priority: 'low',
+    },
+    {
+      cell: (user) => user.governorate ?? NO_DATE,
+      header: copy.columns.governorate,
+      id: 'governorate',
+      priority: 'low',
+    },
+    {
+      cell: (user) => formatNumber(user.ordersCount),
+      header: copy.columns.orders,
+      id: 'orders',
+      priority: 'low',
+    },
+    {
+      cell: (user) => formatMoney(user.totalSpent),
+      header: copy.columns.spent,
+      id: 'spent',
       priority: 'low',
     },
     {

@@ -55,15 +55,7 @@ function quote(over: Record<string, unknown> = {}) {
 }
 
 function book() {
-  return {
-    authors: [],
-    categories: [],
-    coverImageUrl: null,
-    id: 9,
-    slug: 'b9',
-    status: 'Published',
-    title: 'ظلال الحكاية',
-  };
+  return { id: 9, title: 'ظلال الحكاية' };
 }
 
 function page(items: unknown[]) {
@@ -80,7 +72,7 @@ function page(items: unknown[]) {
 function useLists(items: unknown[]) {
   server.use(
     http.get(`${BASE}/admin/quotes`, () => HttpResponse.json(page(items))),
-    http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+    http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
   );
 }
 
@@ -128,7 +120,7 @@ describe('AdminQuotesPage', () => {
 
         return HttpResponse.json(page([quote()]));
       }),
-      http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+      http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
     );
     renderPage();
     await screen.findByText(`«${TEXT}»`);
@@ -252,7 +244,7 @@ describe('AdminQuotesPage', () => {
 
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(page([]));
       }),
-      http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))),
+      http.get(`${BASE}/admin/books/options`, () => HttpResponse.json(page([book()]))),
     );
     renderPage();
 

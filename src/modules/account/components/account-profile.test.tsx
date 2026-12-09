@@ -19,6 +19,7 @@ const user: AuthUser = {
   roles: [],
   permissions: [],
   features: [],
+  memberSince: '2026-01-15T10:00:00Z',
 };
 
 // The email is split by <wbr> into several text nodes, so it is found by the text of its <bdi>.

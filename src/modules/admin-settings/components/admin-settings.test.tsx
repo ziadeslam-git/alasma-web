@@ -175,6 +175,14 @@ describe('setting rules', () => {
     expect(checkValue(SETTING_KEYS.couponMaxUsesPerUser, '101').issues).toHaveLength(1);
   });
 
+  it('knows the reminder hours (0..168) and the owner-emails switch of the API', () => {
+    expect(checkValue(SETTING_KEYS.reminderHours, '0')).toEqual({ issues: [], value: '0' });
+    expect(checkValue(SETTING_KEYS.reminderHours, '168').issues).toEqual([]);
+    expect(checkValue(SETTING_KEYS.reminderHours, '169').issues).toHaveLength(1);
+    expect(checkValue(SETTING_KEYS.reminderHours, '-1').issues).toHaveLength(1);
+    expect(checkValue(SETTING_KEYS.ownerOrderEmails, 'false').issues).toEqual([]);
+  });
+
   it('accepts a threshold of 0 or more with at most two decimals', () => {
     const key = SETTING_KEYS.freeShippingThreshold;
 

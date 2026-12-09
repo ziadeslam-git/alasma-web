@@ -10,6 +10,7 @@ const MOBILE_HEIGHT = 844;
 
 const BUNDLE = {
   bookCount: 2,
+  booksTotal: 400,
   createdAt: '2026-10-01T10:00:00Z',
   discountPercent: null,
   endsAt: '2026-12-31T21:59:59Z',
@@ -18,6 +19,8 @@ const BUNDLE = {
   imageUrl: null,
   isActive: true,
   isExpired: false,
+  items: [{ bookId: 9, coverImageUrl: null, quantity: 2, title: 'ظلال الحكاية' }],
+  price: 300,
   pricingType: 'FixedPrice',
   slug: 'summer',
   startsAt: '2026-10-01T00:00:00Z',

@@ -1,20 +1,19 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { BookOptionPicker } from '@/modules/admin-books';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
-import { Input, Select, Textarea } from '@/shared/ui/input';
+import { Input, Textarea } from '@/shared/ui/input';
 
 import {
   createAdminQuote,
-  listBookOptions,
   QUOTE_TEXT_MAX,
   updateAdminQuote,
   type AdminQuote,
-  type BookOption,
 } from '../api/quotes-api';
 import styles from './quotes.module.css';
 
@@ -34,8 +33,6 @@ export type QuoteFormProps = {
 // number, so that field is drawn inert; the visibility box is the API's `isActive` (the frame has no way to hide a
 // quote). Editing fills the same panel and sends PUT with the author and the display date the quote already has.
 export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
-  const [books, setBooks] = useState<readonly BookOption[]>([]);
-  const [hasBooksFailed, setBooksFailed] = useState(false);
   const [bookId, setBookId] = useState(editing?.bookId ? String(editing.bookId) : '');
   const [text, setText] = useState(editing?.text ?? '');
   const [isVisible, setVisible] = useState(editing?.isActive ?? true);
@@ -44,23 +41,6 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
   const [isSubmitting, setSubmitting] = useState(false);
 
   const isEditing = editing !== null;
-
-  useEffect(() => {
-    let isActive = true;
-
-    listBookOptions()
-      .then((items) => {
-        if (!isActive) return;
-        setBooks(items);
-        // The frame's select has no empty choice: a new quote starts on the first book.
-        setBookId((current) => (current || isEditing ? current : String(items[0]?.id ?? '')));
-      })
-      .catch(() => isActive && setBooksFailed(true));
-
-    return () => {
-      isActive = false;
-    };
-  }, [isEditing]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -99,9 +79,6 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
     }
   }
 
-  // A quote whose book is not on the first page of options still shows its own book in the select.
-  const hasOwnBook = editing?.bookId && !books.some((book) => book.id === editing.bookId);
-
   return (
     <form className={styles.panel} noValidate onSubmit={(event) => void submit(event)}>
       <h2>{editing ? copy.editTitle : copy.formTitle}</h2>
@@ -112,21 +89,15 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
       ) : null}
       <div className={styles.fg}>
         <div className={styles.full}>
-          <Field
-            error={hasBooksFailed ? copy.bookSearchFailed : undefined}
-            label={copy.fields.book}
-          >
-            <Select value={bookId} onChange={(event) => setBookId(event.target.value)}>
-              {editing && !editing.bookId ? <option value="">{copy.noBook}</option> : null}
-              {hasOwnBook && editing?.bookId ? (
-                <option value={editing.bookId}>{editing.bookTitle}</option>
-              ) : null}
-              {books.map((book) => (
-                <option key={book.id} value={book.id}>
-                  {book.title}
-                </option>
-              ))}
-            </Select>
+          <Field label={copy.fields.book}>
+            {/* The frame's select has no empty choice: a new quote starts on the first book. */}
+            <BookOptionPicker
+              emptyLabel={editing && !editing.bookId ? copy.noBook : undefined}
+              selectedTitle={editing?.bookTitle ?? undefined}
+              selectFirst={!isEditing}
+              value={bookId}
+              onChange={setBookId}
+            />
           </Field>
         </div>
         <div className={styles.full}>
