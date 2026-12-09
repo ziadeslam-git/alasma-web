@@ -9,6 +9,8 @@ type CheckoutOptionProps = {
   checked: boolean;
   description?: string;
   disabled?: boolean;
+  /** No box of its own: the parent draws the card (an address with its actions). */
+  isBare?: boolean;
   icon?: IconName;
   name: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -23,6 +25,7 @@ export function CheckoutOption({
   description,
   disabled,
   icon,
+  isBare = false,
   name,
   onChange,
   title,
@@ -30,7 +33,7 @@ export function CheckoutOption({
 }: CheckoutOptionProps) {
   const id = useId();
   return (
-    <label className={styles.option}>
+    <label className={isBare ? `${styles.option} ${styles.bare}` : styles.option}>
       <input
         aria-describedby={description ? `${id}-description` : undefined}
         aria-labelledby={`${id}-title`}

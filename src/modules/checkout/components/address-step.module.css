@@ -20,7 +20,14 @@
 
 .entry {
   display: grid;
-  gap: var(--space-1);
+  border: 1.5px solid var(--hair);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.entry:has(input:checked) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--green-100) 35%, var(--card));
 }
 
 .tag {
@@ -41,8 +48,9 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-inline: var(--space-2);
+  gap: var(--space-2);
+  padding-block-end: var(--space-3);
+  padding-inline: calc(var(--space-4) + 20px + var(--space-3)) var(--space-4);
 }
 
 .danger {
@@ -88,4 +96,10 @@
   background: var(--danger-soft);
   color: var(--danger-ink);
   font-size: 14px;
+}
+
+@media (width <= 760px) {
+  .actions {
+    padding-inline: var(--space-4);
+  }
 }

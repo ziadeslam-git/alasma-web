@@ -189,6 +189,7 @@ export function AddressStep({ fixtures }: { fixtures?: AddressStepFixtures }) {
             {addresses.map((address) => (
               <div className={styles.entry} key={address.id}>
                 <CheckoutOption
+                  isBare
                   badge={
                     address.isDefault ? (
                       <span className={styles.tag}>{messages.checkout.defaultTag}</span>

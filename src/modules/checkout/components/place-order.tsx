@@ -10,6 +10,7 @@ import { checkoutSuccessRoute, routes } from '@/shared/config/routes';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { formatNumber } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
+import { Icon } from '@/shared/ui/icon';
 import { createOrder } from '../api/create-order';
 import { useCheckout } from '../provider/checkout-provider';
 import styles from './place-order.module.css';
@@ -27,6 +28,7 @@ export function PlaceOrderButton() {
     getPurchaseKey,
     clearPurchaseAttempt,
     setEmailUnconfirmed,
+    transferHoldHours,
   } = useCheckout();
   const [isPending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -148,6 +150,14 @@ export function PlaceOrderButton() {
       >
         {isPending ? messages.checkout.placingOrder : messages.checkout.placeOrder}
       </Button>
+      {paymentMethod === 'ManualTransfer' && transferHoldHours ? (
+        <p className={styles.hold}>
+          <Icon name="shield" size="sm" />
+          <span>
+            {messages.checkout.holdNote.replace('{hours}', formatNumber(transferHoldHours))}
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }

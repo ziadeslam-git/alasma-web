@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../api/payment-methods', () => ({ getPaymentMethods: mocks.methods }));
 vi.mock('../provider/checkout-provider', () => ({
   useCheckout: () => ({
+    setTransferHoldHours: () => undefined,
+    transferHoldHours: 48,
     paymentMethod: mocks.selected,
     setPaymentMethod: mocks.setMethod,
     setEmailUnconfirmed: mocks.setUnconfirmed,

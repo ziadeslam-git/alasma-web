@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import messages from '@/i18n/messages/ar.json';
+import { getFeatureState } from '@/shared/config/features';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { formatNumber } from '@/shared/lib/format';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -26,7 +27,8 @@ function PaymentPanel({ children }: { children: ReactNode }) {
 }
 
 export function PaymentMethodPicker() {
-  const { paymentMethod, setPaymentMethod, setEmailUnconfirmed } = useCheckout();
+  const { paymentMethod, setPaymentMethod, setEmailUnconfirmed, setTransferHoldHours } =
+    useCheckout();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const text = messages.checkout;
@@ -36,6 +38,7 @@ export function PaymentMethodPicker() {
       .then((methods) => {
         if (!isActive) return;
         setState({ status: 'ok', methods });
+        setTransferHoldHours(methods.find((item) => item.details)?.details?.expiresInHours ?? null);
         if (methods.length === 0) setPaymentMethod(null);
       })
       .catch((error: unknown) => {
@@ -51,7 +54,7 @@ export function PaymentMethodPicker() {
     return () => {
       isActive = false;
     };
-  }, [attempt, setPaymentMethod, setEmailUnconfirmed]);
+  }, [attempt, setPaymentMethod, setEmailUnconfirmed, setTransferHoldHours]);
 
   if (state.status === 'loading')
     return (
@@ -138,6 +141,18 @@ export function PaymentMethodPicker() {
             </div>
           );
         })}
+        {getFeatureState('pay-online-gateway') === 'soon' ? (
+          <CheckoutOption
+            badge={<span className={styles.soon}>{messages.site.soon}</span>}
+            checked={false}
+            description={text.onlineUnavailable}
+            disabled
+            icon="lock"
+            name="paymentMethod"
+            onChange={() => undefined}
+            title={text.onlineGateway}
+          />
+        ) : null}
       </fieldset>
     </PaymentPanel>
   );

@@ -35,6 +35,9 @@ type CheckoutContextValue = {
   setAppliedCouponCode: (value: string | null) => void;
   paymentMethod: PaymentMethod | null;
   setPaymentMethod: (value: PaymentMethod | null) => void;
+  /** Hours the API holds a transfer order; null until the payment methods say. */
+  transferHoldHours: number | null;
+  setTransferHoldHours: (value: number | null) => void;
   notes: string;
   setNotes: (value: string) => void;
   preview: PreviewState;
@@ -60,6 +63,7 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
   const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [notes, setNotes] = useState('');
+  const [transferHoldHours, setTransferHoldHours] = useState<number | null>(null);
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
   const [isEmailUnconfirmed, setEmailUnconfirmed] = useState(false);
   const attempt = useRef<StoredAttempt | null>(null);
@@ -131,6 +135,8 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
       setAppliedCouponCode,
       paymentMethod,
       setPaymentMethod,
+      transferHoldHours,
+      setTransferHoldHours,
       notes,
       setNotes,
       preview,
@@ -146,6 +152,7 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
       addressId,
       appliedCouponCode,
       paymentMethod,
+      transferHoldHours,
       notes,
       preview,
       isEmailUnconfirmed,

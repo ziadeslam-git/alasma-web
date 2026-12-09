@@ -67,6 +67,12 @@
   background: color-mix(in srgb, var(--green-100) 35%, var(--card));
 }
 
+.option.bare,
+.option.bare:has(.radio:checked) {
+  border: 0;
+  background: transparent;
+}
+
 .option:has(.radio:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

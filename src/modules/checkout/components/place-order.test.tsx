@@ -34,6 +34,8 @@ vi.mock('@/modules/cart', () => ({
 vi.mock('../api/create-order', () => ({ createOrder: mocks.createOrder }));
 vi.mock('../provider/checkout-provider', () => ({
   useCheckout: () => ({
+    setTransferHoldHours: () => undefined,
+    transferHoldHours: 48,
     addressId: state.addressId,
     appliedCouponCode: state.appliedCouponCode,
     paymentMethod: state.paymentMethod,
