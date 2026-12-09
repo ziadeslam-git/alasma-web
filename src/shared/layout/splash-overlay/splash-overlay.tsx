@@ -1,14 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-import messages from '@/i18n/messages/ar.json';
 import { prefersReducedMotion } from '@/shared/lib/dom/prefers-reduced-motion';
 
-import styles from './splash-overlay.module.css';
+import { BrandLoader } from '../brand-loader';
 
-export const SPLASH_DURATION_MS = 1800;
+export const SPLASH_DURATION_MS = 2000;
 const splashSessionKey = 'alasma-splash-seen';
 
 export function SplashOverlay() {
@@ -39,16 +37,8 @@ export function SplashOverlay() {
   }
 
   return (
-    <div aria-hidden="true" className={styles.overlay}>
-      <div className={styles.content}>
-        <Image alt="" height={181} priority src="/logo-alasma.svg" unoptimized width={224} />
-        <p>{messages.site.splash.quote}</p>
-        <span
-          aria-label={messages.site.splash.loading}
-          className={styles.progress}
-          role="progressbar"
-        />
-      </div>
+    <div aria-hidden="true">
+      <BrandLoader />
     </div>
   );
 }

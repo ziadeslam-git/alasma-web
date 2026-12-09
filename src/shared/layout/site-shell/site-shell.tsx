@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { MobileNav } from '@/shared/layout/mobile-nav';
+import { NavigationLoader } from '@/shared/layout/navigation-loader';
 import { PageFrame } from '@/shared/layout/page-frame';
 import { SiteFooter } from '@/shared/layout/site-footer';
 import { SiteHeader } from '@/shared/layout/site-header';
@@ -42,6 +43,7 @@ export function SiteShell({
       <SiteFooter newsletter={newsletter} />
       <MobileNav cartBadge={cartBadge} />
       <SplashOverlay />
+      <NavigationLoader />
     </PageFrame>
   );
 }

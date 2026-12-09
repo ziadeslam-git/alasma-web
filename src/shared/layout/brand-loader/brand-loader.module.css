@@ -1,0 +1,244 @@
+.screen {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  background: radial-gradient(
+    120% 120% at 70% 0%,
+    var(--green-600) 0%,
+    var(--green-800) 45%,
+    var(--green-950) 100%
+  );
+  color: var(--cream-200);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.orbStart {
+  inline-size: 460px;
+  block-size: 460px;
+  inset-block-start: -100px;
+  inset-inline-end: -100px;
+  background: var(--green-600);
+  opacity: 0.45;
+}
+
+.orbEnd {
+  inline-size: 380px;
+  block-size: 380px;
+  inset-block-end: -120px;
+  inset-inline-start: -80px;
+  background: var(--green-500);
+  opacity: 0.28;
+  animation-duration: 18s;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  padding-block: 40px;
+  padding-inline: 24px;
+  text-align: center;
+}
+
+.featherWrap {
+  position: relative;
+  inline-size: min(360px, 70vi);
+  aspect-ratio: 1;
+  animation: float 6s ease-in-out infinite;
+}
+
+@property --draw {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -20%;
+}
+
+/* The owner's timing: the whole opening takes 2 seconds and the feather is fully drawn within it. */
+.feather {
+  --draw: -20%;
+
+  position: absolute;
+  inset: 0;
+  background: currentcolor;
+  mask-image:
+    url('/brand/feather.svg'),
+    linear-gradient(40deg, black var(--draw), transparent calc(var(--draw) + 20%));
+  mask-composite: intersect;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size:
+    contain,
+    100% 100%;
+  animation: form 1.5s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+}
+
+.ink {
+  position: absolute;
+  inset-block-start: 79%;
+  inset-inline-end: 11%;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-inline-end: -6px;
+  border-radius: 50%;
+  background: var(--cream-200);
+  opacity: 0;
+  animation: drop 2s forwards;
+}
+
+.logo {
+  inline-size: auto;
+  block-size: 56px;
+  opacity: 0;
+  animation: up 0.6s 0.3s forwards;
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.8;
+  opacity: 0;
+  animation: up 0.6s 0.55s forwards;
+}
+
+.bar {
+  inline-size: min(240px, 60vi);
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--on-discount) 14%, transparent);
+  opacity: 0;
+  animation: up 0.4s 0.7s forwards;
+}
+
+.bar i {
+  display: block;
+  inline-size: 40%;
+  block-size: 100%;
+  border-radius: 4px;
+  background: var(--cream-200);
+  animation: load 1.6s ease-in-out infinite;
+}
+
+/* A slow page can take any time, so there the feather and the ink drop repeat. */
+.looping .feather {
+  animation: form-loop 2s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+}
+
+.looping .ink {
+  animation: drop 2s infinite;
+}
+
+@keyframes form {
+  to {
+    --draw: 105%;
+  }
+}
+
+@keyframes form-loop {
+  0% {
+    --draw: -20%;
+  }
+
+  75%,
+  100% {
+    --draw: 105%;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes drop {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.6);
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+    transform: translateY(14px);
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.2);
+  }
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes load {
+  0% {
+    transform: translateX(120%);
+  }
+
+  100% {
+    transform: translateX(-260%);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen .orb,
+  .screen .featherWrap,
+  .screen .ink,
+  .screen .bar i,
+  .screen .feather {
+    animation: none;
+  }
+
+  .screen .feather {
+    --draw: 105%;
+  }
+
+  .screen .logo,
+  .screen .quote,
+  .screen .bar {
+    opacity: 1;
+    animation: none;
+  }
+}
