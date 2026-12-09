@@ -3659,6 +3659,7 @@
     },
     "authorPrefix": "تأليف: ",
     "authorSeparator": "، ",
+    "houseMedal": "إصدار دار الأسمى",
     "currency": "ج.م",
     "discountBadge": "خصم {percent}%",
     "newBadge": "جديد",

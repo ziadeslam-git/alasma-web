@@ -7,6 +7,7 @@ import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { StatusPill } from '@/shared/ui/admin/status-pill';
 
 import type { AdminOrderListItem } from '../api/admin-orders-api';
+import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './admin-orders.module.css';
 
 const copy = messages.admin.orders;
@@ -29,13 +30,9 @@ export function orderHref(order: Pick<AdminOrderListItem, 'orderId'>): string {
 // delete buttons (no screen yet). Nothing is invented.
 export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
   {
-    cell: () => (
-      <input aria-label={copy.selectRow} className={styles.checkbox} disabled type="checkbox" />
-    ),
+    cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
     header: copy.columns.select,
-    headerContent: (
-      <input aria-label={copy.selectAll} className={styles.checkbox} disabled type="checkbox" />
-    ),
+    headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
     id: 'select',
     isSelection: true,
   },

@@ -8,6 +8,7 @@ import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
 
 import type { AdminReview, ReviewStatus } from '../api/reviews-api';
+import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './reviews.module.css';
 
 const copy = messages.admin.reviewsPage;
@@ -31,13 +32,9 @@ export type ReviewHandlers = {
 export function buildReviewColumns(handlers: ReviewHandlers): DataTableColumn<AdminReview>[] {
   return [
     {
-      cell: () => (
-        <input aria-label={copy.selectRow} className={styles.checkbox} disabled type="checkbox" />
-      ),
+      cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
       header: copy.selectRow,
-      headerContent: (
-        <input aria-label={copy.selectAll} className={styles.checkbox} disabled type="checkbox" />
-      ),
+      headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
       id: 'select',
       isSelection: true,
     },

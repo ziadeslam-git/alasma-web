@@ -9,6 +9,7 @@ import { BOOK_COVER_SIZES_THUMB, BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 
 import type { AdminBookListItem } from '../api/admin-books-api';
+import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './admin-books.module.css';
 
 const copy = messages.admin.books;
@@ -39,13 +40,9 @@ export function bookHref(book: Pick<AdminBookListItem, 'slug'>): string {
 // the title is the internal code. Selection, edit and delete have no action yet: drawn, disabled, not-allowed cursor.
 export const BOOK_COLUMNS: readonly DataTableColumn<AdminBookListItem>[] = [
   {
-    cell: () => (
-      <input aria-label={copy.selectRow} className={styles.checkbox} disabled type="checkbox" />
-    ),
+    cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
     header: copy.columns.select,
-    headerContent: (
-      <input aria-label={copy.selectAll} className={styles.checkbox} disabled type="checkbox" />
-    ),
+    headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
     id: 'select',
     isSelection: true,
   },

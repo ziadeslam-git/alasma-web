@@ -163,7 +163,7 @@ describe('AdminOrdersPage', () => {
     const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
 
     expect(headers).toEqual([
-      '',
+      messages.site.soon,
       copy.columns.order,
       copy.columns.customer,
       copy.columns.books,

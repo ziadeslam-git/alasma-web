@@ -54,7 +54,7 @@ export function LowStock({ refreshKey }: { refreshKey: number }) {
           {copy.lowStock.title}
         </h2>
         <div className={styles.panActions}>
-          <button className={styles.btnSoft} disabled type="button">
+          <button className={styles.btnSoft} disabled title={messages.admin.nav.soon} type="button">
             <Icon name="plus" size="sm" />
             {copy.lowStock.restock}
           </button>

@@ -14,6 +14,7 @@ import type { BookCardItem, BookDetails } from '../types';
 import { BookDescription } from './book-description';
 import { BookDetailsCover } from './book-details-cover';
 import { BookGrid } from './book-grid';
+import { HouseMedal } from './house-medal';
 import { PurchaseControls } from './purchase-controls';
 import styles from './book-details-view.module.css';
 
@@ -153,6 +154,7 @@ export function BookDetailsView({
               title={book.title}
               variantKey={book.slug}
             />
+            {book.isOwn ? <HouseMedal /> : null}
           </div>
 
           <div className={styles.coverActions}>

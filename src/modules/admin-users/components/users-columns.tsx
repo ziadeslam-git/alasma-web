@@ -8,6 +8,7 @@ import { Icon } from '@/shared/ui/icon';
 import type { UserListItem } from '../api/users-api';
 import { UserAvatar } from './user-avatar';
 import { RoleLabel } from './role-label';
+import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './users.module.css';
 
 const copy = messages.admin.usersPage;
@@ -31,13 +32,9 @@ export function buildUserColumns({
 }: UserColumnsOptions): DataTableColumn<UserListItem>[] {
   return [
     {
-      cell: () => (
-        <input aria-label={copy.selectRow} className={styles.checkbox} disabled type="checkbox" />
-      ),
+      cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
       header: copy.selectRow,
-      headerContent: (
-        <input aria-label={copy.selectAll} className={styles.checkbox} disabled type="checkbox" />
-      ),
+      headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
       id: 'select',
       isSelection: true,
     },
