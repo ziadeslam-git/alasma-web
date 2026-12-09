@@ -47,6 +47,16 @@ describe('AddToCartButton', () => {
     expect(changed).toHaveBeenCalledOnce();
     window.removeEventListener(CART_CHANGED_EVENT, changed);
   });
+  it('buy now adds the chosen quantity and opens checkout', async () => {
+    mocks.status = 'authenticated';
+    mocks.add.mockResolvedValue(undefined);
+    render(<AddToCartButton bookId={1} buyNow quantity={3} title="Book" />);
+    await userEvent.click(
+      screen.getByRole('button', { name: messages.catalog.detail.actions.buyNow }),
+    );
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/checkout'));
+    expect(mocks.add).toHaveBeenCalledWith(1, 3);
+  });
   it('includes the available quantity on a stock error', async () => {
     mocks.status = 'authenticated';
     mocks.add.mockRejectedValue(

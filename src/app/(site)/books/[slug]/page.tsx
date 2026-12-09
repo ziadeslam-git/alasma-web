@@ -8,6 +8,8 @@ import { BookReviews } from '@/modules/reviews';
 import { JsonLd } from '@/shared/seo';
 import { Skeleton } from '@/shared/ui/skeleton';
 
+import { AuthorWorks } from './author-works';
+import { BookBundle } from './book-bundle';
 import { RelatedBooks } from './related-books';
 
 export const revalidate = 600;
@@ -50,12 +52,31 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookPage({ params }: BookPageProps) {
   const { slug, book } = await resolveBook(params);
+  const mainAuthor = book.authors.find((a) => (a.role === 'Author' || !a.role) && a.pageSlug);
 
   return (
     <>
       <JsonLd data={buildBookJsonLd(book)} />
       <JsonLd data={buildBookBreadcrumbJsonLd(book)} />
-      <BookDetailsView book={book}>
+      <BookDetailsView
+        book={book}
+        otherWorks={
+          <>
+            <Suspense fallback={null}>
+              <BookBundle slug={slug} />
+            </Suspense>
+            {mainAuthor?.pageSlug ? (
+              <Suspense fallback={<Skeleton shape="card" />}>
+                <AuthorWorks
+                  authorName={mainAuthor.name}
+                  authorSlug={mainAuthor.pageSlug}
+                  slug={slug}
+                />
+              </Suspense>
+            ) : null}
+          </>
+        }
+      >
         <Suspense fallback={<Skeleton shape="card" />}>
           <BookReviews
             bookId={book.id}

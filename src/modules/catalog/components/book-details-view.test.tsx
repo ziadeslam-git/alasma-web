@@ -289,32 +289,19 @@ describe('BookDetailsView', () => {
     expect(screen.queryByText(messages.catalog.detail.related.heading)).toBeNull();
   });
 
-  it('leaves the soon actions out of the page and keeps add to cart (Task 70)', () => {
+  it('shows sample and share dimmed with the soon label, and the live purchase actions (Task 64)', () => {
     const detail = messages.catalog.detail;
     const { container } = render(<BookDetailsView book={sampleBook} />);
 
-    for (const feature of [
-      'buy-now',
-      'wishlist-heart',
-      'book-sample-pdf',
-      'book-short-link',
-      'book-report-error',
-    ]) {
-      expect(container.querySelector(`[data-feature="${feature}"]`)).toBeNull();
+    for (const feature of ['book-sample-pdf', 'book-short-link']) {
+      expect(container.querySelector(`[data-feature="${feature}"]`)).toHaveAttribute('inert');
     }
-    for (const label of [
-      detail.actions.buyNow,
-      detail.actions.sample,
-      detail.actions.share,
-      detail.extraOptions.heading,
-      detail.extraOptions.samplePdf,
-      detail.extraOptions.shortLink,
-      detail.extraOptions.reportError,
-    ]) {
-      expect(screen.queryByText(label)).toBeNull();
-    }
-    expect(container.querySelector('[data-soon-badge]')).toBeNull();
-    expect(screen.getByRole('button', { name: sampleBook.title })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-soon-badge]')).toHaveLength(2);
+    expect(container.querySelector('[data-feature="book-report-error"]')).toBeNull();
+    expect(screen.queryByText(detail.extraOptions.heading)).toBeNull();
+    // Add to cart and buy now (the cart button is mocked here).
+    expect(screen.getAllByRole('button', { name: sampleBook.title })).toHaveLength(2);
+    expect(screen.getByRole('group', { name: detail.actions.quantity })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: detail.specs.heading })).toBeInTheDocument();
   });
 

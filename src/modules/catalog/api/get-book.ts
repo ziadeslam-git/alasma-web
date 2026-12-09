@@ -82,3 +82,33 @@ export const getRelatedBooks = cache(
     }
   },
 );
+
+export const AUTHOR_WORKS_LIMIT = 5;
+
+/**
+ * Other books of one author from GET /api/v1/books?author=. The section is secondary, so a failure returns nothing.
+ */
+export async function getAuthorBooks(
+  authorSlug: string,
+  currentSlug: string,
+  options: GetBookOptions = {},
+): Promise<readonly BookCardItem[]> {
+  try {
+    const client = createServerClient(options);
+    const result = await client.GET('/api/v1/books', {
+      // One extra, because the current book is part of the answer.
+      params: { query: { author: authorSlug, pageSize: AUTHOR_WORKS_LIMIT + 1 } },
+      ...nextFetch({
+        revalidate: BOOK_DETAILS_REVALIDATE_SECONDS,
+        tags: [BOOK_DETAILS_CACHE_TAG],
+      }),
+    });
+
+    return (result.data?.items ?? [])
+      .filter((book) => book.slug !== currentSlug)
+      .slice(0, AUTHOR_WORKS_LIMIT);
+  } catch {
+    console.error(`[book] Failed to fetch the books of author ${authorSlug}`);
+    return [];
+  }
+}

@@ -529,3 +529,63 @@
     padding: 28px 22px;
   }
 }
+
+.folded {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.readMore {
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* design/site.css .qty */
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  block-size: 52px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.quantity button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.quantity button:disabled {
+  color: var(--ink-subtle);
+  cursor: default;
+}
+
+.quantity span {
+  min-inline-size: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.readMore:focus-visible,
+.quantity button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

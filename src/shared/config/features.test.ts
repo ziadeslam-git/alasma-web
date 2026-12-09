@@ -17,6 +17,7 @@ const expectedLiveKeys = [
   'payment-proof',
   'payment-receipt',
   'checkout-flow',
+  'buy-now',
   'account-area',
   'publish-packages',
   'manuscript-request',
@@ -57,8 +58,8 @@ describe('features registry', () => {
     expect(getFeatureState('reading-goal')).toBe('hidden');
   });
 
-  it('keeps buy-now soon while checkout is not built, without changing checkout-flow', () => {
-    expect(getFeatureState('buy-now')).toBe('soon');
+  it('has buy-now live now that checkout is built', () => {
+    expect(getFeatureState('buy-now')).toBe('live');
     expect(getFeatureState('checkout-flow')).toBe('live');
   });
 

@@ -1,7 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { AddToCartButton } from '@/modules/cart';
 import { WishlistHeart } from '@/modules/wishlist';
 import { isLive, type FeatureKey } from '@/shared/config/features';
 import { authorRoute, categoryRoute, routes } from '@/shared/config/routes';
@@ -12,8 +11,10 @@ import { Icon } from '@/shared/ui/icon';
 import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
 
 import type { BookCardItem, BookDetails } from '../types';
+import { BookDescription } from './book-description';
 import { BookDetailsCover } from './book-details-cover';
 import { BookGrid } from './book-grid';
+import { PurchaseControls } from './purchase-controls';
 import styles from './book-details-view.module.css';
 
 const extraOptionFeatures: readonly FeatureKey[] = [
@@ -25,10 +26,17 @@ const extraOptionFeatures: readonly FeatureKey[] = [
 export type BookDetailsViewProps = {
   book: BookDetails;
   relatedBooks?: readonly BookCardItem[];
+  /** "Other works by the author", between the specifications and the author card as in the frame. */
+  otherWorks?: ReactNode;
   children?: ReactNode;
 };
 
-export function BookDetailsView({ book, relatedBooks = [], children }: BookDetailsViewProps) {
+export function BookDetailsView({
+  book,
+  relatedBooks = [],
+  otherWorks,
+  children,
+}: BookDetailsViewProps) {
   const text = messages.catalog.detail;
   const soonLabel = messages.site.soon;
 
@@ -136,7 +144,7 @@ export function BookDetailsView({ book, relatedBooks = [], children }: BookDetai
       <section aria-labelledby="book-title" className={styles.hero}>
         <div className={styles.figureColumn}>
           {/* Task 70: the cover fills a 2:3 frame edge to edge, like the book card (Task 61). Sample and share are soon
-              and hidden here (whenSoon="hide") rather than shown dimmed. */}
+              and shown dimmed with the label (Task 64, owner decision). */}
           <div className={styles.coverFrame}>
             <BookDetailsCover
               author={authorNames || undefined}
@@ -148,13 +156,13 @@ export function BookDetailsView({ book, relatedBooks = [], children }: BookDetai
           </div>
 
           <div className={styles.coverActions}>
-            <FeatureGate feature="book-sample-pdf" label={soonLabel} whenSoon="hide">
+            <FeatureGate badge="inline" feature="book-sample-pdf" label={soonLabel}>
               <button className={styles.actionLink} disabled type="button">
                 <Icon name="eye" size="sm" />
                 <span>{text.actions.sample}</span>
               </button>
             </FeatureGate>
-            <FeatureGate feature="book-short-link" label={soonLabel} whenSoon="hide">
+            <FeatureGate badge="inline" feature="book-short-link" label={soonLabel}>
               <button className={styles.actionLink} disabled type="button">
                 <Icon name="share" size="sm" />
                 <span>{text.actions.share}</span>
@@ -259,7 +267,7 @@ export function BookDetailsView({ book, relatedBooks = [], children }: BookDetai
 
           <div className={styles.descriptionBlock}>
             {book.description ? (
-              <p className={styles.description}>{book.description}</p>
+              <BookDescription text={book.description} />
             ) : (
               <EmptyState
                 description={text.description.emptyDescription}
@@ -283,24 +291,7 @@ export function BookDetailsView({ book, relatedBooks = [], children }: BookDetai
                 </button>
               </FeatureGate>
             ) : (
-              <>
-                <AddToCartButton
-                  bookId={book.id}
-                  className={`${styles.optionBtn} ${styles.primaryAction}`}
-                  title={book.title}
-                  showText
-                />
-
-                <FeatureGate feature="buy-now" label={soonLabel} whenSoon="hide">
-                  <button
-                    className={`${styles.optionBtn} ${styles.secondaryAction}`}
-                    disabled
-                    type="button"
-                  >
-                    <span>{text.actions.buyNow}</span>
-                  </button>
-                </FeatureGate>
-              </>
+              <PurchaseControls bookId={book.id} title={book.title} />
             )}
 
             <FeatureGate feature="wishlist-heart" label={soonLabel} whenSoon="hide">
@@ -378,6 +369,8 @@ export function BookDetailsView({ book, relatedBooks = [], children }: BookDetai
           </div>
         </section>
       ) : null}
+
+      {otherWorks}
 
       {aboutAuthor ? (
         <section aria-labelledby="about-author-heading" className={styles.authorSection}>

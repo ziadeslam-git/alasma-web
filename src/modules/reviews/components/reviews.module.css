@@ -31,6 +31,33 @@
   padding: var(--space-6);
 }
 
+/* The frame's .bar rows. They stay empty: no number is shown until the API sends one. */
+.bars {
+  display: grid;
+  gap: 10px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 18px 14px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.bar svg {
+  inline-size: 12px;
+  block-size: 12px;
+  color: var(--star);
+}
+
+.bar i {
+  block-size: 7px;
+  border-radius: 5px;
+  background: var(--green-100);
+}
+
 .score {
   display: flex;
   align-items: center;
@@ -131,8 +158,9 @@
 
 .review {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-6);
+  gap: 10px;
+  padding-block: 24px;
+  padding-inline: 26px;
   overflow-wrap: anywhere;
 }
 
@@ -155,6 +183,12 @@
   font-size: 15px;
   font-weight: 700;
   line-height: 1;
+}
+
+/* The frame's second avatar is the pale one; they alternate down the list. */
+.review:nth-child(even) .avatar {
+  background: var(--green-100);
+  color: var(--primary);
 }
 
 .reviewer {

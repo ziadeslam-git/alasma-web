@@ -3,7 +3,9 @@ export {
   BOOK_DETAILS_REVALIDATE_SECONDS,
   getBook,
   getRelatedBooks,
+  getAuthorBooks,
 } from './api/get-book';
+export { AuthorWorksSection } from './components/author-works-section';
 export type { BookResult, GetBookOptions } from './api/get-book';
 export {
   CATALOG_BOOKS_REVALIDATE_SECONDS,

@@ -1,7 +1,7 @@
 import messages from '@/i18n/messages/ar.json';
 
 import type { BookCardItem } from '../types';
-import { BookGrid } from './book-grid';
+import { BookRail } from './book-rail';
 import styles from './book-details-view.module.css';
 
 export type RelatedBooksSectionProps = { books: readonly BookCardItem[] };
@@ -10,10 +10,11 @@ export type RelatedBooksSectionProps = { books: readonly BookCardItem[] };
 export function RelatedBooksSection({ books }: RelatedBooksSectionProps) {
   return (
     <section aria-labelledby="related-heading" className={styles.relatedSection}>
-      <h2 className={styles.sectionHeading} id="related-heading">
-        {messages.catalog.detail.related.heading}
-      </h2>
-      <BookGrid items={books} />
+      <BookRail
+        books={books}
+        heading={messages.catalog.detail.related.heading}
+        id="related-heading"
+      />
     </section>
   );
 }

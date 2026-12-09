@@ -149,6 +149,8 @@
     "bundlesLabel": "حزم الكتب",
     "save": "وفّر {amount}",
     "addBundle": "أضف الحزمة",
+    "boughtTogether": "يُشترى معها",
+    "bundlePrice": "سعر الحزمة",
     "outOfStock": "نفدت الحزمة",
     "bundlesError": "تعذّر تحميل الحزم الآن. حاول مرة أخرى بعد قليل.",
     "discountedTitle": "كتب بأسعار مخفضة",
@@ -3744,7 +3746,9 @@
       "description": {
         "heading": "عن الكتاب",
         "emptyTitle": "لا يوجد وصف متاح",
-        "emptyDescription": "سيتم إضافة وصف وتفاصيل هذا الكتاب قريباً."
+        "emptyDescription": "سيتم إضافة وصف وتفاصيل هذا الكتاب قريباً.",
+        "readMore": "اقرأ المزيد",
+        "readLess": "عرض أقل"
       },
       "specs": {
         "heading": "مواصفات الكتاب",
@@ -3777,7 +3781,13 @@
         "label": "التقييم {rating} من 5"
       },
       "related": {
-        "heading": "كتب مشابهة"
+        "heading": "كتب مشابهة",
+        "previous": "الكتب السابقة",
+        "next": "الكتب التالية"
+      },
+      "authorWorks": {
+        "heading": "المزيد من أعمال {name}",
+        "all": "كل الأعمال"
       },
       "aboutAuthor": {
         "heading": "عن المؤلف",

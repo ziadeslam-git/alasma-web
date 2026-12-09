@@ -11,9 +11,9 @@ export async function getCart(): Promise<Cart> {
   return result.data;
 }
 
-export async function addBook(bookId: number): Promise<void> {
+export async function addBook(bookId: number, quantity = 1): Promise<void> {
   await getApiClient().POST('/api/v1/cart/items', {
-    body: { bookId, bundleId: null, quantity: 1 },
+    body: { bookId, bundleId: null, quantity },
   });
 }
 

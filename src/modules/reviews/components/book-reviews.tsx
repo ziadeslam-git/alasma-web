@@ -3,6 +3,7 @@ import { formatNumber } from '@/shared/lib/format';
 import { FeatureGate } from '@/shared/ui/soon';
 
 import { getBookReviews, type BookReviewsResult } from '../api/reviews-api';
+import { RatingBars } from './rating-bars';
 import { ReviewStars } from './review-stars';
 import { ReviewsList } from './reviews-list';
 import styles from './reviews.module.css';
@@ -49,6 +50,9 @@ export async function BookReviews({
                   </div>
                 </div>
               ) : null}
+              <FeatureGate feature="review-distribution" label={messages.site.soon}>
+                <RatingBars />
+              </FeatureGate>
               <WriteReview bookId={bookId} />
             </div>
           </div>

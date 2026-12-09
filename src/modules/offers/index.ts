@@ -1,3 +1,4 @@
+export { BoughtTogether } from './components/bought-together';
 export { OffersView } from './components/offers-view';
 export {
   getBundles,

@@ -18,11 +18,16 @@ export function AddToCartButton({
   title,
   className,
   showText = false,
+  quantity = 1,
+  buyNow = false,
 }: {
   bookId: number;
   title: string;
   className?: string;
   showText?: boolean;
+  quantity?: number;
+  /** Adds the book, then goes straight to checkout. */
+  buyNow?: boolean;
 }) {
   const { status } = useAuth();
   const { show } = useToast();
@@ -39,8 +44,12 @@ export function AddToCartButton({
     setPending(true);
     setEmailUnconfirmed(false);
     try {
-      await addBook(bookId);
+      await addBook(bookId, quantity);
       notifyCartChanged();
+      if (buyNow) {
+        router.push(routes.checkout);
+        return;
+      }
       show(messages.cart.added, { kind: 'success', closeLabel: messages.cart.close });
     } catch (error) {
       if (
@@ -63,14 +72,20 @@ export function AddToCartButton({
   return (
     <>
       <button
-        aria-label={messages.catalog.addToCart.replace('{title}', title)}
+        aria-label={buyNow ? undefined : messages.catalog.addToCart.replace('{title}', title)}
         className={className}
         disabled={status === 'loading' || isPending}
         onClick={() => void add()}
         type="button"
       >
-        <Icon name="bag" />
-        {showText ? <span>{messages.catalog.detail.actions.addToCart}</span> : null}
+        {buyNow ? (
+          <span>{messages.catalog.detail.actions.buyNow}</span>
+        ) : (
+          <>
+            <Icon name="bag" />
+            {showText ? <span>{messages.catalog.detail.actions.addToCart}</span> : null}
+          </>
+        )}
       </button>
       {isEmailUnconfirmed ? <UnconfirmedEmailBanner /> : null}
     </>

@@ -29,7 +29,7 @@ function ReviewItem({ review }: { review: PublicReview }) {
         </div>
       </div>
       {review.comment ? <p className={styles.comment}>{review.comment}</p> : null}
-      <FeatureGate feature="review-helpful" label={messages.site.soon} whenSoon="hide">
+      <FeatureGate badge="inline" feature="review-helpful" label={messages.site.soon}>
         <div className={styles.reviewActions}>
           <button className={styles.reviewAction} disabled type="button">
             {text.helpful}

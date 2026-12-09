@@ -9,6 +9,7 @@ export const features = {
   'book-sample-pdf': 'soon', // Sample PDF action on the product detail design.
   'book-report-error': 'soon', // Report-error action on the product detail design.
   'book-short-link': 'soon', // Short-link action on the product detail design.
+  'review-distribution': 'soon', // Star bars under the average: the API sends no count per star.
   'review-helpful': 'soon', // Helpful vote beneath a review.
   'reviews-section': 'live', // Reviews on the book page: GET /books/{slug}/reviews and POST /books/{id}/reviews (Task 92).
   'review-sort': 'soon', // Sort control above the reviews: the API only returns the newest first.
@@ -70,7 +71,7 @@ export const features = {
   'payment-proof': 'live', // Transfer receipt upload: POST /orders/{id}/payment-proof (Task 89).
   'payment-receipt': 'live', // Printable receipt of an approved payment: GET /orders/{id}/payments/{paymentId}/receipt (Task 89).
   'checkout-flow': 'live', // Checkout flow after the cart.
-  'buy-now': 'soon', // Buy-now shortcut on the product page: checkout is Week 2, so it stays hidden until it works.
+  'buy-now': 'live', // Buy-now on the product page: adds the chosen quantity to the cart and opens checkout (Task 64).
   'account-area': 'live', // Customer account entry points.
   'publish-packages': 'live', // Publishing packages page, navigation entries and /publish: GET /packages (Task 94).
   'manuscript-request': 'live', // Manuscript request form: POST /package-requests (Task 94).
