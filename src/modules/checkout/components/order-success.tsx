@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
+import { useAuth } from '@/modules/auth';
 import { getOrder, isOrderId, PaymentProofSection, type Order } from '@/modules/orders';
 import { orderRoute, routes } from '@/shared/config/routes';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
@@ -32,6 +33,7 @@ export function OrderSuccess({
   const [hasMethodsError, setMethodsError] = useState(false);
   const [methodsAttempt, setMethodsAttempt] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const { user } = useAuth();
   const text = messages.checkout;
   const ordersText = messages.orders;
 
@@ -148,7 +150,16 @@ export function OrderSuccess({
   return (
     <section className={styles.page}>
       {title}
-      <p className={styles.note}>{text.orderSuccessDescription}</p>
+      <p className={styles.note}>
+        {user?.email ? (
+          <>
+            {text.emailSentTo} <bdi dir="ltr">{user.email}</bdi>.
+            {order.paymentMethod === 'ManualTransfer' ? ` ${text.startAfterPayment}` : null}
+          </>
+        ) : (
+          text.orderSuccessDescription
+        )}
+      </p>
       <dl className={styles.receipt}>
         <div>
           <dt>{text.receiptNumber}</dt>
@@ -182,15 +193,20 @@ export function OrderSuccess({
           <div className={styles.step}>
             <Icon name="calendar" />
             <div>
-              <b>{text.deadlineTitle}</b>
+              <b>
+                {details
+                  ? text.deadlineHours.replace('{hours}', formatNumber(details.expiresInHours))
+                  : text.deadlineTitle}
+              </b>
               {order.expiresAt ? (
                 <span>{ordersText.expires.replace('{date}', formatDateTime(order.expiresAt))}</span>
               ) : null}
+              <span>{text.deadlineText}</span>
             </div>
           </div>
         ) : null}
         <div className={styles.step}>
-          <Icon name="bell" />
+          <Icon name="mail" />
           <div>
             <b>{text.updatesTitle}</b>
             <span>{text.updatesText}</span>

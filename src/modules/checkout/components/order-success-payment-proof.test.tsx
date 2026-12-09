@@ -12,6 +12,7 @@ vi.mock('@/modules/orders', async (importOriginal) => {
   return { ...original, getOrder: vi.fn(), isOrderId: () => true };
 });
 vi.mock('@/modules/orders/api/payment-proof-api', () => ({ submitPaymentProof: submit }));
+vi.mock('@/modules/auth', () => ({ useAuth: () => ({ user: { email: 'reader@example.test' } }) }));
 vi.mock('@/modules/account', () => ({ UnconfirmedEmailBanner: () => <p>Confirm email</p> }));
 import { OrderSuccess } from './order-success';
 

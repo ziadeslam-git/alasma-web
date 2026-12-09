@@ -10,6 +10,7 @@ vi.mock('@/modules/orders', async (importOriginal) => ({
   getOrder: vi.fn(),
   isOrderId: () => true,
 }));
+vi.mock('@/modules/auth', () => ({ useAuth: () => ({ user: { email: 'reader@example.test' } }) }));
 vi.mock('@/modules/account', () => ({ UnconfirmedEmailBanner: () => <p>Confirm email</p> }));
 
 const order: Order = {

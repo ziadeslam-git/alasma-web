@@ -13,16 +13,31 @@
   font-weight: 600;
 }
 
+/* The frame's dashed drop box (design/Checkout.dc.html .drop) around the native file picker. */
 .file {
   inline-size: 100%;
   min-block-size: calc(var(--space-12) - 2px);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
+  padding: 22px;
+  border: 2px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
+}
+
+.file::file-selector-button {
+  min-block-size: 44px;
+  margin-inline-end: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--chip-bg);
+  color: var(--primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .file:focus-visible {
