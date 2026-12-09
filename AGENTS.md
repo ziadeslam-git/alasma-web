@@ -1,5 +1,15 @@
 # AGENTS.md - Al-Asma Pro web (read first, applies to every task)
 
+## Owner decisions outrank the design frames
+
+Ziad's explicit decisions win over `design/*` and over the frame rule below. Never "fix" these back to the frame, and
+never report them as a mismatch:
+
+- Store pages keep the cream page background (`--bg`), not the frame's `--pg`.
+- A book card's cover fills the card; no white tile with an inset cover.
+
+If porting a frame would undo a decision of his or remove something that exists, leave it and ask.
+
 ## Design frames are code to port (highest priority)
 
 Wins over every other rule. `design/*.dc.html` (+ `design/*.css`) are the FINAL design and the SOURCE CODE. COPY the

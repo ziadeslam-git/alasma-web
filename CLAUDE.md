@@ -1,5 +1,15 @@
 @AGENTS.md
 
+## Owner decisions outrank the design frames
+
+Ziad's explicit decisions win over `design/*` and over the frame rule below. Never "fix" these back to the frame, and
+never report them as a mismatch:
+
+- Store pages keep the cream page background (`--bg`), not the frame's `--pg`.
+- A book card's cover fills the card; no white tile with an inset cover.
+
+If porting a frame would undo a decision of his or remove something that exists, leave it and ask.
+
 ## Design frames are code to port (highest priority)
 
 This rule wins over every other frontend rule and over any agent's own taste. Owner decision, final.
