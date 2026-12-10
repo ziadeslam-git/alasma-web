@@ -149,8 +149,7 @@ describe('AdminUsersPage: the list', () => {
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('10')).toBeInTheDocument();
     expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
-    // the export stays behind the Soon flag
-    expect(screen.getByRole('button', { name: copy.export })).toBeDisabled();
+    expect(screen.getByRole('button', { name: copy.export })).toBeEnabled();
   });
 
   it('shows the governorate, the orders count and the total spent, with a dash for a missing governorate', async () => {
@@ -268,10 +267,117 @@ describe('AdminUsersPage: the role matrix hides the buttons', () => {
     await screen.findByText('منى سعيد');
 
     expect(screen.queryByRole('button', { name: copy.addStaff })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.export })).toBeNull();
     expect(screen.queryByRole('button', { name: new RegExp(copy.actions.disable) })).toBeNull();
     expect(screen.queryByRole('button', { name: new RegExp(copy.actions.enable) })).toBeNull();
     // viewing is still possible
     expect(screen.getAllByRole('button', { name: new RegExp(copy.actions.view) })).toHaveLength(5);
+  });
+});
+
+describe('AdminUsersPage: export and message', () => {
+  it('exports the filtered accounts after a confirmation and saves the file', async () => {
+    const user = userEvent.setup();
+    const seen: URL[] = [];
+    const save = vi.fn();
+
+    mocks.search = 'q=mona&role=Customer&isActive=true&page=2';
+    useList(ROWS);
+    server.use(
+      http.get(`${BASE}/admin/users/export`, ({ request }) => {
+        seen.push(new URL(request.url));
+
+        return new HttpResponse('id,name', {
+          headers: {
+            'content-disposition': 'attachment; filename="users-2026-12-10.csv"',
+            'content-type': 'text/csv',
+          },
+        });
+      }),
+    );
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(save);
+    renderPage();
+    await screen.findByText('منى سعيد');
+    await user.click(screen.getByRole('button', { name: copy.export }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: copy.exportConfirm,
+      }),
+    );
+
+    await waitFor(() => expect(seen).toHaveLength(1));
+    expect(seen[0]?.searchParams.get('q')).toBe('mona');
+    expect(seen[0]?.searchParams.get('role')).toBe('Customer');
+    expect(seen[0]?.searchParams.get('isActive')).toBe('true');
+    expect(seen[0]?.searchParams.has('page')).toBe(false);
+    expect(await screen.findByText(copy.exported)).toBeInTheDocument();
+    expect(save).toHaveBeenCalled();
+  });
+
+  it('writes to a customer with a confirmed email and posts the subject and the text', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+
+    useList(ROWS);
+    server.use(
+      http.post(`${BASE}/admin/users/4/message`, async ({ request }) => {
+        bodies.push(await request.json());
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderPage();
+    await user.click(
+      await screen.findByRole('button', { name: `${copy.actions.message}: منى سعيد` }),
+    );
+
+    const dialog = await screen.findByRole('dialog', { name: copy.message.title });
+
+    await user.type(within(dialog).getByLabelText(new RegExp(copy.message.subject)), 'أهلاً');
+    await user.type(within(dialog).getByLabelText(new RegExp(copy.message.body)), 'شكراً لطلبك');
+    await user.click(within(dialog).getByRole('button', { name: copy.message.send }));
+
+    await waitFor(() => expect(bodies).toEqual([{ message: 'شكراً لطلبك', subject: 'أهلاً' }]));
+    expect(await screen.findByText(copy.message.sent)).toBeInTheDocument();
+  });
+
+  it('keeps the mail button off for staff accounts and unconfirmed emails', async () => {
+    useList([
+      account({ emailConfirmed: false, id: 8, name: 'بريد معلّق' }),
+      account({ id: 2, name: 'المطوّر', role: 'Developer' }),
+    ]);
+    renderPage();
+    await screen.findByText('بريد معلّق');
+
+    expect(
+      screen.getByRole('button', { name: `${copy.actions.message}: بريد معلّق` }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: `${copy.actions.message}: المطوّر` })).toBeDisabled();
+  });
+
+  it('shows the API refusal inside the dialog (422 users_cannot_message)', async () => {
+    const user = userEvent.setup();
+
+    useList(ROWS);
+    server.use(
+      http.post(`${BASE}/admin/users/4/message`, () => problem(422, 'users_cannot_message')),
+    );
+    renderPage();
+    await user.click(
+      await screen.findByRole('button', { name: `${copy.actions.message}: منى سعيد` }),
+    );
+
+    const dialog = await screen.findByRole('dialog', { name: copy.message.title });
+
+    await user.type(within(dialog).getByLabelText(new RegExp(copy.message.subject)), 'x');
+    await user.type(within(dialog).getByLabelText(new RegExp(copy.message.body)), 'y');
+    await user.click(within(dialog).getByRole('button', { name: copy.message.send }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      messages.apiErrors.adminCodes.users_cannot_message,
+    );
   });
 });
 

@@ -28,3 +28,11 @@ export function canChangeRole(actor: Actor, target: Target): boolean {
 
   return ASSIGNABLE_ROLES.some((role) => role === target.role);
 }
+
+export const MESSAGE_SUBJECT_MAX = 120;
+export const MESSAGE_BODY_MAX = 2000;
+
+// Only a customer with a confirmed email can be written to (the API answers 422 users_cannot_message otherwise).
+export function canMessage(user: { emailConfirmed: boolean; role: string | null }): boolean {
+  return user.role === ROLES.customer && user.emailConfirmed;
+}

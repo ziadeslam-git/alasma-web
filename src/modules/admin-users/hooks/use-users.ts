@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { mapApiError, type MappedAdminError } from '@/shared/lib/api/admin';
 import { useTableUrlState, type FilterDef, type TableState } from '@/shared/ui/admin/data-table';
 
-import { listUsers, type UserList, type UsersQuery } from '../api/users-api';
+import { listUsers, type UserList, type UsersExportQuery, type UsersQuery } from '../api/users-api';
 import { ROLE_FILTERS } from '../lib/user-rules';
 
 export const ROLE_KEY = 'role';
@@ -29,6 +29,17 @@ export function toUsersQuery(state: TableState): UsersQuery {
   if (text) query.q = text;
 
   return query;
+}
+
+// The export takes the same search, role and status as the list, without the page.
+export function toExportQuery(state: TableState): UsersExportQuery {
+  const { isActive, q, role } = toUsersQuery(state);
+
+  return {
+    ...(isActive === undefined ? {} : { isActive }),
+    ...(q ? { q } : {}),
+    ...(role ? { role } : {}),
+  };
 }
 
 type Settled = { data: UserList | null; error: MappedAdminError | null; key: string };

@@ -111,6 +111,21 @@ async function serveApi(page: Page, calls: string[], items: unknown[] = USERS) {
       return route.fulfill({ status: 204 });
     }
 
+    if (url.pathname.endsWith('/export')) {
+      calls.push(`EXPORT ${url.search}`);
+
+      return route.fulfill({
+        body: 'id,name',
+        headers: { 'content-disposition': 'attachment; filename="users-2026-12-10.csv"' },
+      });
+    }
+
+    if (url.pathname.endsWith('/message')) {
+      calls.push(`MESSAGE ${url.pathname} ${request.postData() ?? ''}`);
+
+      return route.fulfill({ status: 204 });
+    }
+
     if (/\/users\/\d+$/.test(url.pathname)) return route.fulfill({ json: DETAILS });
 
     calls.push(`LIST ${url.search}`);
@@ -118,6 +133,30 @@ async function serveApi(page: Page, calls: string[], items: unknown[] = USERS) {
     return route.fulfill({ json: paged(items) });
   });
 }
+
+test('writes to a customer and exports the accounts after a confirmation', async ({ page }) => {
+  const calls: string[] = [];
+
+  await signIn(page);
+  await serveApi(page, calls);
+  await page.goto('/admin/users');
+
+  await page
+    .getByRole('button', { disabled: false, name: new RegExp(`^${copy.actions.message}: `) })
+    .first()
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: copy.message.title });
+
+  await dialog.getByLabel(new RegExp(copy.message.subject)).fill('أهلاً');
+  await dialog.getByLabel(new RegExp(copy.message.body)).fill('شكراً لطلبك');
+  await dialog.getByRole('button', { name: copy.message.send }).click();
+  await expect.poll(() => calls.some((call) => call.startsWith('MESSAGE'))).toBe(true);
+
+  await page.getByRole('button', { name: copy.export }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: copy.exportConfirm }).click();
+  await expect.poll(() => calls.some((call) => call.startsWith('EXPORT'))).toBe(true);
+});
 
 test('lists the users and filters by role into the URL', async ({ page }) => {
   const calls: string[] = [];

@@ -8,7 +8,7 @@ import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { useAuth } from '@/modules/auth';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { ADMIN_USER_PARAM } from '@/shared/config/routes';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { downloadBlob, getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
 import { formatNumber } from '@/shared/lib/format';
@@ -16,9 +16,18 @@ import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
-import { getUserStats, setUserStatus, type UserStats } from '../api/users-api';
-import { ROLE_KEY, SEARCH_KEY, STATUS_KEY, STATUS_VALUES, useUsers } from '../hooks/use-users';
-import { canToggleStatus, ROLE_FILTERS, type Actor } from '../lib/user-rules';
+import { exportUsers, getUserStats, setUserStatus, type UserStats } from '../api/users-api';
+import {
+  ROLE_KEY,
+  SEARCH_KEY,
+  STATUS_KEY,
+  STATUS_VALUES,
+  toExportQuery,
+  useUsers,
+} from '../hooks/use-users';
+import { fallbackExportName } from '../lib/export-name';
+import { canMessage, canToggleStatus, ROLE_FILTERS, type Actor } from '../lib/user-rules';
+import { MessageDialog } from './message-dialog';
 import { StaffModal } from './staff-modal';
 import { UserDetailsDrawer } from './user-details-drawer';
 import { UsersSubNav } from './users-sub-nav';
@@ -66,6 +75,8 @@ function UsersList() {
   const viewId = selectedId ?? (Number.isInteger(linkedId) && linkedId > 0 ? linkedId : null);
   const [toggleTarget, setToggleTarget] = useState<ToggleTarget | null>(null);
   const [isStaffOpen, setStaffOpen] = useState(false);
+  const [isExportOpen, setExportOpen] = useState(false);
+  const [messageTarget, setMessageTarget] = useState<{ id: number; name: string } | null>(null);
   const [detailsReload, setDetailsReload] = useState(0);
   const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -91,7 +102,9 @@ function UsersList() {
   const columns = useMemo(
     () =>
       buildUserColumns({
+        canMessage: (user) => canManage && canMessage(user),
         canToggle: (user) => canManage && canToggleStatus(actor, { id: user.id, role: user.role }),
+        onMessage: (user) => setMessageTarget({ id: user.id, name: user.name }),
         onToggle: (user) => setToggleTarget({ id: user.id, isActive: user.isActive }),
         onView: (user) => setViewId(user.id),
       }),
@@ -150,6 +163,20 @@ function UsersList() {
     refresh();
   }
 
+  // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the Bearer
+  // token and saved from a Blob; nothing about it (name, content, address) is logged or stored.
+  async function confirmExport() {
+    try {
+      const file = await exportUsers(toExportQuery(table.state), fallbackExportName());
+
+      downloadBlob(file.blob, file.fileName);
+    } catch (cause) {
+      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
+    }
+
+    show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
+  }
+
   const isDisabling = toggleTarget?.isActive === true;
 
   return (
@@ -161,10 +188,12 @@ function UsersList() {
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
         <div className={styles.actionsRow}>
-          <button className={styles.softButton} disabled title={copy.soon} type="button">
-            <Icon name="list" size="sm" />
-            {copy.export}
-          </button>
+          {canManage ? (
+            <button className={styles.softButton} type="button" onClick={() => setExportOpen(true)}>
+              <Icon name="list" size="sm" />
+              {copy.export}
+            </button>
+          ) : null}
           {canManage ? (
             <button
               className={styles.primaryButton}
@@ -271,6 +300,24 @@ function UsersList() {
           if (!open) setToggleTarget(null);
         }}
       />
+      <ConfirmDialog
+        confirmLabel={copy.exportConfirm}
+        description={copy.exportBody}
+        open={isExportOpen}
+        title={copy.exportTitle}
+        onConfirm={confirmExport}
+        onOpenChange={setExportOpen}
+      />
+      {messageTarget ? (
+        <MessageDialog
+          user={messageTarget}
+          onClose={() => setMessageTarget(null)}
+          onSent={() => {
+            setMessageTarget(null);
+            show(copy.message.sent, { closeLabel: messages.admin.toastClose, kind: 'success' });
+          }}
+        />
+      ) : null}
       {isStaffOpen ? (
         <StaffModal
           onClose={() => setStaffOpen(false)}

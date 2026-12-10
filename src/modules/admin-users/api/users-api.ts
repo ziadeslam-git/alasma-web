@@ -1,11 +1,18 @@
 import { getAdminApiClient } from '@/modules/auth';
 import type { components, paths } from '@/shared/lib/api';
+import { filenameFromContentDisposition } from '@/shared/lib/api/admin';
 
 export type UserListItem = components['schemas']['UserListItemDto'];
 export type UserList = components['schemas']['PagedResultOfUserListItemDto'];
 export type UserDetails = components['schemas']['UserDetailsDto'];
 export type UsersQuery = NonNullable<paths['/api/v1/admin/users']['get']['parameters']['query']>;
 export type CreateStaffBody = components['schemas']['CreateStaffRequest'];
+
+export type UsersExportQuery = NonNullable<
+  paths['/api/v1/admin/users/export']['get']['parameters']['query']
+>;
+export type UsersFile = { blob: Blob; fileName: string };
+export type MessageBody = { message: string; subject: string };
 
 export type UserStats = components['schemas']['UserStatsDto'];
 
@@ -67,4 +74,33 @@ export async function createStaff(body: CreateStaffBody): Promise<UserDetails> {
   if (!result.data) throw new Error('Missing staff account');
 
   return result.data;
+}
+
+// GET /api/v1/admin/users/export (Users.Manage): the CSV streamed by the API and audit-logged there. It is read as a Blob
+// through the client so the Bearer token is sent; the name comes from Content-Disposition. It holds personal data: nothing
+// about the file is logged or stored.
+export async function exportUsers(
+  query: UsersExportQuery,
+  fallbackName: string,
+): Promise<UsersFile> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/users/export', {
+    cache: 'no-store',
+    params: { query },
+    parseAs: 'blob',
+  });
+
+  if (!result.data) throw new Error('Missing users file');
+
+  const header = result.response.headers.get('content-disposition');
+
+  return { blob: result.data, fileName: filenameFromContentDisposition(header) ?? fallbackName };
+}
+
+// POST /api/v1/admin/users/{id}/message (Users.Manage): emails a customer (204). 404 users_not_found, 422
+// users_cannot_message and 422 users_message_empty are thrown as ApiError. The text is only sent, never logged.
+export async function messageUser(id: number, body: MessageBody): Promise<void> {
+  await getAdminApiClient().POST('/api/v1/admin/users/{id}/message', {
+    body,
+    params: { path: { id } },
+  });
 }

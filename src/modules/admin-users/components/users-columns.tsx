@@ -16,7 +16,9 @@ const copy = messages.admin.usersPage;
 const NO_DATE = '—';
 
 export type UserColumnsOptions = {
+  canMessage: (user: UserListItem) => boolean;
   canToggle: (user: UserListItem) => boolean;
+  onMessage: (user: UserListItem) => void;
   onToggle: (user: UserListItem) => void;
   onView: (user: UserListItem) => void;
 };
@@ -24,9 +26,11 @@ export type UserColumnsOptions = {
 // The columns of design/AdmUsers.dc.html: select box, customer (avatar, name, email), status and the actions. The list item carries the
 // governorate, the orders count and the total spent, besides the phone, the role, the email confirmation and the
 // registration date. The select
-// boxes and the mail button are drawn inert (no bulk or message endpoint). Names, emails and phones are only rendered.
+// boxes are drawn inert (no bulk endpoint); the mail button writes to a customer with a confirmed email. Names, emails and phones are only rendered.
 export function buildUserColumns({
+  canMessage,
   canToggle,
+  onMessage,
   onToggle,
   onView,
 }: UserColumnsOptions): DataTableColumn<UserListItem>[] {
@@ -127,11 +131,12 @@ export function buildUserColumns({
             <Icon name="eye" size="sm" />
           </button>
           <button
-            aria-label={copy.actions.message}
+            aria-label={`${copy.actions.message}: ${user.name}`}
             className={styles.iconButton}
-            disabled
-            title={copy.soon}
+            disabled={!canMessage(user)}
+            title={canMessage(user) ? copy.actions.message : copy.message.unavailable}
             type="button"
+            onClick={() => onMessage(user)}
           >
             <Icon name="mail" size="sm" />
           </button>
