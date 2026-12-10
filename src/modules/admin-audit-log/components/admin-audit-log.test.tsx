@@ -125,6 +125,52 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('AdminAuditLogPage: audit details', () => {
+  it('opens the old and new values of a row', async () => {
+    serveAudit([audit()]);
+    server.use(
+      http.get(`${BASE}/audit-logs/1`, () =>
+        HttpResponse.json({
+          ...audit(),
+          changes: [
+            { field: 'Status', newValue: 'Shipped', oldValue: 'Paid' },
+            { field: 'Note', newValue: null, oldValue: 'x' },
+          ],
+        }),
+      ),
+    );
+    renderPage();
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: new RegExp(messages.admin.auditPage.audit.detailsFor),
+      }),
+    );
+
+    const dialog = await screen.findByRole('dialog');
+
+    expect(await within(dialog).findByText('Shipped')).toBeInTheDocument();
+    expect(within(dialog).getByText('Paid')).toBeInTheDocument();
+    expect(within(dialog).getByText(messages.admin.auditPage.audit.emptyValue)).toBeInTheDocument();
+  });
+
+  it('says so when the row is gone (404)', async () => {
+    serveAudit([audit()]);
+    server.use(http.get(`${BASE}/audit-logs/1`, () => problem(404, 'audit_log_not_found')));
+    renderPage();
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: new RegExp(messages.admin.auditPage.audit.detailsFor),
+      }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.apiErrors.adminCodes.audit_log_not_found,
+    );
+  });
+});
+
 describe('AdminAuditLogPage: the audit log', () => {
   it('lists who did what and when, with no old or new values', async () => {
     serveAudit([

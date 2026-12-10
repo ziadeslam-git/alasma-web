@@ -19,7 +19,11 @@ const TONE: Record<EmailStatus, string | undefined> = {
 
 // The columns of design/AdmAudit.dc.html: time, user, action, target. The frame's details column (old -> new) has no API
 // (the list never carries old or new values), so the network address takes its place. Names and ids are only rendered.
-export function buildAuditColumns(): DataTableColumn<AuditItem>[] {
+export function buildAuditColumns({
+  onDetails,
+}: {
+  onDetails: (item: AuditItem) => void;
+}): DataTableColumn<AuditItem>[] {
   return [
     {
       cell: (item) => formatDateTime(item.createdAt),
@@ -54,6 +58,24 @@ export function buildAuditColumns(): DataTableColumn<AuditItem>[] {
       header: copy.audit.ip,
       id: 'ip',
       priority: 'low',
+    },
+    {
+      cell: (item) => (
+        <div className={styles.acts}>
+          <button
+            aria-label={`${copy.audit.detailsFor}: ${item.entity} #${item.entityId}`}
+            className={styles.iconButton}
+            title={copy.audit.details}
+            type="button"
+            onClick={() => onDetails(item)}
+          >
+            <Icon name="eye" size="sm" />
+          </button>
+        </div>
+      ),
+      header: copy.audit.details,
+      id: 'details',
+      isActions: true,
     },
   ];
 }

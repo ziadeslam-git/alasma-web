@@ -12,7 +12,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
-import { retryEmail, type EmailItem } from '../api/audit-api';
+import { retryEmail, type AuditItem, type EmailItem } from '../api/audit-api';
 import {
   ACTION_KEY,
   ENTITY_KEY,
@@ -23,6 +23,7 @@ import {
   useLogs,
 } from '../hooks/use-log';
 import { AUDIT_ACTIONS, EMAIL_STATUSES, LOG_VIEWS, MAX_RANGE_DAYS } from '../lib/log-view';
+import { AuditDetailsDialog } from './audit-details-dialog';
 import { AuditSubNav } from './audit-sub-nav';
 import styles from './audit.module.css';
 import { buildAuditColumns, buildEmailColumns } from './log-columns';
@@ -37,6 +38,7 @@ function LogList() {
   const { audit, emails, table, view } = useLogs();
   const { show } = useToast();
   const [retrying, setRetrying] = useState<EmailItem | null>(null);
+  const [viewing, setViewing] = useState<AuditItem | null>(null);
   const [entity, setEntity] = useState(table.state.values[ENTITY_KEY] ?? '');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = view === 'audit' ? audit : emails;
@@ -45,7 +47,7 @@ function LogList() {
   );
   // The date picker blocks a longer range itself; this is the API refusing one anyway (400).
   const isRangeRefused = active.error?.kind === 'validation';
-  const auditColumns = useMemo(() => buildAuditColumns(), []);
+  const auditColumns = useMemo(() => buildAuditColumns({ onDetails: setViewing }), []);
   const emailColumns = useMemo(() => buildEmailColumns({ onRetry: setRetrying }), []);
 
   function onEntity(value: string) {
@@ -220,6 +222,7 @@ function LogList() {
           />
         ) : null}
       </div>
+      {viewing ? <AuditDetailsDialog item={viewing} onClose={() => setViewing(null)} /> : null}
       <ConfirmDialog
         confirmLabel={copy.emails.retryConfirm}
         description={copy.emails.retryBody}

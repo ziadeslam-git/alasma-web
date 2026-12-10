@@ -135,6 +135,33 @@ test('lists the audit log and filters the action into the URL', async ({ page })
   await expect.poll(() => calls.some((call) => call.includes('action=Update'))).toBe(true);
 });
 
+test('opens the old and new values of a row', async ({ page }) => {
+  await signIn(page);
+  await serveApi(page, []);
+  await page.route('**/api/v1/admin/audit-logs/1', (route) =>
+    route.fulfill({
+      json: {
+        ...AUDIT[0],
+        changes: [
+          { field: 'Status', newValue: 'Shipped', oldValue: 'Paid' },
+          { field: 'AdminNote', newValue: null, oldValue: 'تم الاتصال بالعميل' },
+        ],
+      },
+    }),
+  );
+  await page.goto('/admin/audit-log');
+
+  await page
+    .getByRole('button', { name: new RegExp(copy.audit.detailsFor) })
+    .first()
+    .click();
+
+  const dialog = page.getByRole('dialog');
+
+  await expect(dialog.getByText('Shipped')).toBeVisible();
+  await expect(dialog.getByText('Paid')).toBeVisible();
+});
+
 test('switches to the email log and retries a failed email after a confirmation', async ({
   page,
 }) => {

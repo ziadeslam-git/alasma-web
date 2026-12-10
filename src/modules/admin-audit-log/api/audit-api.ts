@@ -7,6 +7,7 @@ export type AuditAction = components['schemas']['AuditAction'];
 export type AuditQuery = NonNullable<
   paths['/api/v1/admin/audit-logs']['get']['parameters']['query']
 >;
+export type AuditDetails = components['schemas']['AuditLogDetailsDto'];
 export type EmailItem = components['schemas']['NotificationLogItemDto'];
 export type EmailList = components['schemas']['PagedResultOfNotificationLogItemDto'];
 export type EmailStatus = components['schemas']['NotificationStatus'];
@@ -48,4 +49,17 @@ export async function retryEmail(id: number): Promise<void> {
   await getAdminApiClient().POST('/api/v1/admin/notifications-log/{id}/retry', {
     params: { path: { id } },
   });
+}
+
+// GET /api/v1/admin/audit-logs/{id} (Audit.View): the changed fields with their old and new values. 404
+// audit_log_not_found is thrown as ApiError by the admin client.
+export async function getAuditLog(id: number): Promise<AuditDetails> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/audit-logs/{id}', {
+    ...noStore,
+    params: { path: { id } },
+  });
+
+  if (!result.data) throw new Error('Missing audit details');
+
+  return result.data;
 }

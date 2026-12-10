@@ -274,3 +274,38 @@ a.subLink:hover {
     block-size: 44px;
   }
 }
+
+/* The old and new values of one audit row (details dialog). */
+.changes {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: start;
+}
+
+.changes th,
+.changes td {
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.changes thead th {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.changes tbody th {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.detailsError {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  color: var(--danger-ink);
+}
