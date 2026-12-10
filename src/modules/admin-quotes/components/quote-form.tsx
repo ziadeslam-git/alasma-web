@@ -29,13 +29,15 @@ export type QuoteFormProps = {
   onSaved: (kind: 'created' | 'updated') => void;
 };
 
-// The «اقتباس جديد» panel of design/AdmQuotes.dc.html: the book, the text and the page number. The API has no page
-// number, so that field is drawn inert; the visibility box is the API's `isActive` (the frame has no way to hide a
+// The «اقتباس جديد» panel of design/AdmQuotes.dc.html: the book, the text and the page number (optional, a whole number
+// from 1 up; empty clears it). The visibility box is the API's `isActive` (the frame has no way to hide a
 // quote). Editing fills the same panel and sends PUT with the author and the display date the quote already has.
 export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
   const [bookId, setBookId] = useState(editing?.bookId ? String(editing.bookId) : '');
   const [text, setText] = useState(editing?.text ?? '');
   const [isVisible, setVisible] = useState(editing?.isActive ?? true);
+  const [page, setPage] = useState(editing?.pageNumber ? String(editing.pageNumber) : '');
+  const [pageError, setPageError] = useState<string | null>(null);
   const [textError, setTextError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setSubmitting] = useState(false);
@@ -52,10 +54,18 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
         ? copy.errors.textTooLong
         : null;
 
+    const pageValue = page.trim();
+    const pageNumber = pageValue === '' ? null : Number(pageValue);
+    const pageProblem =
+      pageNumber !== null && (!Number.isInteger(pageNumber) || pageNumber < 1)
+        ? copy.errors.pageNumber
+        : null;
+
     setTextError(error);
+    setPageError(pageProblem);
     setFormError(null);
 
-    if (error) return;
+    if (error || pageProblem) return;
 
     setSubmitting(true);
 
@@ -65,6 +75,7 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
         bookId: bookId ? Number(bookId) : null,
         displayDate: editing?.displayDate ?? null,
         isActive: isVisible,
+        pageNumber,
         text: value,
       };
 
@@ -106,8 +117,12 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
           </Field>
         </div>
         <div className={styles.full}>
-          <Field label={copy.fields.page}>
-            <Input disabled placeholder={copy.soon} title={copy.soon} />
+          <Field error={pageError ?? undefined} label={copy.fields.page}>
+            <Input
+              inputMode="numeric"
+              value={page}
+              onChange={(event) => setPage(event.target.value)}
+            />
           </Field>
         </div>
         <label className={`${styles.checkRow} ${styles.full}`}>

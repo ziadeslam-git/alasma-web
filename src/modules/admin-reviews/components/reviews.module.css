@@ -297,3 +297,11 @@
     block-size: 44px;
   }
 }
+
+.reviewHeading {
+  display: block;
+  max-inline-size: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

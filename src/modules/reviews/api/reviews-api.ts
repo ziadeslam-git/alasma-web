@@ -11,10 +11,12 @@ export type PublicReview = components['schemas']['PublicReviewDto'];
 export type ReviewsPage = components['schemas']['PagedResultOfPublicReviewDto'];
 export type CreatedReview = components['schemas']['ReviewDto'];
 
-// Limits of the API contract (CreateReviewRequestValidator: rating 1..5, comment at most 2000 characters).
+// Limits of the API contract (CreateReviewRequestValidator: rating 1..5, title at most 100 and comment at most 2000
+// characters).
 export const REVIEW_MIN_RATING = 1;
 export const REVIEW_MAX_RATING = 5;
 export const REVIEW_COMMENT_MAX_LENGTH = 2000;
+export const REVIEW_TITLE_MAX_LENGTH = 100;
 export const REVIEWS_PAGE_SIZE = 48;
 
 export const REVIEWS_REVALIDATE_SECONDS = 300;
@@ -53,7 +55,7 @@ export async function loadMoreReviews(slug: string, page: number): Promise<Revie
 // 201 with the review in Pending state: it is public only after a moderator approves it.
 export async function createReview(
   bookId: number,
-  review: { rating: number; comment: string | null },
+  review: { rating: number; comment: string | null; title: string | null },
 ): Promise<CreatedReview> {
   const result = await getApiClient().POST('/api/v1/books/{id}/reviews', {
     params: { path: { id: bookId } },

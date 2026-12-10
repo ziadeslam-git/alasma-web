@@ -124,12 +124,12 @@ describe('AdminBannersPage', () => {
     expect(await screen.findByText(messages.admin.forbidden.title)).toBeInTheDocument();
   });
 
-  it('keeps the frame-only button text field inert', async () => {
+  it('has a working button text field', async () => {
     useList(THREE);
     renderPage();
     await screen.findByText('بانر الخريف');
 
-    expect(screen.getByText(messages.site.soon)).toBeInTheDocument();
+    expect(screen.getByLabelText(copy.fields.buttonText)).toBeEnabled();
   });
 
   it('requires an image for a new banner and rejects a bad link before sending', async () => {
@@ -200,6 +200,7 @@ describe('AdminBannersPage', () => {
     );
     await user.type(screen.getByLabelText(copy.fields.title), 'بانر جديد');
     await user.type(screen.getByLabelText(copy.fields.link), '/books');
+    await user.type(screen.getByLabelText(copy.fields.buttonText), 'تصفح الآن');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     await waitFor(() => expect(body).not.toBeNull());
@@ -209,6 +210,7 @@ describe('AdminBannersPage', () => {
 
     expect(sent.get('title')).toBe('بانر جديد');
     expect(sent.get('linkUrl')).toBe('/books');
+    expect(sent.get('buttonText')).toBe('تصفح الآن');
     expect(sent.get('placement')).toBe('home');
     expect(sent.get('image')).toMatchObject({ size: 1, type: 'image/png' });
   });

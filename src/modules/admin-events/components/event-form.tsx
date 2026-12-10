@@ -33,13 +33,13 @@ export type EventFormProps = {
 
 type Errors = { date?: string; details?: string; title?: string };
 
-// The «إضافة» panel of design/AdmEvents.dc.html: type, title, date, place and details. The API has events only, so the
-// type select is drawn inert showing «حدث». The visibility box is the API's `isActive` (the frame has no way to keep
+// The «إضافة» panel of design/AdmEvents.dc.html: type (event or news), title, date, place and details. The visibility box is the API's `isActive` (the frame has no way to keep
 // a draft). The description of an event being edited is read from GET /admin/events/{id} (the list has none).
 export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
   const [details, setDetails] = useState('');
   const [isLoadingDetails, setLoadingDetails] = useState(editing !== null);
   const [hasLoadFailed, setLoadFailed] = useState(false);
+  const [kind, setKind] = useState<'Event' | 'News'>(editing?.kind ?? 'Event');
   const [title, setTitle] = useState(editing?.title ?? '');
   const [date, setDate] = useState(editing ? toDateInputValue(editing.startsAt) : '');
   const [place, setPlace] = useState(editing?.location ?? '');
@@ -89,7 +89,10 @@ export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
     setSubmitting(true);
 
     try {
-      const form = buildEventForm({ date, details, isVisible, place, title }, editing ?? undefined);
+      const form = buildEventForm(
+        { date, details, isVisible, kind, place, title },
+        editing ?? undefined,
+      );
 
       if (editing) await updateAdminEvent(editing.id, form);
       else await createAdminEvent(form);
@@ -113,9 +116,12 @@ export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
       <div className={styles.fg}>
         <div className={styles.full}>
           <Field label={copy.fields.type}>
-            <Select disabled title={copy.soon} value="event" onChange={() => undefined}>
-              <option value="event">{copy.typeOptions.event}</option>
-              <option value="news">{copy.typeOptions.news}</option>
+            <Select
+              value={kind}
+              onChange={(event) => setKind(event.target.value === 'News' ? 'News' : 'Event')}
+            >
+              <option value="Event">{copy.typeOptions.event}</option>
+              <option value="News">{copy.typeOptions.news}</option>
             </Select>
           </Field>
         </div>

@@ -11,13 +11,13 @@ import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
 import { Modal } from '@/shared/ui/modal';
-import { FeatureGate } from '@/shared/ui/soon';
 
 import {
   createReview,
   REVIEW_COMMENT_MAX_LENGTH,
   REVIEW_MAX_RATING,
   REVIEW_MIN_RATING,
+  REVIEW_TITLE_MAX_LENGTH,
 } from '../api/reviews-api';
 import { ReviewCommentField } from './review-comment-field';
 import styles from './reviews.module.css';
@@ -32,6 +32,7 @@ type Phase = 'form' | 'done';
 export function ReviewFormModal({ bookId, onClose }: { bookId: number; onClose: () => void }) {
   const text = messages.reviews;
   const [rating, setRating] = useState(0);
+  const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
   const [phase, setPhase] = useState<Phase>('form');
   const [isPending, setPending] = useState(false);
@@ -58,7 +59,13 @@ export function ReviewFormModal({ bookId, onClose }: { bookId: number; onClose: 
     setPending(true);
     try {
       const trimmed = comment.trim();
-      await createReview(bookId, { rating, comment: trimmed === '' ? null : trimmed });
+      const trimmedTitle = title.trim();
+
+      await createReview(bookId, {
+        comment: trimmed === '' ? null : trimmed,
+        rating,
+        title: trimmedTitle === '' ? null : trimmedTitle,
+      });
       setPhase('done');
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === 'email_not_confirmed') setUnconfirmed(true);
@@ -116,11 +123,14 @@ export function ReviewFormModal({ bookId, onClose }: { bookId: number; onClose: 
             ) : null}
           </fieldset>
 
-          <FeatureGate badge="inline" feature="review-title" label={messages.site.soon}>
-            <Field label={text.titleLabel}>
-              <Input disabled placeholder={text.titlePlaceholder} />
-            </Field>
-          </FeatureGate>
+          <Field label={text.titleLabel}>
+            <Input
+              maxLength={REVIEW_TITLE_MAX_LENGTH}
+              placeholder={text.titlePlaceholder}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </Field>
 
           <ReviewCommentField error={commentError} onChange={setComment} value={comment} />
 

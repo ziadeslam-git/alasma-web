@@ -41,6 +41,7 @@ export function isBannerLinkShape(link: string): boolean {
 }
 
 export type BannerFormValues = {
+  buttonText?: string;
   from: string;
   image: File | null;
   isActive: boolean;
@@ -59,6 +60,7 @@ export function buildBannerForm(values: BannerFormValues, original?: Original): 
   const clear = original ? '' : null;
 
   return buildFormData({
+    buttonText: values.buttonText?.trim() || clear,
     endsAt: values.to
       ? isEndKept
         ? original.endsAt

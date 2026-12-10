@@ -26,13 +26,13 @@ describe('ReviewFormModal', () => {
     mocks.create.mockResolvedValue({ id: 1, status: 'Pending' });
   });
 
-  it('shows the stars, the soon title field, the comment and the approval note, with no axe violations', async () => {
+  it('shows the stars, the title field, the comment and the approval note, with no axe violations', async () => {
     render(<ReviewFormModal bookId={7} onClose={() => undefined} />);
 
     expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.getByText(text.pendingNote)).toBeInTheDocument();
     expect(screen.getByLabelText(text.commentLabel)).toBeInTheDocument();
-    expect(document.querySelector('[data-feature="review-title"]')).not.toBeNull();
+    expect(screen.getByLabelText(text.titleLabel)).toBeInTheDocument();
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
@@ -66,7 +66,11 @@ describe('ReviewFormModal', () => {
     await userEvent.click(screen.getByRole('button', { name: text.submit }));
 
     await waitFor(() =>
-      expect(mocks.create).toHaveBeenCalledWith(7, { rating: 5, comment: 'كتاب رائع' }),
+      expect(mocks.create).toHaveBeenCalledWith(7, {
+        rating: 5,
+        comment: 'كتاب رائع',
+        title: null,
+      }),
     );
     expect(await screen.findByText(text.successText)).toBeInTheDocument();
   });
@@ -77,7 +81,9 @@ describe('ReviewFormModal', () => {
 
     await userEvent.click(screen.getByRole('button', { name: text.submit }));
 
-    await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(7, { rating: 3, comment: null }));
+    await waitFor(() =>
+      expect(mocks.create).toHaveBeenCalledWith(7, { rating: 3, comment: null, title: null }),
+    );
   });
 
   it('does not submit twice while the request is running', async () => {

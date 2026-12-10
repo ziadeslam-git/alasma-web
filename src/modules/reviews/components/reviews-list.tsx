@@ -28,6 +28,7 @@ function ReviewItem({ review }: { review: PublicReview }) {
           </span>
         </div>
       </div>
+      {review.title ? <h4 className={styles.reviewTitle}>{review.title}</h4> : null}
       {review.comment ? <p className={styles.comment}>{review.comment}</p> : null}
       <FeatureGate badge="inline" feature="review-helpful" label={messages.site.soon}>
         <div className={styles.reviewActions}>

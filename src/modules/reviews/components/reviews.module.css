@@ -379,3 +379,13 @@
     gap: var(--space-6);
   }
 }
+
+/* The one-line title the reader gave the review (plain text). */
+.reviewTitle {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}

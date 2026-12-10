@@ -41,7 +41,11 @@ export function buildEventColumns(handlers: EventHandlers): DataTableColumn<Admi
       header: copy.columns.title,
       id: 'title',
     },
-    { cell: () => copy.typeEvent, header: copy.columns.type, id: 'type' },
+    {
+      cell: (item) => (item.kind === 'News' ? copy.typeOptions.news : copy.typeOptions.event),
+      header: copy.columns.type,
+      id: 'type',
+    },
     { cell: (event) => dateOf(event), header: copy.columns.date, id: 'date' },
     {
       cell: (event) => {

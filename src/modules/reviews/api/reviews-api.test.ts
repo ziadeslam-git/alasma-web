@@ -81,9 +81,9 @@ describe('reviews API', () => {
       }),
     );
 
-    const created = await createReview(7, { rating: 4, comment: null });
+    const created = await createReview(7, { rating: 4, comment: null, title: 'ممتاز' });
 
-    expect(body).toEqual({ rating: 4, comment: null });
+    expect(body).toEqual({ rating: 4, comment: null, title: 'ممتاز' });
     expect(created.status).toBe('Pending');
     expect(created.bookId).toBe(7);
   });
@@ -97,7 +97,7 @@ describe('reviews API', () => {
   ])('turns %i %s into an ApiError with an Arabic message', async (status, code) => {
     server.use(http.post(`${base}/books/:id/reviews`, () => problem(status, code)));
 
-    const error = await createReview(1, { rating: 3, comment: null }).catch(
+    const error = await createReview(1, { rating: 3, comment: null, title: null }).catch(
       (cause: unknown) => cause,
     );
 
@@ -112,7 +112,7 @@ describe('reviews API', () => {
   it('throws an ApiError for 403, 413 and 429', async () => {
     for (const status of [403, 413, 429]) {
       server.use(http.post(`${base}/books/:id/reviews`, () => problem(status, 'x')));
-      const error = await createReview(1, { rating: 3, comment: null }).catch(
+      const error = await createReview(1, { rating: 3, comment: null, title: null }).catch(
         (cause: unknown) => cause,
       );
       expect((error as ApiError).status).toBe(status);

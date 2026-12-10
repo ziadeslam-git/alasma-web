@@ -56,6 +56,11 @@ describe('buildEventForm', () => {
     expect(form.has('endsAt')).toBe(false);
   });
 
+  it('sends the kind, Event unless it is News', () => {
+    expect(buildEventForm(values).get('kind')).toBe('Event');
+    expect(buildEventForm({ ...values, kind: 'News' }).get('kind')).toBe('News');
+  });
+
   it('keeps the original start (and its time) when the day is unchanged, and the end', () => {
     const form = buildEventForm(values, {
       endsAt: '2026-10-25T20:00:00Z',

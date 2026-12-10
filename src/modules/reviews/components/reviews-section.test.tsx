@@ -79,6 +79,16 @@ describe('BookReviews', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('shows the title of a review above its comment', async () => {
+    mocks.first.mockResolvedValue({
+      status: 'ok',
+      page: pageOf([{ ...review('سارة'), title: 'ممتاز' }]),
+    });
+    await renderSection();
+
+    expect(screen.getByRole('heading', { name: 'ممتاز' })).toBeInTheDocument();
+  });
+
   it('shows the empty state, and no summary figures when the book has no ratings', async () => {
     mocks.first.mockResolvedValue({ status: 'ok', page: pageOf([]) });
     const { container } = await renderSection({ ratingAverage: null, ratingCount: 0 });

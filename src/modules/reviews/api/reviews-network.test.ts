@@ -26,7 +26,7 @@ describe('reviews API: network failure', () => {
 
   it.each([
     ['load more', () => loadMoreReviews('book', 2)],
-    ['create', () => createReview(1, { rating: 4, comment: null })],
+    ['create', () => createReview(1, { rating: 4, comment: null, title: null })],
   ])('rejects %s with an ApiError of kind network', async (_name, call) => {
     server.use(
       http.get(`${base}/books/:slug/reviews`, () => HttpResponse.error()),

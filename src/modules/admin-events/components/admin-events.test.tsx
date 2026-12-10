@@ -104,7 +104,7 @@ describe('AdminEventsPage', () => {
     expect(screen.getByText(copy.status.published, { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText(copy.status.draft, { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByText(/دار الأسمى/).length).toBeGreaterThan(0);
-    expect(screen.getByLabelText(copy.fields.type)).toBeDisabled();
+    expect(screen.getByLabelText(copy.fields.type)).toBeEnabled();
   });
 
   it('sends the page from the URL', async () => {

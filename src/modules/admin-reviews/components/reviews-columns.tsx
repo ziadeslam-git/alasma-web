@@ -26,7 +26,7 @@ export type ReviewHandlers = {
   onHide: (review: AdminReview) => void;
 };
 
-// The columns of design/AdmReviews.dc.html. The frame's «العنوان» column shows the comment (a review has no title);
+// The columns of design/AdmReviews.dc.html. The frame's «العنوان» column shows the title (when the reader gave one) over the comment;
 // the select boxes are drawn inert (no bulk endpoint). Approve and hide are for a pending review (the API answers
 // 422 review_not_pending for any other); the delete button is not in the frame (the task asks for a permanent delete with a confirm).
 export function buildReviewColumns(handlers: ReviewHandlers): DataTableColumn<AdminReview>[] {
@@ -58,10 +58,15 @@ export function buildReviewColumns(handlers: ReviewHandlers): DataTableColumn<Ad
     },
     {
       cell: (review) =>
-        review.comment ? (
-          <span className={styles.comment} title={review.comment}>
-            {review.comment}
-          </span>
+        review.title || review.comment ? (
+          <>
+            {review.title ? <b className={styles.reviewHeading}>{review.title}</b> : null}
+            {review.comment ? (
+              <span className={styles.comment} title={review.comment}>
+                {review.comment}
+              </span>
+            ) : null}
+          </>
         ) : (
           <span className={styles.muted}>{copy.noComment}</span>
         ),

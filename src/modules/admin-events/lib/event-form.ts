@@ -36,6 +36,7 @@ export type EventFormValues = {
   date: string;
   details: string;
   isVisible: boolean;
+  kind?: 'Event' | 'News';
   place: string;
   title: string;
 };
@@ -52,6 +53,7 @@ export function buildEventForm(
     description: values.details.trim(),
     endsAt: original?.endsAt ?? null,
     isActive: values.isVisible,
+    kind: values.kind ?? 'Event',
     location: values.place.trim(),
     startsAt: isSameDay ? original.startsAt : fromDateInputValue(values.date),
     title: values.title.trim(),

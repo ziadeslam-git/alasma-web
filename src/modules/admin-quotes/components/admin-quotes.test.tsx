@@ -91,14 +91,14 @@ beforeEach(() => {
 });
 
 describe('AdminQuotesPage', () => {
-  it('lists the quotes with their book and status, and keeps the frame inert parts inert', async () => {
+  it('lists the quotes with their book and status, and keeps the selection boxes inert', async () => {
     useLists([quote(), quote({ id: 5, isActive: false, text: 'نص مخفي' })]);
     renderPage();
 
     expect(await screen.findByText(`«${TEXT}»`)).toBeInTheDocument();
     expect(screen.getByText(copy.status.visible, { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText(copy.status.hidden, { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getByLabelText(copy.fields.page)).toBeDisabled();
+    expect(screen.getByLabelText(copy.fields.page)).toBeEnabled();
     expect(screen.getAllByLabelText(copy.selectRow)[0]).toBeDisabled();
   });
 
@@ -128,6 +128,19 @@ describe('AdminQuotesPage', () => {
     expect(query).toContain('page=2');
   });
 
+  it('refuses a page number that is not a whole number from 1', async () => {
+    const user = userEvent.setup();
+
+    useLists([]);
+    renderPage();
+    await screen.findByRole('option', { name: 'ظلال الحكاية' });
+    await user.type(screen.getByLabelText(copy.fields.text), 'نص');
+    await user.type(screen.getByLabelText(copy.fields.page), '0');
+    await user.click(screen.getByRole('button', { name: copy.submit }));
+
+    expect(await screen.findByText(copy.errors.pageNumber)).toBeInTheDocument();
+  });
+
   it('creates a quote with the chosen book', async () => {
     const user = userEvent.setup();
     let body: Record<string, unknown> | null = null;
@@ -144,10 +157,17 @@ describe('AdminQuotesPage', () => {
     await screen.findByRole('option', { name: 'ظلال الحكاية' });
     await user.selectOptions(screen.getByLabelText(copy.fields.book), 'ظلال الحكاية');
     await user.type(screen.getByLabelText(copy.fields.text), 'نص جديد');
+    await user.type(screen.getByLabelText(copy.fields.page), '42');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     await waitFor(() => expect(body).not.toBeNull());
-    expect(body).toMatchObject({ authorId: null, bookId: 9, isActive: true, text: 'نص جديد' });
+    expect(body).toMatchObject({
+      authorId: null,
+      bookId: 9,
+      isActive: true,
+      pageNumber: 42,
+      text: 'نص جديد',
+    });
     expect(await screen.findByText(copy.created)).toBeInTheDocument();
   });
 

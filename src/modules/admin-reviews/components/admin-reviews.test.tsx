@@ -101,6 +101,18 @@ describe('AdminReviewsPage', () => {
     expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
   });
 
+  it('shows the title the reader gave above the comment', async () => {
+    server.use(
+      http.get(`${BASE}/admin/reviews`, () =>
+        HttpResponse.json(page([review({ title: 'عنوان التقييم' })])),
+      ),
+    );
+    renderPage();
+
+    expect(await screen.findByText('عنوان التقييم')).toBeInTheDocument();
+    expect(screen.getByText('كتاب يحتضن الروح')).toBeInTheDocument();
+  });
+
   it('sends the search text from the URL as q', async () => {
     let query = '';
 

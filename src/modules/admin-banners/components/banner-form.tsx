@@ -7,7 +7,6 @@ import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
-import { FeatureGate } from '@/shared/ui/soon';
 
 import { createAdminBanner, updateAdminBanner, type AdminBanner } from '../api/banners-api';
 import { buildBannerForm, isBannerLinkShape, toDateInputValue } from '../lib/banner-form';
@@ -28,12 +27,13 @@ export type BannerFormProps = {
 
 type Errors = { image?: string; link?: string; to?: string };
 
-// The «بانر جديد» panel of design/AdmBanners.dc.html: the image box, title, link and the two dates. The frame's
-// «نص الزر» is shown dimmed and inert (the API has no such field). The visibility box is the API's `isActive` (the frame has no way
+// The «بانر جديد» panel of design/AdmBanners.dc.html: the image box, title, button text, link and the two dates. The
+// visibility box is the API's `isActive` (the frame has no way
 // to hide a banner without dates).
 export function BannerForm({ editing, onCancelEdit, onSaved }: BannerFormProps) {
   const [image, setImage] = useState<File | null>(null);
   const [title, setTitle] = useState(editing?.title ?? '');
+  const [buttonText, setButtonText] = useState(editing?.buttonText ?? '');
   const [link, setLink] = useState(editing?.linkUrl ?? '');
   const [from, setFrom] = useState(toDateInputValue(editing?.startsAt ?? null));
   const [to, setTo] = useState(toDateInputValue(editing?.endsAt ?? null));
@@ -60,7 +60,7 @@ export function BannerForm({ editing, onCancelEdit, onSaved }: BannerFormProps) 
 
     try {
       const form = buildBannerForm(
-        { from, image, isActive, link, title, to },
+        { buttonText, from, image, isActive, link, title, to },
         editing ?? undefined,
       );
 
@@ -88,11 +88,9 @@ export function BannerForm({ editing, onCancelEdit, onSaved }: BannerFormProps) 
         <Field id={TITLE_FIELD_ID} label={copy.fields.title}>
           <Input value={title} onChange={(event) => setTitle(event.target.value)} />
         </Field>
-        <FeatureGate badge="inline" feature="banner-button-text" label={messages.site.soon}>
-          <Field label={copy.fields.buttonText}>
-            <Input defaultValue="" />
-          </Field>
-        </FeatureGate>
+        <Field label={copy.fields.buttonText}>
+          <Input value={buttonText} onChange={(event) => setButtonText(event.target.value)} />
+        </Field>
         <div className={styles.full}>
           <Field error={errors.link} label={copy.fields.link}>
             <Input dir="ltr" value={link} onChange={(event) => setLink(event.target.value)} />
