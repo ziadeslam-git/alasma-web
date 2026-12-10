@@ -39,6 +39,7 @@ import {
   valuesToBody,
   type CouponFormValues,
 } from '../lib/coupon-form';
+import { CouponTargets } from './coupon-targets';
 import styles from './pricing.module.css';
 
 const copy = messages.admin.pricing;
@@ -190,6 +191,12 @@ function CouponFormBody({ details, editing, onCancel, onChanged, onSaved }: Body
             </Select>
           </Field>
         </div>
+        <CouponTargets
+          bookIds={values.bookIds}
+          categoryIds={values.categoryIds}
+          onBooksChange={(ids) => setValue('bookIds', ids)}
+          onCategoriesChange={(ids) => setValue('categoryIds', ids)}
+        />
         <Field label={fieldsCopy.type}>
           <Select
             value={values.discountType}

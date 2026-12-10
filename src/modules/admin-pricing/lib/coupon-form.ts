@@ -21,10 +21,15 @@ export type CouponFormValues = {
   maxUsesTotal: string;
   minOrderAmount: string;
   scope: CouponScope;
+  // The books and sections the coupon is limited to; both empty means every item.
+  bookIds: string[];
+  categoryIds: string[];
   startsAt: string;
 };
 
 export const EMPTY_COUPON_VALUES: CouponFormValues = {
+  bookIds: [],
+  categoryIds: [],
   code: '',
   discountType: 'Percent',
   discountValue: '',
@@ -63,6 +68,8 @@ function text(value: number | null | undefined): string {
 
 export function couponToValues(coupon: AdminCouponDetails): CouponFormValues {
   return {
+    bookIds: coupon.bookIds.map(String),
+    categoryIds: coupon.categoryIds.map(String),
     code: coupon.code,
     discountType: coupon.discountType,
     discountValue: text(coupon.discountValue),
@@ -119,10 +126,13 @@ function count(value: string): number | null {
   return parsed === 'invalid' ? null : parsed;
 }
 
-// The whole body of POST and PUT: PUT replaces the optional fields, so every one is always sent (null when empty).
+// The whole body of POST and PUT: PUT replaces the optional fields, so every one is always sent (null when empty, an empty
+// list when the coupon is not limited to books or sections).
 // The dates go as a date alone (the API reads the Cairo day). The percent cap only makes sense for a percent coupon.
 export function valuesToBody(values: CouponFormValues): CouponBody {
   return {
+    bookIds: values.bookIds.map(Number),
+    categoryIds: values.categoryIds.map(Number),
     code: values.code.trim(),
     discountType: values.discountType,
     discountValue: money(values.discountValue) ?? 0,

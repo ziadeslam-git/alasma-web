@@ -112,3 +112,23 @@ export async function listAdminCouponUsages(
 
   return result.data;
 }
+
+export type CouponCategoryOption = { id: number; name: string };
+
+type CategoryNode = components['schemas']['CategoryNodeDto'];
+
+// A child shows its parent in front ("روايات / تاريخية"), so two sections with the same name stay apart in a box.
+function flattenCategories(nodes: readonly CategoryNode[], parent = ''): CouponCategoryOption[] {
+  return nodes.flatMap((node) => {
+    const name = parent === '' ? node.name : `${parent} / ${node.name}`;
+
+    return [{ id: node.id, name }, ...flattenCategories(node.children, name)];
+  });
+}
+
+// GET /api/v1/categories: the tree of sections, as the flat list the coupon's section box picks from.
+export async function listCouponCategories(): Promise<CouponCategoryOption[]> {
+  const result = await getAdminApiClient().GET('/api/v1/categories', { cache: 'no-store' });
+
+  return flattenCategories(result.data ?? []);
+}

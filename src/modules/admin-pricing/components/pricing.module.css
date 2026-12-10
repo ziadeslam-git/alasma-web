@@ -510,3 +510,41 @@ button.iconButton:hover:not(:disabled) {
 .two > .panel {
   margin-block-start: 0;
 }
+
+.targetList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.targetItem {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: 12px 6px;
+  border-radius: 999px;
+  background: var(--g-t);
+  font: 600 12px/1.3 var(--font-sans);
+}
+
+.targetRemove {
+  display: grid;
+  place-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block: -6px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.targetRemove:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -8px;
+}

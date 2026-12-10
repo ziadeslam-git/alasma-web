@@ -27,6 +27,7 @@ const details: AdminBookDetails = {
   createdAt: '2026-10-01T10:00:00Z',
   description: 'وصف',
   discountPercent: 20,
+  effectiveDiscountPercent: 20,
   id: 5,
   images: [],
   internalCode: 'AS-0142',

@@ -3796,8 +3796,17 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             description: null | string;
+            /** Format: date-time */
+            discountEndsAt?: null | string;
             /** Format: double */
             discountPercent: number;
+            /** Format: date-time */
+            discountStartsAt?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            effectiveDiscountPercent: number;
             /** Format: int32 */
             id: number;
             images: components["schemas"]["BookAdminImageDto"][];
@@ -4228,8 +4237,12 @@ export interface components {
             slug: string;
         };
         ChangeBookPriceRequest: {
+            /** Format: date-time */
+            discountEndsAt?: null | string;
             /** Format: double */
             discountPercent: null | number;
+            /** Format: date-time */
+            discountStartsAt?: null | string;
             /** Format: double */
             price: null | number;
             rowVersion: null | string;
@@ -4308,6 +4321,8 @@ export interface components {
         /** @enum {string} */
         ContributorRole: "Author" | "Translator" | "Editor" | "Illustrator";
         CouponAdminDetailsDto: {
+            bookIds: number[];
+            categoryIds: number[];
             code: string;
             /** Format: date-time */
             createdAt: string;
@@ -4477,6 +4492,8 @@ export interface components {
             parentId: null | number;
         };
         CreateCouponRequest: {
+            bookIds?: null | number[];
+            categoryIds?: null | number[];
             code: null | string;
             discountType: null | components["schemas"]["CouponDiscountType"];
             /** Format: double */
@@ -4703,9 +4720,11 @@ export interface components {
             email: string;
             emailConfirmed: boolean;
             features: components["schemas"]["MeFeatureResponse"][];
+            firstName?: null | string;
             fullName: string;
             /** Format: int32 */
             id: number;
+            lastName?: null | string;
             /** Format: date-time */
             memberSince: string;
             permissions: string[];
@@ -6160,6 +6179,8 @@ export interface components {
             parentId: null | number;
         };
         UpdateCouponRequest: {
+            bookIds?: null | number[];
+            categoryIds?: null | number[];
             code: null | string;
             discountType: null | components["schemas"]["CouponDiscountType"];
             /** Format: double */
@@ -6191,6 +6212,8 @@ export interface components {
             title?: null | string;
         };
         UpdateMeCommand: {
+            firstName?: null | string;
+            lastName?: null | string;
             name: null | string;
             phone: null | string;
             preferredLanguage: null | string;

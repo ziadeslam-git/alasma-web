@@ -119,6 +119,38 @@ test.describe('coupons', () => {
     expect(queries.every((query) => !query.includes('status'))).toBe(true);
   });
 
+  test('limits a new coupon to a chosen section', async ({ page }) => {
+    let body = '';
+
+    await signIn(page, PERMS);
+    await page.route('**/api/v1/categories', (route) =>
+      route.fulfill({
+        json: [
+          { bookCount: 3, children: [], id: 11, imageUrl: null, name: 'روايات', slug: 'novels' },
+        ],
+      }),
+    );
+    await page.route('**/api/v1/admin/books/options**', (route) =>
+      route.fulfill({ json: paged([{ id: 9, title: 'ظلال الحكاية' }]) }),
+    );
+    await page.route('**/api/v1/admin/coupons?**', (route) => route.fulfill({ json: paged([]) }));
+    await page.route('**/api/v1/admin/coupons', (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+
+      body = route.request().postData() ?? '';
+
+      return route.fulfill({ body: '{}', contentType: 'application/json', status: 409 });
+    });
+    await page.goto('/admin/coupons');
+    await page.getByLabel(/^الكود/).fill('NOVELS');
+    await page.getByLabel(/^القيمة/).fill('10');
+    await page.getByRole('checkbox', { name: 'روايات' }).check();
+    await page.getByRole('button', { name: copy.save, exact: true }).click();
+
+    await expect.poll(() => body).toContain('"categoryIds":[11]');
+    expect(body).toContain('"bookIds":[]');
+  });
+
   test('shows a taken code as an error on the code field', async ({ page }) => {
     await signIn(page, PERMS);
     await page.route('**/api/v1/admin/coupons?**', (route) => route.fulfill({ json: paged([]) }));

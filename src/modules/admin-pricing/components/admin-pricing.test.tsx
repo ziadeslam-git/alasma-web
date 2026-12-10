@@ -74,6 +74,8 @@ function coupon(over: Record<string, unknown> = {}) {
 function details(over: Record<string, unknown> = {}) {
   return {
     ...coupon(),
+    bookIds: [],
+    categoryIds: [],
     ordersCount: 120,
     remainingUses: 368,
     rowVersion: ROW_VERSION,
@@ -116,6 +118,28 @@ beforeEach(() => {
   mocks.permissions = ['Coupons.Manage', 'Books.EditPrice'];
   mocks.replace.mockReset();
   mocks.search = '';
+  server.use(
+    http.get(`${BASE}/categories`, () =>
+      HttpResponse.json([
+        {
+          bookCount: 3,
+          children: [
+            { bookCount: 1, children: [], id: 12, imageUrl: null, name: 'تاريخية', slug: 'h' },
+          ],
+          id: 11,
+          imageUrl: null,
+          name: 'روايات',
+          slug: 'novels',
+        },
+      ]),
+    ),
+    http.get(`${BASE}/admin/books/options`, () =>
+      HttpResponse.json(page([{ id: 9, title: 'ظلال الحكاية' }])),
+    ),
+    http.get(`${BASE}/admin/books/9`, () =>
+      HttpResponse.json({ ...book(), title: 'ظلال الحكاية' }),
+    ),
+  );
 });
 
 describe('coupon dates', () => {
@@ -235,6 +259,32 @@ describe('coupon form', () => {
       startsAt: null,
     });
     expect(screen.getByText(couponsCopy.fields.endsAt, { exact: false })).toBeInTheDocument();
+  });
+
+  it('limits the coupon to the chosen sections and books and sends the ids', async () => {
+    const user = userEvent.setup();
+    let body: Record<string, unknown> = {};
+
+    server.use(
+      http.get(`${BASE}/admin/coupons`, () => HttpResponse.json(page([]))),
+      http.post(`${BASE}/admin/coupons`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+
+        return HttpResponse.json(details({ id: 6 }), { status: 201 });
+      }),
+    );
+    renderWithToasts(<CouponsPage />);
+    await user.type(await screen.findByLabelText(startsWith(couponsCopy.fields.code)), 'NOVELS');
+    await user.type(screen.getByLabelText(startsWith(couponsCopy.fields.value)), '10');
+    await user.click(await screen.findByRole('checkbox', { name: /روايات \/ تاريخية/ }));
+    const option = await screen.findByRole('option', { name: 'ظلال الحكاية' });
+
+    await user.selectOptions(option.closest('select') as HTMLSelectElement, '9');
+    expect(await screen.findByText('ظلال الحكاية', { selector: 'span' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: copy.save }));
+
+    await waitFor(() => expect(body.code).toBe('NOVELS'));
+    expect(body).toMatchObject({ bookIds: [9], categoryIds: [12] });
   });
 
   it('says why the end date is the end of the day', async () => {

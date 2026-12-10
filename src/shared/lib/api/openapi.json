@@ -1606,7 +1606,26 @@
               "string"
             ]
           },
+          "discountEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "discountPercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "discountStartsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "effectiveDiscountPercent": {
+            "default": 0,
             "format": "double",
             "type": "number"
           },
@@ -3244,11 +3263,25 @@
       },
       "ChangeBookPriceRequest": {
         "properties": {
+          "discountEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "discountPercent": {
             "format": "double",
             "type": [
               "null",
               "number"
+            ]
+          },
+          "discountStartsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
             ]
           },
           "price": {
@@ -3549,6 +3582,20 @@
       },
       "CouponAdminDetailsDto": {
         "properties": {
+          "bookIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "categoryIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "code": {
             "type": "string"
           },
@@ -3662,7 +3709,9 @@
           "rowVersion",
           "createdAt",
           "updatedAt",
-          "scope"
+          "scope",
+          "bookIds",
+          "categoryIds"
         ],
         "type": "object"
       },
@@ -4167,6 +4216,26 @@
       },
       "CreateCouponRequest": {
         "properties": {
+          "bookIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "categoryIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "code": {
             "type": [
               "null",
@@ -5048,12 +5117,24 @@
             },
             "type": "array"
           },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "fullName": {
             "type": "string"
           },
           "id": {
             "format": "int32",
             "type": "integer"
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "memberSince": {
             "format": "date-time",
@@ -10402,6 +10483,26 @@
       },
       "UpdateCouponRequest": {
         "properties": {
+          "bookIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "categoryIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "code": {
             "type": [
               "null",
@@ -10557,6 +10658,18 @@
       },
       "UpdateMeCommand": {
         "properties": {
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "name": {
             "type": [
               "null",
