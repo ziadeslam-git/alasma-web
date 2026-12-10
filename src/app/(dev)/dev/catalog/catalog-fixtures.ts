@@ -16,6 +16,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: true,
   },
   {
@@ -29,6 +30,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 20,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -42,6 +44,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 15,
     stockStatus: 'LowStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -55,6 +58,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'OutOfStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -68,6 +72,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: true,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -81,6 +86,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -94,6 +100,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: true,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -107,6 +114,7 @@ export const catalogFixtures: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
 ];

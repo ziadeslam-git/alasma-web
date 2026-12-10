@@ -19,6 +19,7 @@ const sampleBook: BookCardItem = {
   discountPercent: 0,
   stockStatus: 'InStock',
   isNew: true,
+  isOwn: false,
   isFeatured: true,
 };
 

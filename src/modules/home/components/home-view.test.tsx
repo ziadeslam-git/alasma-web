@@ -48,6 +48,7 @@ const sampleBooks: readonly BookCardItem[] = [
     stockStatus: 'InStock',
     isFeatured: true,
     isNew: true,
+    isOwn: false,
   },
   {
     id: 2,
@@ -61,6 +62,7 @@ const sampleBooks: readonly BookCardItem[] = [
     stockStatus: 'InStock',
     isFeatured: false,
     isNew: true,
+    isOwn: false,
   },
 ];
 

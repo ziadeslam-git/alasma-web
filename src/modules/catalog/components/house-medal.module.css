@@ -19,3 +19,17 @@
   inline-size: 34px;
   block-size: 34px;
 }
+
+/* On the small book cards of the lists. */
+.medal.compact {
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  inline-size: 36px;
+  block-size: 36px;
+  border-width: 1.5px;
+}
+
+.medal.compact svg {
+  inline-size: 24px;
+  block-size: 24px;
+}

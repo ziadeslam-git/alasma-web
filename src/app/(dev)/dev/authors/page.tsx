@@ -43,6 +43,7 @@ export default async function DevAuthorsPage({
                       price: 100,
                       isFeatured: false,
                       isNew: false,
+                      isOwn: false,
                       stockStatus: 'InStock',
                     },
                   ]

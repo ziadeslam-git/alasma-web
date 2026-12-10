@@ -62,8 +62,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The audit log, read only, newest first. Filters: userId, entity (the audited type name, for example Order), action (Create, Update, Delete, StatusChange; a name), from and to (UTC instants), page and pageSize (up to 100). The range is at most 92 days (no dates = the last 92 days). The list never carries OldValues or NewValues. */
+        /** @description The audit log, read only, newest first. Filters: userId, entity (the audited type name, for example Order), action (Create, Update, Delete, StatusChange; a name), from and to (UTC instants), page and pageSize (up to 100). The range is at most 92 days (no dates = the last 92 days). q looks in the entity, its id, the role, the address and the name of the actor. The list never carries OldValues or NewValues (see GET /admin/audit-logs/{id}). */
         get: operations["getAdminAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A CSV file (UTF-8, audit-log-YYYY-MM-DD.csv) of the matching audit rows, streamed row by row, without the old and new values. The same filters and the same 92 day range as the list (no paging). The export itself is written to the audit log (who, when, the number of rows). */
+        get: operations["exportAdminAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One audit row with the list of fields that changed: field, oldValue and newValue as text (null when the field did not exist before or after). Each value is cut at 2000 characters. 404 audit_log_not_found. */
+        get: operations["getAdminAuditLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -739,7 +773,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The email log, newest first. Filters: status (Queued, Sent, Failed; a name, never a number), from and to (UTC instants), page and pageSize (up to 100). Each item: type, status, attempts, dates, the address partly masked (a***@gmail.com), a short technical error and canRetry. */
+        /** @description The email log, newest first. Filters: status (Queued, Sent, Failed; a name, never a number), from and to (UTC instants), q (a part of the recipient address), page and pageSize (up to 100). Each item: type, status, attempts, dates, the address partly masked (a***@gmail.com), a short technical error and canRetry. */
         get: operations["getAdminNotificationsLog"];
         put?: never;
         post?: never;
@@ -1004,6 +1038,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/package-requests/bulk-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Body { ids (1 to 100), status }; 200 { updated, failed: [{ id, code }] }. Each request goes through the same move table as PATCH /status (audit row and status email included); a request that does not exist (package_request_not_found) or cannot move (package_request_invalid_transition) is listed in failed and the others still move. */
+        post: operations["bulkAdminChangePackageRequestStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/package-requests/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The requests per status: total, new, contacted, accepted, rejected, completed. */
+        get: operations["getAdminPackageRequestCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/package-requests/{id}": {
         parameters: {
             query?: never;
@@ -1053,6 +1121,23 @@ export interface paths {
         head?: never;
         /** @description Body { notes } replaces the owner's note (plain text, at most 1000 characters, the column length); an empty text clears it; 204. The note is never visible to the customer. */
         patch: operations["setAdminPackageRequestNotes"];
+        trace?: never;
+    };
+    "/api/v1/admin/package-requests/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Body { message } (plain text, up to 2000 characters); 204. The message is emailed to the author of the request after an audit row (who, when, the length; never the text) is saved. 404 package_request_not_found, 422 package_request_reply_empty (only tags). */
+        post: operations["replyAdminToPackageRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/package-requests/{id}/status": {
@@ -1638,6 +1723,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reviews/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Body { ids (1 to 100), action: Approve or Reject }; 200 { updated, failed: [{ id, code }] }. Each review follows the same rules as the single approve or reject; one that does not exist (review_not_found) or was already decided (review_not_pending) is listed in failed and the others still change. */
+        post: operations["bulkAdminDecideReviews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reviews/counts": {
         parameters: {
             query?: never;
@@ -1903,6 +2005,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/staff/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description { items: [...] } with every staff account (id, name, role), by name, for the user filter of the audit log. */
+        get: operations["listAdminStaffOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/subscribers": {
         parameters: {
             query?: never;
@@ -2004,6 +2123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A CSV file (users-YYYY-MM-DD.csv) of the accounts, streamed row by row: id, name, email, phone, role, isActive, emailConfirmed, createdAt. Filters: q, role and isActive (same as the list). It holds personal data, so it needs Users.Manage (not just Users.View). The export is written to the audit log (who, when, the number of rows; no personal data). */
+        get: operations["exportAdminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/stats": {
         parameters: {
             query?: never;
@@ -2032,6 +2168,23 @@ export interface paths {
         get: operations["getAdminUser"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Body { subject (up to 120), message (up to 2000) } plain text; 204. Emails the customer after an audit row (who, when, the length; never the text) is saved. 404 users_not_found, 422 users_cannot_message (not a customer, or the email is not confirmed), 422 users_message_empty. */
+        post: operations["messageAdminUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3391,6 +3544,8 @@ export interface components {
         AdminReviewCountsDto: {
             /** Format: int32 */
             approved: number;
+            /** Format: double */
+            averageRating?: null | number;
             /** Format: int32 */
             pending: number;
             /** Format: int32 */
@@ -3417,6 +3572,7 @@ export interface components {
             reviewedBy: null | number;
             reviewerName: string;
             status: components["schemas"]["ReviewStatus"];
+            title?: null | string;
             /** Format: int32 */
             userId: number;
         };
@@ -3461,6 +3617,26 @@ export interface components {
         };
         /** @enum {string} */
         AuditAction: "Create" | "Update" | "Delete" | "StatusChange";
+        AuditChangeDto: {
+            field: string;
+            newValue: null | string;
+            oldValue: null | string;
+        };
+        AuditLogDetailsDto: {
+            action: components["schemas"]["AuditAction"];
+            changes: components["schemas"]["AuditChangeDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            entity: string;
+            entityId: string;
+            /** Format: int64 */
+            id: number;
+            ip: null | string;
+            /** Format: int32 */
+            userId: null | number;
+            userName: null | string;
+            userRole: null | string;
+        };
         AuditLogItemDto: {
             action: components["schemas"]["AuditAction"];
             /** Format: date-time */
@@ -3563,6 +3739,7 @@ export interface components {
             slug: string;
         };
         BannerAdminDto: {
+            buttonText?: null | string;
             /** Format: date-time */
             createdAt: string;
             /** Format: int32 */
@@ -3583,6 +3760,7 @@ export interface components {
             updatedAt: null | string;
         };
         BannerForm: {
+            buttonText?: null | string;
             /** Format: date-time */
             endsAt?: null | string;
             image?: null | components["schemas"]["IFormFile"];
@@ -3700,6 +3878,8 @@ export interface components {
             id: number;
             isFeatured: boolean;
             isNew: boolean;
+            /** @default false */
+            isOwn: boolean;
             /** Format: double */
             price: number;
             slug: string;
@@ -3787,6 +3967,34 @@ export interface components {
             price: number;
             slug: string;
             title: string;
+        };
+        BulkChangePackageRequestStatusRequest: {
+            ids: null | number[];
+            status: null | components["schemas"]["PackageRequestStatus"];
+        };
+        BulkDecideReviewsRequest: {
+            action: null | components["schemas"]["ReviewBulkAction"];
+            ids: null | number[];
+        };
+        BulkDecideReviewsResultDto: {
+            failed: components["schemas"]["BulkReviewFailureDto"][];
+            /** Format: int32 */
+            updated: number;
+        };
+        BulkPackageRequestFailureDto: {
+            code: string;
+            /** Format: int32 */
+            id: number;
+        };
+        BulkPackageRequestStatusResultDto: {
+            failed: components["schemas"]["BulkPackageRequestFailureDto"][];
+            /** Format: int32 */
+            updated: number;
+        };
+        BulkReviewFailureDto: {
+            code: string;
+            /** Format: int32 */
+            id: number;
         };
         BulkShippingZoneItem: {
             /** Format: uint8 */
@@ -4310,6 +4518,7 @@ export interface components {
             comment?: null | string;
             /** Format: int32 */
             rating: number;
+            title?: null | string;
         };
         CreateStaffRequest: {
             email: null | string;
@@ -4357,6 +4566,7 @@ export interface components {
             id: number;
             imageUrl: null | string;
             isActive: boolean;
+            kind?: components["schemas"]["EventKind"];
             location: null | string;
             slug: string;
             /** Format: date-time */
@@ -4374,6 +4584,7 @@ export interface components {
             id: number;
             imageUrl: null | string;
             isActive: boolean;
+            kind?: components["schemas"]["EventKind"];
             location: null | string;
             slug: string;
             /** Format: date-time */
@@ -4387,6 +4598,7 @@ export interface components {
             /** Format: date-time */
             endsAt: null | string;
             imageUrl: null | string;
+            kind?: components["schemas"]["EventKind"];
             location: null | string;
             slug: string;
             /** Format: date-time */
@@ -4400,15 +4612,22 @@ export interface components {
             endsAt?: null | string;
             image?: null | components["schemas"]["IFormFile"];
             isActive?: boolean;
+            kind?: null | string;
             location?: null | string;
             /** Format: date-time */
             startsAt?: null | string;
             title?: null | string;
         };
+        /**
+         * @default Event
+         * @enum {string}
+         */
+        EventKind: "Event" | "News";
         EventListItemDto: {
             /** Format: date-time */
             endsAt: null | string;
             imageUrl: null | string;
+            kind?: components["schemas"]["EventKind"];
             location: null | string;
             slug: string;
             /** Format: date-time */
@@ -4493,6 +4712,10 @@ export interface components {
             phone: null | string;
             preferredLanguage: string;
             roles: string[];
+        };
+        MessageUserRequest: {
+            message: null | string;
+            subject: null | string;
         };
         MyPackageRequestDto: {
             authorName: string;
@@ -4810,6 +5033,20 @@ export interface components {
             /** Format: int32 */
             userId: number;
             workTitle: string;
+        };
+        PackageRequestCountsDto: {
+            /** Format: int32 */
+            accepted: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            contacted: number;
+            /** Format: int32 */
+            new: number;
+            /** Format: int32 */
+            rejected: number;
+            /** Format: int32 */
+            total: number;
         };
         PackageRequestFileLinkDto: {
             /** Format: date-time */
@@ -5340,6 +5577,7 @@ export interface components {
         };
         PublicBannerDto: {
             alt: string;
+            buttonText?: null | string;
             imageUrl: string;
             linkUrl: null | string;
         };
@@ -5350,6 +5588,7 @@ export interface components {
             displayName: string;
             /** Format: uint8 */
             rating: number;
+            title?: null | string;
         };
         PublicStoreSettings: {
             cancellationPolicy: string;
@@ -5402,6 +5641,8 @@ export interface components {
             /** Format: int32 */
             id: number;
             isActive: boolean;
+            /** Format: int32 */
+            pageNumber?: null | number;
             text: string;
             /** Format: date-time */
             updatedAt: null | string;
@@ -5421,6 +5662,8 @@ export interface components {
             displayDate?: null | string;
             /** @default true */
             isActive: boolean;
+            /** Format: int32 */
+            pageNumber?: null | number;
             text: null | string;
         };
         RaiseOrderAlertRequest: {
@@ -5471,6 +5714,9 @@ export interface components {
         };
         ReplaceRolePermissionsRequest: {
             permissions: null | string[];
+        };
+        ReplyToPackageRequestRequest: {
+            message: null | string;
         };
         RequestAdminListItemDto: {
             authorName: string;
@@ -5528,6 +5774,8 @@ export interface components {
             /** Format: int32 */
             id: number;
         };
+        /** @enum {null|string} */
+        ReviewBulkAction: "Approve" | "Reject" | null;
         ReviewDto: {
             /** Format: int32 */
             bookId: number;
@@ -5540,6 +5788,7 @@ export interface components {
             /** Format: uint8 */
             rating: number;
             status: components["schemas"]["ReviewStatus"];
+            title?: null | string;
         };
         /** @enum {string} */
         ReviewStatus: "Pending" | "Approved" | "Rejected";
@@ -5695,6 +5944,15 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        StaffOptionDto: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            role: string;
+        };
+        StaffOptionsDto: {
+            items: components["schemas"]["StaffOptionDto"][];
+        };
         StaticPageDto: {
             body: string;
             key: string;
@@ -5793,6 +6051,8 @@ export interface components {
         SwitchState: "Off" | "Partial" | "On";
         TodayQuoteDto: {
             link: null | components["schemas"]["QuoteLinkDto"];
+            /** Format: int32 */
+            pageNumber?: null | number;
             speaker: null | string;
             text: string;
         };
@@ -5923,6 +6183,7 @@ export interface components {
             endsAt?: null | string;
             image?: null | components["schemas"]["IFormFile"];
             isActive?: boolean;
+            kind?: null | string;
             location?: null | string;
             removeImage?: boolean;
             /** Format: date-time */
@@ -6038,6 +6299,11 @@ export interface components {
             active: number;
             /** Format: int32 */
             newLast30Days: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            subscribedCount: number;
             /** Format: int32 */
             total: number;
             /** Format: int32 */
@@ -6305,6 +6571,7 @@ export interface operations {
                 to?: null | string;
                 page?: number;
                 pageSize?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -6341,6 +6608,136 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    exportAdminAuditLogs: {
+        parameters: {
+            query?: {
+                userId?: number;
+                entity?: string;
+                action?: components["schemas"]["AuditAction"];
+                from?: null | string;
+                to?: null | string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminAuditLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogDetailsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10167,6 +10564,7 @@ export interface operations {
                 q?: string;
                 page?: number;
                 pageSize?: number;
+                kind?: components["schemas"]["EventKind"];
             };
             header?: never;
             path?: never;
@@ -10941,6 +11339,7 @@ export interface operations {
                 to?: null | string;
                 page?: number;
                 pageSize?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -12236,6 +12635,122 @@ export interface operations {
             };
         };
     };
+    bulkAdminChangePackageRequestStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkChangePackageRequestStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkPackageRequestStatusResultDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminPackageRequestCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageRequestCountsDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getAdminPackageRequest: {
         parameters: {
             query?: never;
@@ -12382,6 +12897,84 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SetPackageRequestNotesRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    replyAdminToPackageRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyToPackageRequestRequest"];
             };
         };
         responses: {
@@ -15925,6 +16518,75 @@ export interface operations {
             };
         };
     };
+    bulkAdminDecideReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkDecideReviewsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkDecideReviewsResultDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     countAdminReviews: {
         parameters: {
             query?: {
@@ -17172,6 +17834,53 @@ export interface operations {
             };
         };
     };
+    listAdminStaffOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOptionsDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     listAdminSubscribers: {
         parameters: {
             query?: {
@@ -17537,6 +18246,66 @@ export interface operations {
             };
         };
     };
+    exportAdminUsers: {
+        parameters: {
+            query?: {
+                q?: string;
+                role?: string;
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getAdminUserStats: {
         parameters: {
             query?: never;
@@ -17633,6 +18402,84 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    messageAdminUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageUserRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

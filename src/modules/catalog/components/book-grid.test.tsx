@@ -34,6 +34,7 @@ const items: readonly BookCardItem[] = [
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
   },
   {
@@ -47,6 +48,7 @@ const items: readonly BookCardItem[] = [
     discountPercent: 20,
     stockStatus: 'LowStock',
     isNew: true,
+    isOwn: false,
     isFeatured: true,
   },
 ];

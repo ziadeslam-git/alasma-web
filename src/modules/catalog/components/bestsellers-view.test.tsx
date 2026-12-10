@@ -29,6 +29,7 @@ const book = (id: number): BookCardItem => ({
   discountPercent: 0,
   stockStatus: 'InStock',
   isNew: false,
+  isOwn: false,
   isFeatured: false,
 });
 const six = [1, 2, 3, 4, 5, 6].map(book);

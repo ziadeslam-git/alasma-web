@@ -77,6 +77,7 @@ const sampleRelated: BookCardItem = {
   discountPercent: 0,
   stockStatus: 'InStock',
   isNew: false,
+  isOwn: false,
   isFeatured: false,
 };
 

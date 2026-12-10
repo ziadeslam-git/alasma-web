@@ -591,6 +591,13 @@
             "format": "int32",
             "type": "integer"
           },
+          "averageRating": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
           "pending": {
             "format": "int32",
             "type": "integer"
@@ -664,6 +671,12 @@
           },
           "status": {
             "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "userId": {
             "format": "int32",
@@ -861,6 +874,96 @@
           "StatusChange"
         ],
         "type": "string"
+      },
+      "AuditChangeDto": {
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "newValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oldValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "oldValue",
+          "newValue"
+        ],
+        "type": "object"
+      },
+      "AuditLogDetailsDto": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AuditAction"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeDto"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "userId": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "userRole": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "userName",
+          "userRole",
+          "action",
+          "entity",
+          "entityId",
+          "ip",
+          "createdAt",
+          "changes"
+        ],
+        "type": "object"
       },
       "AuditLogItemDto": {
         "properties": {
@@ -1270,6 +1373,12 @@
       },
       "BannerAdminDto": {
         "properties": {
+          "buttonText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -1343,6 +1452,12 @@
       },
       "BannerForm": {
         "properties": {
+          "buttonText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "endsAt": {
             "format": "date-time",
             "type": [
@@ -1795,6 +1910,10 @@
           "isNew": {
             "type": "boolean"
           },
+          "isOwn": {
+            "default": false,
+            "type": "boolean"
+          },
           "price": {
             "format": "double",
             "type": "number"
@@ -2160,6 +2279,134 @@
           "finalPrice",
           "discountPercent",
           "authorNames"
+        ],
+        "type": "object"
+      },
+      "BulkChangePackageRequestStatusRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PackageRequestStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BulkDecideReviewsRequest": {
+        "properties": {
+          "action": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReviewBulkAction"
+              }
+            ]
+          },
+          "ids": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "action"
+        ],
+        "type": "object"
+      },
+      "BulkDecideReviewsResultDto": {
+        "properties": {
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/BulkReviewFailureDto"
+            },
+            "type": "array"
+          },
+          "updated": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "BulkPackageRequestFailureDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ],
+        "type": "object"
+      },
+      "BulkPackageRequestStatusResultDto": {
+        "properties": {
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/BulkPackageRequestFailureDto"
+            },
+            "type": "array"
+          },
+          "updated": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "BulkReviewFailureDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code"
         ],
         "type": "object"
       },
@@ -4101,6 +4348,12 @@
           "rating": {
             "format": "int32",
             "type": "integer"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
@@ -4265,6 +4518,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
           "location": {
             "type": [
               "null",
@@ -4330,6 +4586,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
           "location": {
             "type": [
               "null",
@@ -4385,6 +4644,9 @@
               "null",
               "string"
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
           },
           "location": {
             "type": [
@@ -4446,6 +4708,12 @@
           "isActive": {
             "type": "boolean"
           },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "location": {
             "type": [
               "null",
@@ -4468,6 +4736,14 @@
         },
         "type": "object"
       },
+      "EventKind": {
+        "default": "Event",
+        "enum": [
+          "Event",
+          "News"
+        ],
+        "type": "string"
+      },
       "EventListItemDto": {
         "properties": {
           "endsAt": {
@@ -4482,6 +4758,9 @@
               "null",
               "string"
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
           },
           "location": {
             "type": [
@@ -4813,6 +5092,27 @@
           "permissions",
           "features",
           "memberSince"
+        ],
+        "type": "object"
+      },
+      "MessageUserRequest": {
+        "properties": {
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "subject",
+          "message"
         ],
         "type": "object"
       },
@@ -6015,6 +6315,43 @@
           "handledBy",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PackageRequestCountsDto": {
+        "properties": {
+          "accepted": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "completed": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "contacted": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "new": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rejected": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "new",
+          "contacted",
+          "accepted",
+          "rejected",
+          "completed"
         ],
         "type": "object"
       },
@@ -7710,6 +8047,12 @@
           "alt": {
             "type": "string"
           },
+          "buttonText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "imageUrl": {
             "type": "string"
           },
@@ -7745,6 +8088,12 @@
           "rating": {
             "format": "uint8",
             "type": "integer"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
@@ -7921,6 +8270,13 @@
           "isActive": {
             "type": "boolean"
           },
+          "pageNumber": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
           "text": {
             "type": "string"
           },
@@ -7994,6 +8350,13 @@
           "isActive": {
             "default": true,
             "type": "boolean"
+          },
+          "pageNumber": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
           },
           "text": {
             "type": [
@@ -8261,6 +8624,20 @@
         ],
         "type": "object"
       },
+      "ReplyToPackageRequestRequest": {
+        "properties": {
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
       "RequestAdminListItemDto": {
         "properties": {
           "authorName": {
@@ -8453,6 +8830,17 @@
         ],
         "type": "object"
       },
+      "ReviewBulkAction": {
+        "enum": [
+          "Approve",
+          "Reject",
+          null
+        ],
+        "type": [
+          "null",
+          "string"
+        ]
+      },
       "ReviewDto": {
         "properties": {
           "bookId": {
@@ -8482,6 +8870,12 @@
           },
           "status": {
             "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
@@ -9185,6 +9579,40 @@
         ],
         "type": "object"
       },
+      "StaffOptionDto": {
+        "properties": {
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      },
+      "StaffOptionsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffOptionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "StaticPageDto": {
         "properties": {
           "body": {
@@ -9542,6 +9970,13 @@
               {
                 "$ref": "#/components/schemas/QuoteLinkDto"
               }
+            ]
+          },
+          "pageNumber": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
             ]
           },
           "speaker": {
@@ -10089,6 +10524,12 @@
           "isActive": {
             "type": "boolean"
           },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "location": {
             "type": [
               "null",
@@ -10542,6 +10983,11 @@
             "format": "int32",
             "type": "integer"
           },
+          "subscribedCount": {
+            "default": 0,
+            "format": "int32",
+            "type": "integer"
+          },
           "total": {
             "format": "int32",
             "type": "integer"
@@ -10981,7 +11427,7 @@
     },
     "/api/v1/admin/audit-logs": {
       "get": {
-        "description": "The audit log, read only, newest first. Filters: userId, entity (the audited type name, for example Order), action (Create, Update, Delete, StatusChange; a name), from and to (UTC instants), page and pageSize (up to 100). The range is at most 92 days (no dates = the last 92 days). The list never carries OldValues or NewValues.",
+        "description": "The audit log, read only, newest first. Filters: userId, entity (the audited type name, for example Order), action (Create, Update, Delete, StatusChange; a name), from and to (UTC instants), page and pageSize (up to 100). The range is at most 92 days (no dates = the last 92 days). q looks in the entity, its id, the role, the address and the name of the actor. The list never carries OldValues or NewValues (see GET /admin/audit-logs/{id}).",
         "operationId": "getAdminAuditLogs",
         "parameters": [
           {
@@ -11045,6 +11491,13 @@
               "format": "int32",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11087,6 +11540,212 @@
               }
             },
             "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Audit"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs/export": {
+      "get": {
+        "description": "A CSV file (UTF-8, audit-log-YYYY-MM-DD.csv) of the matching audit rows, streamed row by row, without the old and new values. The same filters and the same 92 day range as the list (no paging). The export itself is written to the audit log (who, when, the number of rows).",
+        "operationId": "exportAdminAuditLogs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "userId",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "$ref": "#/components/schemas/AuditAction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date-time",
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date-time",
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Audit"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs/{id}": {
+      "get": {
+        "description": "One audit row with the list of fields that changed: field, oldValue and newValue as text (null when the field did not exist before or after). Each value is cut at 2000 characters. 404 audit_log_not_found.",
+        "operationId": "getAdminAuditLog",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogDetailsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "429": {
             "content": {
@@ -16196,6 +16855,13 @@
               "format": "int32",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "$ref": "#/components/schemas/EventKind"
+            }
           }
         ],
         "responses": {
@@ -17150,7 +17816,7 @@
     },
     "/api/v1/admin/notifications-log": {
       "get": {
-        "description": "The email log, newest first. Filters: status (Queued, Sent, Failed; a name, never a number), from and to (UTC instants), page and pageSize (up to 100). Each item: type, status, attempts, dates, the address partly masked (a***@gmail.com), a short technical error and canRetry.",
+        "description": "The email log, newest first. Filters: status (Queued, Sent, Failed; a name, never a number), from and to (UTC instants), q (a part of the recipient address), page and pageSize (up to 100). Each item: type, status, attempts, dates, the address partly masked (a***@gmail.com), a short technical error and canRetry.",
         "operationId": "getAdminNotificationsLog",
         "parameters": [
           {
@@ -17198,6 +17864,13 @@
               "default": 20,
               "format": "int32",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -19000,6 +19673,148 @@
         ]
       }
     },
+    "/api/v1/admin/package-requests/bulk-status": {
+      "post": {
+        "description": "Body { ids (1 to 100), status }; 200 { updated, failed: [{ id, code }] }. Each request goes through the same move table as PATCH /status (audit row and status email included); a request that does not exist (package_request_not_found) or cannot move (package_request_invalid_transition) is listed in failed and the others still move.",
+        "operationId": "bulkAdminChangePackageRequestStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkChangePackageRequestStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkPackageRequestStatusResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Package Requests"
+        ]
+      }
+    },
+    "/api/v1/admin/package-requests/counts": {
+      "get": {
+        "description": "The requests per status: total, new, contacted, accepted, rejected, completed.",
+        "operationId": "getAdminPackageRequestCounts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageRequestCountsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Package Requests"
+        ]
+      }
+    },
     "/api/v1/admin/package-requests/{id}": {
       "get": {
         "description": "Every field of a request with the owner\u0027s notes and hasFile (never the storage id). 404 package_request_not_found.",
@@ -19195,6 +20010,107 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetPackageRequestNotesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Package Requests"
+        ]
+      }
+    },
+    "/api/v1/admin/package-requests/{id}/reply": {
+      "post": {
+        "description": "Body { message } (plain text, up to 2000 characters); 204. The message is emailed to the author of the request after an audit row (who, when, the length; never the text) is saved. 404 package_request_not_found, 422 package_request_reply_empty (only tags).",
+        "operationId": "replyAdminToPackageRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyToPackageRequestRequest"
               }
             }
           },
@@ -23931,6 +24847,92 @@
         ]
       }
     },
+    "/api/v1/admin/reviews/bulk": {
+      "post": {
+        "description": "Body { ids (1 to 100), action: Approve or Reject }; 200 { updated, failed: [{ id, code }] }. Each review follows the same rules as the single approve or reject; one that does not exist (review_not_found) or was already decided (review_not_pending) is listed in failed and the others still change.",
+        "operationId": "bulkAdminDecideReviews",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDecideReviewsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDecideReviewsResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Reviews"
+        ]
+      }
+    },
     "/api/v1/admin/reviews/counts": {
       "get": {
         "description": "Reviews per status, with the same bookId and q filters as the list.",
@@ -25562,6 +26564,62 @@
         ]
       }
     },
+    "/api/v1/admin/staff/options": {
+      "get": {
+        "description": "{ items: [...] } with every staff account (id, name, role), by name, for the user filter of the audit log.",
+        "operationId": "listAdminStaffOptions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOptionsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Users"
+        ]
+      }
+    },
     "/api/v1/admin/subscribers": {
       "get": {
         "description": "Filter by status (All, Active, Unsubscribed) and q (part of the address). Newest first, at most 100 per page. The address is whole: the list is for the owner.",
@@ -26082,6 +27140,95 @@
         ]
       }
     },
+    "/api/v1/admin/users/export": {
+      "get": {
+        "description": "A CSV file (users-YYYY-MM-DD.csv) of the accounts, streamed row by row: id, name, email, phone, role, isActive, emailConfirmed, createdAt. Filters: q, role and isActive (same as the list). It holds personal data, so it needs Users.Manage (not just Users.View). The export is written to the audit log (who, when, the number of rows; no personal data).",
+        "operationId": "exportAdminUsers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Users"
+        ]
+      }
+    },
     "/api/v1/admin/users/stats": {
       "get": {
         "description": "Customer accounts: total, active, unconfirmed and new in the last 30 days.",
@@ -26203,6 +27350,107 @@
               }
             },
             "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/message": {
+      "post": {
+        "description": "Body { subject (up to 120), message (up to 2000) } plain text; 204. Emails the customer after an audit row (who, when, the length; never the text) is saved. 404 users_not_found, 422 users_cannot_message (not a customer, or the email is not confirmed), 422 users_message_empty.",
+        "operationId": "messageAdminUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
           },
           "429": {
             "content": {

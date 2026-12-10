@@ -37,6 +37,7 @@ function makeBook(overrides: Partial<BookCardItem> = {}): BookCardItem {
     discountPercent: 0,
     stockStatus: 'InStock',
     isNew: false,
+    isOwn: false,
     isFeatured: false,
     ...overrides,
   };
@@ -64,6 +65,7 @@ describe('BookCard', () => {
       finalPrice: 120,
       discountPercent: 20,
       isNew: true,
+      isOwn: false,
     });
     const { container } = render(<BookCard book={book} />);
 
@@ -73,6 +75,18 @@ describe('BookCard', () => {
     const struck = container.querySelector('s');
     expect(struck).toHaveTextContent('150');
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('shows the house medal only on own books', () => {
+    const { rerender } = render(<BookCard book={makeBook({ isOwn: true })} />);
+
+    expect(screen.getByRole('img', { name: messages.catalog.houseMedal })).toBeInTheDocument();
+
+    rerender(<BookCard book={makeBook({ isOwn: false })} />);
+
+    expect(
+      screen.queryByRole('img', { name: messages.catalog.houseMedal }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders the low-stock badge when stockStatus is LowStock', async () => {

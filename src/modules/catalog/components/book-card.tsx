@@ -12,6 +12,7 @@ import { FeatureGate } from '@/shared/ui/soon';
 
 import type { BookCardItem } from '../types';
 import styles from './book-card.module.css';
+import { HouseMedal } from './house-medal';
 
 export type BookCardProps = {
   book: BookCardItem;
@@ -76,6 +77,7 @@ export function BookCard({
             <span className={`${styles.tag} ${styles.tagNew}`}>{text.newBadge}</span>
           ) : null}
         </div>
+        {book.isOwn ? <HouseMedal isCompact /> : null}
         {rank !== undefined ? (
           <span
             aria-label={text.rankLabel.replace('{rank}', formatNumber(rank))}

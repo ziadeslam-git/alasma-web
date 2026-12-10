@@ -136,8 +136,9 @@ export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: W
           <ul aria-label={text.listLabel} className={styles.grid}>
             {visible.map((item, index) => (
               <li className={styles.item} key={item.id}>
+                {/* The wishlist API does not send isOwn, so its cards never wear the house medal. */}
                 <BookCard
-                  book={item}
+                  book={{ ...item, isOwn: false }}
                   priority={index < 3}
                   removeSlot={
                     <WishlistRemoveButton
