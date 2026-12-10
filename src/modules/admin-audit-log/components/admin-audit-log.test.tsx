@@ -119,6 +119,15 @@ beforeEach(() => {
   mocks.permissions = ['Audit.View'];
   mocks.replace.mockReset();
   mocks.search = '';
+  server.use(
+    http.get(`${BASE}/users`, ({ request }) => {
+      const role = new URL(request.url).searchParams.get('role');
+
+      return HttpResponse.json(
+        page(role === 'SuperAdmin' ? [{ id: 7, name: 'موظف المراجعة', role }] : []),
+      );
+    }),
+  );
 });
 
 afterEach(() => {
@@ -188,7 +197,7 @@ describe('AdminAuditLogPage: the audit log', () => {
     expect(table.getAllByText('Order #20397').length).toBeGreaterThan(0);
     expect(table.getAllByText('10.0.0.7').length).toBeGreaterThan(0);
     expect(table.getAllByText(copy.audit.unknownUser).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: copy.export })).toBeDisabled();
+    expect(screen.getByRole('button', { name: copy.export })).toBeEnabled();
   });
 
   it('sends the filters of the URL and nothing else', async () => {
@@ -208,6 +217,79 @@ describe('AdminAuditLogPage: the audit log', () => {
     expect(params?.get('to')).toBe('2026-10-31');
     expect(params?.get('page')).toBe('2');
     expect(params?.get('status')).toBeNull();
+  });
+
+  it('sends the search text and the chosen staff member as q and userId', async () => {
+    mocks.search = 'q=Order&userId=7';
+
+    const seen: URL[] = [];
+
+    serveAudit([audit()], seen);
+    renderPage();
+    await screen.findByRole('option', { name: 'موظف المراجعة' });
+
+    const params = seen.at(-1)?.searchParams;
+
+    expect(params?.get('q')).toBe('Order');
+    expect(params?.get('userId')).toBe('7');
+    expect(screen.getByLabelText(copy.filterUser)).toHaveValue('7');
+  });
+
+  it('puts the chosen staff member into the URL', async () => {
+    serveAudit([audit()]);
+    renderPage();
+    await screen.findByRole('option', { name: 'موظف المراجعة' });
+    await userEvent.selectOptions(screen.getByLabelText(copy.filterUser), '7');
+
+    expect(mocks.replace.mock.calls.at(-1)?.[0]).toContain('userId=7');
+  });
+
+  it('hides the staff filter when the staff cannot be listed', async () => {
+    server.use(http.get(`${BASE}/users`, () => new HttpResponse(null, { status: 403 })));
+    serveAudit([audit()]);
+    renderPage();
+    await screen.findByText('المالك');
+
+    expect(screen.queryByLabelText(copy.filterUser)).toBeNull();
+  });
+
+  it('exports the filtered rows after a confirmation and saves the file', async () => {
+    mocks.search = 'q=Order&action=Update&page=3';
+
+    const exported: URL[] = [];
+    const save = vi.fn();
+
+    serveAudit([audit()]);
+    server.use(
+      http.get(`${BASE}/audit-logs/export`, ({ request }) => {
+        exported.push(new URL(request.url));
+
+        return new HttpResponse('id', {
+          headers: {
+            'content-disposition': 'attachment; filename="audit-log-2026-12-10.csv"',
+            'content-type': 'text/csv',
+          },
+        });
+      }),
+    );
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(save);
+    renderPage();
+    await screen.findByText('المالك');
+    await userEvent.click(screen.getByRole('button', { name: copy.export }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: copy.exportConfirm,
+      }),
+    );
+
+    await waitFor(() => expect(exported).toHaveLength(1));
+    expect(exported[0]?.searchParams.get('q')).toBe('Order');
+    expect(exported[0]?.searchParams.get('action')).toBe('Update');
+    expect(exported[0]?.searchParams.has('page')).toBe(false);
+    expect(await screen.findByText(copy.exported)).toBeInTheDocument();
+    expect(save).toHaveBeenCalled();
   });
 
   it('puts the action into the URL', async () => {

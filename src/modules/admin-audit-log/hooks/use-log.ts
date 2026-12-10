@@ -7,6 +7,9 @@ import { useTableUrlState, type FilterDef, type TableState } from '@/shared/ui/a
 
 import {
   listAuditLogs,
+  listStaffOptions,
+  type AuditExportQuery,
+  type StaffOption,
   listEmailLog,
   type AuditList,
   type AuditQuery,
@@ -25,6 +28,8 @@ import {
 
 export const VIEW_KEY = 'view';
 export const ENTITY_KEY = 'entity';
+export const SEARCH_KEY = 'q';
+export const USER_KEY = 'userId';
 export const ACTION_KEY = 'action';
 export const STATUS_KEY = 'status';
 export const FROM_KEY = 'from';
@@ -47,11 +52,29 @@ export function toAuditQuery(state: TableState): AuditQuery {
   const query: AuditQuery = { page: state.page, pageSize: state.pageSize, ...rangeOf(state) };
   const entity = state.values[ENTITY_KEY]?.trim();
   const action = state.values[ACTION_KEY];
+  const text = state.values[SEARCH_KEY]?.trim();
+  const userId = Number(state.values[USER_KEY]);
 
   if (entity) query.entity = entity;
   if (isAuditAction(action)) query.action = action;
+  if (text) query.q = text;
+  if (Number.isInteger(userId) && userId > 0) query.userId = userId;
 
   return query;
+}
+
+// The export takes the same filters as the list, without the page.
+export function toAuditExportQuery(state: TableState): AuditExportQuery {
+  const query = toAuditQuery(state);
+
+  return {
+    ...(query.action ? { action: query.action } : {}),
+    ...(query.entity ? { entity: query.entity } : {}),
+    ...(query.from ? { from: query.from } : {}),
+    ...(query.q ? { q: query.q } : {}),
+    ...(query.to ? { to: query.to } : {}),
+    ...(query.userId ? { userId: query.userId } : {}),
+  };
 }
 
 export function toEmailQuery(state: TableState): EmailQuery {
@@ -101,12 +124,33 @@ function useLoad<T>(load: (() => Promise<T>) | null, key: string) {
   };
 }
 
+// The staff of the "who" filter, read once. An empty list hides the filter.
+function useStaff() {
+  const [staff, setStaff] = useState<readonly StaffOption[]>([]);
+
+  useEffect(() => {
+    let isActive = true;
+
+    listStaffOptions()
+      .then((options) => isActive && setStaff(options))
+      .catch(() => undefined);
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  return staff;
+}
+
 // URL state (view, entity, action, status, from, to, page) -> one request to the audit log or the email log.
 export function useLogs() {
   const filters = useMemo<FilterDef[]>(
     () => [
       { key: VIEW_KEY, label: VIEW_KEY, type: 'text' },
       { key: ENTITY_KEY, label: ENTITY_KEY, type: 'text' },
+      { key: SEARCH_KEY, label: SEARCH_KEY, type: 'text' },
+      { key: USER_KEY, label: USER_KEY, type: 'text' },
       {
         key: ACTION_KEY,
         label: ACTION_KEY,
@@ -130,6 +174,7 @@ export function useLogs() {
     [],
   );
   const table = useTableUrlState(filters);
+  const staff = useStaff();
   const view = viewOf(table.state);
   const auditQuery = toAuditQuery(table.state);
   const emailQuery = toEmailQuery(table.state);
@@ -142,5 +187,5 @@ export function useLogs() {
     `e|${JSON.stringify(emailQuery)}`,
   );
 
-  return { audit, emails, isFiltered: table.isFiltered, table, view };
+  return { audit, emails, isFiltered: table.isFiltered, staff, table, view };
 }

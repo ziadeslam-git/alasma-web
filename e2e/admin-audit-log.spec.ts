@@ -99,8 +99,22 @@ async function signIn(page: Page, permissions = ['Audit.View']) {
 }
 
 async function serveApi(page: Page, calls: string[], audit: unknown[] = AUDIT, emails = EMAILS) {
+  await page.route('**/api/v1/admin/users**', (route) =>
+    route.fulfill({ json: paged([{ id: 7, name: 'موظف المراجعة' }]) }),
+  );
   await page.route('**/api/v1/admin/audit-logs**', (route) => {
-    calls.push(`AUDIT ${new URL(route.request().url()).search}`);
+    const url = new URL(route.request().url());
+
+    if (url.pathname.endsWith('/export')) {
+      calls.push(`EXPORT ${url.search}`);
+
+      return route.fulfill({
+        body: 'id',
+        headers: { 'content-disposition': 'attachment; filename="audit-log-2026-12-10.csv"' },
+      });
+    }
+
+    calls.push(`AUDIT ${url.search}`);
 
     return route.fulfill({ json: paged(audit) });
   });
@@ -133,6 +147,24 @@ test('lists the audit log and filters the action into the URL', async ({ page })
   await page.getByLabel(copy.filterAction).selectOption({ label: copy.actions.Update });
   await expect(page).toHaveURL(/action=Update/);
   await expect.poll(() => calls.some((call) => call.includes('action=Update'))).toBe(true);
+});
+
+test('searches, filters by staff member and exports after a confirmation', async ({ page }) => {
+  const calls: string[] = [];
+
+  await signIn(page);
+  await serveApi(page, calls);
+  await page.goto('/admin/audit-log');
+  await page.getByLabel(copy.searchLabel).fill('Order');
+  await expect(page).toHaveURL(/q=Order/);
+  await page.getByLabel(copy.filterUser).selectOption({ label: 'موظف المراجعة' });
+  await expect(page).toHaveURL(/userId=7/);
+  await page.getByRole('button', { name: copy.export }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: copy.exportConfirm }).click();
+
+  await expect
+    .poll(() => calls.find((call) => call.startsWith('EXPORT')) ?? '')
+    .toMatch(/q=Order.*userId=7|userId=7.*q=Order/);
 });
 
 test('opens the old and new values of a row', async ({ page }) => {

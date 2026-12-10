@@ -5,23 +5,27 @@ import { useMemo, useRef, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { downloadBlob, getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, DateRangePicker, TablePagination } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
-import { retryEmail, type AuditItem, type EmailItem } from '../api/audit-api';
+import { exportAuditLogs, retryEmail, type AuditItem, type EmailItem } from '../api/audit-api';
 import {
   ACTION_KEY,
   ENTITY_KEY,
   FROM_KEY,
+  SEARCH_KEY,
   STATUS_KEY,
   TO_KEY,
+  toAuditExportQuery,
+  USER_KEY,
   VIEW_KEY,
   useLogs,
 } from '../hooks/use-log';
+import { fallbackExportName } from '../lib/export-name';
 import { AUDIT_ACTIONS, EMAIL_STATUSES, LOG_VIEWS, MAX_RANGE_DAYS } from '../lib/log-view';
 import { AuditDetailsDialog } from './audit-details-dialog';
 import { AuditSubNav } from './audit-sub-nav';
@@ -29,41 +33,64 @@ import styles from './audit.module.css';
 import { buildAuditColumns, buildEmailColumns } from './log-columns';
 
 const copy = messages.admin.auditPage;
-const ENTITY_DEBOUNCE_MS = 300;
+const SEARCH_DEBOUNCE_MS = 300;
 // Answers that mean the call was understood and refused: the dialog closes and a toast says why (the list is read
 // again). Anything else (network, server) keeps the dialog open so the owner can try again.
 const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found', 'validation', 'retry'];
 
 function LogList() {
-  const { audit, emails, table, view } = useLogs();
+  const { audit, emails, staff, table, view } = useLogs();
   const { show } = useToast();
   const [retrying, setRetrying] = useState<EmailItem | null>(null);
   const [viewing, setViewing] = useState<AuditItem | null>(null);
-  const [entity, setEntity] = useState(table.state.values[ENTITY_KEY] ?? '');
+  const [isExportOpen, setExportOpen] = useState(false);
+  const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = view === 'audit' ? audit : emails;
-  const isFiltered = [ENTITY_KEY, ACTION_KEY, STATUS_KEY, FROM_KEY, TO_KEY].some(
-    (key) => (table.state.values[key] ?? '') !== '',
-  );
+  const isFiltered = [
+    ENTITY_KEY,
+    SEARCH_KEY,
+    USER_KEY,
+    ACTION_KEY,
+    STATUS_KEY,
+    FROM_KEY,
+    TO_KEY,
+  ].some((key) => (table.state.values[key] ?? '') !== '');
   // The date picker blocks a longer range itself; this is the API refusing one anyway (400).
   const isRangeRefused = active.error?.kind === 'validation';
   const auditColumns = useMemo(() => buildAuditColumns({ onDetails: setViewing }), []);
   const emailColumns = useMemo(() => buildEmailColumns({ onRetry: setRetrying }), []);
 
-  function onEntity(value: string) {
-    setEntity(value);
+  function onSearch(value: string) {
+    setSearch(value);
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = setTimeout(
-      () => table.setFilters({ [ENTITY_KEY]: value.trim() || null }),
-      ENTITY_DEBOUNCE_MS,
+      () => table.setFilters({ [SEARCH_KEY]: value.trim() || null }),
+      SEARCH_DEBOUNCE_MS,
     );
   }
 
+  // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the Bearer
+  // token and saved from a Blob; nothing about it is logged or stored.
+  async function confirmExport() {
+    try {
+      const file = await exportAuditLogs(toAuditExportQuery(table.state), fallbackExportName());
+
+      downloadBlob(file.blob, file.fileName);
+    } catch (cause) {
+      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
+    }
+
+    show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
+  }
+
   function onView(next: string) {
-    setEntity('');
+    setSearch('');
     table.setFilters({
       [ACTION_KEY]: null,
       [ENTITY_KEY]: null,
+      [SEARCH_KEY]: null,
+      [USER_KEY]: null,
       [STATUS_KEY]: null,
       [VIEW_KEY]: next === 'emails' ? 'emails' : null,
     });
@@ -110,12 +137,14 @@ function LogList() {
           <h1 className={styles.title}>{copy.title}</h1>
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
-        <div className={styles.actionsRow}>
-          <button className={styles.softButton} disabled title={copy.soon} type="button">
-            <Icon name="list" size="sm" />
-            {copy.export}
-          </button>
-        </div>
+        {view === 'audit' ? (
+          <div className={styles.actionsRow}>
+            <button className={styles.softButton} type="button" onClick={() => setExportOpen(true)}>
+              <Icon name="list" size="sm" />
+              {copy.export}
+            </button>
+          </div>
+        ) : null}
       </header>
       <div className={styles.panel}>
         <div className={styles.toolbar}>
@@ -138,13 +167,29 @@ function LogList() {
                   <Icon name="search" size="sm" />
                 </span>
                 <Input
-                  aria-label={copy.filterEntity}
-                  placeholder={copy.filterEntity}
+                  aria-label={copy.searchLabel}
+                  maxLength={100}
+                  placeholder={copy.searchPlaceholder}
                   type="search"
-                  value={entity}
-                  onChange={(event) => onEntity(event.target.value)}
+                  value={search}
+                  onChange={(event) => onSearch(event.target.value)}
                 />
               </div>
+              {staff.length > 0 ? (
+                <Select
+                  aria-label={copy.filterUser}
+                  className={styles.select}
+                  value={table.state.values[USER_KEY] ?? ''}
+                  onChange={(event) => table.setFilters({ [USER_KEY]: event.target.value || null })}
+                >
+                  <option value="">{copy.filterUser}</option>
+                  {staff.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
               <Select
                 aria-label={copy.filterAction}
                 className={styles.select}
@@ -222,6 +267,14 @@ function LogList() {
           />
         ) : null}
       </div>
+      <ConfirmDialog
+        confirmLabel={copy.exportConfirm}
+        description={copy.exportBody}
+        open={isExportOpen}
+        title={copy.exportTitle}
+        onConfirm={confirmExport}
+        onOpenChange={setExportOpen}
+      />
       {viewing ? <AuditDetailsDialog item={viewing} onClose={() => setViewing(null)} /> : null}
       <ConfirmDialog
         confirmLabel={copy.emails.retryConfirm}
