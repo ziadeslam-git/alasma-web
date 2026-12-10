@@ -9,12 +9,15 @@ import { formatNumber } from '@/shared/lib/format';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
+import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
 import {
   approveAdminReview,
+  bulkDecideReviews,
+  type BulkReviewAction,
   deleteAdminReview,
   getAdminReviewCounts,
   rejectAdminReview,
@@ -31,12 +34,12 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 type Pending = { kind: 'delete' | 'hide'; review: AdminReview };
 
-function Kpi({ label, value }: { label: string; value?: number }) {
+function Kpi({ label, value }: { label: string; value?: number | null }) {
   return (
     <div className={styles.kpi}>
       <span className={styles.kpiLabel}>{label}</span>
       <b className={styles.kpiValue}>
-        {value === undefined ? (
+        {value === undefined || value === null ? (
           <>
             <span aria-hidden="true">—</span>
             <span className={styles.srOnly}>{copy.kpiUnavailable}</span>
@@ -55,6 +58,9 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [counts, setCounts] = useState<AdminReviewCounts | null>(null);
+  const [chosen, setChosen] = useState<ReadonlySet<number>>(new Set());
+  const [isBulkBusy, setBulkBusy] = useState(false);
+  const [isBulkHideOpen, setBulkHideOpen] = useState(false);
   const [search, setSearch] = useState(table.state.values[SEARCH_KEY] ?? '');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The cards follow the list: they are read again after every change.
@@ -71,6 +77,14 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
       isActive = false;
     };
   }, [countsKey]);
+
+  // Only the pending reviews of the page can be chosen; a change of page or filter drops the others.
+  const pendingIds = (data?.items ?? [])
+    .filter((review) => review.status === 'Pending')
+    .map((review) => review.id);
+  const pendingKey = pendingIds.join();
+  const selectedIds = pendingIds.filter((id) => chosen.has(id));
+  const isAllSelected = pendingIds.length > 0 && selectedIds.length === pendingIds.length;
 
   function onSearch(value: string) {
     setSearch(value);
@@ -112,17 +126,65 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
     reload();
   }
 
+  // Approve runs at once; hide goes through the confirm dialog. Failures come back per review, never as one error.
+  async function decideBulk(action: BulkReviewAction) {
+    const result = await bulkDecideReviews(selectedIds, action);
+    const failed = result.failed.length;
+    const message =
+      failed === 0 ? copy.bulk.done : result.updated === 0 ? copy.bulk.none : copy.bulk.partial;
+
+    toast(
+      message
+        .replace('{updated}', formatNumber(result.updated))
+        .replace('{failed}', formatNumber(failed)),
+      failed === 0 ? 'success' : 'error',
+    );
+    setChosen(new Set());
+    reload();
+  }
+
+  async function approveBulk() {
+    setBulkBusy(true);
+
+    try {
+      await decideBulk('Approve');
+    } catch (cause) {
+      toast(getAdminErrorMessage(mapApiError(cause).messageKey), 'error');
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function hideBulk() {
+    try {
+      await decideBulk('Reject');
+    } catch (cause) {
+      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
+    }
+  }
+
   const columns = useMemo(
     () =>
       buildReviewColumns({
         busyId,
+        isAllSelected,
+        isSelected: (id) => chosen.has(id),
+        onToggle: (id) =>
+          setChosen((current) => {
+            const next = new Set(current);
+
+            if (!next.delete(id)) next.add(id);
+
+            return next;
+          }),
+        onToggleAll: () => setChosen(isAllSelected ? new Set() : new Set(pendingIds)),
         onApprove: (review) => void approve(review),
         onDelete: (review) => setPending({ kind: 'delete', review }),
         onHide: (review) => setPending({ kind: 'hide', review }),
       }),
     // `approve` only reads stable setters and `reload`; the columns change with the busy row.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busyId],
+    [busyId, chosen, isAllSelected, pendingKey],
   );
   const isDelete = pending?.kind === 'delete';
   const name = pending?.review.reviewerName ?? '';
@@ -140,7 +202,7 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
         <Kpi label={copy.kpis.pending} value={counts?.pending} />
         <Kpi label={copy.kpis.approved} value={counts?.approved} />
         <Kpi label={copy.kpis.hidden} value={counts?.rejected} />
-        <Kpi label={copy.kpis.average} />
+        <Kpi label={copy.kpis.average} value={counts?.averageRating} />
       </section>
       <div className={styles.panel}>
         <div className={styles.toolbar}>
@@ -171,6 +233,20 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
             ))}
           </Select>
         </div>
+        {selectedIds.length > 0 ? (
+          <div aria-label={copy.bulk.label} className={styles.bulk} role="group">
+            <span>{copy.bulk.selected.replace('{count}', formatNumber(selectedIds.length))}</span>
+            <Button loading={isBulkBusy} onClick={() => void approveBulk()}>
+              {copy.bulk.approve}
+            </Button>
+            <Button variant="outline" onClick={() => setBulkHideOpen(true)}>
+              {copy.bulk.hide}
+            </Button>
+            <button className={styles.bulkClear} type="button" onClick={() => setChosen(new Set())}>
+              {copy.bulk.clear}
+            </button>
+          </div>
+        ) : null}
         <DataTable
           columns={columns}
           getRowKey={(review) => String(review.id)}
@@ -206,6 +282,15 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
         onOpenChange={(isOpen) => {
           if (!isOpen) setPending(null);
         }}
+      />
+      <ConfirmDialog
+        confirmLabel={copy.bulk.hideConfirm}
+        description={copy.hideBody}
+        open={isBulkHideOpen}
+        title={copy.bulk.hideTitle.replace('{count}', formatNumber(selectedIds.length))}
+        tone="danger"
+        onConfirm={hideBulk}
+        onOpenChange={setBulkHideOpen}
       />
     </section>
   );

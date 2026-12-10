@@ -122,7 +122,13 @@ beforeEach(() => {
   mocks.search = '';
   server.use(
     http.get(`${BASE}/admin/users/stats`, () =>
-      HttpResponse.json({ active: 90, newLast30Days: 12, total: 100, unconfirmed: 4 }),
+      HttpResponse.json({
+        active: 90,
+        newLast30Days: 12,
+        subscribedCount: 33,
+        total: 100,
+        unconfirmed: 4,
+      }),
     ),
   );
 });
@@ -144,11 +150,12 @@ describe('AdminUsersPage: the list', () => {
     // the two nullable fields of the second row show a dash, never "Invalid Date" or "null"
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(/Invalid Date|null/)).toBeNull();
-    // the cards come from GET /admin/users/stats (the newsletter card has no source and stays a dash)
+    // the cards come from GET /admin/users/stats
     expect(await screen.findByText('100')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('10')).toBeInTheDocument();
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
+    expect(screen.getByText('33')).toBeInTheDocument();
+    expect(screen.queryByText(copy.kpiUnavailable)).toBeNull();
     expect(screen.getByRole('button', { name: copy.export })).toBeEnabled();
   });
 

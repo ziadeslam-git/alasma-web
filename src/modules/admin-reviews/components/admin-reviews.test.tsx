@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -81,9 +81,70 @@ beforeEach(() => {
   mocks.search = '';
   server.use(
     http.get(`${BASE}/admin/reviews/counts`, () =>
-      HttpResponse.json({ approved: 7, pending: 3, rejected: 2, total: 12 }),
+      HttpResponse.json({ approved: 7, averageRating: 4.37, pending: 3, rejected: 2, total: 12 }),
     ),
   );
+});
+
+describe('AdminReviewsPage: bulk decision', () => {
+  const PENDING = [review({ id: 4 }), review({ id: 5, reviewerName: 'منى' })];
+
+  it('approves the chosen pending reviews in one request', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+
+    server.use(
+      http.get(`${BASE}/admin/reviews`, () =>
+        HttpResponse.json(page([...PENDING, review({ id: 6, status: 'Approved' })])),
+      ),
+      http.post(`${BASE}/admin/reviews/bulk`, async ({ request }) => {
+        bodies.push(await request.json());
+
+        return HttpResponse.json({ failed: [], updated: 2 });
+      }),
+    );
+    renderPage();
+    await screen.findByText('منى');
+
+    // an approved review cannot be chosen
+    expect(
+      screen.getAllByRole('checkbox', { name: new RegExp(`^${copy.selectRow}: `) })[2],
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('checkbox', { name: copy.selectAll }));
+    await user.click(screen.getByRole('button', { name: copy.bulk.approve }));
+
+    await waitFor(() => expect(bodies).toEqual([{ action: 'Approve', ids: [4, 5] }]));
+    expect(await screen.findByText(copy.bulk.done.replace('{updated}', '2'))).toBeInTheDocument();
+  });
+
+  it('hides the chosen reviews after a confirmation and reports the ones that failed', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+
+    server.use(
+      http.get(`${BASE}/admin/reviews`, () => HttpResponse.json(page(PENDING))),
+      http.post(`${BASE}/admin/reviews/bulk`, async ({ request }) => {
+        bodies.push(await request.json());
+
+        return HttpResponse.json({ failed: [{ code: 'review_not_pending', id: 5 }], updated: 1 });
+      }),
+    );
+    renderPage();
+    await screen.findByText('منى');
+    await user.click(screen.getByRole('checkbox', { name: copy.selectAll }));
+    await user.click(screen.getByRole('button', { name: copy.bulk.hide }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: copy.bulk.hideConfirm,
+      }),
+    );
+
+    await waitFor(() => expect(bodies).toEqual([{ action: 'Reject', ids: [4, 5] }]));
+    expect(
+      await screen.findByText(copy.bulk.partial.replace('{updated}', '1').replace('{failed}', '1')),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('AdminReviewsPage', () => {
@@ -94,11 +155,12 @@ describe('AdminReviewsPage', () => {
     expect(await screen.findByText('سارة جمال')).toBeInTheDocument();
     expect(screen.getByText(copy.status.Pending, { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByLabelText(copy.searchLabel)).toBeEnabled();
-    // The counters come from GET /admin/reviews/counts; only the average has no source.
+    // The counters and the average rating come from GET /admin/reviews/counts.
     expect(await screen.findByText('7')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(1);
+    expect(screen.getByText('4.37')).toBeInTheDocument();
+    expect(screen.queryByText(copy.kpiUnavailable)).toBeNull();
   });
 
   it('shows the title the reader gave above the comment', async () => {

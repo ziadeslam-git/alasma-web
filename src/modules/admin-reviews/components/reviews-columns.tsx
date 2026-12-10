@@ -8,7 +8,6 @@ import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
 
 import type { AdminReview, ReviewStatus } from '../api/reviews-api';
-import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './reviews.module.css';
 
 const copy = messages.admin.reviewsPage;
@@ -21,20 +20,41 @@ const chipClass: Record<ReviewStatus, string> = {
 
 export type ReviewHandlers = {
   busyId: number | null;
+  isAllSelected: boolean;
+  isSelected: (id: number) => boolean;
+  onToggle: (id: number) => void;
+  onToggleAll: () => void;
   onApprove: (review: AdminReview) => void;
   onDelete: (review: AdminReview) => void;
   onHide: (review: AdminReview) => void;
 };
 
 // The columns of design/AdmReviews.dc.html. The frame's «العنوان» column shows the title (when the reader gave one) over the comment;
-// the select boxes are drawn inert (no bulk endpoint). Approve and hide are for a pending review (the API answers
+// the select boxes pick pending reviews for the bulk bar. Approve and hide are for a pending review (the API answers
 // 422 review_not_pending for any other); the delete button is not in the frame (the task asks for a permanent delete with a confirm).
 export function buildReviewColumns(handlers: ReviewHandlers): DataTableColumn<AdminReview>[] {
   return [
     {
-      cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
+      cell: (review) => (
+        <input
+          aria-label={`${copy.selectRow}: ${review.reviewerName}`}
+          checked={handlers.isSelected(review.id)}
+          className={styles.checkbox}
+          disabled={review.status !== 'Pending'}
+          type="checkbox"
+          onChange={() => handlers.onToggle(review.id)}
+        />
+      ),
       header: copy.selectRow,
-      headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
+      headerContent: (
+        <input
+          aria-label={copy.selectAll}
+          checked={handlers.isAllSelected}
+          className={styles.checkbox}
+          type="checkbox"
+          onChange={handlers.onToggleAll}
+        />
+      ),
       id: 'select',
       isSelection: true,
     },

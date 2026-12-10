@@ -209,7 +209,7 @@ function UsersList() {
       <section aria-label={copy.kpiLabel} className={styles.kpis}>
         <Kpi label={copy.kpis.total} value={stats?.total} />
         <Kpi label={copy.kpis.newThisMonth} value={stats?.newLast30Days} />
-        <Kpi label={copy.kpis.subscribed} />
+        <Kpi label={copy.kpis.subscribed} value={stats?.subscribedCount} />
         <Kpi label={copy.kpis.suspended} value={stats ? stats.total - stats.active : undefined} />
       </section>
       <div className={styles.panel}>

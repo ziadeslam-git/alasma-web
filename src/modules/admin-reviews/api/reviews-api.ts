@@ -8,6 +8,9 @@ export type AdminReviewsQuery = NonNullable<
   paths['/api/v1/admin/reviews']['get']['parameters']['query']
 >;
 
+export type BulkReviewResult = components['schemas']['BulkDecideReviewsResultDto'];
+export type BulkReviewAction = components['schemas']['ReviewBulkAction'];
+
 export type AdminReviewCounts = components['schemas']['AdminReviewCountsDto'];
 
 // The exact names of the contract enum (the API reads them case-sensitively).
@@ -29,7 +32,7 @@ export async function listAdminReviews(query: AdminReviewsQuery): Promise<AdminR
   return result.data;
 }
 
-// GET /api/v1/admin/reviews/counts: the totals per status for the cards (the average rating is not in it).
+// GET /api/v1/admin/reviews/counts: the totals per status and the average rating (null until a review is approved).
 export async function getAdminReviewCounts(): Promise<AdminReviewCounts> {
   const result = await getAdminApiClient().GET('/api/v1/admin/reviews/counts', {
     cache: 'no-store',
@@ -58,4 +61,19 @@ export async function rejectAdminReview(id: number): Promise<void> {
 // DELETE /api/v1/admin/reviews/{id}: permanent (204).
 export async function deleteAdminReview(id: number): Promise<void> {
   await getAdminApiClient().DELETE('/api/v1/admin/reviews/{id}', { params: { path: { id } } });
+}
+
+// POST /api/v1/admin/reviews/bulk (Reviews.Moderate): approves or rejects up to 100 pending reviews. A review that is gone
+// (review_not_found) or already decided (review_not_pending) comes back in `failed` and the others still change.
+export async function bulkDecideReviews(
+  ids: readonly number[],
+  action: BulkReviewAction,
+): Promise<BulkReviewResult> {
+  const result = await getAdminApiClient().POST('/api/v1/admin/reviews/bulk', {
+    body: { action, ids: [...ids] },
+  });
+
+  if (!result.data) throw new Error('Missing bulk review result');
+
+  return result.data;
 }

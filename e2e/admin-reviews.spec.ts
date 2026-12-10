@@ -67,9 +67,23 @@ async function serveApi(page: Page, calls: string[]) {
   await page.route('**/api/v1/admin/reviews**', (route) => {
     const request = route.request();
 
+    const url = new URL(request.url());
+
+    if (url.pathname.endsWith('/counts')) {
+      return route.fulfill({
+        json: { approved: 7, averageRating: 4.37, pending: 3, rejected: 2, total: 12 },
+      });
+    }
+
     if (request.method() === 'GET') return route.fulfill({ json: paged([REVIEW]) });
 
-    calls.push(`${request.method()} ${new URL(request.url()).pathname}`);
+    if (url.pathname.endsWith('/bulk')) {
+      calls.push(`BULK ${request.postData() ?? ''}`);
+
+      return route.fulfill({ json: { failed: [], updated: 1 } });
+    }
+
+    calls.push(`${request.method()} ${url.pathname}`);
 
     return route.fulfill({ status: 204 });
   });
@@ -90,6 +104,27 @@ test('lists the reviews, filters by status and approves one', async ({ page }) =
 
   await page.getByRole('button', { name: `${copy.approve}: سارة جمال` }).click();
   await expect.poll(() => calls).toEqual(['POST /api/v1/admin/reviews/4/approve']);
+});
+
+test('approves the chosen review in one go', async ({ page }, testInfo) => {
+  // Under 760px the table turns into cards without selection boxes.
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 760,
+    `no selection boxes at ${testInfo.project.name}`,
+  );
+
+  const calls: string[] = [];
+
+  await signIn(page);
+  await serveApi(page, calls);
+  await page.goto('/admin/reviews');
+  await expect(page.getByText('4.37')).toBeVisible();
+  await page.getByRole('checkbox', { name: `${copy.selectRow}: سارة جمال` }).check();
+  await page.getByRole('button', { name: copy.bulk.approve }).click();
+
+  await expect.poll(() => calls).toEqual([expect.stringContaining('BULK')]);
+  expect(calls[0]).toContain('"action":"Approve"');
+  expect(calls[0]).toContain('"ids":[4]');
 });
 
 test('hides a review after the confirmation', async ({ page }) => {
