@@ -159,7 +159,13 @@ test.describe('admin book operations', () => {
     await dialog.getByRole('button', { name: ops.price.confirm }).click();
 
     await expect(page.getByText(ops.price.saved)).toBeVisible();
-    expect(body).toEqual({ discountPercent: 10, price: 180, rowVersion: 'AAAAAAAAB9E=' });
+    expect(body).toEqual({
+      discountEndsAt: null,
+      discountPercent: 10,
+      discountStartsAt: null,
+      price: 180,
+      rowVersion: 'AAAAAAAAB9E=',
+    });
     await expect(page.getByLabel(startsWith(form.fields.price))).toHaveValue('180');
   });
 

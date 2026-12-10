@@ -200,6 +200,8 @@ test.describe('discounts', () => {
     const discount = page.getByLabel(copy.discounts.discountLabel);
 
     await discount.fill('30');
+    await page.getByLabel(messages.admin.bookOps.price.startsAt).fill('2026-12-10');
+    await page.getByLabel(messages.admin.bookOps.price.endsAt).fill('2026-12-31');
     await page.getByRole('button', { name: copy.save, exact: true }).click();
     await page
       .getByRole('alertdialog')
@@ -207,5 +209,7 @@ test.describe('discounts', () => {
       .click();
     await expect.poll(() => body.discountPercent).toBe(30);
     expect(body.price).toBe(150);
+    expect(body.discountStartsAt).toBe('2026-12-09T22:00:00.000Z');
+    expect(body.discountEndsAt).toBe('2026-12-31T21:59:59.000Z');
   });
 });

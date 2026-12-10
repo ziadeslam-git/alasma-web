@@ -34,9 +34,14 @@ export async function changeAdminBookPrice(
   rowVersion: string,
   price: number,
   discountPercent: number,
+  window: { discountEndsAt: string | null; discountStartsAt: string | null } = {
+    discountEndsAt: null,
+    discountStartsAt: null,
+  },
 ): Promise<AdminBookDetails> {
+  // The window is always sent: null on both sides clears a schedule, so a plain discount never keeps an old one.
   const result = await getAdminApiClient().PATCH('/api/v1/admin/books/{id}/price', {
-    body: { discountPercent, price, rowVersion: toRowVersion(rowVersion) },
+    body: { ...window, discountPercent, price, rowVersion: toRowVersion(rowVersion) },
     params: { path: { id } },
   });
 

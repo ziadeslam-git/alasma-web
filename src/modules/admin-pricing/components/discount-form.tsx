@@ -1,14 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import {
   changeAdminBookPrice,
+  DiscountWindowFields,
+  EMPTY_WINDOW,
   getAdminBook,
+  isWindowChanged,
+  isWindowInvalid,
   parseDiscount,
   parsePrice,
+  windowFromBook,
+  windowToBody,
   type AdminBookListItem,
+  type DiscountWindow,
 } from '@/modules/admin-books';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
@@ -35,8 +42,36 @@ export function DiscountForm({ book, onCancel, onSaved }: DiscountFormProps) {
   const operation = useOperation();
   const [price, setPrice] = useState(book ? String(book.price) : '');
   const [discount, setDiscount] = useState(book ? String(book.discountPercent) : '');
+  // The list item has no days, so the book is read once to fill them (and to know what is saved now).
+  const [saved, setSaved] = useState<DiscountWindow>(EMPTY_WINDOW);
+  const [schedule, setSchedule] = useState<DiscountWindow>(EMPTY_WINDOW);
+  const [isLoaded, setLoaded] = useState(false);
   const [isAsking, setAsking] = useState(false);
   const [isChecked, setChecked] = useState(false);
+
+  const bookId = book?.id;
+
+  useEffect(() => {
+    if (bookId === undefined) return;
+
+    let isActive = true;
+
+    getAdminBook(bookId)
+      .then((fresh) => {
+        if (!isActive) return;
+
+        const current = windowFromBook(fresh);
+
+        setSaved(current);
+        setSchedule(current);
+        setLoaded(true);
+      })
+      .catch(() => isActive && setLoaded(true));
+
+    return () => {
+      isActive = false;
+    };
+  }, [bookId]);
 
   if (!book) {
     return (
@@ -51,8 +86,12 @@ export function DiscountForm({ book, onCancel, onSaved }: DiscountFormProps) {
 
   const nextPrice = parsePrice(price);
   const nextDiscount = parseDiscount(discount);
-  const isValid = nextPrice !== null && nextDiscount !== null;
-  const isChanged = isValid && (nextPrice !== book.price || nextDiscount !== book.discountPercent);
+  const isValid = nextPrice !== null && nextDiscount !== null && !isWindowInvalid(schedule);
+  const isChanged =
+    isValid &&
+    (nextPrice !== book.price ||
+      nextDiscount !== book.discountPercent ||
+      isWindowChanged(schedule, saved));
 
   function ask() {
     setChecked(true);
@@ -66,7 +105,13 @@ export function DiscountForm({ book, onCancel, onSaved }: DiscountFormProps) {
     const saved = await operation.run(async () => {
       const fresh = await getAdminBook(book.id);
 
-      return changeAdminBookPrice(book.id, fresh.rowVersion, nextPrice, nextDiscount);
+      return changeAdminBookPrice(
+        book.id,
+        fresh.rowVersion,
+        nextPrice,
+        nextDiscount,
+        windowToBody(schedule),
+      );
     });
 
     setAsking(false);
@@ -103,6 +148,7 @@ export function DiscountForm({ book, onCancel, onSaved }: DiscountFormProps) {
             onChange={(event) => setDiscount(event.target.value)}
           />
         </Field>
+        <DiscountWindowFields isDisabled={!isLoaded} value={schedule} onChange={setSchedule} />
       </div>
       <div className={styles.infon}>
         <span>{discountsCopy.note}</span>

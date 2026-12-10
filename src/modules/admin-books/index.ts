@@ -14,3 +14,14 @@ export { parseDiscount, parsePrice } from './lib/book-price';
 
 // The searchable book select the admin forms share (GET /admin/books/options).
 export { BookOptionPicker } from './components/book-option-picker';
+
+// The scheduled-discount days (Cairo) shared by the price card and the quick-discount screen of admin-pricing.
+export { DiscountWindowFields } from './components/discount-window-fields';
+export {
+  EMPTY_WINDOW,
+  isWindowChanged,
+  isWindowInvalid,
+  windowFromBook,
+  windowToBody,
+  type DiscountWindow,
+} from './lib/discount-window';

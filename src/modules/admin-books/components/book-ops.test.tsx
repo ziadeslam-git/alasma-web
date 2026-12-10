@@ -57,6 +57,7 @@ function details(over: Record<string, unknown> = {}) {
     createdAt: '2026-10-01T10:00:00Z',
     description: 'وصف',
     discountPercent: 20,
+    effectiveDiscountPercent: 20,
     id: 5,
     images: [],
     internalCode: 'AS-0142',
@@ -172,9 +173,47 @@ describe('price card', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: ops.price.confirm }));
 
     await waitFor(() => expect(body).not.toBeNull());
-    expect(body).toEqual({ discountPercent: 10, price: 180, rowVersion: 'AAAAAAAAB9E=' });
+    expect(body).toEqual({
+      discountEndsAt: null,
+      discountPercent: 10,
+      discountStartsAt: null,
+      price: 180,
+      rowVersion: 'AAAAAAAAB9E=',
+    });
     expect(await screen.findByText(ops.price.saved)).toBeInTheDocument();
     expect(byLabel(form.fields.price)).toHaveValue('180');
+  });
+
+  it('sends the days of a scheduled discount as Cairo instants and shows the discount in force', async () => {
+    const state = serveBook();
+    let body: Record<string, unknown> | null = null;
+
+    server.use(
+      http.patch(`${BASE}/admin/books/5/price`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+
+        return HttpResponse.json(state.book);
+      }),
+    );
+    renderPage();
+    await findByLabel(form.fields.price);
+
+    expect(screen.getByText(ops.price.effective.replace('{percent}', '20'))).toBeInTheDocument();
+
+    await userEvent.type(byLabel(ops.price.startsAt), '2026-12-10');
+    await userEvent.type(byLabel(ops.price.endsAt), '2026-12-31');
+    await userEvent.click(screen.getByRole('button', { name: ops.price.save }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: ops.price.confirm,
+      }),
+    );
+
+    await waitFor(() => expect(body).not.toBeNull());
+    expect(body).toMatchObject({
+      discountEndsAt: '2026-12-31T21:59:59.000Z',
+      discountStartsAt: '2026-12-09T22:00:00.000Z',
+    });
   });
 
   it('refuses a bad number before any request', async () => {

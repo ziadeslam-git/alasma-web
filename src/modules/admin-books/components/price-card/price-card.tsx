@@ -13,6 +13,14 @@ import { useToast } from '@/shared/ui/toast';
 import { changeAdminBookPrice } from '../../api/admin-book-ops-api';
 import { useBookOperation } from '../../hooks/use-book-operation';
 import { parseDiscount, parsePrice } from '../../lib/book-price';
+import {
+  isWindowChanged,
+  isWindowInvalid,
+  windowFromBook,
+  windowToBody,
+  type DiscountWindow,
+} from '../../lib/discount-window';
+import { DiscountWindowFields } from '../discount-window-fields';
 import formStyles from '../book-form.module.css';
 import styles from '../book-ops.module.css';
 import type { CardProps } from '../book-ops-types';
@@ -28,12 +36,18 @@ export function PriceCard({ book, disabled, onChanged }: CardProps) {
   const operation = useBookOperation();
   const [price, setPrice] = useState(String(book.price));
   const [discount, setDiscount] = useState(String(book.discountPercent));
+  const saved0 = windowFromBook(book);
+  const [schedule, setSchedule] = useState<DiscountWindow>(saved0);
   const [isAsking, setAsking] = useState(false);
   const [isChecked, setChecked] = useState(false);
   const nextPrice = parsePrice(price);
   const nextDiscount = parseDiscount(discount);
-  const isValid = nextPrice !== null && nextDiscount !== null;
-  const isChanged = isValid && (nextPrice !== book.price || nextDiscount !== book.discountPercent);
+  const isValid = nextPrice !== null && nextDiscount !== null && !isWindowInvalid(schedule);
+  const isChanged =
+    isValid &&
+    (nextPrice !== book.price ||
+      nextDiscount !== book.discountPercent ||
+      isWindowChanged(schedule, saved0));
 
   function ask() {
     setChecked(true);
@@ -45,7 +59,13 @@ export function PriceCard({ book, disabled, onChanged }: CardProps) {
     if (nextPrice === null || nextDiscount === null) return;
 
     const saved = await operation.run(() =>
-      changeAdminBookPrice(book.id, book.rowVersion, nextPrice, nextDiscount),
+      changeAdminBookPrice(
+        book.id,
+        book.rowVersion,
+        nextPrice,
+        nextDiscount,
+        windowToBody(schedule),
+      ),
     );
 
     setAsking(false);
@@ -94,7 +114,11 @@ export function PriceCard({ book, disabled, onChanged }: CardProps) {
             onKeyDown={stopEnter}
           />
         </Field>
+        <DiscountWindowFields isDisabled={disabled} value={schedule} onChange={setSchedule} />
       </div>
+      <p className={styles.lockHint}>
+        {copy.price.effective.replace('{percent}', formatNumber(book.effectiveDiscountPercent))}
+      </p>
       {operation.error ? (
         <p className={styles.opError} role="alert">
           {operation.error}
