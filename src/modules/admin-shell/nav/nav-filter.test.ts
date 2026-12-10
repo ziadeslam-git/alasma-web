@@ -20,8 +20,8 @@ const defaultAdmin: NavContext = {
 };
 
 describe('filterNav', () => {
-  it('has 29 items in the config: 28 for the owner plus the developer item', () => {
-    expect(NAV_ITEMS).toHaveLength(29);
+  it('has 30 items in the config: 29 for the owner plus the developer item', () => {
+    expect(NAV_ITEMS).toHaveLength(30);
   });
 
   it('shows the default Admin Orders and Payments only, not the dashboard', () => {
@@ -39,19 +39,19 @@ describe('filterNav', () => {
       roles: ['SuperAdmin'],
     });
 
-    expect(result).toHaveLength(28);
+    expect(result).toHaveLength(29);
     expect(result).not.toContain('/admin/dev');
     expect(result).toContain('/admin/permissions');
   });
 
-  it('shows a Developer all 29 items including the Developer item', () => {
+  it('shows a Developer all 30 items including the Developer item', () => {
     const result = hrefs({
       features: allFlagsOn,
       permissions: allPermissions,
       roles: ['Developer'],
     });
 
-    expect(result).toHaveLength(29);
+    expect(result).toHaveLength(30);
     expect(result).toContain('/admin/dev');
   });
 

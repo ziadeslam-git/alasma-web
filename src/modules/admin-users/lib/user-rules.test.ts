@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canChangeRole, canToggleStatus } from './user-rules';
+import { canChangeRole, canRemoveAdmin, canToggleStatus } from './user-rules';
 
 const owner = { id: 1, roles: ['SuperAdmin'] };
 const admin = { id: 9, roles: ['Admin'] };
@@ -32,5 +32,19 @@ describe('canChangeRole', () => {
   it('never lets the owner change their own role, or an Admin change anything', () => {
     expect(canChangeRole(owner, { id: 1, role: 'Admin' })).toBe(false);
     expect(canChangeRole(admin, { id: 4, role: 'Customer' })).toBe(false);
+  });
+});
+
+describe('canRemoveAdmin', () => {
+  it('lets the owner take the admin role away from another Admin account', () => {
+    expect(canRemoveAdmin(owner, { id: 5, role: 'Admin' })).toBe(true);
+  });
+
+  it('never applies to a customer, an owner, a Developer, yourself, or when an Admin asks', () => {
+    expect(canRemoveAdmin(owner, { id: 4, role: 'Customer' })).toBe(false);
+    expect(canRemoveAdmin(owner, { id: 3, role: 'SuperAdmin' })).toBe(false);
+    expect(canRemoveAdmin(owner, { id: 2, role: 'Developer' })).toBe(false);
+    expect(canRemoveAdmin(owner, { id: 1, role: 'Admin' })).toBe(false);
+    expect(canRemoveAdmin(admin, { id: 5, role: 'Admin' })).toBe(false);
   });
 });

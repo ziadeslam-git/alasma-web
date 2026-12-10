@@ -211,6 +211,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: p.usersView,
   },
   {
+    href: adminRoute('team'),
+    labelKey: 'team',
+    group: 'people',
+    permission: p.usersView,
+  },
+  {
     href: adminRoute('permissions'),
     labelKey: 'permissions',
     group: 'settings',
@@ -292,6 +298,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'people',
     items: [
       { key: 'customers', page: 'users' },
+      { key: 'team', page: 'team' },
       { key: 'authors', page: 'authors' },
       { key: 'authorPage', page: 'authors', href: adminRoute('authors/new') },
       // No frame draws publishers; without this line the phone menu has no way to reach them.
@@ -360,6 +367,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('banners'),
   adminRoute('newsletter'),
   adminRoute('users'),
+  adminRoute('team'),
   adminRoute('packages'),
   adminRoute('publishing-requests'),
   adminRoute('audit-log'),

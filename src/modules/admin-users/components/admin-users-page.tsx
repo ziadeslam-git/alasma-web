@@ -16,7 +16,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
-import { exportUsers, getUserStats, setUserStatus, type UserStats } from '../api/users-api';
+import { exportUsers, getUserStats, type UserStats } from '../api/users-api';
 import {
   ROLE_KEY,
   SEARCH_KEY,
@@ -29,6 +29,7 @@ import { fallbackExportName } from '../lib/export-name';
 import { canMessage, canToggleStatus, ROLE_FILTERS, type Actor } from '../lib/user-rules';
 import { MessageDialog } from './message-dialog';
 import { StaffModal } from './staff-modal';
+import { StatusToggleDialog, type ToggleTarget } from './status-toggle-dialog';
 import { UserDetailsDrawer } from './user-details-drawer';
 import { UsersSubNav } from './users-sub-nav';
 import { buildUserColumns } from './users-columns';
@@ -37,9 +38,6 @@ import styles from './users.module.css';
 const copy = messages.admin.usersPage;
 const roles: Record<string, string> = messages.admin.roles;
 const SEARCH_DEBOUNCE_MS = 300;
-// Answers that mean the call was understood and refused: the dialog closes and a toast says why. Anything else (a
-// network or server failure) keeps the dialog open so the owner can try again.
-const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found'];
 
 function Kpi({ label, value }: { label: string; value?: number }) {
   return (
@@ -58,8 +56,6 @@ function Kpi({ label, value }: { label: string; value?: number }) {
     </div>
   );
 }
-
-type ToggleTarget = { id: number; isActive: boolean };
 
 function UsersList() {
   const { data, error, isFiltered, isLoading, reload, table } = useUsers();
@@ -135,34 +131,6 @@ function UsersList() {
     setDetailsReload((count) => count + 1);
   }
 
-  async function confirmToggle() {
-    if (!toggleTarget) return;
-
-    const willActivate = !toggleTarget.isActive;
-
-    try {
-      await setUserStatus(toggleTarget.id, willActivate);
-    } catch (cause) {
-      const mapped = mapApiError(cause);
-
-      if (!REFUSED_KINDS.includes(mapped.kind)) throw new Error(mapped.messageKey);
-
-      show(getAdminErrorMessage(mapped.messageKey), {
-        closeLabel: messages.admin.toastClose,
-        kind: 'error',
-      });
-      refresh();
-
-      return;
-    }
-
-    show(willActivate ? copy.enabled : copy.disabled, {
-      closeLabel: messages.admin.toastClose,
-      kind: 'success',
-    });
-    refresh();
-  }
-
   // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the Bearer
   // token and saved from a Blob; nothing about it (name, content, address) is logged or stored.
   async function confirmExport() {
@@ -176,8 +144,6 @@ function UsersList() {
 
     show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
   }
-
-  const isDisabling = toggleTarget?.isActive === true;
 
   return (
     <section className={styles.page}>
@@ -289,16 +255,10 @@ function UsersList() {
           onToggle={setToggleTarget}
         />
       ) : null}
-      <ConfirmDialog
-        confirmLabel={isDisabling ? copy.disableConfirm : copy.enableConfirm}
-        description={isDisabling ? copy.disableBody : copy.enableBody}
-        open={toggleTarget !== null}
-        title={isDisabling ? copy.disableTitle : copy.enableTitle}
-        tone={isDisabling ? 'danger' : 'normal'}
-        onConfirm={confirmToggle}
-        onOpenChange={(open) => {
-          if (!open) setToggleTarget(null);
-        }}
+      <StatusToggleDialog
+        target={toggleTarget}
+        onClose={() => setToggleTarget(null)}
+        onDone={refresh}
       />
       <ConfirmDialog
         confirmLabel={copy.exportConfirm}
