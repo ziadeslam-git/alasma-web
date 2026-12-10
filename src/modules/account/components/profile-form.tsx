@@ -11,19 +11,20 @@ import { Field } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
 
 import { updateProfile } from '../api/profile-api';
+import { joinName, toNameParts } from '../lib/name-parts';
 import styles from './profile.module.css';
 import { SoonProfileFields } from './soon-profile-fields';
 
-const fieldOrder = ['fullName', 'phone'] as const;
+const fieldOrder = ['firstName', 'lastName', 'phone'] as const;
 
-// PUT /me with the fields the API allows: name and phone. The language is sent back unchanged (the English switch is
+// PUT /me with the fields the API allows: first name, last name (sent with their join as `name`) and phone. The language is sent back unchanged (the English switch is
 // not live); the email has its own form. The answer replaces the signed-in user, so the header shows the new name.
 export function ProfileForm() {
   const text = messages.account;
   const { setUser, user } = useAuth();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState({
-    fullName: user?.fullName ?? '',
+    ...(user ? toNameParts(user) : { firstName: '', lastName: '' }),
     phone: user?.phone ?? '',
   });
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -41,7 +42,7 @@ export function ProfileForm() {
   };
 
   const reset = () => {
-    setValues({ fullName: user.fullName, phone: user.phone ?? '' });
+    setValues({ ...toNameParts(user), phone: user.phone ?? '' });
     setErrors({});
     setAlert('');
     setIsSaved(false);
@@ -52,7 +53,13 @@ export function ProfileForm() {
       return;
     }
 
-    const found = validateProfile(values, messages.auth);
+    const fullName = joinName(values);
+    const checked = validateProfile({ fullName, phone: values.phone }, messages.auth);
+    const found = {
+      firstName: values.firstName.trim() === '' ? messages.auth.required : checked.fullName,
+      phone: checked.phone,
+    };
+
     setErrors(found);
 
     if (focusFirstInvalid(formRef.current, fieldOrder, found)) {
@@ -66,17 +73,23 @@ export function ProfileForm() {
     try {
       const phone = values.phone.trim();
       const saved = await updateProfile({
-        name: values.fullName.trim(),
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim() || null,
+        name: fullName,
         phone: phone || null,
         preferredLanguage: user.preferredLanguage,
       });
       setUser(saved);
-      setValues({ fullName: saved.fullName, phone: saved.phone ?? '' });
+      setValues({ ...toNameParts(saved), phone: saved.phone ?? '' });
       setIsSaved(true);
     } catch (error) {
       if (error instanceof ApiError) {
-        const fields = mapFieldErrors(error, ['name', 'phone']);
-        const serverErrors = { fullName: fields.name, phone: fields.phone };
+        const fields = mapFieldErrors(error, ['name', 'firstName', 'lastName', 'phone']);
+        const serverErrors = {
+          firstName: fields.firstName ?? fields.name,
+          lastName: fields.lastName,
+          phone: fields.phone,
+        };
 
         setErrors(serverErrors);
         setAlert(getApiErrorMessage(error));
@@ -101,18 +114,25 @@ export function ProfileForm() {
         }}
         ref={formRef}
       >
-        <div className={styles.wide}>
-          <Field error={errors.fullName} label={text.name}>
-            <Input
-              aria-required="true"
-              autoComplete="name"
-              disabled={isSubmitting}
-              name="fullName"
-              onChange={(event) => change('fullName', event.target.value)}
-              value={values.fullName}
-            />
-          </Field>
-        </div>
+        <Field error={errors.firstName} label={text.firstName}>
+          <Input
+            aria-required="true"
+            autoComplete="given-name"
+            disabled={isSubmitting}
+            name="firstName"
+            onChange={(event) => change('firstName', event.target.value)}
+            value={values.firstName}
+          />
+        </Field>
+        <Field error={errors.lastName} label={text.lastName}>
+          <Input
+            autoComplete="family-name"
+            disabled={isSubmitting}
+            name="lastName"
+            onChange={(event) => change('lastName', event.target.value)}
+            value={values.lastName}
+          />
+        </Field>
         <Field hint={text.emailHint} label={text.email}>
           <Input dir="ltr" name="email" readOnly value={user.email} />
         </Field>

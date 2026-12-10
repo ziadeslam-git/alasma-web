@@ -27,11 +27,11 @@ describe('ProfileForm', () => {
         <ProfileForm />
       </AuthTestProvider>,
     );
-    type(text.name, 'A');
+    type(text.firstName, 'A');
     type(text.phone, '123');
     click(text.save);
 
-    expect(field(text.name)).toHaveAttribute('aria-invalid', 'true');
+    expect(field(text.firstName)).toHaveAttribute('aria-invalid', 'true');
     expect(field(text.phone)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(2);
   });
@@ -51,13 +51,20 @@ describe('ProfileForm', () => {
         <ProfileForm />
       </AuthTestProvider>,
     );
-    type(text.name, 'New Name');
+    type(text.firstName, 'New');
+    type(text.lastName, 'Name');
     type(text.phone, '01012345678');
     click(text.save);
 
-    expect(field(text.name)).toBeDisabled();
+    expect(field(text.firstName)).toBeDisabled();
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(text.saved));
-    expect(body).toEqual({ name: 'New Name', phone: '01012345678', preferredLanguage: 'ar' });
+    expect(body).toEqual({
+      firstName: 'New',
+      lastName: 'Name',
+      name: 'New Name',
+      phone: '01012345678',
+      preferredLanguage: 'ar',
+    });
     expect(value.setUser).toHaveBeenCalledWith(saved);
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -76,7 +83,7 @@ describe('ProfileForm', () => {
         <ProfileForm />
       </AuthTestProvider>,
     );
-    type(text.name, 'New Name');
+    type(text.firstName, 'New');
     type(text.phone, '01012345678');
     click(text.save);
 
