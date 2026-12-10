@@ -8,6 +8,8 @@ export type RequestStatus = components['schemas']['PackageRequestStatus'];
 export type RequestsQuery = NonNullable<
   paths['/api/v1/admin/package-requests']['get']['parameters']['query']
 >;
+export type RequestCounts = components['schemas']['PackageRequestCountsDto'];
+export type BulkStatusResult = components['schemas']['BulkPackageRequestStatusResultDto'];
 export type PackageOption = { id: number; title: string };
 
 // The answers hold the author's name, phone and email (personal data): nothing in this file logs them.
@@ -72,4 +74,37 @@ export async function listPackageOptions(): Promise<PackageOption[]> {
   });
 
   return (result.data?.items ?? []).map((item) => ({ id: item.id, title: item.title }));
+}
+
+// GET /api/v1/admin/package-requests/counts: the totals per status for the cards.
+export async function getRequestCounts(): Promise<RequestCounts> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/package-requests/counts', noStore);
+
+  if (!result.data) throw new Error('Missing request counts');
+
+  return result.data;
+}
+
+// POST .../bulk-status: 1 to 100 ids. 200 { updated, failed: [{ id, code }] }: a request that does not exist or cannot
+// make the move is listed in failed and the others still move.
+export async function bulkSetRequestStatus(
+  ids: number[],
+  status: RequestStatus,
+): Promise<BulkStatusResult> {
+  const result = await getAdminApiClient().POST('/api/v1/admin/package-requests/bulk-status', {
+    body: { ids, status },
+  });
+
+  if (!result.data) throw new Error('Missing bulk result');
+
+  return result.data;
+}
+
+// POST .../{id}/reply: emails the author (204). 422 package_request_reply_empty is thrown as ApiError. The text is only
+// sent, never logged.
+export async function replyToRequest(id: number, message: string): Promise<void> {
+  await getAdminApiClient().POST('/api/v1/admin/package-requests/{id}/reply', {
+    body: { message },
+    params: { path: { id } },
+  });
 }

@@ -9,6 +9,15 @@ export const REQUEST_STATUSES = [
 ] as const satisfies readonly RequestStatus[];
 
 export const NOTES_MAX_LENGTH = 1000;
+export const REPLY_MAX_LENGTH = 2000;
+export const BULK_MAX_IDS = 100;
+// The statuses a bulk move can target (a request can only be moved forward, so New is never a target).
+export const BULK_TARGETS = [
+  'Contacted',
+  'Accepted',
+  'Rejected',
+  'Completed',
+] as const satisfies readonly RequestStatus[];
 
 const NEXT: Record<RequestStatus, readonly RequestStatus[]> = {
   Accepted: ['Completed'],

@@ -6,25 +6,48 @@ import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
 
 import type { RequestListItem } from '../api/requests-api';
-import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './requests.module.css';
 import { StatusChip } from './status-chip';
 
 const copy = messages.admin.requestsPage;
 
 // The columns of design/AdmManuscripts.dc.html: select box, author, type, date, status and the actions. The package is
-// one more column (the filter needs it); the work title sits under the author. The select boxes and the reply button are
-// drawn inert (no bulk or reply endpoint). Names are only rendered, never logged.
+// one more column (the filter needs it); the work title sits under the author. The select boxes feed the bulk move and
+// the reply button opens the request, where the reply box is. Names are only rendered, never logged.
 export function buildRequestColumns({
+  isAllSelected,
+  isSelected,
+  onToggle,
+  onToggleAll,
   onView,
 }: {
+  isAllSelected: boolean;
+  isSelected: (id: number) => boolean;
+  onToggle: (id: number) => void;
+  onToggleAll: () => void;
   onView: (request: RequestListItem) => void;
 }): DataTableColumn<RequestListItem>[] {
   return [
     {
-      cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
+      cell: (request) => (
+        <input
+          aria-label={`${copy.selectRow}: ${request.authorName}`}
+          checked={isSelected(request.id)}
+          className={styles.checkbox}
+          type="checkbox"
+          onChange={() => onToggle(request.id)}
+        />
+      ),
       header: copy.selectRow,
-      headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
+      headerContent: (
+        <input
+          aria-label={copy.selectAll}
+          checked={isAllSelected}
+          className={styles.checkbox}
+          type="checkbox"
+          onChange={onToggleAll}
+        />
+      ),
       id: 'select',
       isSelection: true,
     },
@@ -64,11 +87,11 @@ export function buildRequestColumns({
             <Icon name="eye" size="sm" />
           </button>
           <button
-            aria-label={copy.actions.reply}
+            aria-label={`${copy.actions.reply}: ${request.authorName}`}
             className={styles.iconButton}
-            disabled
-            title={copy.soon}
+            title={copy.actions.reply}
             type="button"
+            onClick={() => onView(request)}
           >
             <Icon name="mail" size="sm" />
           </button>

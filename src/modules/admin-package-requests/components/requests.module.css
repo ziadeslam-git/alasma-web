@@ -124,7 +124,26 @@
   border: 1.5px solid var(--admin-check-line);
   border-radius: 5px;
   background: var(--card);
-  cursor: not-allowed;
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  border-color: var(--green-950);
+  background: var(--green-950);
+}
+
+.checkbox:checked::after {
+  content: '';
+  inline-size: 9px;
+  block-size: 5px;
+  border-inline-end: 2px solid var(--card);
+  border-block-end: 2px solid var(--card);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* The address is always left-to-right text. */
@@ -406,4 +425,37 @@ a.subLink:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* The bar that appears above the table once rows are selected. */
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block-end: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--g-t);
+  font: 600 13px/1.4 var(--font-sans);
+}
+
+.bulk .select {
+  inline-size: auto;
+  min-inline-size: 160px;
+}
+
+.bulkClear {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bulkClear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

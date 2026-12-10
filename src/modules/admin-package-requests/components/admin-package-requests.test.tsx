@@ -90,9 +90,12 @@ function problem(status: number, code: string) {
   );
 }
 
+const COUNTS = { accepted: 3, completed: 1, contacted: 2, new: 5, rejected: 4, total: 15 };
+
 function serveList(items: unknown[]) {
   server.use(
     http.get(`${BASE}/package-requests`, () => HttpResponse.json(page(items))),
+    http.get(`${BASE}/package-requests/counts`, () => HttpResponse.json(COUNTS)),
     http.get(`${BASE}/packages`, () =>
       HttpResponse.json(page([{ id: 10, title: 'الباقة الذهبية' }])),
     ),
@@ -130,8 +133,50 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('AdminPackageRequestsPage: bulk status', () => {
+  it('moves the selected requests and says how many could not move', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+
+    serveList([item(), item({ authorName: 'منى', id: 8 })]);
+    server.use(
+      http.post(`${BASE}/package-requests/bulk-status`, async ({ request }) => {
+        bodies.push(await request.json());
+
+        return HttpResponse.json({
+          failed: [{ code: 'package_request_invalid_transition', id: 8 }],
+          updated: 1,
+        });
+      }),
+    );
+    renderPage();
+    await user.click(await screen.findByLabelText(copy.selectAll));
+    await user.selectOptions(screen.getByLabelText(copy.bulk.target), copy.status.Contacted);
+    await user.click(screen.getByRole('button', { name: copy.bulk.apply }));
+
+    await waitFor(() => expect(bodies).toEqual([{ ids: [7, 8], status: 'Contacted' }]));
+    expect(
+      await screen.findByText(copy.bulk.partial.replace('{updated}', '1').replace('{failed}', '1')),
+    ).toBeInTheDocument();
+  });
+
+  it('shows no bulk bar until a row is selected', async () => {
+    const user = userEvent.setup();
+
+    serveList([item()]);
+    renderPage();
+    await screen.findByText(AUTHOR);
+
+    expect(screen.queryByRole('group', { name: copy.bulk.label })).not.toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(`${copy.selectRow}: ${AUTHOR}`));
+
+    expect(screen.getByRole('group', { name: copy.bulk.label })).toBeInTheDocument();
+  });
+});
+
 describe('AdminPackageRequestsPage: the list', () => {
-  it('lists the requests with type, date and status, and keeps the frame inert parts inert', async () => {
+  it('lists the requests with type, date and status, and the counts from the API', async () => {
     serveList([item(), item({ authorName: 'منى', id: 8, status: 'Accepted' })]);
     renderPage();
 
@@ -139,8 +184,10 @@ describe('AdminPackageRequestsPage: the list', () => {
     expect(screen.getAllByText('رواية').length).toBeGreaterThan(0);
     expect(screen.getAllByText(copy.status.New, { selector: 'span' })).toHaveLength(1);
     expect(screen.getAllByText(copy.status.Accepted, { selector: 'span' })).toHaveLength(1);
-    expect(screen.getAllByText(copy.kpiUnavailable)).toHaveLength(4);
-    expect(screen.getAllByRole('button', { name: copy.actions.reply })[0]).toBeDisabled();
+    expect(await screen.findByText('5')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.queryAllByText(copy.kpiUnavailable)).toHaveLength(0);
     expect(screen.getByRole('link', { name: copy.subNav.packages })).toHaveAttribute(
       'href',
       '/admin/packages',
@@ -337,6 +384,35 @@ describe('AdminPackageRequestsPage: notes and the manuscript', () => {
     await user.click(within(dialog).getByRole('button', { name: copy.notes.save }));
 
     await waitFor(() => expect(bodies).toEqual([{ notes: 'تم الاتفاق' }, { notes: null }]));
+  });
+
+  it('emails a reply to the author and empties the box', async () => {
+    const bodies: unknown[] = [];
+
+    const { dialog, user } = await openDetails('New');
+
+    server.use(
+      http.post(`${BASE}/package-requests/7/reply`, async ({ request }) => {
+        bodies.push(await request.json());
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    const box = await within(dialog).findByLabelText(copy.reply.label);
+
+    await user.type(box, 'شكراً لتواصلك');
+    await user.click(within(dialog).getByRole('button', { name: copy.reply.send }));
+
+    await waitFor(() => expect(bodies).toEqual([{ message: 'شكراً لتواصلك' }]));
+    expect(await screen.findByText(copy.reply.sent)).toBeInTheDocument();
+    expect(box).toHaveValue('');
+  });
+
+  it('does not send an empty reply', async () => {
+    const { dialog } = await openDetails('New');
+
+    expect(await within(dialog).findByRole('button', { name: copy.reply.send })).toBeDisabled();
   });
 
   it('blocks notes longer than 1000 characters', async () => {

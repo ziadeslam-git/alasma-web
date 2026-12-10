@@ -92,6 +92,20 @@ async function serveApi(page: Page, calls: string[], items: unknown[] = REQUESTS
     const url = new URL(request.url());
     const method = request.method();
 
+    if (url.pathname.endsWith('/counts')) {
+      return route.fulfill({
+        json: { accepted: 3, completed: 1, contacted: 2, new: 5, rejected: 4, total: 15 },
+      });
+    }
+
+    if (method === 'POST' && url.pathname.endsWith('/bulk-status')) {
+      calls.push(`BULK ${request.postData() ?? ''}`);
+
+      const body = request.postDataJSON() as { ids: number[] };
+
+      return route.fulfill({ json: { failed: [], updated: body.ids.length } });
+    }
+
     if (method === 'PATCH') {
       calls.push(`PATCH ${url.pathname} ${request.postData() ?? ''}`);
 
@@ -125,6 +139,27 @@ test('lists the requests and filters the status into the URL', async ({ page }) 
   await page.getByLabel(copy.filterStatus).selectOption({ label: copy.status.Contacted });
   await expect(page).toHaveURL(/status=Contacted/);
   await expect.poll(() => calls.some((call) => call.includes('status=Contacted'))).toBe(true);
+});
+
+test('moves the selected requests in one go', async ({ page }) => {
+  // The selection boxes are not drawn in the card layout of narrow screens (the shared table hides them).
+  test.skip((page.viewportSize()?.width ?? 0) < 760, 'cards have no selection boxes');
+
+  const calls: string[] = [];
+
+  await signIn(page);
+  await serveApi(page, calls);
+  await page.goto('/admin/publishing-requests');
+
+  await page
+    .getByLabel(new RegExp(`^${copy.selectRow}: `))
+    .first()
+    .check();
+  await page.getByLabel(copy.bulk.target).selectOption({ label: copy.status.Contacted });
+  await page.getByRole('button', { name: copy.bulk.apply }).click();
+
+  await expect.poll(() => calls.some((call) => call.startsWith('BULK'))).toBe(true);
+  await expect(page.getByText(copy.bulk.done.replace('{updated}', '1'))).toBeVisible();
 });
 
 test('opens the details and changes the status after a confirmation', async ({ page }) => {

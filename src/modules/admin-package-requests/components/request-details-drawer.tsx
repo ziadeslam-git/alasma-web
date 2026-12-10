@@ -16,6 +16,7 @@ import { getRequestFile, type RequestStatus } from '../api/requests-api';
 import { useRequestDetails } from '../hooks/use-request-details';
 import { nextStatuses } from '../lib/transitions';
 import { RequestNotes } from './request-notes';
+import { RequestReply } from './request-reply';
 import styles from './requests.module.css';
 import { StatusChip } from './status-chip';
 
@@ -177,6 +178,7 @@ export function RequestDetailsDrawer({
               </div>
             )}
           </section>
+          <RequestReply requestId={data.id} />
           <RequestNotes
             key={`${data.id}-${data.updatedAt ?? ''}`}
             initial={data.adminNotes}
