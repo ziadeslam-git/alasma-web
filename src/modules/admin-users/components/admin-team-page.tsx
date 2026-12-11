@@ -75,13 +75,14 @@ function TeamList() {
   const columns = useMemo(
     () =>
       buildTeamColumns({
+        canOpenPermissions: (user) => canSeeRoles && user.role === ROLES.admin,
         canRemove: (user) => canManage && canRemoveAdmin(actor, { id: user.id, role: user.role }),
         canToggle: (user) => canManage && canToggleStatus(actor, { id: user.id, role: user.role }),
         onRemove: (user) => setRemoveTarget({ id: user.id, name: user.name }),
         onToggle: (user) => setToggleTarget({ id: user.id, isActive: user.isActive }),
         onView: (user) => setViewId(user.id),
       }),
-    [actor, canManage],
+    [actor, canManage, canSeeRoles],
   );
   const role = table.state.values[ROLE_KEY];
   const shownRole = TEAM_ROLES.find((value) => value === role) ?? ROLES.admin;

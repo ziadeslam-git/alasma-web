@@ -312,3 +312,44 @@ a.subLink:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block: 18px 6px;
+  color: var(--ink-muted);
+  font: 500 14px/1 var(--font-sans);
+}
+
+.backLink:hover {
+  color: var(--ink);
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.resetLink {
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 0;
+  background: none;
+  color: var(--g);
+  font: 600 12px/1 var(--font-sans);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.resetLink:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 2px;
+}
+
+.resetLink:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

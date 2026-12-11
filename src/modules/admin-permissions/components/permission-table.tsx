@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import messages from '@/i18n/messages/ar.json';
 import { DataTable, type DataTableColumn } from '@/shared/ui/admin/data-table';
 
@@ -13,6 +15,8 @@ export type PermissionTableProps = {
   groups: readonly PermissionGroup[];
   onToggle: (row: PermissionRow, enabled: boolean) => void;
   pending: ReadonlySet<string>;
+  // The one-admin screen adds a column that says where each value comes from (the role or the account's own override).
+  renderSource?: (row: PermissionRow) => ReactNode;
 };
 
 function note(row: PermissionRow): string | null {
@@ -24,7 +28,7 @@ function note(row: PermissionRow): string | null {
 
 // design/AdmPermissions.dc.html: permission / code / allow. One table per group of the catalog; a permission that a
 // developer flag blocks (or that can never be granted) is dimmed and its switch cannot be used.
-export function PermissionTable({ groups, onToggle, pending }: PermissionTableProps) {
+export function PermissionTable({ groups, onToggle, pending, renderSource }: PermissionTableProps) {
   return (
     <>
       {groups.map((group) => {
@@ -71,6 +75,9 @@ export function PermissionTable({ groups, onToggle, pending }: PermissionTablePr
             header: copy.columns.allow,
             id: 'allow',
           },
+          ...(renderSource
+            ? [{ cell: renderSource, header: copy.columns.source, id: 'source' }]
+            : []),
         ];
 
         return (

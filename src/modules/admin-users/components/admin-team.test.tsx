@@ -218,6 +218,26 @@ describe('AdminTeamPage: permissions', () => {
     expect(screen.queryByRole('button', { name: new RegExp(copy.actions.disable) })).toBeNull();
   });
 
+  it('links an Admin row to that account permissions page, and only with Roles.Manage', async () => {
+    serveList([admin(), admin({ id: 2, name: 'المطوّر', role: 'Developer' })]);
+
+    const { unmount } = renderPage();
+
+    expect(await screen.findByRole('link', { name: `${team.permissionsOf}: هدى` })).toHaveAttribute(
+      'href',
+      '/admin/team/5',
+    );
+    expect(screen.queryByRole('link', { name: `${team.permissionsOf}: المطوّر` })).toBeNull();
+    unmount();
+
+    mocks.permissions = ['Users.View', 'Users.Manage'];
+    serveList([admin()]);
+    renderPage();
+    await screen.findByText('هدى');
+
+    expect(screen.queryByRole('link', { name: `${team.permissionsOf}: هدى` })).toBeNull();
+  });
+
   it('offers the remove button only to the owner role', async () => {
     mocks.roles = ['Admin'];
     serveList([admin()]);

@@ -6,6 +6,8 @@ export type CatalogItem = components['schemas']['PermissionCatalogItem'];
 export type FeatureSwitch = components['schemas']['FeatureSwitchItem'];
 export type RolePermission = components['schemas']['RolePermissionItem'];
 export type PermissionChange = components['schemas']['RolePermissionChangeDto'];
+export type UserPermission = components['schemas']['UserPermissionItem'];
+export type UserPermissions = components['schemas']['UserPermissionsResponse'];
 export type HistoryPage = components['schemas']['PagedResultOfRolePermissionChangeDto'];
 
 // Only the Admin role is managed here (custom roles and per-admin overrides are V2); any other name is a 403 from the
@@ -92,6 +94,37 @@ export async function getHistory(page: number, pageSize: number): Promise<Histor
   });
 
   if (!result.data) throw new Error('Missing permission history');
+
+  return result.data;
+}
+
+// GET /api/v1/admin/users/{id}/permissions (Roles.Manage, owner or developer only): one Admin account's permissions. Each
+// item holds the role's value (fromRole), the account's own override (true adds, false removes, null follows the role)
+// and the effective value (enabled). Another role is a 403 roles_role_not_manageable, an unknown account a 404.
+export async function getUserPermissions(id: number): Promise<UserPermissions> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/users/{id}/permissions', {
+    cache: 'no-store',
+    params: { path: { id } },
+  });
+
+  if (!result.data) throw new Error('Missing user permissions');
+
+  return result.data;
+}
+
+// PATCH .../users/{id}/permissions/{permission} {enabled}: a value equal to the role's clears the override, so the
+// account follows the role again. The answer is the permission as the server holds it; it applies on the next request.
+export async function setUserPermission(
+  id: number,
+  permission: string,
+  enabled: boolean,
+): Promise<UserPermission> {
+  const result = await getAdminApiClient().PATCH(
+    '/api/v1/admin/users/{id}/permissions/{permission}',
+    { body: { enabled }, params: { path: { id, permission } } },
+  );
+
+  if (!result.data) throw new Error('Missing saved user permission');
 
   return result.data;
 }

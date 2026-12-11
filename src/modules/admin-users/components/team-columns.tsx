@@ -1,6 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+
 import messages from '@/i18n/messages/ar.json';
+import { adminTeamMemberRoute } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
 import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
@@ -16,6 +19,7 @@ const team = messages.admin.teamPage;
 const NO_DATE = '—';
 
 export type TeamColumnsOptions = {
+  canOpenPermissions: (user: UserListItem) => boolean;
   canRemove: (user: UserListItem) => boolean;
   canToggle: (user: UserListItem) => boolean;
   onRemove: (user: UserListItem) => void;
@@ -27,6 +31,7 @@ export type TeamColumnsOptions = {
 // actions. The list item has no last login (only the details do), so that date is in the details panel the eye opens.
 // The status and remove buttons show only when the role rules allow them; the API refuses the rest anyway.
 export function buildTeamColumns({
+  canOpenPermissions,
   canRemove,
   canToggle,
   onRemove,
@@ -94,6 +99,15 @@ export function buildTeamColumns({
           >
             <Icon name="eye" size="sm" />
           </button>
+          {canOpenPermissions(user) ? (
+            <Link
+              aria-label={`${team.permissionsOf}: ${user.name}`}
+              className={styles.iconButton}
+              href={adminTeamMemberRoute(user.id)}
+            >
+              <Icon name="settings" size="sm" />
+            </Link>
+          ) : null}
           {canToggle(user) ? (
             <button
               aria-label={`${user.isActive ? copy.actions.disable : copy.actions.enable}: ${user.name}`}

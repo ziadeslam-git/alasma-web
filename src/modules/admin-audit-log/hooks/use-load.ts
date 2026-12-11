@@ -8,8 +8,9 @@ type Settled<Data> = { data: Data | null; error: MappedAdminError | null; round:
 
 // One request on mount and on every `reload()`. `isLoading` is derived (the last answer belongs to an older round),
 // so no state is set inside the effect before the request.
-export function useLoad<Data>(fetcher: () => Promise<Data>) {
-  const [round, setRound] = useState(0);
+export function useLoad<Data>(fetcher: () => Promise<Data>, externalRound = 0) {
+  const [reloads, setRound] = useState(0);
+  const round = reloads + externalRound;
   const [settled, setSettled] = useState<Settled<Data> | null>(null);
   const fetcherRef = useRef(fetcher);
 

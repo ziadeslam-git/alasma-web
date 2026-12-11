@@ -33,6 +33,7 @@ export const eventRoute = (slug: string) => `${routes.events}/${encodeSegment(sl
 export const orderRoute = (id: string) => `${routes.accountOrders}/${encodeSegment(id)}`;
 // Opens one customer's details over the users list. Only the numeric id goes in the URL, never a name or an email.
 export const ADMIN_USER_PARAM = 'user';
+export const adminTeamMemberRoute = (id: number) => `${routes.admin}/team/${id}`;
 export const adminUserRoute = (id: number) => `${routes.admin}/users?${ADMIN_USER_PARAM}=${id}`;
 export const checkoutSuccessRoute = (id: string) =>
   `${routes.checkout}/success/${encodeSegment(id)}`;
