@@ -153,15 +153,23 @@ describe('AdminTeamPage: the list', () => {
     expect(mocks.replace.mock.calls.at(-1)?.[0]).toContain('role=Developer');
   });
 
-  it('shows the publisher staff tab as inert with the soon hint', async () => {
+  it('links to the publisher staff tab with Roles.Manage and hides it without', async () => {
+    serveList([admin()]);
+
+    const { unmount } = renderPage();
+
+    expect(await screen.findByRole('link', { name: team.tabs.publishers })).toHaveAttribute(
+      'href',
+      '/admin/team/publishers',
+    );
+    unmount();
+
+    mocks.permissions = ['Users.View'];
     serveList([admin()]);
     renderPage();
     await screen.findByText('هدى');
 
-    const tab = screen.getByText(team.tabs.publishers).closest('span[aria-disabled]');
-
-    expect(tab).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.queryByRole('link', { name: new RegExp(team.tabs.publishers) })).toBeNull();
+    expect(screen.queryByRole('link', { name: team.tabs.publishers })).toBeNull();
   });
 
   it('shows the error state with a retry', async () => {

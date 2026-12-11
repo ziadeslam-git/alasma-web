@@ -24,6 +24,7 @@ import {
 import { canRemoveAdmin, canToggleStatus, TEAM_ROLES, type Actor } from '../lib/user-rules';
 import { RemoveAdminDialog, type RemoveTarget } from './remove-admin-dialog';
 import { StaffModal } from './staff-modal';
+import { TeamTabs } from './team-tabs';
 import { StatusToggleDialog, type ToggleTarget } from './status-toggle-dialog';
 import { buildTeamColumns } from './team-columns';
 import { UserDetailsDrawer } from './user-details-drawer';
@@ -33,26 +34,6 @@ const copy = messages.admin.usersPage;
 const team = messages.admin.teamPage;
 const roles: Record<string, string> = messages.admin.roles;
 const SEARCH_DEBOUNCE_MS = 300;
-
-// The two tabs of the team: the admins (this page) and the staff of the external publishers, which has no backend yet
-// and stays inert with the soon hint (never a link to a page that does not exist).
-function TeamTabs() {
-  return (
-    <nav aria-label={team.tabsLabel} className={styles.subNav}>
-      <Link aria-current="page" className={styles.subLink} href={`${routes.admin}/team`}>
-        {team.tabs.admins}
-      </Link>
-      <span
-        aria-disabled="true"
-        className={`${styles.subLink} ${styles.subSoon}`}
-        title={team.soon}
-      >
-        {team.tabs.publishers}
-        <span className={styles.srOnly}>{` (${team.soon})`}</span>
-      </span>
-    </nav>
-  );
-}
 
 function TeamList() {
   const { data, error, isFiltered, isLoading, reload, table } = useUsers(TEAM_SCOPE);
@@ -103,7 +84,7 @@ function TeamList() {
 
   return (
     <section className={styles.page}>
-      <TeamTabs />
+      <TeamTabs current="admins" />
       <header className={styles.head}>
         <div>
           <h1 className={styles.title}>{team.title}</h1>

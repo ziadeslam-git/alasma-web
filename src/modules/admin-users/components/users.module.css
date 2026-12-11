@@ -470,3 +470,25 @@ a.subLink:hover {
   gap: 10px;
   justify-content: flex-end;
 }
+
+.linkButton {
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.publisherChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

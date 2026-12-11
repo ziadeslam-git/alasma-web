@@ -112,15 +112,15 @@ test('lists the admins and filters the role into the URL', async ({ page }) => {
   await expect.poll(() => calls.some((call) => call.includes('role=Developer'))).toBe(true);
 });
 
-test('shows the publisher staff tab as inert and links to the role permissions', async ({
-  page,
-}) => {
+test('links to the publisher staff tab and to the role permissions', async ({ page }) => {
   await signIn(page);
   await serveApi(page, []);
   await page.goto('/admin/team');
 
-  await expect(page.getByText(team.tabs.publishers)).toBeVisible();
-  await expect(page.getByRole('link', { name: new RegExp(team.tabs.publishers) })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: team.tabs.publishers })).toHaveAttribute(
+    'href',
+    '/admin/team/publishers',
+  );
   await expect(page.getByRole('link', { name: team.permissionsLink })).toHaveAttribute(
     'href',
     '/admin/permissions',
