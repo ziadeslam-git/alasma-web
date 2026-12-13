@@ -1262,13 +1262,12 @@
         "carrierPlaceholder": "[اسم الشركة]",
         "tracking": "رقم التتبع",
         "trackingPlaceholder": "[TRACKING-NO]",
-        "shippedAt": "تاريخ الشحن",
-        "expected": "التسليم المتوقع",
+        "shippedOn": "تم الشحن يوم {date}",
+        "shippedAuto": "تاريخ الشحن بيتسجل تلقائي لما تضغط «شحن الطلب».",
         "save": "حفظ بيانات الشحن",
         "ship": "شحن الطلب",
         "required": "شركة الشحن ورقم التتبع مطلوبين.",
-        "tooLong": "الحد الأقصى 100 حرف.",
-        "notShipped": "لم يُشحن بعد"
+        "tooLong": "الحد الأقصى 100 حرف."
       },
       "status": {
         "title": "حالة الطلب",
