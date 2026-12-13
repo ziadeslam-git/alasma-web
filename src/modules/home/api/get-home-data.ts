@@ -17,6 +17,8 @@ export const HOME_CACHE_TAGS = {
   newArrivals: 'books:new-arrivals',
   events: 'events',
   bestSellers: 'books:best-sellers',
+  banners: 'banners',
+  quote: 'quotes',
 } as const;
 
 export type GetHomeDataOptions = ServerClientOptions;
@@ -58,6 +60,8 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     categoriesSettled,
     eventsSettled,
     bestSellersSettled,
+    bannersSettled,
+    quoteSettled,
   ] = await Promise.allSettled([
     client
       .GET('/api/v1/books/featured', {
@@ -90,6 +94,18 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
         ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.bestSellers] }),
       })
       .then(throwIfError),
+    client
+      .GET('/api/v1/banners', {
+        params: { query: { placement: 'home' } },
+        ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.banners] }),
+      })
+      .then(throwIfError),
+    client
+      .GET('/api/v1/quotes/today', {
+        ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.quote] }),
+      })
+      // 204 means no quote is active today: an empty section, not a failure.
+      .then((result) => (result.response.status === 204 ? [] : [throwIfError(result)])),
   ]);
 
   return {
@@ -98,5 +114,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     categories: toSectionResult(categoriesSettled, 'categories'),
     events: toSectionResult(eventsSettled, 'events'),
     bestSellers: toSectionResult(bestSellersSettled, 'bestSellers'),
+    banners: toSectionResult(bannersSettled, 'banners'),
+    quote: toSectionResult(quoteSettled, 'quote'),
   };
 }

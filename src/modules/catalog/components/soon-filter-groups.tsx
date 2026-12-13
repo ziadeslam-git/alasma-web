@@ -11,7 +11,6 @@ const text = messages.catalog.filters;
 // Groups the design shows but the API cannot filter by yet. Each one is hidden (Task 76) through its own feature key
 // and shows no options (no invented languages, formats or ratings).
 const soonGroups: readonly SoonGroup[] = [
-  { feature: 'filter-language', title: text.groups.language },
   { feature: 'filter-cover-type', title: text.groups.coverType },
   { feature: 'filter-rating', title: text.groups.rating },
 ];

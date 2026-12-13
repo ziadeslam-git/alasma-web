@@ -3,6 +3,9 @@ import type { components } from '@/shared/lib/api';
 
 export type HomeEvent = components['schemas']['EventListItemDto'];
 
+export type HomeBanner = components['schemas']['PublicBannerDto'];
+export type HomeQuote = components['schemas']['TodayQuoteDto'];
+
 export type HomeSectionStatus = 'ok' | 'empty' | 'error';
 
 export type HomeSectionResult<T> = {
@@ -11,6 +14,10 @@ export type HomeSectionResult<T> = {
 };
 
 export type HomeData = {
+  /** The banners of the «home» placement, in the order of the API. */
+  banners: HomeSectionResult<HomeBanner>;
+  /** The quote of the day (at most one item). */
+  quote: HomeSectionResult<HomeQuote>;
   categories: HomeSectionResult<CategoryNode>;
   /** The nearest upcoming event (at most one item). */
   events: HomeSectionResult<HomeEvent>;

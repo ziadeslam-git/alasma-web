@@ -11,6 +11,7 @@ const keyOrder = [
   'category',
   'author',
   'publisher',
+  'language',
   'minPrice',
   'maxPrice',
   'inStock',
@@ -21,7 +22,7 @@ const keyOrder = [
 
 // Keys of the filters a chip can remove. "price" removes both ends of the range.
 export type CatalogFilterKey =
-  'q' | 'category' | 'author' | 'publisher' | 'price' | 'inStock' | 'hasDiscount';
+  'q' | 'category' | 'author' | 'publisher' | 'language' | 'price' | 'inStock' | 'hasDiscount';
 
 export type CatalogFilterPatch = Partial<Omit<CatalogParams, 'page' | 'sort'>>;
 
@@ -107,6 +108,7 @@ const filterKeys: readonly CatalogFilterKey[] = [
   'category',
   'author',
   'publisher',
+  'language',
   'price',
   'inStock',
   'hasDiscount',

@@ -38,6 +38,7 @@ describe('FilterPanel sidebar', () => {
       text.groups.category,
       text.groups.author,
       text.groups.price,
+      text.groups.language,
       text.groups.availability,
       text.groups.publisher,
     ]);
@@ -143,24 +144,22 @@ describe('FilterPanel sidebar', () => {
   it('hides the unsupported filter groups and the facet note instead of showing them dimmed (Task 76)', () => {
     mount();
 
-    for (const feature of [
-      'filter-language',
-      'filter-cover-type',
-      'filter-rating',
-      'filter-facet-counts',
-    ]) {
+    for (const feature of ['filter-cover-type', 'filter-rating', 'filter-facet-counts']) {
       expect(
         sidebar().queryByText((_, element) => element?.getAttribute('data-feature') === feature),
       ).toBeNull();
     }
-    for (const label of [
-      text.groups.language,
-      text.groups.coverType,
-      text.groups.rating,
-      text.facetCountsNote,
-    ]) {
+    for (const label of [text.groups.coverType, text.groups.rating, text.facetCountsNote]) {
       expect(sidebar().queryByText(label)).toBeNull();
     }
+  });
+
+  it('offers one language at a time and writes it into the params', async () => {
+    mount();
+
+    await userEvent.click(sidebar().getByRole('checkbox', { name: text.groups.languages.English }));
+
+    expect(nav.replace).toHaveBeenCalledWith('/books?language=English', { scroll: false });
   });
 
   it('has no accessibility violations empty and with filters applied', async () => {

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
@@ -21,8 +23,11 @@ const TREND_ROW_ID = 'home-trending-row';
 // The lower sections of Main.dc.html. Editor's Pick (.spot) and Team Picks (.picks) have no API: they keep the frame's
 // markup, inert and labelled soon, with no book data and no live link. The trending band (.band) shows the best sellers.
 export function HomeSoonSections({
+  beforePicks,
   bestSellers: allBestSellers,
 }: {
+  /** A live section that sits between the trending band and the team picks. */
+  beforePicks?: ReactNode;
   bestSellers: readonly BookCardItem[];
 }) {
   // The band has five slots.
@@ -131,6 +136,8 @@ export function HomeSoonSections({
           </section>
         </FeatureGate>
       ) : null}
+
+      {beforePicks}
 
       <section
         aria-labelledby="home-team-picks-heading"

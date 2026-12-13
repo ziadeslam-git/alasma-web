@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import messages from '@/i18n/messages/ar.json';
 
 import { withFilter } from '../url/catalog-href';
-import type { CatalogParams } from '../url/catalog-params';
+import { CATALOG_LANGUAGES, type CatalogParams } from '../url/catalog-params';
 import { buildSelectOptions } from '../url/select-options';
 import type { FilterOptions } from '../types';
 import { FilterGroup } from './filter-group';
@@ -65,6 +65,24 @@ export function FilterFields({
           minPrice={params.minPrice}
           onApply={(range) => onChange(withFilter(params, range))}
         />
+      </FilterGroup>
+      <FilterGroup title={groups.language}>
+        {/* The frame's checkboxes. The API takes one language, so ticking one unticks the other. */}
+        {CATALOG_LANGUAGES.map((language) => (
+          <FilterOption
+            checked={params.language === language}
+            key={language}
+            kind="checkbox"
+            label={groups.languages[language]}
+            onChange={() =>
+              onChange(
+                withFilter(params, {
+                  language: params.language === language ? undefined : language,
+                }),
+              )
+            }
+          />
+        ))}
       </FilterGroup>
       <FilterGroup title={groups.availability}>
         <FilterOption

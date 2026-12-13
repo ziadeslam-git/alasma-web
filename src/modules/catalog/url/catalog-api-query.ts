@@ -17,6 +17,7 @@ export function toApiQuery(params: CatalogParams, options: ApiQueryOptions = {})
   if (params.category !== undefined) query.category = params.category;
   if (params.author !== undefined) query.author = params.author;
   if (params.publisher !== undefined) query.publisher = params.publisher;
+  if (params.language !== undefined) query.language = params.language;
   if (params.minPrice !== undefined) query.minPrice = params.minPrice;
   if (params.maxPrice !== undefined) query.maxPrice = params.maxPrice;
   // The API treats false like "no filter", so only the "on" state is sent.

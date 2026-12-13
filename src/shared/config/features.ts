@@ -24,18 +24,16 @@ export const features = {
   'notifications-center': 'hidden', // V2: no notifications API (Task 41). The header bell, the account entry and the page are not shown.
   'language-switch-en': 'soon', // English language switch in the header design.
   'sort-popular': 'soon', // Popular sort option in the catalog design.
-  'sort-best-selling': 'soon', // Best-selling sort option in the catalog design.
   'sort-top-rated': 'soon', // Top-rated sort option in the catalog design.
-  'filter-language': 'soon', // Language filter in the catalog design.
   'filter-cover-type': 'soon', // Cover-type filter in the catalog design.
   'filter-rating': 'soon', // Rating filter in the catalog design.
   'filter-facet-counts': 'soon', // Facet counts beside catalog filters.
   'search-tab-authors': 'soon', // Authors tab in search results.
   'search-tab-events': 'soon', // Events tab in search results.
 
-  // Home page sections (home-banners and home-quotes are not rendered by the home page any more: not in the design)
-  'home-banners': 'soon', // Promotional banner area on the home design.
-  'home-quotes': 'soon', // Quote section on the home design.
+  // Home page sections (banners and the quote of the day have no frame yet)
+  'home-banners': 'soon', // Wired to GET /banners, hidden until the design has a place for it.
+  'home-quotes': 'soon', // Wired to GET /quotes/today, hidden until the design has a place for it.
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).
   'catalog-library': 'live', // Al-Asma library page and header link: GET /books?scope=library.
   'events-news-filter': 'soon', // The events/news tabs: the API has no news and no event type.
@@ -55,7 +53,7 @@ export const features = {
   'bundle-add-to-cart': 'soon', // Add-bundle button: the public bundle has no id, so POST /cart/items cannot name it.
   'offers-bundles': 'live', // Offers page, header link and bundles: GET /bundles (Task 95).
   'cart-page': 'live', // Cart entry points in the header and mobile app bar.
-  'email-change': 'soon', // Change email: the confirmation link has no page yet (POST /auth/confirm-email-change), so it stays soon.
+  'email-change': 'live', // Change email: POST /me/email, confirmed on /confirm-email-change.
   'profile-edit': 'live', // Profile page: PUT /me, change email, change password, sign out everywhere (Task 88).
   'reading-goal': 'hidden', // V2: no goal or progress API (Task 41). The account sidebar card is not shown.
   'authors-search': 'soon', // Author search field on the authors list: GET /authors has no search parameter.

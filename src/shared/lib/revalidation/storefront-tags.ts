@@ -30,6 +30,8 @@ const TAGS_BY_RESOURCE: Readonly<Record<string, readonly string[]>> = {
   'package-sections': ['packages'],
   packages: ['packages'],
   pages: ['pages', 'sitemap'],
+  banners: ['banners'],
+  quotes: ['quotes'],
 };
 
 const ADMIN_PREFIX = '/api/v1/admin/';

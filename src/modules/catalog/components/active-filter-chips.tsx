@@ -53,6 +53,11 @@ function buildChips(params: CatalogParams, options: FilterOptions): Chip[] {
     chips.push({ key: 'author', label: findOptionLabel(select.authors, params.author) });
   if (params.publisher)
     chips.push({ key: 'publisher', label: findOptionLabel(select.publishers, params.publisher) });
+  if (params.language)
+    chips.push({
+      key: 'language',
+      label: messages.catalog.filters.groups.languages[params.language],
+    });
   if (price) chips.push({ key: 'price', label: price });
   if (params.inStock) chips.push({ key: 'inStock', label: text.inStock });
   if (params.hasDiscount) chips.push({ key: 'hasDiscount', label: text.hasDiscount });

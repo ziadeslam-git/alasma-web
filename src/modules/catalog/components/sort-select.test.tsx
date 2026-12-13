@@ -46,7 +46,7 @@ describe('SortSelect', () => {
   it('shows the unsupported sorts of the design disabled with the soon text', () => {
     render(<SortSelect basePath="/books" params={makeParams()} />);
 
-    for (const label of [text.popular, text.bestSelling, text.topRated]) {
+    for (const label of [text.popular, text.topRated]) {
       expect(screen.getByRole('option', { name: `${label} (${soon})` })).toBeDisabled();
     }
   });
@@ -59,6 +59,17 @@ describe('SortSelect', () => {
     expect(nav.replace).toHaveBeenCalledWith('/books?category=novels&sort=price_desc', {
       scroll: false,
     });
+  });
+
+  it.each([
+    ['bestseller', '/books?sort=bestseller'],
+    ['oldest', '/books?sort=oldest'],
+  ])('sorts by %s through the URL', async (value, href) => {
+    render(<SortSelect basePath="/books" params={makeParams()} />);
+
+    await userEvent.selectOptions(screen.getByRole('combobox'), value);
+
+    expect(nav.replace).toHaveBeenCalledWith(href, { scroll: false });
   });
 
   it('picking the default sort removes it from the URL', async () => {

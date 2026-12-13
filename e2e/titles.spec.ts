@@ -49,6 +49,7 @@ const authTitles: Record<string, string> = {
   '/login': messages.seo.loginTitle,
   '/register': messages.seo.registerTitle,
   '/confirm-email': messages.seo.confirmEmailTitle,
+  '/confirm-email-change': messages.seo.confirmEmailChangeTitle,
   '/forgot-password': messages.seo.forgotPasswordTitle,
   '/reset-password': messages.seo.resetPasswordTitle,
 };

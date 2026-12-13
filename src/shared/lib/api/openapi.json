@@ -30635,7 +30635,9 @@
                 "newest",
                 "price_asc",
                 "price_desc",
-                "title"
+                "title",
+                "bestseller",
+                "oldest"
               ],
               "type": "string"
             }

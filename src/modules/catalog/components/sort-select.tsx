@@ -25,7 +25,8 @@ const text = messages.catalog.filters.sort;
 const choices: readonly SortChoice[] = [
   { value: 'popular', label: text.popular, feature: 'sort-popular' },
   { value: 'newest', label: text.newest },
-  { value: 'best_selling', label: text.bestSelling, feature: 'sort-best-selling' },
+  { value: 'oldest', label: text.oldest },
+  { value: 'bestseller', label: text.bestSelling },
   { value: 'price_asc', label: text.priceAsc },
   { value: 'price_desc', label: text.priceDesc },
   { value: 'top_rated', label: text.topRated, feature: 'sort-top-rated' },

@@ -10,6 +10,7 @@ export const routes = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   confirmEmail: '/confirm-email',
+  confirmEmailChange: '/confirm-email-change',
   cart: '/cart',
   account: '/account',
   accountProfile: '/account/profile',

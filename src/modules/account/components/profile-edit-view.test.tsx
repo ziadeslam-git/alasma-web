@@ -12,9 +12,11 @@ const text = messages.account;
 describe('ProfileEditView and the email-change flag (Task 88b)', () => {
   it('hides the change-email section while email-change is soon, and keeps the other sections', () => {
     const { container } = render(
-      <AuthTestProvider>
-        <ProfileEditView />
-      </AuthTestProvider>,
+      <FeatureFlagsProvider value={{ ...resolveFeatureFlags(null), 'email-change': 'soon' }}>
+        <AuthTestProvider>
+          <ProfileEditView />
+        </AuthTestProvider>
+      </FeatureFlagsProvider>,
     );
 
     expect(screen.queryByRole('heading', { name: text.emailSection })).toBeNull();

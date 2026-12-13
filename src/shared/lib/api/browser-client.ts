@@ -45,6 +45,7 @@ export const authRoutePaths: ReadonlySet<string> = new Set([
   '/api/v1/auth/forgot-password',
   '/api/v1/auth/reset-password',
   '/api/v1/auth/confirm-email',
+  '/api/v1/auth/confirm-email-change',
 ]);
 
 function withTimeout(

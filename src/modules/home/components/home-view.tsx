@@ -2,8 +2,10 @@ import messages from '@/i18n/messages/ar.json';
 import { routes } from '@/shared/config/routes';
 
 import type { HomeData } from '../types';
+import { HomeBanners } from './home-banners';
 import { HomeBooksShelf } from './home-books-shelf';
 import { HomeCategoriesSection } from './home-categories-section';
+import { HomeQuoteOfDay } from './home-quote-of-day';
 import { HomeShowcaseSection } from './home-showcase-section';
 import { HomeSoonSections } from './home-soon-sections';
 import { ManifestoHero } from './manifesto-hero';
@@ -22,6 +24,7 @@ export function HomeView({ data }: HomeViewProps) {
     <div className={styles.page}>
       <ManifestoHero />
       <HomeShowcaseSection event={data.events.items[0]} />
+      <HomeBanners banners={data.banners.items} />
       <HomeCategoriesSection result={data.categories} />
       <HomeBooksShelf
         emptyDescription={newArrivalsText.emptyDescription}
@@ -33,7 +36,10 @@ export function HomeView({ data }: HomeViewProps) {
         viewAllHref={routes.books}
         viewAllLabel={newArrivalsText.viewAll}
       />
-      <HomeSoonSections bestSellers={data.bestSellers.items} />
+      <HomeSoonSections
+        beforePicks={<HomeQuoteOfDay quote={data.quote.items[0]} />}
+        bestSellers={data.bestSellers.items}
+      />
     </div>
   );
 }

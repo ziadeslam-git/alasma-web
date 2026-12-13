@@ -65,9 +65,9 @@ describe('POST /revalidate', () => {
 
   it('reaches every cache tag the storefront modules use', () => {
     const reachable = new Set(
-      ['books', 'bundles', 'events', 'packages', 'pages', 'reviews'].flatMap((resource) => [
-        ...getStorefrontTags(resource),
-      ]),
+      ['banners', 'books', 'bundles', 'events', 'packages', 'pages', 'quotes', 'reviews'].flatMap(
+        (resource) => [...getStorefrontTags(resource)],
+      ),
     );
     const used = [
       BOOK_DETAILS_CACHE_TAG,

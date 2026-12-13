@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import messages from '@/i18n/messages/ar.json';
 import * as featureConfig from '@/shared/config/features';
 import type { BookCardItem, CategoryNode } from '@/modules/catalog';
+import { FeatureFlagsProvider, resolveFeatureFlags } from '@/shared/config/feature-flags';
 import { axe } from '@/test/axe';
 
 import type { HomeData } from '../types';
@@ -85,6 +86,8 @@ function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeDat
         newArrivals: { items: [], status: 'empty' },
         events: { items: [], status: 'empty' },
         bestSellers: { items: [], status: 'empty' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     case 'error':
       return {
@@ -93,6 +96,8 @@ function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeDat
         newArrivals: { items: [], status: 'error' },
         events: { items: [], status: 'error' },
         bestSellers: { items: [], status: 'error' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     case 'partial':
       return {
@@ -101,6 +106,8 @@ function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeDat
         newArrivals: { items: [], status: 'error' },
         events: { items: [], status: 'empty' },
         bestSellers: { items: [], status: 'empty' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     default:
       return {
@@ -109,6 +116,8 @@ function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeDat
         newArrivals: { items: sampleBooks, status: 'ok' },
         events: { items: [sampleEvent], status: 'ok' },
         bestSellers: { items: sampleBooks, status: 'ok' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
   }
 }
@@ -269,5 +278,71 @@ describe('HomeView', () => {
       screen.getByRole('heading', { level: 3, name: messages.home.booksErrorTitle }),
     ).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('HomeView banners and quote of the day', () => {
+  const empty = { items: [], status: 'empty' as const };
+  const base: HomeData = {
+    banners: empty,
+    quote: empty,
+    categories: empty,
+    featured: empty,
+    newArrivals: empty,
+    events: empty,
+    bestSellers: empty,
+  };
+
+  it('renders nothing for them when the API has none', () => {
+    render(<HomeView data={base} />);
+
+    expect(screen.queryByRole('region', { name: messages.home.banners.label })).toBeNull();
+    expect(screen.queryByText(messages.home.quoteOfDay.heading)).toBeNull();
+  });
+
+  const renderLive = (data: HomeData) =>
+    render(
+      <FeatureFlagsProvider
+        value={{ ...resolveFeatureFlags(null), 'home-banners': 'live', 'home-quotes': 'live' }}
+      >
+        <HomeView data={data} />
+      </FeatureFlagsProvider>,
+    );
+
+  it('links a banner only to a safe address and shows its button text', () => {
+    renderLive({
+      ...base,
+      banners: {
+        status: 'ok',
+        items: [
+          { alt: 'first', imageUrl: '/a.jpg', linkUrl: '/books', buttonText: 'go' },
+          { alt: 'second', imageUrl: '/b.jpg', linkUrl: 'javascript:alert(1)' },
+          { alt: 'third', imageUrl: '/c.jpg', linkUrl: '//evil.test' },
+        ],
+      },
+    });
+
+    const section = screen.getByRole('region', { name: messages.home.banners.label });
+    const links = within(section).getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', '/books');
+    expect(links[0]).toHaveTextContent('go');
+  });
+
+  it('shows the quote with its speaker and the book link', () => {
+    renderLive({
+      ...base,
+      quote: {
+        status: 'ok',
+        items: [{ text: 'words', speaker: 'someone', link: { type: 'Book', slug: 'b-1' } }],
+      },
+    });
+
+    expect(screen.getByText('words')).toBeInTheDocument();
+    expect(screen.getByText('someone')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: messages.home.quoteOfDay.bookLink })).toHaveAttribute(
+      'href',
+      '/books/b-1',
+    );
   });
 });

@@ -1,8 +1,19 @@
 // The URL is the single source of truth of the catalog filters. This file is the pure contract between a URL and a
 // typed CatalogParams value: it never throws and only ever returns values the backend (GET /books) accepts.
 
-export const CATALOG_SORTS = ['newest', 'price_asc', 'price_desc', 'title'] as const;
+export const CATALOG_SORTS = [
+  'newest',
+  'oldest',
+  'bestseller',
+  'price_asc',
+  'price_desc',
+  'title',
+] as const;
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
+
+// The values GET /books?language= takes (one at a time).
+export const CATALOG_LANGUAGES = ['Arabic', 'English'] as const;
+export type CatalogLanguage = (typeof CATALOG_LANGUAGES)[number];
 
 export const DEFAULT_CATALOG_SORT: CatalogSort = 'newest';
 export const DEFAULT_CATALOG_PAGE = 1;
@@ -24,6 +35,7 @@ export type CatalogParams = {
   category?: string;
   author?: string;
   publisher?: string;
+  language?: CatalogLanguage;
   minPrice?: number;
   maxPrice?: number;
   inStock: boolean;
@@ -90,6 +102,10 @@ export function sanitizeSort(value: unknown): CatalogSort {
   return CATALOG_SORTS.find((sort) => sort === value) ?? DEFAULT_CATALOG_SORT;
 }
 
+export function sanitizeLanguage(value: unknown): CatalogLanguage | undefined {
+  return CATALOG_LANGUAGES.find((language) => language === value);
+}
+
 export function sanitizePage(value: unknown): number {
   const text = typeof value === 'number' ? String(value) : value;
   if (typeof text !== 'string' || !pageTextPattern.test(text)) {
@@ -128,6 +144,7 @@ export function normalizeCatalogParams(
   const category = sanitizeSlug(input.category);
   const author = sanitizeSlug(input.author);
   const publisher = sanitizeSlug(input.publisher);
+  const language = sanitizeLanguage(input.language);
   const range = orderPriceRange(sanitizePrice(input.minPrice), sanitizePrice(input.maxPrice));
 
   return {
@@ -135,6 +152,7 @@ export function normalizeCatalogParams(
     ...(category === undefined ? {} : { category }),
     ...(author === undefined ? {} : { author }),
     ...(publisher === undefined ? {} : { publisher }),
+    ...(language === undefined ? {} : { language }),
     ...range,
     inStock: sanitizeFlag(input.inStock),
     hasDiscount: sanitizeFlag(input.hasDiscount),
@@ -153,6 +171,7 @@ const urlKeys = [
   'category',
   'author',
   'publisher',
+  'language',
   'minPrice',
   'maxPrice',
   'inStock',

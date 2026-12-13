@@ -863,6 +863,7 @@
     "categoryDescription": "تصفح كتب قسم {name} لدى دار الأسمى للنشر والتوزيع.",
     "loginTitle": "تسجيل الدخول",
     "registerTitle": "إنشاء حساب جديد",
+    "confirmEmailChangeTitle": "تأكيد البريد الجديد",
     "confirmEmailTitle": "تأكيد البريد الإلكتروني",
     "forgotPasswordTitle": "استعادة كلمة المرور",
     "resetPasswordTitle": "تعيين كلمة مرور جديدة"
@@ -927,6 +928,11 @@
     "resetMissingTitle": "الرابط غير مكتمل",
     "resetMissingDescription": "هذا الرابط لا يحتوي على بيانات صالحة. اطلب رابطاً جديداً لاستعادة كلمة المرور.",
     "requestNewLink": "طلب رابط جديد",
+    "emailChangeLoadingTitle": "جارٍ تأكيد بريدك الجديد",
+    "emailChangeSuccessTitle": "تم تغيير بريدك الإلكتروني",
+    "emailChangeSuccessDescription": "استخدم البريد الجديد في تسجيل الدخول من الآن.",
+    "emailChangeFailedTitle": "تعذّر تغيير البريد الإلكتروني",
+    "emailChangeInvalidDescription": "الرابط غير صالح أو انتهت صلاحيته. اطلب تغيير البريد مرة أخرى من صفحة حسابك.",
     "confirmLoadingTitle": "جارٍ تأكيد بريدك الإلكتروني",
     "confirmLoadingDescription": "لحظات من فضلك.",
     "confirmSuccessTitle": "تم تأكيد بريدك الإلكتروني",
@@ -3969,6 +3975,10 @@
         "publisher": "الناشر",
         "publisherAll": "كل الناشرين",
         "language": "اللغة",
+        "languages": {
+          "Arabic": "العربية",
+          "English": "الإنجليزية"
+        },
         "coverType": "نوع الغلاف",
         "rating": "التقييم"
       },
@@ -3989,6 +3999,7 @@
       "sort": {
         "label": "ترتيب",
         "newest": "الأحدث",
+        "oldest": "الأقدم",
         "priceAsc": "السعر: من الأقل",
         "priceDesc": "السعر: من الأعلى",
         "title": "العنوان",
@@ -4167,6 +4178,14 @@
     }
   },
   "home": {
+    "banners": {
+      "label": "إعلانات الدار"
+    },
+    "quoteOfDay": {
+      "heading": "اقتباس اليوم",
+      "bookLink": "اذهب إلى الكتاب",
+      "authorLink": "تعرّف على المؤلف"
+    },
     "meta": {
       "title": "الرئيسية",
       "description": "من نقطة حبر تبدأ الحكاية، وتكبر فكرةً، ثم تبقى أثرًا في قلب قارئها. تصفح أحدث إصدارات دار الأسمى للنشر والتوزيع."

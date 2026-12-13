@@ -20867,7 +20867,7 @@ export interface operations {
                 maxPrice?: number;
                 inStock?: boolean;
                 hasDiscount?: boolean;
-                sort?: "newest" | "price_asc" | "price_desc" | "title";
+                sort?: "newest" | "price_asc" | "price_desc" | "title" | "bestseller" | "oldest";
                 page?: number;
                 pageSize?: number;
                 language?: string;

@@ -12,6 +12,7 @@ const expectedLiveKeys = [
   'home-most-popular',
   'offers-bundles',
   'cart-page',
+  'email-change',
   'profile-edit',
   'order-invoice',
   'payment-proof',
@@ -63,8 +64,8 @@ describe('features registry', () => {
     expect(getFeatureState('checkout-flow')).toBe('live');
   });
 
-  it('keeps email-change soon until its confirmation page ships (Task 88b)', () => {
-    expect(getFeatureState('email-change')).toBe('soon');
+  it('has email-change live since its confirmation page shipped', () => {
+    expect(getFeatureState('email-change')).toBe('live');
     expect(getFeatureState('profile-edit')).toBe('live');
   });
 

@@ -5,4 +5,11 @@ export {
   type GetHomeDataOptions,
 } from './api/get-home-data';
 export { HomeView, type HomeViewProps } from './components/home-view';
-export type { HomeData, HomeEvent, HomeSectionResult, HomeSectionStatus } from './types';
+export type {
+  HomeBanner,
+  HomeData,
+  HomeEvent,
+  HomeQuote,
+  HomeSectionResult,
+  HomeSectionStatus,
+} from './types';

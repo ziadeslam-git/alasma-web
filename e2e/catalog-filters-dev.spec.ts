@@ -208,3 +208,26 @@ test('the sort select, the price range and the chips rewrite the URL', async ({ 
 
   await expectNoOverflow(page);
 });
+
+test('the language filter and the best-selling and oldest sorts live in the URL', async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+
+  if (isFilterDrawer(page)) return test.skip(true, 'The sidebar is a sheet at this width.');
+
+  const sidebar = page.getByRole('complementary', { name: text.panelLabel });
+
+  await sidebar.getByRole('checkbox', { name: text.groups.languages.English }).click();
+  await expect
+    .poll(() => search(page).get('language'), { timeout: URL_UPDATE_TIMEOUT })
+    .toBe('English');
+
+  await page.getByRole('combobox', { name: text.sort.label }).selectOption('bestseller');
+  await expect
+    .poll(() => search(page).get('sort'), { timeout: URL_UPDATE_TIMEOUT })
+    .toBe('bestseller');
+  await page.getByRole('combobox', { name: text.sort.label }).selectOption('oldest');
+  await expect.poll(() => search(page).get('sort'), { timeout: URL_UPDATE_TIMEOUT }).toBe('oldest');
+  expect(search(page).get('language')).toBe('English');
+});

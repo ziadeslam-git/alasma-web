@@ -68,6 +68,8 @@ export function buildDevHomeData(state: DevHomeState): HomeData {
         newArrivals: { items: [], status: 'empty' },
         events: { items: [], status: 'empty' },
         bestSellers: { items: [], status: 'empty' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     case 'error':
       return {
@@ -76,6 +78,8 @@ export function buildDevHomeData(state: DevHomeState): HomeData {
         newArrivals: { items: [], status: 'error' },
         events: { items: [], status: 'error' },
         bestSellers: { items: [], status: 'error' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     case 'partial':
       return {
@@ -84,6 +88,8 @@ export function buildDevHomeData(state: DevHomeState): HomeData {
         newArrivals: { items: homeNewArrivalsFixtures, status: 'ok' },
         events: { items: [], status: 'empty' },
         bestSellers: { items: [], status: 'empty' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
     default:
       return {
@@ -92,6 +98,8 @@ export function buildDevHomeData(state: DevHomeState): HomeData {
         newArrivals: { items: homeNewArrivalsFixtures, status: 'ok' },
         events: { items: [homeEventFixture], status: 'ok' },
         bestSellers: { items: homeFeaturedFixtures, status: 'ok' },
+        banners: { items: [], status: 'empty' },
+        quote: { items: [], status: 'empty' },
       };
   }
 }

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BookCardItem, CategoryNode } from '@/modules/catalog';
 import { server } from '@/mocks/server';
@@ -50,6 +50,13 @@ const sampleCategory: CategoryNode = {
 };
 
 describe('getHomeData', () => {
+  beforeEach(() => {
+    server.use(
+      http.get(`${ORIGIN}/api/v1/banners`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/quotes/today`, () => new HttpResponse(null, { status: 204 })),
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -62,6 +69,8 @@ describe('getHomeData', () => {
       newArrivals: 'books:new-arrivals',
       events: 'events',
       bestSellers: 'books:best-sellers',
+      banners: 'banners',
+      quote: 'quotes',
     });
   });
 
@@ -80,6 +89,8 @@ describe('getHomeData', () => {
     expect(data).toEqual({
       events: { items: [sampleEvent], status: 'ok' },
       bestSellers: { items: [sampleBook], status: 'ok' },
+      banners: { items: [], status: 'empty' },
+      quote: { items: [], status: 'empty' },
       featured: { items: [sampleBook], status: 'ok' },
       newArrivals: { items: [sampleBook], status: 'ok' },
       categories: { items: [sampleCategory], status: 'ok' },
@@ -101,6 +112,8 @@ describe('getHomeData', () => {
     expect(data).toEqual({
       events: { items: [], status: 'empty' },
       bestSellers: { items: [], status: 'empty' },
+      banners: { items: [], status: 'empty' },
+      quote: { items: [], status: 'empty' },
       featured: { items: [], status: 'empty' },
       newArrivals: { items: [], status: 'empty' },
       categories: { items: [], status: 'empty' },
@@ -154,7 +167,29 @@ describe('getHomeData', () => {
       categories: { items: [], status: 'error' },
       events: { items: [], status: 'error' },
       bestSellers: { items: [], status: 'error' },
+      banners: { items: [], status: 'empty' },
+      quote: { items: [], status: 'empty' },
     });
     expect(errorSpy).toHaveBeenCalledTimes(5);
+  });
+
+  it('returns the banners and the quote of the day', async () => {
+    const banner = { alt: 'A', imageUrl: 'https://x.test/a.jpg', linkUrl: '/books' };
+    const quote = { link: null, speaker: 'S', text: 'T' };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    server.use(
+      http.get(`${ORIGIN}/api/v1/books/featured`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/books/new-arrivals`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/categories`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/events`, () => HttpResponse.json(eventsPage([]))),
+      http.get(`${ORIGIN}/api/v1/books/best-sellers`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/banners`, () => HttpResponse.json([banner])),
+      http.get(`${ORIGIN}/api/v1/quotes/today`, () => HttpResponse.json(quote)),
+    );
+
+    const data = await getHomeData({ origin: ORIGIN });
+
+    expect(data.banners).toEqual({ items: [banner], status: 'ok' });
+    expect(data.quote).toEqual({ items: [quote], status: 'ok' });
   });
 });
