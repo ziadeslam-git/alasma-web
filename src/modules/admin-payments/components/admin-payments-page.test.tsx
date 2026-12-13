@@ -255,9 +255,8 @@ describe('AdminPaymentsPage', () => {
     );
   });
 
-  it('asks for the signed link at the click and opens it in a new tab without logging it', async () => {
-    const tab = { close: vi.fn(), location: { href: '' }, opener: {} };
-    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+  it('asks for the signed link at the click and shows the image in a dialog without logging it', async () => {
+    const open = vi.spyOn(window, 'open');
     const logs = [
       vi.spyOn(console, 'log').mockImplementation(() => undefined),
       vi.spyOn(console, 'info').mockImplementation(() => undefined),
@@ -279,22 +278,18 @@ describe('AdminPaymentsPage', () => {
     expect(proofRequests).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'عرض إيصال الطلب AS-20411' }));
 
-    await waitFor(() => {
-      expect(tab.location.href).toBe(SIGNED_URL);
-    });
-    expect(open).toHaveBeenCalledTimes(1);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('img', { hidden: true })).toHaveAttribute('src', SIGNED_URL);
+    expect(open).not.toHaveBeenCalled();
     expect(proofRequests).toEqual(['p-1']);
-    expect(document.body.innerHTML).not.toContain('proof-secret-token');
 
     for (const spy of logs) {
       expect(JSON.stringify(spy.mock.calls)).not.toContain('proof-secret-token');
     }
   });
 
-  it('closes the tab and asks again later when the link is gone (404)', async () => {
-    const tab = { close: vi.fn(), location: { href: '' }, opener: {} };
-
-    vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+  it('shows the reason and no dialog when the link is gone (404)', async () => {
     server.use(http.get(`${base}/:id/proof`, () => problem(404, 'payment_not_found')));
     await openPage();
     const user = userEvent.setup();
@@ -304,8 +299,7 @@ describe('AdminPaymentsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       messages.apiErrors.codes.payment_not_found,
     );
-    expect(tab.close).toHaveBeenCalled();
-    expect(tab.location.href).toBe('');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('shows the empty state when nothing waits for review', async () => {

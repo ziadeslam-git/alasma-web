@@ -279,3 +279,19 @@
     border-radius: 20px;
   }
 }
+
+.receiptImage {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 70vh;
+  object-fit: contain;
+}
+
+.receiptDownload {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: var(--space-3);
+  color: var(--g);
+  font-weight: 700;
+}

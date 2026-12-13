@@ -23,6 +23,7 @@ import {
   toAuthorValues,
   type AuthorFormValues,
 } from '../lib/author-form';
+import { SOCIAL_NETWORKS, webLink } from '../lib/social-links';
 import { AuthorPhotoCard } from './author-photo-card';
 import styles from './taxonomy.module.css';
 
@@ -76,6 +77,7 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
   const schema = useMemo(
     () => ({
       name: [required<string>(), maxLength(NAME_MAX)],
+      ...Object.fromEntries(SOCIAL_NETWORKS.map((network) => [network, [webLink()]])),
     }),
     [],
   );
@@ -100,7 +102,7 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
   const form = useAdminForm<AuthorFormValues>({
     initialValues,
     onSubmit: async (values) => {
-      const body = toAuthorBody(values, author?.userId ?? null);
+      const body = toAuthorBody(values, author?.userId ?? null, author?.socialLinks ?? '');
 
       onSaved(isEdit && author ? await updateAdminAuthor(author.id, body) : await create(body));
     },
@@ -147,13 +149,11 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
                 <Textarea rows={5} {...text('fullBio')} />
               </Field>
             </div>
-            <Field
-              error={errors.socialLinks}
-              hint={authorsCopy.socialLinksHint}
-              label={authorsCopy.socialLinks}
-            >
-              <Input dir="ltr" {...text('socialLinks')} />
-            </Field>
+            {SOCIAL_NETWORKS.map((network) => (
+              <Field error={errors[network]} key={network} label={authorsCopy.links[network]}>
+                <Input dir="ltr" placeholder="https://" {...text(network)} />
+              </Field>
+            ))}
           </div>
         </div>
         <div className={styles.side}>

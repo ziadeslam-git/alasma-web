@@ -1039,7 +1039,8 @@
       "viewReceipt": "عرض الإيصال",
       "receiptFor": "عرض إيصال الطلب {number}",
       "receiptError": "تعذّر فتح الإيصال. جرّب تاني.",
-      "receiptBlocked": "المتصفح منع فتح الإيصال. اسمح بالنوافذ المنبثقة وجرّب تاني.",
+      "receiptTitle": "إيصال الطلب {number}",
+      "downloadReceipt": "تنزيل الإيصال",
       "paymentMethods": {
         "ManualTransfer": "تحويل يدوي",
         "CashOnDelivery": "عند الاستلام"
@@ -1279,7 +1280,11 @@
       "locked": "صلاحيتك: {role}. التغيير والإلغاء ومراجعة الدفع للمالك، ويمكنك إضافة ملاحظة ورفع تنبيه.",
       "receipt": {
         "title": "إيصال الدفع",
-        "placeholder": "صورة خاصة (Cloudinary Authenticated)",
+        "cash": "الدفع عند الاستلام، مفيش إيصال",
+        "view": "عرض الإيصال",
+        "download": "تنزيل الإيصال",
+        "loading": "جاري تحميل الإيصال",
+        "failed": "تعذّر فتح الإيصال. اضغط للمحاولة تاني.",
         "noProof": "لا يوجد إيصال مرفوع",
         "method": "الطريقة",
         "amount": "المبلغ",
@@ -2760,8 +2765,16 @@
         "name": "اسم المؤلف",
         "shortBio": "اللقب",
         "fullBio": "النبذة",
-        "socialLinks": "روابط التواصل",
-        "socialLinksHint": "رابط صفحة المؤلف على مواقع التواصل.",
+        "links": {
+          "facebook": "فيسبوك",
+          "instagram": "إنستجرام",
+          "tiktok": "تيك توك",
+          "snapchat": "سناب شات",
+          "x": "إكس (تويتر)",
+          "youtube": "يوتيوب",
+          "website": "موقع شخصي"
+        },
+        "linkInvalid": "اكتب الرابط كامل، يبدأ بـ https://",
         "photo": "الصورة",
         "photoDropTitle": "ارفع صورة المؤلف",
         "photoDropHint": "JPG أو PNG",

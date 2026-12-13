@@ -1,22 +1,22 @@
 import type { AdminAuthorDetails, AuthorUpdateBody } from '../api/authors-api';
+import { toSocialJson, toSocialValues, type SocialValues } from './social-links';
 
-export type AuthorFormValues = {
+export type AuthorFormValues = SocialValues & {
   fullBio: string;
   hasPage: boolean;
   isHouseAuthor: boolean;
   name: string;
   shortBio: string;
-  socialLinks: string;
   userId: string;
 };
 
 export const EMPTY_AUTHOR_VALUES: AuthorFormValues = {
+  ...toSocialValues(''),
   fullBio: '',
   hasPage: true,
   isHouseAuthor: true,
   name: '',
   shortBio: '',
-  socialLinks: '',
   userId: '',
 };
 
@@ -24,12 +24,12 @@ export const NAME_MAX = 200;
 
 export function toAuthorValues(author: AdminAuthorDetails): AuthorFormValues {
   return {
+    ...toSocialValues(author.socialLinks ?? ''),
     fullBio: author.fullBio ?? '',
     hasPage: author.hasPage,
     isHouseAuthor: author.isHouseAuthor,
     name: author.name,
     shortBio: author.shortBio ?? '',
-    socialLinks: author.socialLinks ?? '',
     userId: author.userId === null || author.userId === undefined ? '' : String(author.userId),
   };
 }
@@ -49,6 +49,7 @@ export function parseUserId(text: string): number | null {
 export function toAuthorBody(
   values: AuthorFormValues,
   previousUserId: number | null,
+  previousLinks = '',
 ): AuthorUpdateBody {
   const userId = parseUserId(values.userId);
 
@@ -58,7 +59,7 @@ export function toAuthorBody(
     isHouseAuthor: values.isHouseAuthor,
     name: values.name.trim(),
     shortBio: orNull(values.shortBio),
-    socialLinks: orNull(values.socialLinks),
+    socialLinks: toSocialJson(previousLinks, values),
     unlinkUser: userId === null && previousUserId !== null,
     userId,
   };

@@ -195,7 +195,7 @@ test.describe('admin payment review', () => {
     await expect(page.getByText('#AS-20410')).toHaveCount(0);
   });
 
-  test('the receipt link is asked for at the click and opened in a new tab', async ({ page }) => {
+  test('the receipt link is asked for at the click and shown in a dialog', async ({ page }) => {
     let proofRequests = 0;
 
     await signIn(page, OWNER);
@@ -205,21 +205,24 @@ test.describe('admin payment review', () => {
 
       return route.fulfill({ json: { expiresAt: '2030-01-01T00:00:00Z', url: SIGNED_URL } });
     });
-    // The new tab is a page of its own, so its requests are answered on the context.
-    await page
-      .context()
-      .route('https://files.example.test/**', (route) =>
-        route.fulfill({ body: 'receipt', contentType: 'text/plain' }),
-      );
+    await page.route('https://files.example.test/**', (route) =>
+      route.fulfill({ path: 'public/logo-alasma.svg', contentType: 'image/svg+xml' }),
+    );
     await page.goto('/admin/payments');
     expect(proofRequests).toBe(0);
 
-    const popup = page.waitForEvent('popup');
-
     await page.getByRole('button', { name: 'عرض إيصال الطلب AS-20410' }).click();
-    await (await popup).waitForURL(SIGNED_URL);
+
+    const image = page.getByRole('dialog').getByRole('img');
+
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', SIGNED_URL);
     expect(proofRequests).toBe(1);
-    await expect(page.locator('body')).not.toContainText('e2e-proof-token');
+    if (process.env.RECEIPT_SHOT) {
+      await page.screenshot({
+        path: `${process.env.RECEIPT_SHOT}-${test.info().project.name}.png`,
+      });
+    }
   });
 
   test('an empty queue shows the empty state', async ({ page }) => {

@@ -7,10 +7,6 @@ import { OrdersSubNav } from '@/modules/admin-orders';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
-import {
-  openSignedUrl,
-  ProtectedDocumentPopupBlockedError,
-} from '@/shared/lib/open-protected-document';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -28,8 +24,10 @@ import { countExpiring } from '../lib/payment-time';
 import styles from './admin-payments.module.css';
 import { PaymentCard } from './payment-card';
 import { PaymentsKpis, type PaymentKpiKey } from './payments-kpis';
+import { ReceiptPreview, type Receipt } from './receipt-preview';
 
 const copy = messages.admin.payments;
+const WEB_LINK = /^https?:\/\//i;
 const RECEIPT_MESSAGE_KINDS: ReadonlySet<string> = new Set([
   'forbidden',
   'not_found',
@@ -44,6 +42,7 @@ function PaymentQueue() {
   const { list } = queue;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   async function openReceipt(payment: AdminPayment) {
     if (openingId) return;
@@ -52,14 +51,16 @@ function PaymentQueue() {
     queue.clearNotice();
 
     try {
-      // The link is asked for here, at the click, opened in a new tab and dropped: it is never stored or logged.
-      await openSignedUrl(() => getAdminPaymentProof(payment.paymentId));
+      // The link is asked for here, at the click, shown in a dialog and dropped on close: never stored or logged.
+      const { url } = await getAdminPaymentProof(payment.paymentId);
+
+      if (!WEB_LINK.test(url)) throw new Error('Unsafe receipt link');
+
+      setReceipt({ orderNumber: payment.orderNumber, url });
     } catch (cause) {
       const mapped = mapApiError(cause);
 
-      if (cause instanceof ProtectedDocumentPopupBlockedError) {
-        queue.setNotice(copy.receiptBlocked);
-      } else if (RECEIPT_MESSAGE_KINDS.has(mapped.kind)) {
+      if (RECEIPT_MESSAGE_KINDS.has(mapped.kind)) {
         queue.setNotice(getAdminErrorMessage(mapped.messageKey));
       } else {
         queue.setNotice(copy.receiptError);
@@ -167,6 +168,7 @@ function PaymentQueue() {
           ) : null}
         </>
       ) : null}
+      <ReceiptPreview onClose={() => setReceipt(null)} receipt={receipt} />
       <ConfirmDialog
         confirmLabel={
           dialog?.kind === 'reject' ? copy.dialogs.reject.action : copy.dialogs.approve.action
