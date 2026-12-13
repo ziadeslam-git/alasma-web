@@ -193,8 +193,15 @@ export function PrintSheets({ order }: Props) {
 }
 
 // "Print all": every page is asked for in the same click, so the browser lets each tab open.
-export function openAllDocuments(order: AdminOrderDetails): Promise<PromiseSettledResult<void>[]> {
-  return Promise.allSettled(
-    getPrintableDocuments(order).map((entry) => openOrderDocument(entry, order.id)),
-  );
+// One print dialog after the other: each sheet is its own page from the API.
+export async function openAllDocuments(
+  order: AdminOrderDetails,
+): Promise<PromiseSettledResult<void>[]> {
+  const results: PromiseSettledResult<void>[] = [];
+
+  for (const entry of getPrintableDocuments(order)) {
+    results.push(...(await Promise.allSettled([openOrderDocument(entry, order.id)])));
+  }
+
+  return results;
 }

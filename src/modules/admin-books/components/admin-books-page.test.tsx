@@ -1,12 +1,18 @@
+import type { ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/ar.json';
+import { ToastProvider } from '@/shared/ui/toast';
 import { server } from '@/mocks/server';
 
 import { AdminBooksPage } from './admin-books-page';
+
+function Toasts({ children }: { children: ReactNode }) {
+  return <ToastProvider label={messages.admin.toastClose}>{children}</ToastProvider>;
+}
 
 const mocks = vi.hoisted(() => ({
   params: '' as string,
@@ -92,7 +98,7 @@ describe('AdminBooksPage', () => {
       book(2, { stockQuantity: 3, status: 'Draft' }),
       book(3, { stockQuantity: 0 }),
     ]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
 
     expect((await screen.findAllByText('كتاب 1'))[0]).toBeInTheDocument();
     // hand-written from the fixtures: price 120, discount 20, stock 42 / 3 (under 5) / 0
@@ -113,7 +119,7 @@ describe('AdminBooksPage', () => {
 
   it('fills the four summary cards from the API totals', async () => {
     serve([book(1)]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
 
     const cards = await screen.findByRole('region', { name: copy.kpiLabel });
 
@@ -124,7 +130,7 @@ describe('AdminBooksPage', () => {
 
   it('writes a tab into the URL: the status by name, low stock and deleted as a view', async () => {
     serve([book(1)]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 1');
 
     await userEvent.click(screen.getByRole('button', { name: copy.tabs.Published }));
@@ -143,7 +149,7 @@ describe('AdminBooksPage', () => {
   it('asks the API for low stock books on that view', async () => {
     mocks.params = 'view=lowStock';
     serve([book(1, { stockQuantity: 2 })]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 1');
 
     expect(lastList()?.get('lowStock')).toBe('true');
@@ -156,7 +162,7 @@ describe('AdminBooksPage', () => {
   it('shows only the deleted rows on the deleted view and asks for includeDeleted', async () => {
     mocks.params = 'view=deleted';
     serve([book(1), book(2, { isDeleted: true })]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 2');
 
     expect(lastList()?.get('includeDeleted')).toBe('true');
@@ -167,7 +173,7 @@ describe('AdminBooksPage', () => {
   it('drops a numeric status from the URL instead of sending it', async () => {
     mocks.params = 'status=3';
     serve([book(1)]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 1');
 
     expect(lastList()?.has('status')).toBe(false);
@@ -175,7 +181,7 @@ describe('AdminBooksPage', () => {
 
   it('shows an error with a retry when the list fails', async () => {
     server.use(http.get(LIST, () => new HttpResponse(null, { status: 500 })));
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
 
     expect(
       await screen.findByRole('button', { name: messages.admin.table.retry }),
@@ -184,7 +190,7 @@ describe('AdminBooksPage', () => {
 
   it('shows nothing of the page without Books.Edit', () => {
     mocks.permissions = ['Orders.View'];
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
 
     expect(screen.queryByRole('heading', { level: 1, name: copy.title })).toBeNull();
   });
@@ -192,7 +198,7 @@ describe('AdminBooksPage', () => {
   it('links add to the create form for Books.Create and shows no add link without it', async () => {
     mocks.permissions = ['Books.Edit', 'Books.Create'];
     serve([book(1)]);
-    const view = render(<AdminBooksPage />);
+    const view = render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 1');
 
     expect(screen.getByRole('link', { name: copy.add })).toHaveAttribute(
@@ -202,14 +208,14 @@ describe('AdminBooksPage', () => {
     view.unmount();
 
     mocks.permissions = ['Books.Edit'];
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 1');
     expect(screen.queryByRole('link', { name: copy.add })).toBeNull();
   });
 
   it('links each row to its edit form and keeps delete drawn but disabled', async () => {
     serve([book(4)]);
-    render(<AdminBooksPage />);
+    render(<AdminBooksPage />, { wrapper: Toasts });
     await screen.findAllByText('كتاب 4');
 
     expect(screen.getAllByRole('link', { name: copy.editBook })[0]).toHaveAttribute(

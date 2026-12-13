@@ -139,7 +139,7 @@ test.describe('admin orders list', () => {
       'page',
     );
     await expect(nav.getByText(copy.subNav.payments)).toBeVisible();
-    await expect(page.getByRole('button', { name: copy.export })).toBeDisabled();
+    await expect(page.getByRole('button', { name: copy.export })).toBeEnabled();
 
     const cards = page.getByRole('region', { name: copy.kpiLabel });
 

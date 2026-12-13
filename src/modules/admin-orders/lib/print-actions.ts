@@ -1,10 +1,7 @@
 import messages from '@/i18n/messages/ar.json';
 import { ApiError } from '@/shared/lib/api';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
-import {
-  openProtectedDocument,
-  ProtectedDocumentPopupBlockedError,
-} from '@/shared/lib/open-protected-document';
+import { printDocument } from '@/shared/lib/print-document';
 
 import {
   getAdminOrderInvoiceHtml,
@@ -25,15 +22,13 @@ function loaderOf(document: PrintableDocument, orderId: string): () => Promise<s
   return () => getAdminPaymentReceiptHtml(document.paymentId);
 }
 
-// Opens one printable page in a new tab. The tab is opened inside the click (the helper does it before any await).
+// Fetches one printable page and opens the print dialog for it (the dialog also saves it as a PDF).
 export function openOrderDocument(document: PrintableDocument, orderId: string): Promise<void> {
-  return openProtectedDocument(loaderOf(document, orderId));
+  return printDocument(loaderOf(document, orderId));
 }
 
-// The Arabic text for a failed open: a closed flag, a pop-up blocker, or the API's own error.
+// The Arabic text for a failed print: a closed flag or the API's own error.
 export function printFailureMessage(cause: unknown): string {
-  if (cause instanceof ProtectedDocumentPopupBlockedError)
-    return messages.orders.receiptPopupBlocked;
   if (!(cause instanceof ApiError)) return printCopy.failed;
   if (cause.status === NOT_FOUND_STATUS && !MISSING_CODES.includes(cause.code ?? '')) {
     return printCopy.unavailable;

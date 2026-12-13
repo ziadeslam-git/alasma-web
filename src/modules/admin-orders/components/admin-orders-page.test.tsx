@@ -1,14 +1,21 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/ar.json';
+import { ToastProvider } from '@/shared/ui/toast';
 import { server } from '@/mocks/server';
 import { SEARCH_DEBOUNCE_MS } from '@/shared/ui/admin/data-table';
 import { axe } from '@/test/axe';
 
 import type { AdminOrderListItem } from '../api/admin-orders-api';
 import { AdminOrdersPage } from './admin-orders-page';
+
+function Toasts({ children }: { children: ReactNode }) {
+  return <ToastProvider label={messages.admin.toastClose}>{children}</ToastProvider>;
+}
 
 const mocks = vi.hoisted(() => ({
   auth: { status: 'authenticated', user: { permissions: ['Orders.View'] } } as {
@@ -140,7 +147,7 @@ beforeEach(() => {
 describe('AdminOrdersPage', () => {
   it('shows the rows with the backend values and links the row to its details', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    const { container } = render(<AdminOrdersPage />);
+    const { container } = render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(await screen.findByRole('link', { name: '#AS-20418' })).toHaveAttribute(
       'href',
@@ -157,7 +164,7 @@ describe('AdminOrdersPage', () => {
 
   it('draws the frame columns: selection, payment status, and view / edit / delete in the row', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
@@ -191,7 +198,7 @@ describe('AdminOrdersPage', () => {
 
   it('draws the sub-navigation of the frame: the list is current, the screens not built are inert', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     const nav = screen.getByRole('navigation', { name: copy.subNavLabel });
@@ -219,17 +226,23 @@ describe('AdminOrdersPage', () => {
     }
   });
 
-  it('draws the export action inert, since there is no export endpoint', async () => {
+  it('downloads every matching order as a spreadsheet', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    URL.createObjectURL = vi.fn(() => 'blob:orders');
+    URL.revokeObjectURL = vi.fn();
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
-    expect(screen.getByRole('button', { name: copy.export })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: copy.export }));
+
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    click.mockRestore();
   });
 
   it('fills the four summary cards from the API totals, one row per request', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     const cards = screen.getByRole('region', { name: copy.kpiLabel });
 
@@ -265,7 +278,7 @@ describe('AdminOrdersPage', () => {
   it('shows a dash on the card whose request failed and keeps the others and the list', async () => {
     kpiFailure = 'Shipped';
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     const cards = screen.getByRole('region', { name: copy.kpiLabel });
 
@@ -278,7 +291,7 @@ describe('AdminOrdersPage', () => {
   it('does not filter the cards by the list filters', async () => {
     mocks.search = 'status=Shipped&q=ali';
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
     await waitFor(() => expect(kpiSeen).toHaveLength(4));
 
@@ -290,7 +303,7 @@ describe('AdminOrdersPage', () => {
       'status=Shipped&paymentMethod=CashOnDelivery&zoneId=2&q=ali&from=2026-01-01&to=2026-01-31&page=2';
     const seen = serve(() => HttpResponse.json(page([ORDER], { page: 2, totalCount: 40 })));
 
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     expect(seen).toHaveLength(1);
@@ -309,7 +322,7 @@ describe('AdminOrdersPage', () => {
     mocks.search = 'status=Bogus&paymentMethod=Nope&zoneId=999';
     const seen = serve(() => HttpResponse.json(page([ORDER])));
 
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     expect(seen[0]?.searchParams.has('status')).toBe(false);
@@ -322,7 +335,7 @@ describe('AdminOrdersPage', () => {
     mocks.search = 'status=Shipped&page=3';
     serve(() => HttpResponse.json(page([ORDER])));
 
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     const bar = screen.getByRole('search');
@@ -343,7 +356,7 @@ describe('AdminOrdersPage', () => {
 
   it('writes the search to the URL once, after the debounce', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     const input = screen.getByRole('searchbox', { name: copy.searchLabel });
@@ -360,7 +373,7 @@ describe('AdminOrdersPage', () => {
 
   it('blocks a range longer than 366 days: the URL is not changed and the picker says why', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     fireEvent.change(screen.getByLabelText(tableCopy.dateFrom), {
@@ -375,13 +388,13 @@ describe('AdminOrdersPage', () => {
 
   it('shows the empty state, with different words when a filter is active', async () => {
     serve(() => HttpResponse.json(page([])));
-    const { unmount } = render(<AdminOrdersPage />);
+    const { unmount } = render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(await screen.findByText(tableCopy.emptyTitle)).toBeInTheDocument();
     unmount();
 
     mocks.search = 'paymentMethod=ManualTransfer';
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     expect(await screen.findByText(tableCopy.emptyFilteredTitle)).toBeInTheDocument();
   });
 
@@ -395,7 +408,7 @@ describe('AdminOrdersPage', () => {
         ? HttpResponse.json({ status: 500 }, { status: 500 })
         : HttpResponse.json(page([ORDER]));
     });
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     fireEvent.click(await screen.findByRole('button', { name: tableCopy.retry }));
 
@@ -411,7 +424,7 @@ describe('AdminOrdersPage', () => {
         { headers: { 'content-type': 'application/problem+json' }, status: 400 },
       ),
     );
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(await screen.findByText(copy.invalidFilterTitle)).toBeInTheDocument();
     // The filter bar offers the same button; the one in the message is the last on the page.
@@ -430,7 +443,7 @@ describe('AdminOrdersPage', () => {
         ),
       ),
     );
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(await screen.findByRole('link', { name: '#AS-20418' })).toBeInTheDocument();
     expect(screen.getByText(copy.zonesError)).toBeInTheDocument();
@@ -439,7 +452,7 @@ describe('AdminOrdersPage', () => {
   it('links the pages and never asks the API without the permission', async () => {
     mocks.auth = { status: 'authenticated', user: { permissions: [] } };
     // No handler is registered: a request would fail the test (onUnhandledFrame: error).
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(screen.queryByRole('link', { name: '#AS-20418' })).not.toBeInTheDocument();
     expect(screen.queryByRole('search')).not.toBeInTheDocument();
@@ -448,7 +461,7 @@ describe('AdminOrdersPage', () => {
 
   it('links the next page from the pagination, without a page-size select (the frame has none)', async () => {
     serve(() => HttpResponse.json(page([ORDER], { hasNextPage: true, totalCount: 60 })));
-    render(<AdminOrdersPage />);
+    render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
 
     expect(screen.getByRole('link', { name: tableCopy.next })).toHaveAttribute(

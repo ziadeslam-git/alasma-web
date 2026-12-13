@@ -132,9 +132,24 @@ test.describe('admin printed reports', () => {
     await expect(page.getByText(prints.label.title)).toBeVisible();
   });
 
-  test('opens the invoice in a new tab with the token', async ({ page }) => {
+  test('fetches the invoice with the token and opens the print dialog', async ({ page }) => {
     let authorization: string | undefined;
+    const warnings: string[] = [];
 
+    page.on('console', (message) => warnings.push(message.text()));
+    // Count print() on the print frame: the real dialog cannot be observed.
+    await page.addInitScript(() => {
+      document.addEventListener(
+        'load',
+        (event) => {
+          if (!(event.target instanceof HTMLIFrameElement) || !event.target.contentWindow) return;
+          event.target.contentWindow.print = () => {
+            document.body.dataset.printed = 'yes';
+          };
+        },
+        true,
+      );
+    });
     await signIn(page, FLAG_ON);
     await page.route(`**/api/v1/admin/orders/${ORDER_ID}/invoice`, (route) => {
       authorization = route.request().headers().authorization;
@@ -142,18 +157,17 @@ test.describe('admin printed reports', () => {
       return html(route);
     });
     await page.goto(`/admin/orders/prints?order=${ORDER_ID}`);
-
-    const popup = page.context().waitForEvent('page');
-
     await page.getByRole('button', PRINT_BUTTON).first().click();
 
-    const tab = await popup;
-
-    await expect(tab.getByRole('heading', { name: /فاتورة تجريبية/ })).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
+    await expect(page.frameLocator('iframe[data-print-frame]').locator('h1')).toHaveText(
+      /فاتورة تجريبية/,
+    );
     expect(authorization).toBe('Bearer e2e-access-token');
+    expect(warnings.filter((text) => text.includes('print'))).toEqual([]);
   });
 
-  test('explains a 422 and leaves no empty tab', async ({ page }) => {
+  test('explains a 422 and prints nothing', async ({ page }) => {
     await signIn(page, FLAG_ON);
     await page.route(`**/api/v1/admin/orders/${ORDER_ID}/invoice`, (route) =>
       route.fulfill({
@@ -168,7 +182,7 @@ test.describe('admin printed reports', () => {
     await expect(
       page.getByRole('alert').filter({ hasText: messages.apiErrors.codes.invoice_not_available }),
     ).toBeVisible();
-    await expect.poll(() => page.context().pages().length).toBe(1);
+    await expect(page.locator('iframe[data-print-frame]')).toHaveCount(0);
   });
 
   test('shows the empty state when no order is ready to print', async ({ page }) => {

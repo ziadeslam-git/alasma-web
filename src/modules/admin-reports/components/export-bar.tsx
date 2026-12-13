@@ -5,10 +5,7 @@ import { useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { ApiError } from '@/shared/lib/api';
 import { downloadBlob, getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
-import {
-  openProtectedDocument,
-  ProtectedDocumentPopupBlockedError,
-} from '@/shared/lib/open-protected-document';
+import { printDocument } from '@/shared/lib/print-document';
 import { Button } from '@/shared/ui/button';
 import { useToast } from '@/shared/ui/toast';
 
@@ -21,7 +18,6 @@ const FORBIDDEN = 403;
 const FEATURE_DISABLED = 'feature_disabled';
 
 function failureText(cause: unknown, fallback: string): string {
-  if (cause instanceof ProtectedDocumentPopupBlockedError) return copy.export.popupBlocked;
   if (cause instanceof ApiError && cause.status === FORBIDDEN && cause.code === FEATURE_DISABLED) {
     return copy.export.disabledHint;
   }
@@ -56,7 +52,7 @@ export function ExportBar({ canExport, query }: ExportBarProps) {
   };
 
   const print = () => {
-    openProtectedDocument(() => getReportHtml(query)).catch((cause: unknown) =>
+    printDocument(() => getReportHtml(query)).catch((cause: unknown) =>
       fail(failureText(cause, copy.export.printFailed)),
     );
   };

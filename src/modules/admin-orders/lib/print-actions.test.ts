@@ -2,7 +2,6 @@
 
 import messages from '@/i18n/messages/ar.json';
 import { ApiError } from '@/shared/lib/api';
-import { ProtectedDocumentPopupBlockedError } from '@/shared/lib/open-protected-document';
 
 import { printFailureMessage } from './print-actions';
 
@@ -13,12 +12,6 @@ function apiError(status: number, code?: string): ApiError {
 }
 
 describe('printFailureMessage', () => {
-  it('names a blocked pop-up', () => {
-    expect(printFailureMessage(new ProtectedDocumentPopupBlockedError())).toBe(
-      messages.orders.receiptPopupBlocked,
-    );
-  });
-
   it('gives the generic text for an error that is not the API', () => {
     expect(printFailureMessage(new Error('x'))).toBe(printCopy.failed);
   });

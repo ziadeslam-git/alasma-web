@@ -6,9 +6,11 @@ import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { DataTable, FilterBar, TablePagination } from '@/shared/ui/admin/data-table';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { Icon } from '@/shared/ui/icon';
+import { ExportButton } from '@/shared/lib/export/export-button';
 
 import { useAdminOrders } from '../hooks/use-admin-orders';
+import { exportOrders } from '../lib/export-orders';
+import { toAdminOrdersQuery } from '../lib/orders-filters';
 import styles from './admin-orders.module.css';
 import { ORDER_COLUMNS, orderHref } from './orders-columns';
 import { OrdersKpis } from './orders-kpis';
@@ -34,17 +36,11 @@ function OrdersList() {
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
         <div className={styles.actionsRow}>
-          {/* No export endpoint yet: the action is drawn where the frame has it, and inert. */}
-          <button
-            aria-disabled="true"
+          <ExportButton
             className={styles.exportButton}
-            disabled
-            title={copy.soon}
-            type="button"
-          >
-            <Icon name="list" size="sm" />
-            {copy.export}
-          </button>
+            label={copy.export}
+            run={() => exportOrders(toAdminOrdersQuery(table.state))}
+          />
         </div>
       </header>
       <OrdersKpis />

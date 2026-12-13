@@ -6,6 +6,7 @@ import messages from '@/i18n/messages/ar.json';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
+import { ExportButton } from '@/shared/lib/export/export-button';
 import { DataTable, FilterBar, TablePagination } from '@/shared/ui/admin/data-table';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -13,7 +14,8 @@ import { Icon } from '@/shared/ui/icon';
 
 import { useAdminBooks } from '../hooks/use-admin-books';
 import { useIsBookStaff } from '../hooks/use-is-book-staff';
-import { barFilters, VIEW_DELETED, currentTab } from '../lib/books-filters';
+import { barFilters, VIEW_DELETED, currentTab, toAdminBooksQuery } from '../lib/books-filters';
+import { exportBooks } from '../lib/export-books';
 import styles from './admin-books.module.css';
 import { BOOK_COLUMNS } from './books-columns';
 import { BooksKpis } from './books-kpis';
@@ -55,17 +57,11 @@ function BooksList() {
       <div className={styles.panel}>
         <div className={styles.toolbarTop}>
           <BooksTabs onChange={table.setFilters} values={table.state.values} />
-          {/* No export endpoint: drawn at the end of the toolbar like the frame, disabled. */}
-          <button
-            aria-disabled="true"
+          <ExportButton
             className={styles.exportButton}
-            disabled
-            title={copy.soon}
-            type="button"
-          >
-            <Icon name="list" size="sm" />
-            {copy.export}
-          </button>
+            label={copy.export}
+            run={() => exportBooks(toAdminBooksQuery(table.state), isDeletedTab)}
+          />
         </div>
         <FilterBar
           filters={barFilters(books.filters)}

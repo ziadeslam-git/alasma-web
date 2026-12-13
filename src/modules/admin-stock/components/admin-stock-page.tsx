@@ -9,11 +9,12 @@ import { formatNumber } from '@/shared/lib/format';
 import { DataTable, FilterBar, TablePagination } from '@/shared/ui/admin/data-table';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { Icon } from '@/shared/ui/icon';
+import { ExportButton } from '@/shared/lib/export/export-button';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 import { countLowStockBooks, type StockBook } from '../api/admin-stock-books-api';
-import { useStockBooks, VIEW_KEY, SEARCH_KEY } from '../hooks/use-stock-books';
+import { toStockQuery, useStockBooks, VIEW_KEY, SEARCH_KEY } from '../hooks/use-stock-books';
+import { exportStock } from '../lib/export-stock';
 import { AdjustStockDialog } from './adjust-stock-dialog';
 import styles from './admin-stock.module.css';
 import { MovementsList } from './movements-list';
@@ -103,17 +104,11 @@ function StockList({ subNav }: { subNav: ReactNode }) {
           <h1 className={styles.title}>{copy.title}</h1>
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
-        {/* No export endpoint: drawn like the frame, disabled. */}
-        <button
-          aria-disabled="true"
+        <ExportButton
           className={styles.exportButton}
-          disabled
-          title={copy.soon}
-          type="button"
-        >
-          <Icon name="list" size="sm" />
-          {copy.export}
-        </button>
+          label={copy.export}
+          run={() => exportStock(toStockQuery(table.state))}
+        />
       </header>
       <section aria-label={copy.kpiLabel} className={styles.kpis}>
         <Kpi label={copy.kpis.total}>
