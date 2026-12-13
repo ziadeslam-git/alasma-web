@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components } from '@/shared/lib/api';
 import { asBlob, multipartOptions, toRowVersion } from '@/shared/lib/api/admin';
 
@@ -11,14 +11,14 @@ type BookStatus = components['schemas']['ChangeBookStatusRequest']['status'];
 
 // POST /api/v1/admin/book-requests (multipart, the same body as creating a book).
 export async function submitNewBook(form: FormData): Promise<void> {
-  await getAdminApiClient().POST('/api/v1/admin/book-requests', {
+  await getAdminUploadApiClient().POST('/api/v1/admin/book-requests', {
     ...multipartOptions({ cover: asBlob(null) }, form),
   });
 }
 
 // POST /api/v1/admin/book-requests/books/{bookId}/details (multipart, with rowVersion).
 export async function submitBookDetails(bookId: number, form: FormData): Promise<void> {
-  await getAdminApiClient().POST('/api/v1/admin/book-requests/books/{bookId}/details', {
+  await getAdminUploadApiClient().POST('/api/v1/admin/book-requests/books/{bookId}/details', {
     params: { path: { bookId } },
     ...multipartOptions({ cover: asBlob(null) }, form),
   });

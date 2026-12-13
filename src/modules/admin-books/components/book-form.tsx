@@ -15,6 +15,7 @@ import {
 import { FormBanner, useAdminForm } from '@/shared/ui/admin/form';
 import { StickySaveBar, UnsavedChangesGuard } from '@/shared/ui/admin/sticky-save-bar';
 import { Icon } from '@/shared/ui/icon';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminBook,
@@ -201,7 +202,7 @@ export function BookForm({ book, mode, onReload, onSaved, options, send }: BookF
             </Link>
           ) : null}
           <button className={listStyles.addButton} disabled={form.isSubmitting} type="submit">
-            <Icon name="check" size="sm" />
+            <SaveIcon isBusy={form.isSubmitting} />
             {send ? messages.admin.bookStaff.send : copy.save}
           </button>
         </div>

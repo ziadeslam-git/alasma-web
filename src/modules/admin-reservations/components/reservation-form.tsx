@@ -7,6 +7,7 @@ import { BookOptionPicker } from '@/modules/admin-books';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import { createAdminReservation } from '../api/reservations-api';
 import { isQuantity, parseDuration } from '../lib/reservation-fields';
@@ -125,7 +126,7 @@ export function ReservationForm({ onCreated }: ReservationFormProps) {
       </p>
       <div className={styles.formActions}>
         <button className={styles.addButton} disabled={isSubmitting} type="submit">
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={isSubmitting} />
           {copy.submit}
         </button>
       </div>

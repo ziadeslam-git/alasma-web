@@ -6,8 +6,8 @@ import messages from '@/i18n/messages/ar.json';
 import { FormBanner, maxLength, required, useAdminForm } from '@/shared/ui/admin/form';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
-import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminCategory,
@@ -108,7 +108,7 @@ export function CategoryForm({ categories, editing, onCancel, onSaved }: Categor
       <div className={styles.cardActions}>
         <button className={styles.addButton} disabled={form.isSubmitting} type="submit">
           {copy.save}
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={form.isSubmitting} />
         </button>
         {editing ? (
           <Button onClick={onCancel} variant="outline">

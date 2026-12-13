@@ -9,6 +9,7 @@ import {
   type ImageIssue,
 } from '@/shared/ui/admin/image-uploader';
 import { Icon } from '@/shared/ui/icon';
+import { UploadOverlay } from '@/shared/ui/progress/upload-overlay';
 import { useToast } from '@/shared/ui/toast';
 
 import { setAdminAuthorPhoto, type AdminAuthorDetails } from '../api/authors-api';
@@ -76,11 +77,16 @@ export function AuthorPhotoCard({
       return;
     }
 
+    setPreviewUrl(URL.createObjectURL(file));
+
     const saved = await upload.run(() => setAdminAuthorPhoto(authorId, file));
 
-    if (!saved) return;
+    if (!saved) {
+      setPreviewUrl(null);
 
-    setPreviewUrl(URL.createObjectURL(file));
+      return;
+    }
+
     show(copy.photoSaved, { closeLabel: messages.admin.toastClose, kind: 'success' });
     onUploaded(saved);
   };
@@ -113,6 +119,7 @@ export function AuthorPhotoCard({
             <span>{copy.photoDropTitle}</span>
           </>
         )}
+        <UploadOverlay />
       </label>
       {issue !== null || upload.error !== null ? (
         <p className={styles.error} role="alert">

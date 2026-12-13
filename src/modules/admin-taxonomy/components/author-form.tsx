@@ -6,9 +6,9 @@ import messages from '@/i18n/messages/ar.json';
 import { FormBanner, maxLength, required, useAdminForm } from '@/shared/ui/admin/form';
 import { StickySaveBar, UnsavedChangesGuard } from '@/shared/ui/admin/sticky-save-bar';
 import { Field } from '@/shared/ui/field';
-import { Icon } from '@/shared/ui/icon';
 import { Input, Textarea } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminAuthor,
@@ -19,7 +19,6 @@ import {
 import {
   EMPTY_AUTHOR_VALUES,
   NAME_MAX,
-  parseUserId,
   toAuthorBody,
   toAuthorValues,
   type AuthorFormValues,
@@ -66,7 +65,7 @@ function Switch({
   );
 }
 
-// design/AdmAuthorEdit.dc.html: the data card (name, short bio, bio, links, account) and the side column (photo,
+// design/AdmAuthorEdit.dc.html: the data card (name, short bio, bio, links) and the side column (photo,
 // publishing switches). Create posts JSON; edit puts JSON. There is no rowVersion on authors: the last write wins.
 export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps) {
   const isEdit = author !== undefined;
@@ -77,10 +76,6 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
   const schema = useMemo(
     () => ({
       name: [required<string>(), maxLength(NAME_MAX)],
-      userId: [
-        (value: string) =>
-          value.trim() === '' || parseUserId(value) !== null ? null : authorsCopy.userIdInvalid,
-      ],
     }),
     [],
   );
@@ -129,7 +124,7 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
         </div>
         <div className={styles.actionsRow}>
           <button className={styles.addButton} disabled={form.isSubmitting} type="submit">
-            <Icon name="check" size="sm" />
+            <SaveIcon isBusy={form.isSubmitting} />
             {copy.save}
           </button>
         </div>
@@ -170,16 +165,6 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
             }}
             onUploaded={onPhotoChanged}
           />
-          <div className={`${styles.pan} ${styles.panT0}`}>
-            <h3>{authorsCopy.link}</h3>
-            <Field error={errors.userId} label={authorsCopy.userId}>
-              <Input dir="ltr" inputMode="numeric" {...text('userId')} />
-            </Field>
-            <p className={styles.infon}>
-              <Icon name="help" size="sm" />
-              <span>{authorsCopy.userIdHint}</span>
-            </p>
-          </div>
           <div className={`${styles.pan} ${styles.panT0}`}>
             <h3>{authorsCopy.publish}</h3>
             <Switch

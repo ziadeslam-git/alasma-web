@@ -6,8 +6,8 @@ import messages from '@/i18n/messages/ar.json';
 import { BookOptionPicker } from '@/modules/admin-books';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Field } from '@/shared/ui/field';
-import { Icon } from '@/shared/ui/icon';
 import { Input, Textarea } from '@/shared/ui/input';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminQuote,
@@ -137,7 +137,7 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
       </div>
       <div className={styles.formActions}>
         <button className={styles.addButton} disabled={isSubmitting} type="submit">
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={isSubmitting} />
           {copy.submit}
         </button>
         {editing ? (

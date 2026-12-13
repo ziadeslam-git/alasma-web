@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components } from '@/shared/lib/api';
 import { asBlob, multipartOptions } from '@/shared/lib/api/admin';
 
@@ -24,7 +24,7 @@ export async function listAdminBanners(): Promise<AdminBanner[]> {
 // POST /api/v1/admin/banners (multipart, the image is required). 400 banner_image_required / banner_link_invalid,
 // 422 banner_dates_invalid.
 export async function createAdminBanner(form: FormData): Promise<void> {
-  const result = await getAdminApiClient().POST('/api/v1/admin/banners', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/banners', {
     ...multipartOptions({ image: asBlob(null) }, form),
   });
 
@@ -33,7 +33,7 @@ export async function createAdminBanner(form: FormData): Promise<void> {
 
 // PUT /api/v1/admin/banners/{id} (multipart, the image is optional).
 export async function updateAdminBanner(id: number, form: FormData): Promise<void> {
-  const result = await getAdminApiClient().PUT('/api/v1/admin/banners/{id}', {
+  const result = await getAdminUploadApiClient().PUT('/api/v1/admin/banners/{id}', {
     params: { path: { id } },
     ...multipartOptions({ image: asBlob(null) }, form),
   });

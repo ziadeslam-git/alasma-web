@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components, paths } from '@/shared/lib/api';
 import { asBlob, buildFormData, multipartOptions } from '@/shared/lib/api/admin';
 
@@ -67,7 +67,7 @@ export async function deleteAdminAuthor(id: number): Promise<void> {
 // POST /api/v1/admin/authors/{id}/photo (multipart: photo). A separate call from the data save.
 export async function setAdminAuthorPhoto(id: number, photo: Blob): Promise<AdminAuthorDetails> {
   const form = buildFormData({ photo });
-  const result = await getAdminApiClient().POST('/api/v1/admin/authors/{id}/photo', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/authors/{id}/photo', {
     params: { path: { id } },
     ...multipartOptions({ photo: asBlob(null) }, form),
   });

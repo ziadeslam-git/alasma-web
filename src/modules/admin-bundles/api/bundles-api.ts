@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components, paths } from '@/shared/lib/api';
 import { asBlob, multipartOptions } from '@/shared/lib/api/admin';
 
@@ -50,7 +50,7 @@ export async function getAdminBundle(id: number): Promise<AdminBundleDetails> {
 
 // POST /api/v1/admin/bundles (multipart; `items` is JSON text). 409 bundle_slug_taken.
 export async function createAdminBundle(form: FormData): Promise<AdminBundleDetails> {
-  const result = await getAdminApiClient().POST('/api/v1/admin/bundles', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/bundles', {
     ...multipartOptions({ image: asBlob(null) }, form),
   });
 
@@ -61,7 +61,7 @@ export async function createAdminBundle(form: FormData): Promise<AdminBundleDeta
 
 // PUT /api/v1/admin/bundles/{id} (multipart, no rowVersion).
 export async function updateAdminBundle(id: number, form: FormData): Promise<AdminBundleDetails> {
-  const result = await getAdminApiClient().PUT('/api/v1/admin/bundles/{id}', {
+  const result = await getAdminUploadApiClient().PUT('/api/v1/admin/bundles/{id}', {
     params: { path: { id } },
     ...multipartOptions({ image: asBlob(null) }, form),
   });

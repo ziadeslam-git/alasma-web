@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import { ApiError, type components } from '@/shared/lib/api';
 import { asBlob, multipartOptions } from '@/shared/lib/api/admin';
 
@@ -25,7 +25,7 @@ export async function getAdminBook(id: number): Promise<AdminBookDetails> {
 
 // POST /api/v1/admin/books (multipart). The form is built by buildBookFormData; the typed body is only a placeholder.
 export async function createAdminBook(form: FormData): Promise<AdminBookDetails> {
-  const result = await getAdminApiClient().POST('/api/v1/admin/books', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/books', {
     ...multipartOptions({ cover: asBlob(null) }, form),
   });
 
@@ -37,7 +37,7 @@ export async function createAdminBook(form: FormData): Promise<AdminBookDetails>
 // PUT /api/v1/admin/books/{id} (multipart, with rowVersion). It replaces authors and categories as a whole and never
 // touches price, discount, stock or status.
 export async function updateAdminBook(id: number, form: FormData): Promise<AdminBookDetails> {
-  const result = await getAdminApiClient().PUT('/api/v1/admin/books/{id}', {
+  const result = await getAdminUploadApiClient().PUT('/api/v1/admin/books/{id}', {
     params: { path: { id } },
     ...multipartOptions({ cover: asBlob(null) }, form),
   });

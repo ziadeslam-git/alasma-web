@@ -10,6 +10,7 @@ import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select } from '@/shared/ui/input';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminBundle,
@@ -235,7 +236,7 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
       </div>
       <div className={styles.cardActions}>
         <button className={styles.addButton} disabled={form.isSubmitting} type="submit">
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={form.isSubmitting} />
           {copy.save}
         </button>
         {editing ? (

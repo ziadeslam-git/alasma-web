@@ -9,6 +9,7 @@ import {
   type ImageIssue,
 } from '@/shared/ui/admin/image-uploader';
 import { Icon } from '@/shared/ui/icon';
+import { UploadOverlay } from '@/shared/ui/progress/upload-overlay';
 
 import styles from './banners.module.css';
 
@@ -97,6 +98,7 @@ export function BannerDropBox({ currentUrl, error, onPick }: BannerDropBoxProps)
             <span>{copy.dropReplace}</span>
           </>
         )}
+        <UploadOverlay />
       </label>
       {shownError !== null ? (
         <p className={styles.error} role="alert">

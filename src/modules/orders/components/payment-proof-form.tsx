@@ -6,6 +6,7 @@ import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
+import { UploadSlot } from '@/shared/ui/progress/upload-overlay';
 import { submitPaymentProof } from '../api/payment-proof-api';
 import type { Order } from '../api/orders-api';
 import {
@@ -127,6 +128,7 @@ export function PaymentProofForm({
           type="file"
         />
       </label>
+      <UploadSlot />
       <p className={styles.hint} id="payment-proof-hint">
         {text.proofFileHint}
       </p>

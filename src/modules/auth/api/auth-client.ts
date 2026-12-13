@@ -1,3 +1,4 @@
+import { uploadFetch } from '@/shared/lib/api/upload-fetch';
 import { createBrowserClient, type BrowserClientHooks } from '@/shared/lib/api';
 import { createAdminClient, type AdminClient } from '@/shared/lib/api/admin';
 
@@ -12,7 +13,7 @@ type ApiClient = ReturnType<typeof createBrowserClient>;
 
 // A 5 MB image over a slow mobile connection needs far more than the default 15 seconds. Only the upload client
 // (getUploadApiClient) uses this value; every other call keeps the default timeout.
-export const UPLOAD_TIMEOUT_MS = 60_000;
+export const UPLOAD_TIMEOUT_MS = 180_000;
 
 const EMAIL_NOT_CONFIRMED_CODE = 'email_not_confirmed';
 
@@ -78,7 +79,7 @@ export function getAdminApiClient(): AdminClient {
 
 export function getAdminUploadApiClient(): AdminClient {
   adminUploadClient ??= withStorefrontRefresh(
-    createAdminClient(hooks, { timeoutMs: UPLOAD_TIMEOUT_MS }),
+    createAdminClient(hooks, { fetch: uploadFetch, timeoutMs: UPLOAD_TIMEOUT_MS }),
   );
 
   return adminUploadClient;
@@ -86,7 +87,7 @@ export function getAdminUploadApiClient(): AdminClient {
 
 // The same client with a longer timeout, for file uploads only.
 export function getUploadApiClient(): ApiClient {
-  uploadClient ??= createBrowserClient(hooks, { timeoutMs: UPLOAD_TIMEOUT_MS });
+  uploadClient ??= createBrowserClient(hooks, { fetch: uploadFetch, timeoutMs: UPLOAD_TIMEOUT_MS });
 
   return uploadClient;
 }

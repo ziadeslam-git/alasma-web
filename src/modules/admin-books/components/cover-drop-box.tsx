@@ -9,6 +9,7 @@ import {
   type ImageIssue,
 } from '@/shared/ui/admin/image-uploader';
 import { Icon } from '@/shared/ui/icon';
+import { UploadOverlay } from '@/shared/ui/progress/upload-overlay';
 
 import styles from './book-form.module.css';
 
@@ -96,6 +97,7 @@ export function CoverDropBox({ currentUrl, onPick }: CoverDropBoxProps) {
             <span>{copy.coverReplace}</span>
           </>
         )}
+        <UploadOverlay />
       </label>
       {error !== null ? (
         <p className={styles.dropError} role="alert">

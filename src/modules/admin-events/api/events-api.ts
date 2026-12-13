@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components, paths } from '@/shared/lib/api';
 import { asBlob, multipartOptions } from '@/shared/lib/api/admin';
 
@@ -37,7 +37,7 @@ export async function getAdminEvent(id: number): Promise<AdminEventDetails> {
 
 // POST /api/v1/admin/events (multipart). 409 events_slug_taken, 422 events_dates_invalid.
 export async function createAdminEvent(form: FormData): Promise<void> {
-  const result = await getAdminApiClient().POST('/api/v1/admin/events', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/events', {
     ...multipartOptions({ image: asBlob(null) }, form),
   });
 
@@ -46,7 +46,7 @@ export async function createAdminEvent(form: FormData): Promise<void> {
 
 // PUT /api/v1/admin/events/{id} (multipart).
 export async function updateAdminEvent(id: number, form: FormData): Promise<void> {
-  const result = await getAdminApiClient().PUT('/api/v1/admin/events/{id}', {
+  const result = await getAdminUploadApiClient().PUT('/api/v1/admin/events/{id}', {
     params: { path: { id } },
     ...multipartOptions({ image: asBlob(null) }, form),
   });

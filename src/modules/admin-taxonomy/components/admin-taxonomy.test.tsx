@@ -26,6 +26,8 @@ vi.mock('@/modules/auth', async () => {
   return {
     getAdminApiClient: () =>
       createBrowserClient({ getAccessToken: () => 'token' }, { baseUrl: 'http://localhost' }),
+    getAdminUploadApiClient: () =>
+      createBrowserClient({ getAccessToken: () => 'token' }, { baseUrl: 'http://localhost' }),
     useAuth: () => ({
       status: 'authenticated',
       user: { features: [], permissions: mocks.permissions, roles: ['Admin'] },
@@ -202,30 +204,6 @@ describe('author form', () => {
 
     expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
     expect(mocks.replace).not.toHaveBeenCalled();
-  });
-
-  it('unlinks the account when its box is emptied on a linked author', async () => {
-    const user = userEvent.setup();
-    const bodies: Record<string, unknown>[] = [];
-
-    server.use(
-      http.get(`${BASE}/admin/authors/7`, () => HttpResponse.json(author({ userId: 12 }))),
-      http.put(`${BASE}/admin/authors/7`, async ({ request }) => {
-        bodies.push((await request.json()) as Record<string, unknown>);
-
-        return HttpResponse.json(author());
-      }),
-    );
-    renderWithToasts(<AuthorEditPage id="7" />);
-
-    const box = await screen.findByLabelText(startsWith(copy.authors.userId));
-
-    expect(box).toHaveValue('12');
-    await user.clear(box);
-    await user.click(screen.getAllByRole('button', { name: copy.save })[0] as HTMLElement);
-
-    await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toMatchObject({ unlinkUser: true, userId: null });
   });
 
   it('shows not found for an author that does not exist', async () => {

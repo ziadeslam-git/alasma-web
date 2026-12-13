@@ -5,8 +5,8 @@ import { useState, type FormEvent } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Field } from '@/shared/ui/field';
-import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import { createAdminBanner, updateAdminBanner, type AdminBanner } from '../api/banners-api';
 import { buildBannerForm, isBannerLinkShape, toDateInputValue } from '../lib/banner-form';
@@ -114,7 +114,7 @@ export function BannerForm({ editing, onCancelEdit, onSaved }: BannerFormProps) 
       </div>
       <div className={styles.formActions}>
         <button className={styles.addButton} disabled={isSubmitting} type="submit">
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={isSubmitting} />
           {copy.submit}
         </button>
         {editing ? (

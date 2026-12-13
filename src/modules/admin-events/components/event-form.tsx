@@ -5,8 +5,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Field } from '@/shared/ui/field';
-import { Icon } from '@/shared/ui/icon';
 import { Input, Select, Textarea } from '@/shared/ui/input';
+import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminEvent,
@@ -161,7 +161,7 @@ export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
           disabled={isSubmitting || isLoadingDetails || hasLoadFailed}
           type="submit"
         >
-          <Icon name="check" size="sm" />
+          <SaveIcon isBusy={isSubmitting} />
           {copy.submit}
         </button>
         {editing ? (

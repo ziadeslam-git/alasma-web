@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminUploadApiClient } from '@/modules/auth';
 import type { components } from '@/shared/lib/api';
 import { asBlob, buildFormData, multipartOptions, toRowVersion } from '@/shared/lib/api/admin';
 
@@ -67,7 +67,7 @@ export async function addAdminBookImage(
   altText: string,
 ): Promise<AdminBookImage> {
   const form = buildFormData({ altText: altText.trim() || null, image });
-  const result = await getAdminApiClient().POST('/api/v1/admin/books/{id}/images', {
+  const result = await getAdminUploadApiClient().POST('/api/v1/admin/books/{id}/images', {
     params: { path: { id } },
     ...multipartOptions({ image: asBlob(null) }, form),
   });

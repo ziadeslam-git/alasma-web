@@ -11,6 +11,7 @@ import { formatNumber } from '@/shared/lib/format';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select, Textarea } from '@/shared/ui/input';
+import { UploadSlot } from '@/shared/ui/progress/upload-overlay';
 
 import {
   getManuscriptTypes,
@@ -331,6 +332,9 @@ export function RequestForm({ groups }: { groups: readonly PackageGroup[] }) {
             type="file"
           />
           {renderError('file', 'rq-file-error')}
+        </div>
+        <div className={styles.full}>
+          <UploadSlot />
         </div>
         {isUnconfirmed ? <UnconfirmedEmailBanner /> : null}
         {submitError ? (

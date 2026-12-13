@@ -23,6 +23,8 @@ vi.mock('@/modules/auth', async () => {
   return {
     getAdminApiClient: () =>
       createBrowserClient({ getAccessToken: () => 'token' }, { baseUrl: 'http://localhost' }),
+    getAdminUploadApiClient: () =>
+      createBrowserClient({ getAccessToken: () => 'token' }, { baseUrl: 'http://localhost' }),
     useAuth: () => ({
       status: 'authenticated',
       user: { features: [], permissions: mocks.permissions, roles: ['Admin'] },

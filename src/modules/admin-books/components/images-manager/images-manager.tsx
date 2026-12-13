@@ -12,6 +12,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
+import { UploadSlot } from '@/shared/ui/progress/upload-overlay';
 import { Input } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
@@ -170,6 +171,7 @@ export function ImagesManager({ book, disabled, onChanged }: CardProps) {
         </p>
       ) : (
         <div className={styles.uploadRow}>
+          <UploadSlot />
           <Field label={copy.altLabel}>
             <Input
               disabled={isLocked}
