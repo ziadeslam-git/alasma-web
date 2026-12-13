@@ -269,7 +269,8 @@ describe('AdminReviewsPage', () => {
     await user.click(await screen.findByRole('button', { name: copy.hideConfirm }));
     await waitFor(() => expect(calls).toEqual(['reject']));
 
-    await user.click(screen.getByRole('button', { name: `${copy.delete}: سارة جمال` }));
+    // The list reloads after the hide, so wait for the row to come back.
+    await user.click(await screen.findByRole('button', { name: `${copy.delete}: سارة جمال` }));
     await user.click(await screen.findByRole('button', { name: copy.deleteConfirm }));
     await waitFor(() => expect(calls).toEqual(['reject', 'delete']));
   });

@@ -203,7 +203,9 @@ describe('admin dashboard', () => {
     render(<DashboardPage />);
 
     const balance = await screen.findByRole('region', { name: copy.balance.title });
-    const payments = within(balance).getByRole('group', { name: copy.balance.paymentsTitle });
+    const payments = await within(balance).findByRole('group', {
+      name: copy.balance.paymentsTitle,
+    });
     const goal = region(copy.balance.goalTitle);
 
     for (const name of copy.balance.paymentMethods) {
@@ -268,7 +270,10 @@ describe('admin dashboard', () => {
 
     const actions = await screen.findByRole('region', { name: copy.actionsTitle });
 
-    expect(within(actions).getByText(copy.actions.pendingPaymentReviews)).toBeInTheDocument();
+    // Wait for the loaded cards, so the null checks below do not pass on the skeleton.
+    expect(
+      await within(actions).findByText(copy.actions.pendingPaymentReviews),
+    ).toBeInTheDocument();
     // Alerts.View is granted but the Orders.Alerts flag is off, so the card is hidden too.
     expect(within(actions).queryByText(copy.actions.openAlerts)).toBeNull();
     expect(within(actions).queryByText(copy.actions.lowStockBooks)).toBeNull();
@@ -343,8 +348,9 @@ describe('admin dashboard', () => {
 
     const today = await screen.findByRole('region', { name: copy.periods.today });
 
-    expect(within(region(copy.balance.title)).getAllByText(formatMoney(0))).toHaveLength(2);
-    expect(within(today).getByText(formatMoney(0))).toBeInTheDocument();
+    // The regions render at once with a skeleton; wait for the numbers, not only the region.
+    expect(await within(region(copy.balance.title)).findAllByText(formatMoney(0))).toHaveLength(2);
+    expect(await within(today).findByText(formatMoney(0))).toBeInTheDocument();
     expect(within(today).getByText(formatNumber(0))).toBeInTheDocument();
     expect(await screen.findByText(copy.topEmptyTitle)).toBeInTheDocument();
   });

@@ -294,7 +294,8 @@ describe('AdminReservationsPage', () => {
     await user.click(await screen.findByRole('button', { name: copy.fulfillConfirm }));
     await waitFor(() => expect(calls).toEqual(['fulfill']));
 
-    await user.click(screen.getByRole('button', { name: `${copy.cancel}: ظلال الحكاية` }));
+    // The list reloads after the fulfil, so wait for the row to come back.
+    await user.click(await screen.findByRole('button', { name: `${copy.cancel}: ظلال الحكاية` }));
     await user.click(await screen.findByRole('button', { name: copy.cancelConfirm }));
     await waitFor(() => expect(calls).toEqual(['fulfill', 'cancel']));
   });
