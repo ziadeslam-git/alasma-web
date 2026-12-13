@@ -21,7 +21,7 @@ const defaultAdmin: NavContext = {
 
 describe('filterNav', () => {
   it('has 30 items in the config: 29 for the owner plus the developer item', () => {
-    expect(NAV_ITEMS).toHaveLength(30);
+    expect(NAV_ITEMS).toHaveLength(31);
   });
 
   it('shows the default Admin Orders and Payments only, not the dashboard', () => {
@@ -39,7 +39,7 @@ describe('filterNav', () => {
       roles: ['SuperAdmin'],
     });
 
-    expect(result).toHaveLength(29);
+    expect(result).toHaveLength(30);
     expect(result).not.toContain('/admin/dev');
     expect(result).toContain('/admin/permissions');
   });
@@ -51,7 +51,7 @@ describe('filterNav', () => {
       roles: ['Developer'],
     });
 
-    expect(result).toHaveLength(30);
+    expect(result).toHaveLength(31);
     expect(result).toContain('/admin/dev');
   });
 

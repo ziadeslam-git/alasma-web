@@ -95,6 +95,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: p.booksManageStock,
   },
   {
+    href: adminRoute('book-requests'),
+    labelKey: 'bookRequests',
+    group: 'books',
+    permission: p.rolesManage,
+  },
+  {
     href: adminRoute('authors'),
     labelKey: 'authors',
     group: 'people',
@@ -370,6 +376,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('team'),
   adminRoute('packages'),
   adminRoute('publishing-requests'),
+  adminRoute('book-requests'),
   adminRoute('audit-log'),
 ]);
 
