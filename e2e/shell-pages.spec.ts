@@ -69,7 +69,7 @@ test.describe('shell without the API', () => {
       expect(await structure(page)).toEqual({ headers: 1, footers: 1, mains: 1, h1: 1 });
 
       // the card keeps a side gutter on a phone, like the other pages
-      const card = await page.locator('main section').first().boundingBox();
+      const card = await page.locator('main h1').locator('..').boundingBox();
       const viewport = await page.evaluate(() => document.documentElement.clientWidth);
       expect(card!.x).toBeGreaterThanOrEqual(GUTTER - 1);
       expect(card!.x + card!.width).toBeLessThanOrEqual(viewport - GUTTER + 1);

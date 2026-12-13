@@ -16,6 +16,7 @@ import { PublisherStaffModal } from './publisher-staff-modal';
 import { StaffActivityDrawer } from './staff-activity-drawer';
 import { StatusToggleDialog, type ToggleTarget } from './status-toggle-dialog';
 import { TeamTabs } from './team-tabs';
+import { UsersSubNav } from './users-sub-nav';
 import styles from './users.module.css';
 
 const pub = messages.admin.teamPage.publishers;
@@ -41,6 +42,7 @@ function PublisherStaffList() {
 
   return (
     <section className={styles.page}>
+      <UsersSubNav current="team" />
       <TeamTabs current="publishers" />
       <header className={styles.head}>
         <div>

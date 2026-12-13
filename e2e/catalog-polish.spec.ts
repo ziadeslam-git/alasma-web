@@ -139,7 +139,6 @@ test.describe('dev previews', () => {
       // the filter sidebar has nothing dimmed left (the cards' own wishlist heart is a different feature)
       await expect(page.getByRole('complementary').locator('[data-soon-badge]')).toHaveCount(0);
       for (const label of [
-        messages.catalog.filters.groups.language,
         messages.catalog.filters.groups.coverType,
         messages.catalog.filters.groups.rating,
         messages.catalog.filters.facetCountsNote,

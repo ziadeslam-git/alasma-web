@@ -22,7 +22,14 @@ export function NotFoundContent() {
         </div>
         <h1>{text.notFoundTitle}</h1>
         <p>{text.notFoundDescription}</p>
-        <form action={routes.books} className={styles.form} method="get" role="search">
+        {/* named: the header has a search landmark too */}
+        <form
+          action={routes.books}
+          aria-label={text.notFoundSearchPlaceholder}
+          className={styles.form}
+          method="get"
+          role="search"
+        >
           <input
             aria-label={messages.site.search.label}
             name="q"
