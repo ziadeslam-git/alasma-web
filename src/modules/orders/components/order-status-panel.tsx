@@ -17,7 +17,11 @@ export function OrderStatusPanel({ order }: { order: Order }) {
   // Same comparison as the proof section (no computed remaining time): a past expiresAt on a still unpaid order reads
   // as expired; the API stays the judge.
   const [now] = useState(() => Date.now());
-  const hasExpiry = Boolean(order.expiresAt) && order.paymentMethod === 'ManualTransfer';
+  // The deadline matters only while the order is unpaid: the API keeps expiresAt after the payment is approved.
+  const hasExpiry =
+    Boolean(order.expiresAt) &&
+    order.paymentMethod === 'ManualTransfer' &&
+    (order.status === 'PendingPayment' || order.status === 'PaymentReview');
   return (
     <section aria-labelledby="order-status-heading" className={styles.panel}>
       <h2 id="order-status-heading">{text.timeline}</h2>

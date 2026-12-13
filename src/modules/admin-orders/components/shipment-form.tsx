@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { formatDate } from '@/shared/lib/format';
 
 import type { AdminOrderDetails, ShipmentInput } from '../api/admin-order-details-api';
 import styles from './order-details.module.css';
@@ -23,10 +24,9 @@ type ShipmentFormProps = {
   order: AdminOrderDetails;
 };
 
-const dayOf = (value: string | null | undefined) => (value ? value.slice(0, 10) : '');
-
-// design/AdmOrder.dc.html "الشحن اليدوي": the four fields and the save button. The API stores a carrier and a tracking
-// number; the shipped date is read-only (the server sets it) and the expected delivery date has no field in the API.
+// design/AdmOrder.dc.html "الشحن اليدوي": the carrier, the tracking number and the save button. The frame's two date
+// boxes are not drawn (owner's complaint: they looked editable): the server sets the shipped date itself, and the API
+// has no field for an expected delivery date.
 export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
   const shipment = order.shipment;
   const [carrier, setCarrier] = useState(shipment?.carrierName ?? '');
@@ -92,15 +92,12 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
             value={tracking}
           />
         </label>
-        <label className={styles.lbl}>
-          {copy.shippedAt}
-          <input className={styles.field} readOnly type="date" value={dayOf(shipment?.shippedAt)} />
-        </label>
-        <label className={styles.lbl}>
-          {copy.expected}
-          <input className={styles.field} disabled title={copy.notShipped} type="date" value="" />
-        </label>
       </div>
+      <p className={styles.hint}>
+        {shipment?.shippedAt
+          ? copy.shippedOn.replace('{date}', formatDate(shipment.shippedAt))
+          : copy.shippedAuto}
+      </p>
       {hasTried && isMissing ? (
         <p className={styles.fieldError} id={errorId} role="alert">
           {copy.required}

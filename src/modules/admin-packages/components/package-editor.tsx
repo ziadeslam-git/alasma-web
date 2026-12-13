@@ -75,8 +75,16 @@ export function PackageEditor({
             onCancel={onClose}
             onSaved={(id, isNew) => {
               notify.ok(isNew ? copy.created : copy.saved);
-              setCurrentId(id);
-              reloadDetails();
+              // A new package stays open: its items can only be added once it exists.
+              if (isNew) {
+                setCurrentId(id);
+                reloadDetails();
+
+                return;
+              }
+
+              onChanged();
+              onClose();
             }}
           />
           {currentId !== null && details.data ? (

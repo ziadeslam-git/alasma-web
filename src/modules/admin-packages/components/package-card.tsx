@@ -9,6 +9,26 @@ import styles from './packages.module.css';
 
 const copy = messages.admin.packagesPage;
 
+// Two stacked sheets. The frame draws the share glyph here, which reads as "share": the owner asked for a copy one.
+function CopyIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.9"
+      viewBox="0 0 24 24"
+      width="16"
+    >
+      <rect height="12" rx="2" width="12" x="9" y="9" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  );
+}
+
 export type PackageCardActions = {
   onDelete: () => void;
   onDuplicate: () => void;
@@ -74,10 +94,11 @@ export function PackageCard({
         <button
           aria-label={label(copy.card.duplicate)}
           className={styles.iconButton}
+          title={copy.card.duplicate}
           type="button"
           onClick={actions.onDuplicate}
         >
-          <Icon name="share" size="sm" />
+          <CopyIcon />
         </button>
         <button
           aria-label={label(copy.card.earlier)}
