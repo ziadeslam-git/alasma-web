@@ -169,6 +169,7 @@ a.subLink:hover {
 
 .permDescription {
   color: var(--ink-muted);
+  display: block;
   font: 400 12px/1.6 var(--font-sans);
 }
 
@@ -352,4 +353,19 @@ a.subLink:hover {
 .resetLink:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+/* One table per group: fixed column widths keep the code and the switch in one line down the whole page. */
+@media (width >= 760px) {
+  .group table {
+    table-layout: fixed;
+  }
+
+  .group th:first-child {
+    inline-size: 45%;
+  }
+
+  .group th:nth-child(3) {
+    inline-size: 25%;
+  }
 }

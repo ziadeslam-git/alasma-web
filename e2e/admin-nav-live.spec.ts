@@ -30,7 +30,7 @@ const SHEET_ROWS = [
   { item: 'authors', path: '/admin/authors' },
   { item: 'shippingRates', path: '/admin/shipping/zones' },
   { item: 'storeSettings', path: '/admin/settings' },
-  { item: 'paymentMethods', path: '/admin/settings' },
+  { item: 'paymentMethods', path: '/admin/settings?tab=Payment' },
   { item: 'policies', path: '/admin/pages' },
 ] as const;
 
@@ -78,7 +78,7 @@ async function signIn(page: Page) {
 const isCompact = (page: Page) => (page.viewportSize()?.width ?? 0) <= COMPACT_MAX_WIDTH;
 
 async function expectPageOpened(page: Page, path: string) {
-  await expect(page).toHaveURL(new RegExp(`${path}$`));
+  await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === path);
   await expect(page.locator('[data-admin-state="not-found"]')).toHaveCount(0);
 }
 

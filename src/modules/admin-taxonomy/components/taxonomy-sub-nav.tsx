@@ -12,6 +12,7 @@ export type TaxonomyNavKey = 'authorPage' | 'authors' | 'publishers';
 // design/AdmAuthors.dc.html .sub-t: العملاء / المؤلفون / صفحة مؤلف. "الناشرون" has no frame: it is the same pill.
 const ITEMS: readonly { href: string; key: keyof typeof copy.subNav }[] = [
   { href: `${routes.admin}/users`, key: 'customers' },
+  { href: `${routes.admin}/team`, key: 'team' },
   { href: `${routes.admin}/authors`, key: 'authors' },
   { href: `${routes.admin}/authors/new`, key: 'authorPage' },
   { href: `${routes.admin}/publishers`, key: 'publishers' },

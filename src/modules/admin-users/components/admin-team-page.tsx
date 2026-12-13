@@ -28,6 +28,7 @@ import { TeamTabs } from './team-tabs';
 import { StatusToggleDialog, type ToggleTarget } from './status-toggle-dialog';
 import { buildTeamColumns } from './team-columns';
 import { UserDetailsDrawer } from './user-details-drawer';
+import { UsersSubNav } from './users-sub-nav';
 import styles from './users.module.css';
 
 const copy = messages.admin.usersPage;
@@ -84,6 +85,7 @@ function TeamList() {
 
   return (
     <section className={styles.page}>
+      <UsersSubNav current="team" />
       <TeamTabs current="admins" />
       <header className={styles.head}>
         <div>

@@ -9,11 +9,22 @@ const copy = messages.admin.usersPage;
 
 // design/AdmUsers.dc.html .sub-t: the customers, the authors and the author page. «الناشرون» has no frame: it is the
 // same pill, so the row is the same on every screen of this group.
-export function UsersSubNav() {
+export function UsersSubNav({ current = 'customers' }: { current?: 'customers' | 'team' }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
-      <Link aria-current="page" className={styles.subLink} href={`${routes.admin}/users`}>
+      <Link
+        aria-current={current === 'customers' ? 'page' : undefined}
+        className={styles.subLink}
+        href={`${routes.admin}/users`}
+      >
         {copy.subNav.customers}
+      </Link>
+      <Link
+        aria-current={current === 'team' ? 'page' : undefined}
+        className={styles.subLink}
+        href={`${routes.admin}/team`}
+      >
+        {copy.subNav.team}
       </Link>
       <Link className={styles.subLink} href={`${routes.admin}/authors`}>
         {copy.subNav.authors}

@@ -1,6 +1,13 @@
-import { SettingsPage } from '@/modules/admin-settings';
+import { Suspense } from 'react';
 
-// The settings screen loads its groups on the client and reads nothing from the URL, so it needs no Suspense.
+import { SettingsPage } from '@/modules/admin-settings';
+import { AdminFrameSkeleton } from '@/modules/admin-shell';
+
+// The screen reads the opening tab from the URL (useSearchParams), so it sits inside Suspense.
 export default function AdminSettingsRoute() {
-  return <SettingsPage />;
+  return (
+    <Suspense fallback={<AdminFrameSkeleton />}>
+      <SettingsPage />
+    </Suspense>
+  );
 }

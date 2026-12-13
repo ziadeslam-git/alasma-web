@@ -424,6 +424,7 @@ describe('empty lists and the group tabs', () => {
 
     expect(tabs.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/admin/users',
+      '/admin/team',
       '/admin/authors',
       '/admin/authors/new',
       '/admin/publishers',

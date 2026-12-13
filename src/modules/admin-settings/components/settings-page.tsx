@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
@@ -27,8 +28,11 @@ const PREVIEW_KEYS: readonly string[] = [SETTING_KEYS.transferNumbers, SETTING_K
 
 function SettingsBody() {
   const editor = useSettingsEditor();
+  // ?tab=Payment opens a tab directly (the «payment methods» line of the menu).
+  const requested = useSearchParams()?.get('tab') ?? null;
   const [selected, setSelected] = useState<string | null>(null);
-  const active = editor.groups.find((group) => group.group === selected) ?? editor.groups[0];
+  const active =
+    editor.groups.find((group) => group.group === (selected ?? requested)) ?? editor.groups[0];
   const previewItem = active?.items.find((item) => PREVIEW_KEYS.includes(item.key));
   const conflictFields = (editor.conflict?.keys ?? []).map((key) => {
     const server = editor.conflict?.latest

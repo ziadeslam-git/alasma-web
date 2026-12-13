@@ -177,7 +177,7 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin/users',
     );
-    expect(within(sheet).getByText(nav.sheetItems.orderDetail).closest('a')).toBeNull();
+    expect(within(sheet).getByText(nav.sheetItems.abandonedCarts).closest('a')).toBeNull();
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));
 

@@ -44,7 +44,7 @@ describe('AdminMenuPage', () => {
       'href',
       '/admin/orders',
     );
-    const soon = within(orders).getByText(nav.sheetItems.orderDetail).closest('[data-soon]');
+    const soon = within(orders).getByText(nav.sheetItems.abandonedCarts).closest('[data-soon]');
     expect(soon).toHaveAttribute('aria-disabled', 'true');
     expect(soon).toHaveTextContent(nav.soon);
     expect(soon?.tagName).toBe('SPAN');

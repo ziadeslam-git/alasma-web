@@ -31,8 +31,8 @@ describe('buildSheetEntries', () => {
 
     expect(orders).toEqual([
       ['allOrders', '/admin/orders'],
-      ['orderDetail', null],
-      ['adminView', null],
+      ['orderDetail', '/admin/orders'],
+      ['adminView', '/admin/orders'],
       ['paymentReview', '/admin/payments'],
       ['abandonedCarts', null],
       ['printedReports', '/admin/orders/prints'],
@@ -81,17 +81,16 @@ describe('design pages that already have a screen', () => {
   it.each([
     ['editBook', '/admin/books/new'],
     ['authorPage', '/admin/authors/new'],
-    ['paymentMethods', '/admin/settings'],
+    ['paymentMethods', '/admin/settings?tab=Payment'],
+    ['orderDetail', '/admin/orders'],
+    ['adminView', '/admin/orders'],
   ])('links %s to %s', (key, href) => {
     expect(hrefOf(key)).toBe(href);
   });
 
-  it.each(['orderDetail', 'adminView', 'abandonedCarts', 'homeSections', 'whereToFind'])(
-    'keeps %s inert',
-    (key) => {
-      expect(hrefOf(key)).toBeNull();
-    },
-  );
+  it.each(['abandonedCarts', 'homeSections', 'whereToFind'])('keeps %s inert', (key) => {
+    expect(hrefOf(key)).toBeNull();
+  });
 
   it('keeps the order shipping line inert', () => {
     const shipping = lines(everything).find((line) => line.key === 'shipping');

@@ -283,8 +283,9 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'orders',
     items: [
       { key: 'allOrders', page: 'orders' },
-      { key: 'orderDetail', page: 'orders', soon: true },
-      { key: 'adminView', page: 'orders', soon: true },
+      // Both are one screen, opened from a row of the orders list (the limited view is the same screen with fewer rights).
+      { key: 'orderDetail', page: 'orders' },
+      { key: 'adminView', page: 'orders' },
       { key: 'paymentReview', page: 'payments' },
       { key: 'shipping', page: 'shipping', soon: true },
       { key: 'abandonedCarts', page: 'orders', soon: true },
@@ -334,8 +335,8 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     items: [
       { key: 'storeSettings', page: 'settings' },
       { key: 'shippingRates', page: 'shipping' },
-      // A tab of the settings screen, which keeps the tab in local state, so there is no deep link to it.
-      { key: 'paymentMethods', page: 'settings' },
+      // The payment tab of the settings screen.
+      { key: 'paymentMethods', page: 'settings', href: `${adminRoute('settings')}?tab=Payment` },
       { key: 'adminPermissions', page: 'permissions' },
       { key: 'alerts', page: 'alerts' },
       { key: 'auditLog', page: 'auditLog' },
