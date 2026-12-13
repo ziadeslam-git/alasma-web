@@ -158,14 +158,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.profile :global(img) {
-  inline-size: 160px;
-  block-size: 160px;
-  border-radius: var(--radius-pill);
-  outline: 5px solid var(--g-t);
-  object-fit: cover;
-}
-
 .profile h1 {
   margin: 0;
   color: var(--ink);
@@ -201,6 +193,18 @@
 .stat span {
   color: var(--ink-muted);
   font-size: 12px;
+}
+
+/* the image's own wrapper is what gets the circle and the ring, or its square background shows behind the photo */
+.profile > span:not([data-author-initials]) {
+  border-radius: var(--radius-pill);
+  outline: 5px solid var(--g-t);
+}
+
+.profile :global(img) {
+  inline-size: 160px;
+  block-size: 160px;
+  object-fit: cover;
 }
 
 @media (width <= 1000px) {

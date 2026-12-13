@@ -4,15 +4,16 @@ import messages from '@/i18n/messages/ar.json';
 import { routes } from '@/shared/config/routes';
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
 import { ButtonLink } from '@/shared/ui/button';
-import { FeatureGate } from '@/shared/ui/soon';
 
 import type { Author } from '../api/authors';
 import { AuthorAvatar } from './author-avatar';
 import styles from './authors.module.css';
 
 // design/Author.dc.html: the breadcrumb (authors > name), the author's card (.ph2: avatar, name, bio, stat) and the
-// books heading with the grid. The books total is not in the author API, so the stat is shown dimmed (soon).
-export function AuthorView({ author, children }: { author: Author; children: ReactNode }) {
+// books heading with the grid. The stat is a slot: its total comes from the books list, which streams.
+type Props = { author: Author; stat?: ReactNode; children: ReactNode };
+
+export function AuthorView({ author, stat, children }: Props) {
   return (
     <div className={styles.container}>
       <Breadcrumbs
@@ -36,12 +37,7 @@ export function AuthorView({ author, children }: { author: Author; children: Rea
             <p className={styles.bio}>{author.fullBio || author.shortBio}</p>
           ) : null}
         </div>
-        <FeatureGate feature="author-books-count" label={messages.site.soon}>
-          <div className={styles.stat}>
-            <b>—</b>
-            <span>{messages.authors.booksInStore}</span>
-          </div>
-        </FeatureGate>
+        {stat}
       </div>
       <section className={styles.booksSection}>
         <h2>{messages.authors.booksHeadingNamed.replace('{name}', author.name)}</h2>

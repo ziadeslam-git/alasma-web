@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { AuthorView, AuthorsView, type Author, type AuthorList } from '@/modules/authors';
+import {
+  AuthorBooksStat,
+  AuthorView,
+  AuthorsView,
+  type Author,
+  type AuthorList,
+} from '@/modules/authors';
 import { BookGrid } from '@/modules/catalog';
 import messages from '@/i18n/messages/ar.json';
 export const metadata: Metadata = {
@@ -27,7 +33,7 @@ export default async function DevAuthorsPage({
   if (state === 'detail' || state === 'detail-photo')
     return (
       <main id="main-content">
-        <AuthorView author={author}>
+        <AuthorView author={author} stat={<AuthorBooksStat total={1} />}>
           <BookGrid
             items={
               state === 'detail-photo'

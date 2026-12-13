@@ -57,7 +57,6 @@ export const features = {
   'profile-edit': 'live', // Profile page: PUT /me, change email, change password, sign out everywhere (Task 88).
   'reading-goal': 'hidden', // V2: no goal or progress API (Task 41). The account sidebar card is not shown.
   'authors-search': 'soon', // Author search field on the authors list: GET /authors has no search parameter.
-  'author-books-count': 'soon', // "N books in the store" on the author page: the author API sends no books total.
   'my-books': 'hidden', // V2: no purchased-books library API (Task 41). The account sidebar entry is not shown.
   'profile-extra-fields': 'soon', // First/last name, birth date and language on the profile: GET/PUT /me has only fullName.
   'reading-preferences': 'soon', // Reading-preferences switches on the profile: no preferences API.

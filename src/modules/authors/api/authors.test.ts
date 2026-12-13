@@ -71,6 +71,6 @@ describe('authors API', () => {
         return HttpResponse.json({ items: [], page: 1, pageSize: 12, totalCount: 0 });
       }),
     );
-    expect(await getAuthorBooks('one', { origin })).toEqual([]);
+    expect(await getAuthorBooks('one', { origin })).toEqual({ items: [], total: 0 });
   });
 });

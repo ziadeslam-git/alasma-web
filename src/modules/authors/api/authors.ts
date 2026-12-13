@@ -57,8 +57,8 @@ export async function getAuthorBooks(slug: string, options: ServerClientOptions 
       ...nextFetch({ revalidate: 300, tags: ['books'] }),
     });
     throwIfError(result);
-    return result.data?.items ?? [];
+    return { items: result.data?.items ?? [], total: result.data?.totalCount ?? null };
   } catch {
-    return [];
+    return { items: [], total: null };
   }
 }

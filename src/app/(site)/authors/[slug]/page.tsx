@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { AuthorView, getAuthor, getAuthorBooks } from '@/modules/authors';
+import { AuthorBooksStat, AuthorView, getAuthor, getAuthorBooks } from '@/modules/authors';
 import { trimBookDescription } from '@/modules/books-seo';
 import { BookGrid, normalizeSlug } from '@/modules/catalog';
 import { authorRoute } from '@/shared/config/routes';
@@ -43,12 +43,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 async function Books({ slug }: { slug: string }) {
-  return <BookGrid items={await getAuthorBooks(slug)} />;
+  return <BookGrid items={(await getAuthorBooks(slug)).items} />;
+}
+async function BooksStat({ slug }: { slug: string }) {
+  return <AuthorBooksStat total={(await getAuthorBooks(slug)).total} />;
 }
 export default async function AuthorPage({ params }: Props) {
   const author = await resolveAuthor(params);
   return (
-    <AuthorView author={author}>
+    <AuthorView
+      author={author}
+      stat={
+        <Suspense fallback={null}>
+          <BooksStat slug={author.slug} />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<Skeleton shape="card" />}>
         <Books slug={author.slug} />
       </Suspense>
