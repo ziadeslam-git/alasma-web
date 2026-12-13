@@ -175,7 +175,7 @@ test.describe('admin order details', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AS-20418');
     const buttons = statusPanel(page).getByRole('button');
-    await expect(buttons).toHaveCount(3);
+    await expect(buttons).toHaveCount(2);
     for (const button of await buttons.all()) await expect(button).toBeDisabled();
     await expect(statusPanel(page).getByText(copy.locked.split('{role}')[0] ?? '')).toBeVisible();
   });

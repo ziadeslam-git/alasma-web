@@ -3,6 +3,7 @@ import { formatMoney } from '@/shared/lib/format';
 
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
 import styles from './order-details.module.css';
+import { OrderProof } from './order-proof';
 
 const copy = messages.admin.orderDetails;
 const methodLabels: Record<string, string> = messages.admin.orders.paymentMethods;
@@ -44,10 +45,9 @@ export function OrderCustomer({ order }: { order: AdminOrderDetails }) {
   );
 }
 
-// design/AdmOrder.dc.html "إيصال الدفع". The receipt image is a private file that needs a signed link (the payments
-// task), so the frame's striped box is drawn with its own caption when the order has a proof, and a plain line when not.
+// design/AdmOrder.dc.html "إيصال الدفع". The box shows the proof itself when a payment has one, else a plain line.
 export function OrderReceipt({ order }: { order: AdminOrderDetails }) {
-  const payment = order.payments.at(-1);
+  const payment = order.payments.findLast((item) => item.hasProof) ?? order.payments.at(-1);
 
   if (!payment) return null;
 
@@ -56,9 +56,13 @@ export function OrderReceipt({ order }: { order: AdminOrderDetails }) {
       <h2 className={styles.panelTitle} id="order-receipt-title">
         {copy.receipt.title}
       </h2>
-      <div className={styles.receipt}>
-        {payment.hasProof ? copy.receipt.placeholder : copy.receipt.noProof}
-      </div>
+      {payment.hasProof ? (
+        <OrderProof key={payment.id} orderNumber={order.orderNumber} paymentId={payment.id} />
+      ) : (
+        <div className={styles.receipt}>
+          {payment.method === 'CashOnDelivery' ? copy.receipt.cash : copy.receipt.noProof}
+        </div>
+      )}
       <div className={styles.rowc}>
         <span>{copy.receipt.method}</span>
         <b>{methodLabels[payment.method] ?? payment.method}</b>

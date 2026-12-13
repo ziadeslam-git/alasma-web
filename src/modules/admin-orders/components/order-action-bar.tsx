@@ -6,6 +6,7 @@ import { Icon } from '@/shared/ui/icon';
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
 import { TRANSITION_ORDER, type OrderAction, type TransitionAction } from '../lib/order-actions';
 import styles from './order-details.module.css';
+import { OrderStatusSteps } from './order-status-steps';
 
 const copy = messages.admin.orderDetails;
 
@@ -18,8 +19,6 @@ type OrderActionBarProps = {
   order: AdminOrderDetails;
   roleLabel: string;
 };
-
-const statusLabels: Record<string, string> = messages.admin.status.order;
 
 // design/AdmOrder.dc.html "حالة الطلب". The buttons are exactly the order's allowedActions (the API already filtered them
 // by the caller's permissions), and a button the user may not press is hidden, never disabled. A user who may only look
@@ -42,28 +41,13 @@ export function OrderActionBar({
       <h2 className={styles.panelTitle} id="order-status-title">
         {copy.status.title}
       </h2>
-      <div className={styles.fg}>
-        <label className={styles.lbl}>
-          {copy.status.field}
-          {/* The API has transitions, not a free status: the select only shows where the order is now. */}
-          <select className={styles.sel} disabled value={order.status}>
-            <option value={order.status}>{statusLabels[order.status] ?? order.status}</option>
-          </select>
-        </label>
-      </div>
+      <OrderStatusSteps order={order} />
       <div className={styles.stack}>
         {isViewOnly ? (
           <>
             <button className={`${styles.btn} ${styles.dark} ${styles.dis}`} disabled type="button">
               <Icon name="check" size="sm" />
               {copy.confirmPayment}
-            </button>
-            <button
-              className={`${styles.btn} ${styles.outline} ${styles.dis}`}
-              disabled
-              type="button"
-            >
-              {copy.status.change}
             </button>
             <button
               className={`${styles.btn} ${styles.outline} ${styles.danger} ${styles.dis}`}
@@ -86,15 +70,6 @@ export function OrderActionBar({
                 {copy.status[action]}
               </button>
             ))}
-            {/* The frame's free status change has no API (only the transitions above): drawn, disabled. */}
-            <button
-              className={`${styles.btn} ${styles.outline} ${styles.inert}`}
-              disabled
-              title={copy.soon}
-              type="button"
-            >
-              {copy.status.change}
-            </button>
             {canShowCancel ? (
               <button
                 className={`${styles.btn} ${styles.outline} ${styles.danger}`}
