@@ -13,6 +13,7 @@ import type { PublisherStaff } from '../api/publisher-staff-api';
 import { usePublisherStaff } from '../hooks/use-publisher-staff';
 import { buildPublisherStaffColumns } from './publisher-staff-columns';
 import { PublisherStaffModal } from './publisher-staff-modal';
+import { StaffActivityDrawer } from './staff-activity-drawer';
 import { StatusToggleDialog, type ToggleTarget } from './status-toggle-dialog';
 import { TeamTabs } from './team-tabs';
 import styles from './users.module.css';
@@ -26,10 +27,12 @@ function PublisherStaffList() {
   const [isAddOpen, setAddOpen] = useState(false);
   const [linking, setLinking] = useState<PublisherStaff | null>(null);
   const [toggleTarget, setToggleTarget] = useState<ToggleTarget | null>(null);
+  const [viewing, setViewing] = useState<PublisherStaff | null>(null);
   const columns = useMemo(
     () =>
       buildPublisherStaffColumns({
         canManage,
+        onActivity: setViewing,
         onLink: setLinking,
         onToggle: (staff) => setToggleTarget({ id: staff.id, isActive: staff.isActive }),
       }),
@@ -65,6 +68,9 @@ function PublisherStaffList() {
           onRetry={reload}
         />
       </div>
+      {viewing ? (
+        <StaffActivityDrawer id={viewing.id} name={viewing.name} onClose={() => setViewing(null)} />
+      ) : null}
       {isAddOpen ? (
         <PublisherStaffModal
           onClose={() => setAddOpen(false)}

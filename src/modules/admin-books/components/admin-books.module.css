@@ -398,3 +398,11 @@ a.iconButton:hover {
   align-items: flex-start;
   justify-content: space-between;
 }
+
+.subCount {
+  margin-inline-start: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--bg);
+}

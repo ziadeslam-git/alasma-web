@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { FormBanner, maxLength, required, useAdminForm } from '@/shared/ui/admin/form';
@@ -8,8 +8,14 @@ import { StickySaveBar, UnsavedChangesGuard } from '@/shared/ui/admin/sticky-sav
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Textarea } from '@/shared/ui/input';
+import { useToast } from '@/shared/ui/toast';
 
-import { createAdminAuthor, updateAdminAuthor, type AdminAuthorDetails } from '../api/authors-api';
+import {
+  createAdminAuthor,
+  setAdminAuthorPhoto,
+  updateAdminAuthor,
+  type AdminAuthorDetails,
+} from '../api/authors-api';
 import {
   EMPTY_AUTHOR_VALUES,
   NAME_MAX,
@@ -79,14 +85,29 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
     [],
   );
 
+  const pendingPhoto = useRef<File | null>(null);
+  const { show } = useToast();
+  // The author is saved even when the photo upload fails: it can be picked again on the edit screen.
+  const create = async (body: Parameters<typeof createAdminAuthor>[0]) => {
+    const created = await createAdminAuthor(body);
+    const photo = pendingPhoto.current;
+
+    if (!photo) return created;
+
+    try {
+      return await setAdminAuthorPhoto(created.id, photo);
+    } catch {
+      show(authorsCopy.photoFailed, { closeLabel: messages.admin.toastClose, kind: 'error' });
+
+      return created;
+    }
+  };
   const form = useAdminForm<AuthorFormValues>({
     initialValues,
     onSubmit: async (values) => {
       const body = toAuthorBody(values, author?.userId ?? null);
 
-      onSaved(
-        isEdit && author ? await updateAdminAuthor(author.id, body) : await createAdminAuthor(body),
-      );
+      onSaved(isEdit && author ? await updateAdminAuthor(author.id, body) : await create(body));
     },
     schema,
   });
@@ -139,12 +160,14 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
               <Input dir="ltr" {...text('socialLinks')} />
             </Field>
           </div>
-          <p className={styles.note}>{copy.lastWriteWins}</p>
         </div>
         <div className={styles.side}>
           <AuthorPhotoCard
             authorId={author?.id ?? null}
             currentUrl={author?.photoUrl ?? null}
+            onPicked={(file) => {
+              pendingPhoto.current = file;
+            }}
             onUploaded={onPhotoChanged}
           />
           <div className={`${styles.pan} ${styles.panT0}`}>
@@ -161,11 +184,13 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
             <h3>{authorsCopy.publish}</h3>
             <Switch
               checked={values.hasPage}
+              hint={authorsCopy.hasPageHint}
               label={authorsCopy.hasPage}
               onChange={(value) => setValue('hasPage', value)}
             />
             <Switch
               checked={values.isHouseAuthor}
+              hint={authorsCopy.isHouseHint}
               label={authorsCopy.isHouse}
               onChange={(value) => setValue('isHouseAuthor', value)}
             />

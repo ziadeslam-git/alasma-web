@@ -188,7 +188,7 @@ describe('author form', () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/admin/authors/9'));
     expect(bodies[0]).toMatchObject({
       hasPage: true,
-      isHouseAuthor: false,
+      isHouseAuthor: true,
       name: 'ليلى',
       shortBio: null,
     });

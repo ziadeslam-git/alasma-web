@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 
 import { useAuth } from '@/modules/auth';
+import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
 
 import { isStaff } from '../permissions';
@@ -19,6 +20,15 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const { status, user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+
+  // Publisher staff have no dashboard: their home is the books of their publishers.
+  const isBookStaff =
+    !!user?.permissions.includes(ADMIN_PERMISSIONS.booksSubmitRequests) &&
+    !user.permissions.includes(ADMIN_PERMISSIONS.booksEdit);
+
+  useEffect(() => {
+    if (isBookStaff && pathname === routes.admin) router.replace(`${routes.admin}/books`);
+  }, [isBookStaff, pathname, router]);
 
   useEffect(() => {
     if (status === 'anonymous') {

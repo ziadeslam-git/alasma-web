@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { RequirePermission } from '@/modules/admin-shell';
+import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { formatNumber } from '@/shared/lib/format';
@@ -57,6 +57,8 @@ function Kpi({ label, value }: { label: string; value: number | null }) {
 function BookRequestsList() {
   const { data, error, isFiltered, isLoading, reload, table } = useBookRequests();
   const { show } = useToast();
+  // Publisher staff see only their own requests, and cannot decide them.
+  const canDecide = useCan(ADMIN_PERMISSIONS.rolesManage);
   const [viewId, setViewId] = useState<number | null>(null);
   const [approving, setApproving] = useState<Target | null>(null);
   const [rejecting, setRejecting] = useState<Target | null>(null);
@@ -110,8 +112,8 @@ function BookRequestsList() {
     <section className={styles.page}>
       <header className={styles.head}>
         <div>
-          <h1 className={styles.title}>{copy.title}</h1>
-          <p className={styles.subtitle}>{copy.subtitle}</p>
+          <h1 className={styles.title}>{canDecide ? copy.title : copy.ownTitle}</h1>
+          <p className={styles.subtitle}>{canDecide ? copy.subtitle : copy.ownSubtitle}</p>
         </div>
       </header>
       <section aria-label={copy.kpiLabel} className={styles.kpis}>
@@ -177,6 +179,7 @@ function BookRequestsList() {
         <BookRequestDrawer
           reloadCount={detailsReload}
           requestId={viewId}
+          canDecide={canDecide}
           onApprove={(id, title) => setApproving({ id, title })}
           onClose={() => setViewId(null)}
           onReject={(id, title) => setRejecting({ id, title })}
@@ -210,7 +213,9 @@ function BookRequestsList() {
 // /admin/book-requests: Roles.Manage (the owner and the developer review what publisher staff send).
 export function AdminBookRequestsPage() {
   return (
-    <RequirePermission permission={ADMIN_PERMISSIONS.rolesManage}>
+    <RequirePermission
+      anyOf={[ADMIN_PERMISSIONS.rolesManage, ADMIN_PERMISSIONS.booksSubmitRequests]}
+    >
       <BookRequestsList />
     </RequirePermission>
   );

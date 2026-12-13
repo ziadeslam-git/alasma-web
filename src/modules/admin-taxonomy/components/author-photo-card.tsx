@@ -29,11 +29,18 @@ export type AuthorPhotoCardProps = {
   authorId: number | null;
   currentUrl: string | null;
   onUploaded: (author: AdminAuthorDetails) => void;
+  // Before the author exists the picked file is only held; the form uploads it right after creating.
+  onPicked?: (file: File) => void;
 };
 
-// design/AdmAuthorEdit.dc.html .drop. The photo is its own call (POST .../photo), made as soon as a file is picked and
-// checked; the data form is saved separately.
-export function AuthorPhotoCard({ authorId, currentUrl, onUploaded }: AuthorPhotoCardProps) {
+// design/AdmAuthorEdit.dc.html .drop. The photo is its own call (POST .../photo). On an existing author it is made as
+// soon as a file is picked and checked; on a new one it follows the create.
+export function AuthorPhotoCard({
+  authorId,
+  currentUrl,
+  onPicked,
+  onUploaded,
+}: AuthorPhotoCardProps) {
   const { show } = useToast();
   const upload = useOperation();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -50,7 +57,7 @@ export function AuthorPhotoCard({ authorId, currentUrl, onUploaded }: AuthorPhot
 
     event.target.value = '';
 
-    if (!file || authorId === null) return;
+    if (!file) return;
 
     const found = validateImageFile(file);
 
@@ -61,6 +68,13 @@ export function AuthorPhotoCard({ authorId, currentUrl, onUploaded }: AuthorPhot
     }
 
     setIssue(null);
+
+    if (authorId === null) {
+      setPreviewUrl(URL.createObjectURL(file));
+      onPicked?.(file);
+
+      return;
+    }
 
     const saved = await upload.run(() => setAdminAuthorPhoto(authorId, file));
 
@@ -76,34 +90,30 @@ export function AuthorPhotoCard({ authorId, currentUrl, onUploaded }: AuthorPhot
   return (
     <div className={styles.pan}>
       <h3>{copy.photo}</h3>
-      {authorId === null ? (
-        <p className={styles.hint}>{copy.photoAfterCreate}</p>
-      ) : (
-        <label className={styles.drop} aria-busy={upload.isPending}>
-          <input
-            accept={IMAGE_ACCEPTED_TYPES.join(',')}
-            aria-label={copy.photo}
-            className={styles.dropInput}
-            disabled={upload.isPending}
-            type="file"
-            onChange={pick}
-          />
-          {shown === null ? (
-            <>
-              <Icon name="plus" size="lg" />
-              <b className={styles.dropTitle}>{copy.photoDropTitle}</b>
-              <span>{copy.photoDropHint}</span>
-            </>
-          ) : (
-            <>
-              {/* A local Blob URL or an already stored image: next/image cannot optimize either. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt={uploaderCopy.previewAlt} className={styles.dropPreview} src={shown} />
-              <span>{copy.photoDropTitle}</span>
-            </>
-          )}
-        </label>
-      )}
+      <label className={styles.drop} aria-busy={upload.isPending}>
+        <input
+          accept={IMAGE_ACCEPTED_TYPES.join(',')}
+          aria-label={copy.photo}
+          className={styles.dropInput}
+          disabled={upload.isPending}
+          type="file"
+          onChange={pick}
+        />
+        {shown === null ? (
+          <>
+            <Icon name="plus" size="lg" />
+            <b className={styles.dropTitle}>{copy.photoDropTitle}</b>
+            <span>{copy.photoDropHint}</span>
+          </>
+        ) : (
+          <>
+            {/* A local Blob URL or an already stored image: next/image cannot optimize either. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt={uploaderCopy.previewAlt} className={styles.dropPreview} src={shown} />
+            <span>{copy.photoDropTitle}</span>
+          </>
+        )}
+      </label>
       {issue !== null || upload.error !== null ? (
         <p className={styles.error} role="alert">
           {issue ?? upload.error}

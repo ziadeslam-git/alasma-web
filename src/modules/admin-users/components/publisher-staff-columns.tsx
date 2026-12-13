@@ -14,6 +14,7 @@ const NO_VALUE = '—';
 
 export type PublisherStaffColumnsOptions = {
   canManage: boolean;
+  onActivity: (staff: PublisherStaff) => void;
   onLink: (staff: PublisherStaff) => void;
   onToggle: (staff: PublisherStaff) => void;
 };
@@ -22,6 +23,7 @@ export type PublisherStaffColumnsOptions = {
 // the actions (change the publishers; disable or enable the account, both for Users.Manage).
 export function buildPublisherStaffColumns({
   canManage,
+  onActivity,
   onLink,
   onToggle,
 }: PublisherStaffColumnsOptions): DataTableColumn<PublisherStaff>[] {
@@ -81,27 +83,38 @@ export function buildPublisherStaffColumns({
       id: 'status',
     },
     {
-      cell: (staff) =>
-        canManage ? (
-          <div className={styles.acts}>
-            <button
-              aria-label={`${pub.linkAction}: ${staff.name}`}
-              className={styles.iconButton}
-              type="button"
-              onClick={() => onLink(staff)}
-            >
-              <Icon name="lib" size="sm" />
-            </button>
-            <button
-              aria-label={`${staff.isActive ? copy.actions.disable : copy.actions.enable}: ${staff.name}`}
-              className={styles.iconButton}
-              type="button"
-              onClick={() => onToggle(staff)}
-            >
-              <Icon name={staff.isActive ? 'lock' : 'check-c'} size="sm" />
-            </button>
-          </div>
-        ) : null,
+      cell: (staff) => (
+        <div className={styles.acts}>
+          <button
+            aria-label={`${pub.activity.action}: ${staff.name}`}
+            className={styles.iconButton}
+            type="button"
+            onClick={() => onActivity(staff)}
+          >
+            <Icon name="eye" size="sm" />
+          </button>
+          {canManage ? (
+            <>
+              <button
+                aria-label={`${pub.linkAction}: ${staff.name}`}
+                className={styles.iconButton}
+                type="button"
+                onClick={() => onLink(staff)}
+              >
+                <Icon name="lib" size="sm" />
+              </button>
+              <button
+                aria-label={`${staff.isActive ? copy.actions.disable : copy.actions.enable}: ${staff.name}`}
+                className={styles.iconButton}
+                type="button"
+                onClick={() => onToggle(staff)}
+              >
+                <Icon name={staff.isActive ? 'lock' : 'check-c'} size="sm" />
+              </button>
+            </>
+          ) : null}
+        </div>
+      ),
       header: copy.columns.actions,
       id: 'actions',
       isActions: true,

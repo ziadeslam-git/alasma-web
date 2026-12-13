@@ -13,8 +13,10 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { useToast } from '@/shared/ui/toast';
 
 import type { AdminBookDetails } from '../api/admin-book-form-api';
+import { submitBookDetails, submitNewBook } from '../api/book-request-submit-api';
 import { useAdminBook } from '../hooks/use-admin-book';
 import { useBookOptions } from '../hooks/use-book-options';
+import { useIsBookStaff } from '../hooks/use-is-book-staff';
 import listStyles from './admin-books.module.css';
 import { BookForm } from './book-form';
 import styles from './book-form.module.css';
@@ -63,7 +65,7 @@ function WithOptions({
 }: {
   children: (options: NonNullable<ReturnType<typeof useBookOptions>['options']>) => ReactNode;
 }) {
-  const state = useBookOptions();
+  const state = useBookOptions(useIsBookStaff());
 
   if (state.isLoading) return <Loading />;
 
@@ -82,6 +84,13 @@ function WithOptions({
 function CreateBook() {
   const router = useRouter();
   const { show } = useToast();
+  const isStaffMember = useIsBookStaff();
+
+  async function sendForReview(form: FormData) {
+    await submitNewBook(form);
+    show(messages.admin.bookStaff.sent, { closeLabel: messages.admin.toastClose, kind: 'success' });
+    router.push(`${routes.admin}/book-requests`);
+  }
 
   return (
     <section className={listStyles.page}>
@@ -90,6 +99,7 @@ function CreateBook() {
         {(options) => (
           <BookForm
             mode="create"
+            send={isStaffMember ? sendForReview : undefined}
             options={options}
             onReload={() => undefined}
             onSaved={(book) => {
@@ -106,7 +116,9 @@ function CreateBook() {
 // /admin/books/new. The permission is checked before anything is requested: Books.Create.
 export function AdminBookCreatePage() {
   return (
-    <RequirePermission permission={ADMIN_PERMISSIONS.booksCreate}>
+    <RequirePermission
+      anyOf={[ADMIN_PERMISSIONS.booksCreate, ADMIN_PERMISSIONS.booksSubmitRequests]}
+    >
       <CreateBook />
     </RequirePermission>
   );
@@ -118,6 +130,14 @@ function EditBook({ id }: { id: number }) {
   const book = state.book;
   const isMissing = state.error?.kind === 'not_found' || !Number.isInteger(id);
   const replace = state.replace;
+  const router = useRouter();
+  const isStaffMember = useIsBookStaff();
+
+  async function sendForReview(form: FormData) {
+    await submitBookDetails(id, form);
+    show(messages.admin.bookStaff.sent, { closeLabel: messages.admin.toastClose, kind: 'success' });
+    router.push(`${routes.admin}/book-requests`);
+  }
   const failure = useMemo(
     () =>
       isMissing
@@ -138,6 +158,7 @@ function EditBook({ id }: { id: number }) {
               key={book.rowVersion}
               book={book}
               mode="edit"
+              send={isStaffMember ? sendForReview : undefined}
               options={options}
               onReload={replace}
               onSaved={(saved: AdminBookDetails) => {
@@ -155,7 +176,7 @@ function EditBook({ id }: { id: number }) {
 // /admin/books/{id}. The permission is checked first: Books.Edit.
 export function AdminBookEditPage({ id }: { id: string }) {
   return (
-    <RequirePermission permission={ADMIN_PERMISSIONS.booksEdit}>
+    <RequirePermission anyOf={[ADMIN_PERMISSIONS.booksEdit, ADMIN_PERMISSIONS.booksSubmitRequests]}>
       <EditBook id={Number(id)} />
     </RequirePermission>
   );

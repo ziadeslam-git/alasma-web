@@ -16,6 +16,7 @@ import { BookRequestStatusChip } from './status-chip';
 const copy = messages.admin.bookRequestsPage;
 
 export type BookRequestDrawerProps = {
+  canDecide: boolean;
   onApprove: (id: number, title: string) => void;
   onClose: () => void;
   onReject: (id: number, title: string) => void;
@@ -35,6 +36,7 @@ function Row({ label, value }: { label: string; value: string }) {
 // One request: who sent it and when, the cover of a new book, every changed field beside the book value now, the
 // rejection reason, and approve / reject while it is pending.
 export function BookRequestDrawer({
+  canDecide,
   onApprove,
   onClose,
   onReject,
@@ -128,7 +130,7 @@ export function BookRequestDrawer({
               <p className={styles.text}>{request.reason}</p>
             </section>
           ) : null}
-          {request.status === 'Pending' ? (
+          {canDecide && request.status === 'Pending' ? (
             <section aria-label={copy.details.decide} className={styles.moves}>
               <p className={styles.hint}>
                 {request.kind === 'Create' ? copy.details.createNote : copy.details.applyNote}

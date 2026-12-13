@@ -224,7 +224,8 @@ describe('admin dashboard', () => {
     render(<DashboardPage />);
 
     const balance = await screen.findByRole('region', { name: copy.balance.title });
-    const realized = within(balance).getByRole('button', {
+    // The region shows before its numbers: wait for the first button.
+    const realized = await within(balance).findByRole('button', {
       name: copy.definitionLabel.replace('{name}', copy.metrics.revenueRealized),
     });
     const expected = within(balance).getByRole('button', {

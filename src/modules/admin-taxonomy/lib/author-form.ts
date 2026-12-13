@@ -13,7 +13,7 @@ export type AuthorFormValues = {
 export const EMPTY_AUTHOR_VALUES: AuthorFormValues = {
   fullBio: '',
   hasPage: true,
-  isHouseAuthor: false,
+  isHouseAuthor: true,
   name: '',
   shortBio: '',
   socialLinks: '',

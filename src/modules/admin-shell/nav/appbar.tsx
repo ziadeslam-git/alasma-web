@@ -35,6 +35,9 @@ function Tab({ entry, icon, label }: TabProps) {
     );
   }
 
+  // No such group for this user (publisher staff): no tab at all, not a "soon" one.
+  if (!entry) return null;
+
   return (
     <span aria-disabled="true" className={styles.item} data-soon title={nav.soon}>
       {icon}

@@ -4,10 +4,11 @@ import {
   ADMIN_PERMISSIONS,
   ROLES,
   type AdminFlag,
-  type AdminPermission,
 } from '@/shared/config/admin-permissions';
 import { routes } from '@/shared/config/routes';
 import type { IconName } from '@/shared/icons/icon-registry';
+
+import type { PermissionRequirement } from '../permissions';
 
 export type NavGroupId = keyof typeof messages.admin.nav.groups;
 export type NavItemKey = keyof typeof messages.admin.nav.items;
@@ -17,7 +18,7 @@ export type NavItem = {
   labelKey: NavItemKey;
   group: NavGroupId;
   // Missing only for the developer item, which is decided by the role alone.
-  permission?: AdminPermission;
+  permission?: PermissionRequirement;
   // The backend flag that switches the section on. A switched-off flag hides the item from an Admin and shows it
   // faded with the soon badge to the owner.
   flag?: AdminFlag;
@@ -87,7 +88,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     flag: f.ordersAlerts,
   },
 
-  { href: adminRoute('books'), labelKey: 'books', group: 'books', permission: p.booksEdit },
+  {
+    href: adminRoute('books'),
+    labelKey: 'books',
+    group: 'books',
+    permission: { anyOf: [p.booksEdit, p.booksSubmitRequests] },
+  },
   {
     href: adminRoute('stock'),
     labelKey: 'inventory',
@@ -98,7 +104,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: adminRoute('book-requests'),
     labelKey: 'bookRequests',
     group: 'books',
-    permission: p.rolesManage,
+    permission: { anyOf: [p.rolesManage, p.booksSubmitRequests] },
   },
   {
     href: adminRoute('authors'),
@@ -261,7 +267,7 @@ export type SheetItem = {
   page: NavItemKey;
   soon?: boolean;
   href?: string;
-  permission?: AdminPermission;
+  permission?: PermissionRequirement;
 };
 export type SheetGroup = { id: NavGroupId; items: readonly SheetItem[] };
 
@@ -272,7 +278,12 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'books',
     items: [
       { key: 'allBooks', page: 'books' },
-      { key: 'editBook', page: 'books', href: adminRoute('books/new'), permission: p.booksCreate },
+      {
+        key: 'editBook',
+        page: 'books',
+        href: adminRoute('books/new'),
+        permission: { anyOf: [p.booksCreate, p.booksSubmitRequests] },
+      },
       { key: 'categories', page: 'categories' },
       { key: 'inventory', page: 'inventory' },
       { key: 'quotes', page: 'quotes' },

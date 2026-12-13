@@ -12,6 +12,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
 
 import { useAdminBooks } from '../hooks/use-admin-books';
+import { useIsBookStaff } from '../hooks/use-is-book-staff';
 import { barFilters, VIEW_DELETED, currentTab } from '../lib/books-filters';
 import styles from './admin-books.module.css';
 import { BOOK_COLUMNS } from './books-columns';
@@ -24,7 +25,8 @@ const tableCopy = messages.admin.table;
 
 function BooksList() {
   const books = useAdminBooks();
-  const canCreate = useCan(ADMIN_PERMISSIONS.booksCreate);
+  const isStaffMember = useIsBookStaff();
+  const canCreate = useCan(ADMIN_PERMISSIONS.booksCreate) || isStaffMember;
   const { data, error, isFiltered, isLoading, table } = books;
   const isDeletedTab = currentTab(table.state.values) === VIEW_DELETED;
   // The API has includeDeleted (live and deleted together) but no "deleted only": the tab keeps the deleted rows.
@@ -49,7 +51,7 @@ function BooksList() {
           ) : null}
         </div>
       </header>
-      <BooksKpis />
+      {isStaffMember ? null : <BooksKpis />}
       <div className={styles.panel}>
         <div className={styles.toolbarTop}>
           <BooksTabs onChange={table.setFilters} values={table.state.values} />
@@ -123,7 +125,7 @@ function BooksList() {
 // /admin/books. The list (and its requests) is created only after the permission check passes: Books.Edit.
 export function AdminBooksPage() {
   return (
-    <RequirePermission permission={ADMIN_PERMISSIONS.booksEdit}>
+    <RequirePermission anyOf={[ADMIN_PERMISSIONS.booksEdit, ADMIN_PERMISSIONS.booksSubmitRequests]}>
       <BooksList />
     </RequirePermission>
   );

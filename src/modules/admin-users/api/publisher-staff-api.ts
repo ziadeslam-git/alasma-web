@@ -60,3 +60,15 @@ export async function listLinkablePublishers(): Promise<PublisherOption[]> {
 
   return options.filter((option) => !option.isOwn);
 }
+
+export type StaffActivity = components['schemas']['StaffActivityDto'];
+
+// GET /api/v1/admin/publisher-staff/{id}/activity: the totals and the latest requests of one staff member.
+export async function getStaffActivity(id: number): Promise<StaffActivity> {
+  const { data } = await getAdminApiClient().GET('/api/v1/admin/publisher-staff/{id}/activity', {
+    cache: 'no-store',
+    params: { path: { id }, query: { page: 1, pageSize: 20 } },
+  });
+
+  return data as StaffActivity;
+}

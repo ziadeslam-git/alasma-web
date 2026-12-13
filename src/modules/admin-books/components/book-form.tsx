@@ -37,6 +37,7 @@ import styles from './book-form.module.css';
 import opsStyles from './book-ops.module.css';
 import { EditSidePanels } from './book-edit-panels';
 import { BasicPanel, SidePanels } from './book-panels';
+import { StaffChangePanels } from './staff-change-panels';
 
 const copy = messages.admin.bookForm;
 
@@ -47,6 +48,8 @@ export type BookFormProps = {
   onSaved: (book: AdminBookDetails) => void;
   options: BookOptions;
   book?: AdminBookDetails;
+  // Publisher staff: the body is sent for review instead of being applied.
+  send?: (form: FormData) => Promise<void>;
 };
 
 type Conflict = { fields: ConflictField[]; latest: AdminBookDetails; mine: BookFormValues };
@@ -102,7 +105,7 @@ function shown(key: keyof BookFormValues, value: string, options: BookOptions): 
     named[key]?.find((item) => String(item.id) === value)?.name ?? fixed[key]?.[value] ?? value
   );
 }
-export function BookForm({ book, mode, onReload, onSaved, options }: BookFormProps) {
+export function BookForm({ book, mode, onReload, onSaved, options, send }: BookFormProps) {
   const isEdit = mode === 'edit';
   const coverRef = useRef<File | null>(null);
   const [conflict, setConflict] = useState<Conflict | null>(null);
@@ -141,6 +144,18 @@ export function BookForm({ book, mode, onReload, onSaved, options }: BookFormPro
   const form = useAdminForm<BookFormValues>({
     initialValues,
     onSubmit: async (values) => {
+      if (send) {
+        const body = { cover: coverRef.current, mode, rowVersion: book?.rowVersion, values };
+
+        try {
+          await send(buildBookFormData(body));
+        } catch (cause) {
+          throw toFieldError(cause) ?? cause;
+        }
+
+        return;
+      }
+
       try {
         onSaved(await save(values, book?.rowVersion));
       } catch (cause) {
@@ -187,7 +202,7 @@ export function BookForm({ book, mode, onReload, onSaved, options }: BookFormPro
           ) : null}
           <button className={listStyles.addButton} disabled={form.isSubmitting} type="submit">
             <Icon name="check" size="sm" />
-            {copy.save}
+            {send ? messages.admin.bookStaff.send : copy.save}
           </button>
         </div>
       </header>
@@ -202,7 +217,18 @@ export function BookForm({ book, mode, onReload, onSaved, options }: BookFormPro
           values={values}
           onChange={setValue}
         />
-        {book ? (
+        {book && send ? (
+          <StaffChangePanels
+            book={book}
+            errors={errors}
+            isDirty={form.isDirty}
+            isEdit
+            options={options}
+            values={values}
+            onChange={setValue}
+            onCover={handleCover}
+          />
+        ) : book ? (
           <EditSidePanels
             book={book}
             errors={errors}
