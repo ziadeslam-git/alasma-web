@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 import messages from '@/i18n/messages/ar.json';
+import { trimCover } from '@/shared/lib/images/trim-cover';
 import { bookRoute, routes } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
@@ -186,7 +187,7 @@ export function SearchOverlay({
                   decorative
                   height={54}
                   sizes="38px"
-                  src={item.coverImageUrl}
+                  src={item.coverImageUrl && trimCover(item.coverImageUrl)}
                   width={38}
                 />
                 <span className={styles.itemTitle}>{item.title}</span>

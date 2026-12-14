@@ -6,33 +6,22 @@
   text-decoration: none;
 }
 
-/* ".mini .box" of the design: a tinted stage with the cover at 56% of its width. */
+/* ".mini .box" of the design. The owner's decision: the cover fills the card, no tinted stage around an inset cover. */
 .box {
   position: relative;
-  display: grid;
   overflow: hidden;
-  place-items: center;
-  padding-block: 9%;
+  aspect-ratio: 2 / 3;
   border-radius: 14px;
-  background: var(--green-100);
+  background: var(--surface-sunken);
   box-shadow: var(--shadow-card);
 }
 
-:nth-child(4n + 2) > .card .box {
-  background: var(--home-tint-cream);
-}
-
-:nth-child(4n + 3) > .card .box {
-  background: var(--brass-100);
-}
-
-:nth-child(4n) > .card .box {
-  background: var(--green-200);
-}
-
+/* Beats the cover's own radius, shadow and width: the box carries them. */
 .box .cover {
-  z-index: 1;
-  inline-size: 56%;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .tag {

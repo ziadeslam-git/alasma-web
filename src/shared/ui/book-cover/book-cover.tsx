@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { trimCover } from '@/shared/lib/images/trim-cover';
+
 import { SafeImage } from '@/shared/ui/safe-image';
 
 import styles from './book-cover.module.css';
@@ -64,7 +66,7 @@ export function BookCover({
         onError={() => setHasImageFailed(true)}
         priority={priority}
         sizes={sizes}
-        src={imageUrl}
+        src={trimCover(imageUrl)}
         width={400}
         height={600}
       />

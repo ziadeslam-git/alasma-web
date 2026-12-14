@@ -374,10 +374,12 @@ a.actionBody:focus-visible {
   border-end-end-radius: 12px;
 }
 
+/* The book title names its row: it is a cell like the others, not a second header strip. */
 .table td,
-.rowHead {
+.table tbody .rowHead {
   padding: 15px 14px;
   border-block-end: 1px solid var(--admin-row-line);
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
