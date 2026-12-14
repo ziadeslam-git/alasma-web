@@ -187,8 +187,8 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 - The API needs `Cors__AllowedOrigins__0` = `SITE_URL`, `AppLinks__FrontendBaseUrl`, `RefreshCookie__SameSite=Lax`,
   `RefreshCookie__Secure=true`, `ForwardedHeaders__KnownProxies__0` (else all visitors share one rate limit).
 - Owner checklist: `docs/deployment.md`; real-API runbook: `docs/real-api-runbook.md`.
-- Ports: 3000 `pnpm dev`, 3100 e2e production build, 3101 e2e `next dev`; API 5198 main (never used by e2e), 5080
-  `FrontendDev` profile, 5391 spawn port of a real-API spec, 5400 manual test kit.
+- Ports: 3000 `pnpm dev`, 3100 e2e production build, 3101 e2e `next dev`; API 5198 main (never used by e2e), 5391
+  spawn port of a real-API spec.
 - Still open (V1 Closing C-4): domain not bought → Vercel domain → `SITE_URL` → CORS → sitemap/robots.
 
 ## Decisions

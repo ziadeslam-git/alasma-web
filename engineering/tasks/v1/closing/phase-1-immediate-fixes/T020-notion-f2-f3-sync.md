@@ -1,6 +1,6 @@
 # T020 · تحديث صفحات Week F2 وF3 في Notion (F-A7)
 
-Status: To Do Depends on: —
+Status: Cancelled Depends on: —
 
 ## What
 
@@ -26,6 +26,10 @@ the week pages' role ("نظام المهام الجديد ... بعد إقفال 
 ## Acceptance Criteria
 
 - [ ] The F2 and F3 pages show the real state of each task and decision.
+
+## Notes
+
+Cancelled 2026-12-14 by Ziad: `engineering/tasks` is the only task source; the Notion F2 and F3 pages are archived.
 
 ## Blockers
 

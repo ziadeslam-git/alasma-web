@@ -55,7 +55,7 @@ Imported once by `src/styles/globals.css`, in this order: `tokens.css`, `tokens-
   `-20` 80. Radius: `--radius-xs` 3px, `-sm` 6, `-md` 10, `-lg` 16, `-xl` 24, `-pill` 999.
 - Shadows: `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-book`, `--shadow-book-lift`.
 - A frame value with no equal token gets a new token with the exact value, named in the report.
-- The dark theme exists in `tokens.css`; no page sets `data-theme` (only `/dev/tokens` reads it).
+- The dark theme exists in `tokens.css`; no page sets `data-theme`.
 
 ## Typography
 

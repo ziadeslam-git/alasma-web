@@ -24,7 +24,6 @@ pnpm api:check                  # committed schema.d.ts matches openapi.json
 - `src/test/axe.ts`: axe with `color-contrast` off (jsdom cannot compute it; Playwright's axe run covers it).
 - Helpers: `auth-doubles.ts` (BroadcastChannel bus, Web Locks, cookie jar), `auth-test-provider.tsx`,
   `fixtures/orders.ts`.
-- Copy from `src/test/examples` (`clamp-example`, `example-button`, `msw-example`).
 
 ### Contract (`src/test/contract/`)
 
@@ -39,12 +38,11 @@ pnpm api:check                  # committed schema.d.ts matches openapi.json
 - A test adds its own handlers with `server.use(...)`. A handler is added only for an endpoint the delivered backend
   really has.
 
-### End-to-end (`e2e/*.spec.ts`, 100 files)
+### End-to-end (`e2e/*.spec.ts`, 98 files)
 
 - Playwright, Chromium only, projects `mobile-360`, `tablet-768`, `desktop-1280`; `@axe-core/playwright` in 31 specs.
 - Web servers: 3100 = `pnpm build && next start` (default `baseURL`); 3101 = `next dev` with `NEXT_DIST_DIR=.next-e2e`
   for dev-only pages (`/dev/*`, e.g. `overlays.spec.ts`, the 16 `*-dev.spec.ts`). Retries 1 in CI; 3 workers locally.
-- Copy from `e2e/examples/home-smoke.spec.ts`.
 
 ### Real API (`E2E_REAL_API=1`, owner only)
 

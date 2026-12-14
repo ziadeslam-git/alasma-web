@@ -137,13 +137,14 @@ email change, cart, checkout, orders, payment proof, invoice and receipt, profil
 Added at `a693eae`: review star breakdown, the owner's book of the month and editor's pick (`/admin/highlights`),
 the discount countdown on offers and the book page, book quotes on the book page, the expected delivery date on an
 order, and the dashboard month figures and sales goal.
+Added 2026-12-14 (a88391c): home banners under the hero, the events and news tabs, author social links.
 
 ### Soon (dimmed, inert, «قريباً»)
 
 E-book format and per-format prices, sample PDF, report error, short link, review helpful vote,
 review sort, notify-me, compare, wishlist clear-all and add-available, English switch, popular and top-rated sort,
-cover-type and rating filters, facet counts, search tabs for authors and events, home banners, team picks,
-events/news tabs, event book link, event registration, best-sellers period tabs, online payment, public coupons, save
+cover-type and rating filters, facet counts, search tabs for authors and events, team picks,
+event book link, event registration, best-sellers period tabs, online payment, public coupons, save
 for later, bundle add-to-cart, authors search, profile extra fields (birth date and language), reading preferences,
 account delete, orders stats cards, where-to-find.
 
@@ -156,32 +157,32 @@ both delivered and the real-API e2e passed on Ziad's machine.
 
 ## Decisions
 
-| #   | Decision                                                                                                  | Status                                     |
-| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| B1  | Next.js للفرونت و.NET 10 API للباك، فصل تام عبر HTTP فقط                                                  | Accepted                                   |
-| B2  | الموقع العام والداشبورد مشروع واحد (الداشبورد تتحكم في محتوى الموقع)                                      | Accepted                                   |
-| B3  | ظهور الدار والكتب في محركات البحث أولوية أساسية: الصفحات العامة من السيرفر                                | Accepted                                   |
-| B4  | قاعدة قريباً: كل ما في التصميم وخارج V1 يظهر مطفي بعلامة قريباً، بلا بيانات وهمية ولا API ولا رابط        | Accepted                                   |
-| B5  | الفرونت يُبنى فقط على باك إند اتسلّم واتختبر؛ MSW للاختبارات فقط                                          | Accepted                                   |
-| B6  | الكتاب نسخة واحدة مطبوعة بسعر واحد في V1؛ الإلكتروني وصيغ الأسعار = قريباً                                | Accepted                                   |
-| B7  | الدفع: ManualTransfer وCOD؛ Visa وFawry قريباً                                                            | Accepted                                   |
-| B8  | البحث = `/books?q=` (كتب فقط)؛ تبويبا المؤلفين والأحداث قريباً                                            | Accepted                                   |
-| B9  | دخول واحد `/login` والتحويل حسب الدور، من غير «تذكرني» (الجلسة 7 أيام)                                    | Accepted                                   |
-| B10 | الأرقام لاتينية                                                                                           | Accepted                                   |
-| B11 | النسخة الإنجليزية (LTR) خارج V1، والبنية جاهزة لـ i18n                                                    | Accepted                                   |
-| B12 | المقارنة ومركز الإشعارات خارج V1                                                                          | Accepted                                   |
-| B13 | «كتاب الشهر» = أول كتاب في الأكثر مبيعاً، والتقييم مش داخل في الحساب                                      | Accepted                                   |
-| B14 | صلاحيات لكل أدمن لوحده: الفعّالة = الدور + المنح − السحب، وRoles.Manage عمره ما يتمنح                     | Accepted                                   |
-| B15 | موظف دار النشر الخارجية يتربط بدار أو أكتر، وSuperAdmin بس اللي يعيّنه؛ كل تعديل منه طلب بانتظار المراجعة | Accepted                                   |
-| B16 | تفاصيل سجل التدقيق (القديم/الجديد) في V1                                                                  | Accepted                                   |
-| B17 | شارة «إصدار الدار» (isOwn) مدالية ذهبية بالريشة في ركن الغلاف                                             | Proposed (مستنية «نفّذ» من Ziad)           |
-| B18 | البانرات متوصلة بالـ API لكن «قريباً» لحد ما التصميم يدّيها مكان؛ اقتباس اليوم ظاهر                       | Accepted (المكان المؤقت مستني موافقة Ziad) |
-| B19 | صندوق طرق الدفع في الداشبورد يفضل «قريباً»؛ علامة قريباً على خانات التحديد شارة ظاهرة                     | Accepted                                   |
-| B20 | مفيش Vercel Pro: Vercel تجريبي لحد النقل على سيرفرات الدار                                                | Accepted                                   |
-| B21 | الأدمن العادي يشوف الداشبورد؟ (الافتراضي لأ)                                                              | Open                                       |
-| B22 | تفعيل Reports.Export للمالك عند التسليم                                                                   | Open                                       |
-| B23 | إخفاء أقسام الرئيسية الباهتة (كتاب الشهر، اختيار المحرر، اختيارات الفريق)                                 | Open                                       |
-| B24 | تغيّر السعر في نافذة صغيرة قبل قفل الكتب (expectedTotal و409 price_changed)                               | Open                                       |
+| #   | Decision                                                                                                  | Status                           |
+| --- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| B1  | Next.js للفرونت و.NET 10 API للباك، فصل تام عبر HTTP فقط                                                  | Accepted                         |
+| B2  | الموقع العام والداشبورد مشروع واحد (الداشبورد تتحكم في محتوى الموقع)                                      | Accepted                         |
+| B3  | ظهور الدار والكتب في محركات البحث أولوية أساسية: الصفحات العامة من السيرفر                                | Accepted                         |
+| B4  | قاعدة قريباً: كل ما في التصميم وخارج V1 يظهر مطفي بعلامة قريباً، بلا بيانات وهمية ولا API ولا رابط        | Accepted                         |
+| B5  | الفرونت يُبنى فقط على باك إند اتسلّم واتختبر؛ MSW للاختبارات فقط                                          | Accepted                         |
+| B6  | الكتاب نسخة واحدة مطبوعة بسعر واحد في V1؛ الإلكتروني وصيغ الأسعار = قريباً                                | Accepted                         |
+| B7  | الدفع: ManualTransfer وCOD؛ Visa وFawry قريباً                                                            | Accepted                         |
+| B8  | البحث = `/books?q=` (كتب فقط)؛ تبويبا المؤلفين والأحداث قريباً                                            | Accepted                         |
+| B9  | دخول واحد `/login` والتحويل حسب الدور، من غير «تذكرني» (الجلسة 7 أيام)                                    | Accepted                         |
+| B10 | الأرقام لاتينية                                                                                           | Accepted                         |
+| B11 | النسخة الإنجليزية (LTR) خارج V1، والبنية جاهزة لـ i18n                                                    | Accepted                         |
+| B12 | المقارنة ومركز الإشعارات خارج V1                                                                          | Accepted                         |
+| B13 | «كتاب الشهر»: اختيار المالك، وإلا الأكثر مبيعاً، وإلا أحدث كتاب                                           | Accepted (2026-12-14)            |
+| B14 | صلاحيات لكل أدمن لوحده: الفعّالة = الدور + المنح − السحب، وRoles.Manage عمره ما يتمنح                     | Accepted                         |
+| B15 | موظف دار النشر الخارجية يتربط بدار أو أكتر، وSuperAdmin بس اللي يعيّنه؛ كل تعديل منه طلب بانتظار المراجعة | Accepted                         |
+| B16 | تفاصيل سجل التدقيق (القديم/الجديد) في V1                                                                  | Accepted                         |
+| B17 | شارة «إصدار الدار» (isOwn) مدالية ذهبية بالريشة في ركن الغلاف                                             | Proposed (مستنية «نفّذ» من Ziad) |
+| B18 | البانرات ظاهرة تحت الـ hero، واقتباس اليوم ظاهر                                                           | Accepted (2026-12-14)            |
+| B19 | صندوق طرق الدفع في الداشبورد يفضل «قريباً»؛ علامة قريباً على خانات التحديد شارة ظاهرة                     | Accepted                         |
+| B20 | مفيش Vercel Pro: Vercel تجريبي لحد النقل على سيرفرات الدار                                                | Accepted                         |
+| B21 | الأدمن العادي يشوف الداشبورد؟ (الافتراضي لأ)                                                              | Open                             |
+| B22 | تفعيل Reports.Export للمالك عند التسليم                                                                   | Open                             |
+| B23 | كتاب الشهر و«أدب جديد» ظاهرين دايماً؛ اختيارات الفريق «قريباً»                                            | Accepted (2026-12-14)            |
+| B24 | تغيّر السعر في نافذة صغيرة قبل قفل الكتب (expectedTotal و409 price_changed)                               | Open                             |
 
 ## Open questions
 

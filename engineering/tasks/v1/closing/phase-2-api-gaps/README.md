@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 9/14 Done
+Status: In Progress · 10/14 Done
 
 ## Goal
 
@@ -50,7 +50,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T016](T016-orders-counts.md)                       | كروت الطلبات من /admin/orders/counts (F-B5)                                            | —          | Ready       |
 | [T021](T021-confirm-email-change-page.md)           | صفحة تأكيد تغيير الإيميل (F-B6 · FE-8)                                                 | —          | Done        |
 | [T028](T028-sort-and-language-filter.md)            | ترتيب الأكثر مبيعاً والأقدم وفلتر اللغة (FE-5)                                         | —          | Done        |
-| [T019](T019-quote-and-banners-placement.md)         | مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7)                                  | —          | Blocked     |
+| [T019](T019-quote-and-banners-placement.md)         | مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7)                                  | —          | Done        |
 | [T010](T010-review-star-breakdown.md)               | توزيع النجوم في «آراء القراء» (FE-9)                                                   | —          | Done        |
 | [T011](T011-offers-countdown.md)                    | عداد العروض (FE-9)                                                                     | —          | Done        |
 | [T012](T012-dashboard-extra-numbers.md)             | أرقام الداشبورد: الكتب المباعة، عملاء جدد، طرق الدفع، هدف الشهر، الشهر اللي فات (FE-9) | —          | Done        |

@@ -33,9 +33,8 @@ Storefront, customer area and dashboard for an Arabic publishing house, one Next
 TypeScript strict, CSS Modules + design tokens, pnpm). RTL first (`lang="ar" dir="rtl"`), logical CSS properties only.
 The .NET API lives in a separate repo (../AlAsmaPro). The frontend talks to it over HTTP only and shares no code.
 
-Ports: 5198 is the main backend (main database; never used by e2e), 5080 is the backend `FrontendDev` launch profile
-(isolated `_FrontendDev` database), 5400 is the manual test kit, and 5391 is only the internal port where an e2e spec spawns
-its own isolated API (not a service). The frontend serves on 3000 (`pnpm dev`), 3100 (e2e production build) and 3101 (e2e `next dev`).
+Ports: 5198 is the main backend (main database; never used by e2e), and 5391 is only the internal port where an e2e spec
+spawns its own isolated API on a `_FrontendDev` database (not a service). The frontend serves on 3000 (`pnpm dev`), 3100 (e2e production build) and 3101 (e2e `next dev`).
 
 ## Folder rules (non-negotiable)
 
@@ -84,7 +83,6 @@ its own isolated API (not a service). The frontend serves on 3000 (`pnpm dev`), 
   IBM Plex Sans Arabic 400, 500, 600 and 700, Amiri 400 and 700.
 - `src/styles/globals.css` is imported once, from the root layout, and pulls in `tokens.css` and `reset.css`. Logical
   properties only (`margin-inline-start`, `inline-size`), no hex, no left/right.
-- `/dev/tokens` is a development-only page that shows every token. It returns 404 in production and is `noindex`.
 
 ## Testing
 
@@ -108,7 +106,6 @@ its own isolated API (not a service). The frontend serves on 3000 (`pnpm dev`), 
   Specs that sign in (`real-cart-checkout`, `real-orders-edit`) FAIL, not skip, when `E2E_REAL_API=1` and `E2E_CUSTOMER_EMAIL` or
   `E2E_CUSTOMER_PASSWORD` is missing; `real-catalog` needs no credentials.
   All real-API specs use the 3101 `next dev` server: the 3100 production build prerenders `/` before the spec's API exists.
-- `src/test/examples` and `e2e/examples` are examples to copy, to be replaced by real tests.
 - A task is not finished until its tests pass. Definition of Done: see section 14 of the Architecture page (Notion).
 
 ## API layer (src/shared/lib/api)

@@ -1,6 +1,6 @@
 # T008 · روابط سوشيال المؤلف في صفحة المؤلف في المتجر
 
-Status: Ready Depends on: —
+Status: Done Depends on: —
 
 ## What
 
@@ -22,8 +22,8 @@ tests for present, empty and unsafe links; screens at 390 and 1280.
 
 ## Acceptance Criteria
 
-- [ ] Links show when present; nothing shows when empty.
-- [ ] Screens at 390 and 1280.
+- [x] Links show when present; nothing shows when empty. Evidence: `authors/components/author-links.test.tsx` (a88391c).
+- [x] Screens at 390 and 1280 (2026-12-14, mock data).
 
 ## Blockers
 

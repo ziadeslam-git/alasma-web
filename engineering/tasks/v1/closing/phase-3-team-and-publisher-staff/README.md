@@ -1,6 +1,6 @@
 # Phase 3 · فريق العمل وموظفو دور النشر (Team and publisher staff)
 
-Status: In Progress · 12/15 Done
+Status: In Progress · 13/15 Done
 
 ## Goal
 
@@ -45,7 +45,7 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 | [T030](T030-email-link-pages.md)                     | لينكات الإيميل: الطلب وإلغاء الاشتراك · تاسك 2    | —          | Done    |
 | [T031](T031-permissions-table-alignment.md)          | محاذاة جدول الصلاحيات · تاسك 3                    | —          | Done    |
 | [T032](T032-author-form.md)                          | فورم المؤلف                                       | —          | Done    |
-| [T008](T008-author-social-links-in-store.md)         | روابط سوشيال المؤلف في صفحة المؤلف في المتجر      | —          | Ready   |
+| [T008](T008-author-social-links-in-store.md)         | روابط سوشيال المؤلف في صفحة المؤلف في المتجر      | —          | Done    |
 | [T033](T033-upload-timeout-and-progress.md)          | تجربة رفع الصور: المهلة والتحميل                  | —          | Done    |
 | [T034](T034-after-upload-work.md)                    | شغل الفرونت بعد تجربة الرفع                       | —          | Done    |
 | [T035](T035-export-and-print.md)                     | التصدير والطباعة                                  | —          | Done    |
@@ -62,6 +62,6 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 - [ ] FE-5: request review page with edit-then-approve and the counter badge — T018 Ready
 - [x] FE-6: staff activity table — evidence: T027 (no unit test for the drawer)
 - [x] Admin notes tasks 1 to 3 — evidence: T029, T030, T031
-- [ ] Author social links shown in the store author page — T008 Ready
+- [x] Author social links shown in the store author page — T008 Done
 - [ ] Screens that need a backend contract planned or moved to V2 — T038 Blocked (AlAsmaPro T023)
 - [ ] Real backend run of the staff flow — not run («الباك الحقيقي لسه متجربش»)

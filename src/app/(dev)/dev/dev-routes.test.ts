@@ -5,10 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import AccountDevPage from './account/page';
 import AddressesDevPage from './addresses/page';
-import AdminDialogsDevPage from './admin-dialogs/page';
-import AdminFormDevPage from './admin-form/page';
-import AdminTableDevPage from './admin-table/page';
-import AdminUploaderDevPage from './admin-uploader/page';
 import AuthDevPage from './auth/page';
 import AuthorsDevPage from './authors/page';
 import BookDevPage from './book/page';
@@ -20,14 +16,11 @@ import CategoryDevPage from './category/page';
 import CategoriesDevPage from './categories/page';
 import CheckoutDevPage from './checkout/page';
 import ComponentsPage from './components/page';
-import ErrorTestPage from './error-test/page';
 import HomeDevPage from './home/page';
-import IconsPage from './icons/page';
 import OrdersDevPage from './orders/page';
 import OrderSuccessDevPage from './order-success/page';
 import PageCmsDevPage from './page-cms/page';
 import SearchDevPage from './search/page';
-import TokensPage from './tokens/page';
 
 const NOT_FOUND_SENTINEL = 'NEXT_NOT_FOUND';
 
@@ -45,10 +38,6 @@ describe('dev routes production guard', () => {
   it.each([
     ['/dev/account', () => AccountDevPage()],
     ['/dev/addresses', () => AddressesDevPage()],
-    ['/dev/admin-dialogs', () => AdminDialogsDevPage({ searchParams: Promise.resolve({}) })],
-    ['/dev/admin-form', () => AdminFormDevPage()],
-    ['/dev/admin-table', () => AdminTableDevPage({ searchParams: Promise.resolve({}) })],
-    ['/dev/admin-uploader', () => AdminUploaderDevPage()],
     ['/dev/auth', () => AuthDevPage()],
     ['/dev/authors', () => AuthorsDevPage({ searchParams: Promise.resolve({}) })],
     ['/dev/book', () => BookDevPage({ searchParams: Promise.resolve({}) })],
@@ -60,14 +49,11 @@ describe('dev routes production guard', () => {
     ['/dev/categories', () => CategoriesDevPage()],
     ['/dev/checkout', () => CheckoutDevPage({ searchParams: Promise.resolve({}) })],
     ['/dev/components', () => ComponentsPage()],
-    ['/dev/error-test', () => ErrorTestPage()],
     ['/dev/home', () => HomeDevPage({ searchParams: Promise.resolve({}) })],
-    ['/dev/icons', () => IconsPage()],
     ['/dev/orders', () => OrdersDevPage()],
     ['/dev/order-success', () => OrderSuccessDevPage()],
     ['/dev/page-cms', () => PageCmsDevPage()],
     ['/dev/search', () => SearchDevPage()],
-    ['/dev/tokens', () => TokensPage()],
   ])('calls notFound() on %s when NODE_ENV is production', async (_route, renderPage) => {
     vi.stubEnv('NODE_ENV', 'production');
 
@@ -82,10 +68,6 @@ describe('dev routes production guard', () => {
     expect(routeDirs.sort()).toEqual([
       'account',
       'addresses',
-      'admin-dialogs',
-      'admin-form',
-      'admin-table',
-      'admin-uploader',
       'auth',
       'authors',
       'book',
@@ -97,14 +79,11 @@ describe('dev routes production guard', () => {
       'category',
       'checkout',
       'components',
-      'error-test',
       'home',
-      'icons',
       'order-success',
       'orders',
       'page-cms',
       'search',
-      'tokens',
     ]);
 
     for (const dir of routeDirs) {

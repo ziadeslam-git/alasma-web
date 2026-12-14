@@ -96,7 +96,7 @@ Standalone (no relation the UI follows): `EVENT`, `BANNER`, `STATIC_PAGE`, `SUBS
 - DTOs: `AuthorListItemDto`, `AuthorDetailsDto`, `AuthorSuggestionDto`, `AuthorOptionDto`, `AuthorAdminListItemDto`,
   `AuthorAdminDetailsDto`.
 - Fields used (`authors`): `id`, `slug`, `name`, `photoUrl`, `shortBio`; details add `fullBio`, `books`.
-- Not used: `socialLinks` on `AuthorDetailsDto` (saved by the admin author form, not shown in the store).
+- `socialLinks` on `AuthorDetailsDto`: a JSON string, read by `authors` to draw the platform links.
 - A book's author links to an author page only when `BookAuthorDto.pageSlug` is set; `getAuthor` returns `null`
   (→ not found) when `GET /authors/{slug}` answers 400 or 404.
 - Pages: `/authors`, `/authors/[slug]`; admin `/admin/authors…` (`admin-taxonomy`).
@@ -214,7 +214,7 @@ number }`. Payment proof form: `screenshot`, `senderPhone`, `transactionReferenc
 
 Highlights: `HighlightsDto` (`GET /highlights`, tag `highlights`) holds `bookOfTheMonth` and `editorsPick`, each a
 `HighlightDto` (`book`, `title`, `text`) or null. `home` shows the owner's book of the month, else the first best
-seller, and shows the editor's pick only when one exists. Admin: `AdminHighlightsDto`, `HighlightRequest` (`bookId`,
+seller, and always draws the editorial block (the pick, else the latest news, else the frame text). Admin: `AdminHighlightsDto`, `HighlightRequest` (`bookId`,
 `title`, `text`), module `admin-highlights`, page `/admin/highlights`.
 
 ## Dashboard read models

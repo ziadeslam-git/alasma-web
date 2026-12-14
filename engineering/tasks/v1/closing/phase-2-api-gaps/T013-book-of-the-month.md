@@ -64,4 +64,4 @@ title, text }`) with the home revalidate time and cache tag `highlights`; a fail
   inert soon gates → cause: a693eae made both live (and not drawn without data) but the spec was not updated → fix:
   update the spec's expectation; owned by the separate CI fix PR (proposed, waiting on Ziad). A fix on this branch
   (d7161ce) was reverted in 5008625 because test files are not edited here
-  (`e2e/catalog-polish.spec.ts`) · status: Open
+  (`e2e/catalog-polish.spec.ts`) · status: Fixed (PR #2)

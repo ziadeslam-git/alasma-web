@@ -1,6 +1,6 @@
 # Phase 1 · تصحيحات فورية (Immediate fixes)
 
-Status: In Progress · 2/7 Done
+Status: In Progress · 2/7 Done (1 Cancelled)
 
 ## Goal
 
@@ -23,15 +23,15 @@ phase.
 
 ## Tasks
 
-| ID                                                          | Task                                                                       | Depends on | Status  |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- | ---------- | ------- |
-| [T001](T001-offers-form-book-picker.md)                     | فورم العروض يستخدم BookOptionPicker (F-A1)                                 | —          | Ready   |
-| [T002](T002-bundle-add-to-cart-live.md)                     | قلب bundle-add-to-cart لـ live (F-A2)                                      | —          | Blocked |
-| [T003](T003-home-and-event-flags.md)                        | مراجعة فلاجات الرئيسية والفعاليات (F-A3)                                   | —          | Done    |
-| [T004](T004-reservation-edit-and-subscriber-bulk-delete.md) | تعديل الحجز يعرض المدة الحالية، وحذف المشتركين الجماعي على الموبايل (F-A4) | —          | Ready   |
-| [T005](T005-confirm-schema-fields-wiring.md)                | تأكيد books[] وitemsCount وsuggestions (F-A5)                              | —          | Ready   |
-| [T006](T006-house-edition-badge.md)                         | شارة «إصدار الدار» على كتب الدار (F-A6)                                    | —          | Done    |
-| [T020](T020-notion-f2-f3-sync.md)                           | تحديث صفحات Week F2 وF3 في Notion (F-A7)                                   | —          | To Do   |
+| ID                                                          | Task                                                                       | Depends on | Status    |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | ---------- | --------- |
+| [T001](T001-offers-form-book-picker.md)                     | فورم العروض يستخدم BookOptionPicker (F-A1)                                 | —          | Ready     |
+| [T002](T002-bundle-add-to-cart-live.md)                     | قلب bundle-add-to-cart لـ live (F-A2)                                      | —          | Blocked   |
+| [T003](T003-home-and-event-flags.md)                        | مراجعة فلاجات الرئيسية والفعاليات (F-A3)                                   | —          | Done      |
+| [T004](T004-reservation-edit-and-subscriber-bulk-delete.md) | تعديل الحجز يعرض المدة الحالية، وحذف المشتركين الجماعي على الموبايل (F-A4) | —          | Ready     |
+| [T005](T005-confirm-schema-fields-wiring.md)                | تأكيد books[] وitemsCount وsuggestions (F-A5)                              | —          | Ready     |
+| [T006](T006-house-edition-badge.md)                         | شارة «إصدار الدار» على كتب الدار (F-A6)                                    | —          | Done      |
+| [T020](T020-notion-f2-f3-sync.md)                           | تحديث صفحات Week F2 وF3 في Notion (F-A7)                                   | —          | Cancelled |
 
 ## Phase acceptance
 
@@ -43,4 +43,4 @@ phase.
 - [ ] F-A5: `books[]`, `paymentStatus`, `itemsCount` and `suggestions` wired or recorded as not wanted — T005 Ready
       (the report is done; the orders list still shows `itemsCount` and a dash for payment status)
 - [x] F-A6: the house medal on `isOwn` books — evidence: T006
-- [ ] F-A7: Notion Week F2 and F3 pages updated — T020 waits on Ziad's answer
+- [x] F-A7: cancelled; the Notion week pages are archived — T020

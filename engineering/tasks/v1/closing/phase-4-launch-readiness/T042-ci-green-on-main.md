@@ -1,6 +1,6 @@
 # T042 · CI أخضر على main
 
-Status: Blocked Depends on: T013
+Status: Done Depends on: T013
 
 ## What
 
@@ -28,12 +28,12 @@ result.
 
 ## Acceptance Criteria
 
-- [ ] `verify` and `e2e` green on `main` after the fix.
-- [ ] The next PR shows both jobs green.
+- [x] `verify` and `e2e` green on `main`: run for d8de9c4 (2026-12-14) succeeded.
+- [x] PR #4 showed both jobs green.
 
 ## Blockers
 
-- The CI fix PR (proposed, waiting on Ziad's review).
+None.
 
 ## Open Questions
 
@@ -43,4 +43,4 @@ None.
 
 - 2026-12-14 · `e2e` job red on main and on every PR → cause: `e2e/catalog-polish.spec.ts` expects the home book of
   the month and editor's pick as inert soon gates, but a693eae made them live → fix: spec update in the CI fix PR
-  (`e2e/catalog-polish.spec.ts`) · status: Open
+  (`e2e/catalog-polish.spec.ts`) · status: Fixed (PR #2)

@@ -1,6 +1,6 @@
 # T019 · مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7 من تسليم 12-13)
 
-Status: Blocked Depends on: —
+Status: Done Depends on: —
 
 ## What
 
@@ -25,15 +25,15 @@ After Q1: place the banners, flip `home-banners`, screens at 390 and 1280.
 ## Acceptance Criteria
 
 - [x] The quote of the day shows in the approved place — evidence: `features.ts` `home-quotes: live`.
-- [ ] The banners show in the approved place.
+- [x] The banners show under the hero. Evidence: `home-view.tsx`, `features.ts` `home-banners: live` (a88391c). Real-API run by the owner still pending.
 
 ## Blockers
 
-- Ziad's approval of a place (or a design) for the banners.
+None.
 
 ## Open Questions
 
-- Q1: Where do the banners go on the home page, or do they wait for a design? -> Answer: unanswered (Ziad)
+- Q1: Where do the banners go on the home page, or do they wait for a design? -> Answer: under the hero (Ziad, 2026-12-14)
 
 ## Bugs
 

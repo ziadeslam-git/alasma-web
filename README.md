@@ -1,6 +1,6 @@
 # alasma-web
 
-The web app of دار الأسماء (Al-Asma): the public storefront, the customer area and the admin dashboard in one Next.js
+The web app of دار الأسمى (Al-Asma): the public storefront, the customer area and the admin dashboard in one Next.js
 App Router app, Arabic and RTL first. It holds no data of its own: every read and write goes to the AlAsmaPro API
 (separate .NET repo) over `/api/v1/*`, HTTP only, no shared code. `AGENTS.md` and `CLAUDE.md` hold the binding repo
 rules.
@@ -100,7 +100,7 @@ Start at [engineering/README.md](engineering/README.md).
 
 - V1 weeks F1 and F2 are done; week F3 has 50 of 52 tasks done (the smoke run and the deploy wait on the owner). See
   [engineering/tasks/README.md](engineering/tasks/README.md).
-- V1 closing is in progress in four phases: 24 of 42 tasks done, 1 cancelled.
+- V1 closing is in progress in four phases: 27 of 42 tasks done, 2 cancelled.
   [What still blocks V1](engineering/tasks/v1/closing/README.md#what-still-blocks-v1).
   - [Phase 1 · Immediate fixes](engineering/tasks/v1/closing/phase-1-immediate-fixes/README.md)
   - [Phase 2 · API gaps](engineering/tasks/v1/closing/phase-2-api-gaps/README.md)

@@ -1,7 +1,7 @@
 # Real-API e2e runbook (owner only)
 
 Run from `E:\Projects\alasma-web`. Every real-API spec is skipped unless `E2E_REAL_API=1`. Each spec spawns its OWN
-isolated API on port 5391 (never 5198, 5080 or 5400) and stops it afterwards. The API needs a `*_FrontendDev` database.
+isolated API on port 5391 (never 5198, the main backend) and stops it afterwards. The API needs a `*_FrontendDev` database.
 Credentials live only in your shell: never in a file, a log or a report. In PowerShell `$env:X=''` DELETES a variable, so
 use `Remove-Item Env:X` to clear one.
 
