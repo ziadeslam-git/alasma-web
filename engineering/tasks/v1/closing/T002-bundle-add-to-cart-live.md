@@ -1,45 +1,44 @@
-# T002 · Turn bundle add-to-cart live
+# T002 · قلب bundle-add-to-cart لـ live (F-A2)
 
-Status: Blocked
-Depends on: none
-Pair: backend (new task needed)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-A2
+Status: Blocked Depends on: —
 
 ## What
 
-The "add bundle" button on the offers page adds the bundle to the cart.
+From the plan, المرحلة A, row F-A2:
+
+- What: قلب `bundle-add-to-cart` لـ live لو الـ endpoint موجود.
+- Why: الفلاج لسه soon رغم إن الباك سلّم.
+- How: تأكيد العقد من schema ثم FeatureGate.
+- Location: shared/config/features.ts + catalog.
+- Validation: real-cart-checkout.
 
 ## Why
 
-The flag is still `soon` although the backend delivered bundles.
+The offers page shows bundles but the add button stays "قريباً".
 
 ## How
 
-1. Contract: confirm a public bundle id and the cart call that takes it.
-2. Module: wire the button in `offers`, flip `bundle-add-to-cart` to `live`.
-3. Tests: unit, plus the real-cart-checkout e2e run by the owner.
+Already in place at 3e4c54d: `bundle-add-to-cart` is `soon` in `src/shared/config/features.ts` with the reason "the
+public bundle has no id, so POST /cart/items cannot name it". The public `BundleDto` in the backend
+`docs/openapi.json` (308b174) still has `slug` and no `id`, while `AddCartItemRequest` takes `bundleId`.
+
+Once the contract names the bundle: `pnpm api:sync`, wire the button in `src/modules/offers`, flip the flag, unit
+tests, and the real-cart-checkout e2e run by Ziad.
 
 ## Acceptance Criteria
 
 - [ ] The button adds the bundle; the cart shows it with API prices.
+- [ ] real-cart-checkout passes on Ziad's run.
 
 ## Blockers
 
-`features.ts` says the public bundle has no id, so `POST /cart/items` cannot name it. Needs a backend change first.
+- The public bundle has no id in the backend contract; no backend closing task covers it yet.
 
 ## Open Questions
 
-- Q1: Should the backend expose the bundle id publicly, or add a bundle cart endpoint? -> Answer: unanswered
-
-## Reuse
-
-`src/modules/offers`, the cart module.
+- Q1: Should the backend expose the bundle id on the public `BundleDto`, or let `POST /cart/items` take a bundle
+  slug? -> Answer: unanswered (Ziad / backend)
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

@@ -1,39 +1,33 @@
 ---
 name: groom-task
-description: Use when a frontend task TXXX in alasma-web is To Do or Blocked and needs to become Ready, before implementing any task, or when the owner says "groom", "راجع التاسك" or asks whether a task is still right after other work landed.
+description: Use when the owner says "/groom-task TXXX" or "راجع التاسك", or before implementing a frontend task that was planned days ago or after other tasks landed (in or out of order). Checks the task against today's code, contract, frames, BRD, TRD and earlier tasks, asks, and rewrites it.
 ---
 
 # Groom a task
 
-Make a task true against today's code, contract, frame and earlier tasks, then move it to Ready or say exactly why
-it is not.
-
 ## Rules
 
-1. The code is the evidence. Check every claim in the task (components, routes, flags, fields) against the code,
-   `openapi.json`, `features.ts` and the frame, with file and line. A claim you could not check is an open question.
-2. Look for drift in five places: the code, the frame, the Notion page the task cites, earlier tasks it depends on,
-   and `engineering/decisions/README.md`. Report each difference; do not silently pick a side.
-3. If the work is already done in the code, say so with evidence and propose Cancelled or Done. Do not rebuild it.
-4. Check the backend pair. If a field the task needs is in the backend `docs/openapi.json` but not in this repo's
-   copy, the How starts with `pnpm api:sync`. If it is in neither, the task is Blocked on the backend.
-5. Zero assumptions: a missing contract, frame region or decision becomes a numbered question for the owner. Ask,
-   then wait.
-6. Keep one problem per task. Split if grooming shows two.
-7. Do not write code. Grooming edits only the task file and the indexes.
+- Grooming answers two questions: what was each decision in the task based on, and is it still true after what changed elsewhere?
+- Analyse the current logic first: read the code the task touches and state how the task will change it (modules, components, routes, flags, tests).
+- Flag every drift between the task and the code, the contract `src/shared/lib/api/openapi.json`, the frame `design/*.dc.html`, `engineering/BRD.md`, `engineering/TRD.md`, `engineering/ERD.md` and earlier tasks (its `Depends on` and any task that touched the same files since). One row per drift; never pick a side silently.
+- The code is the evidence: every claim gets `path:line` or a contract path. A claim you could not check is a question.
+- Zero assumptions: each drift that needs a decision becomes a numbered question with options and a recommendation. Ask, then wait.
+- Already done in the code → say so with evidence and propose Done or Cancelled; never rebuild it.
+- Rewrite the task with the answers; keep every answered question under `## Open Questions`.
+- A changed decision updates BRD/TRD/ERD/architecture/design-system in the same change (`.claude/rules/docs-stay-current.md`).
+- One problem per task; if grooming shows two, propose the split.
+- No code. Grooming edits only the task file, the README indexes and the docs.
+- The groom report (`templates/groom-report.template.md`) goes in the reply; it is not saved as a file.
 
 ## Steps
 
-1. Read the task file, then the files, frame and doc sections it names. Nothing else unless a check needs it.
-2. Check every dependency is Done, its backend pair is delivered, and every related decision is Accepted.
-3. Analyse the impact: which modules and shared components change, which flags, which tests and e2e specs, which
-   screens need a 390 / 1280 pixel diff.
-4. List drift and questions. Ask the owner.
-5. Rewrite the task with the answers: What, Why, How (bottom-up, with the files to mirror), Acceptance Criteria
-   that can be checked, Reuse.
-6. Set Status: Ready if the gate passes, otherwise To Do or Blocked with the reason. Add a Log line.
-7. Update the folder README row.
-
-## Output
-
-Ready or not, the drift found, the questions asked, and the files changed.
+1. Load the task file. Done or Cancelled → say so and stop.
+2. Read the BRD/TRD/ERD sections the task cites, `engineering/architecture.md`, and the frame region it names.
+3. Read each task in `Depends on`; check it is Done (a backend `AlAsmaPro TXXX` only when its operation is in the synced contract). Grep `engineering/tasks/` for other tasks whose `## Where` or `## How` names the same paths, routes or modules; read what they changed.
+4. Analyse the current code with targeted grep: where each module, component, route and feature key lives now, what the task changes, which tests cover it, which contract operations it calls.
+5. Fill the groom report: current logic, impact, drift table, questions, rewrite decision.
+6. Send the report and the numbered questions to the owner. Wait for answers.
+7. Rewrite What, Why, How and Acceptance Criteria with the answers; record each answer under `## Open Questions`.
+8. Update the BRD/TRD/ERD/architecture/design-system sections the answers changed.
+9. Set Status by the gate in `.claude/rules/task-workflow.md`; update the folder README row and `engineering/tasks/README.md`; run `pnpm exec prettier --write` on the files you changed.
+10. Report: status before and after, drift found, questions and answers, docs updated, files changed.

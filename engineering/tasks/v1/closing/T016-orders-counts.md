@@ -1,24 +1,23 @@
-# T016 · Orders cards from /admin/orders/counts
+# T016 · كروت الطلبات من /admin/orders/counts (F-B5)
 
-Status: To Do
-Depends on: none
-Pair: backend B-5
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-B5
+Status: Ready Depends on: —
 
 ## What
 
-The order status cards read `/admin/orders/counts` instead of list calls.
+From the plan, المرحلة B, row B-5 ← F-B5: `/admin/orders/counts` يتربط. Why: الكروت لسه من نداءات القايمة. How: الفرونت
+بس لو الـ endpoint موجود. Location: admin-orders/hooks. Validation: unit.
 
 ## Why
 
-The cards still come from list calls.
+Four list calls fill four cards.
 
 ## How
 
-1. Confirm the endpoint in `openapi.json`.
-2. Wire the cards (no call found on 2026-12-14).
-3. Tests.
+Already in place: `/admin/orders/counts` is in `src/shared/lib/api/openapi.json`. At 3e4c54d
+`src/modules/admin-orders/hooks/use-order-kpis.ts` still reads "four counts from the list endpoint" (Preparing,
+PaymentReview, Shipped, ...).
+
+Steps: one call to `/admin/orders/counts` with the same date filter; map its counts to the cards; unit tests.
 
 ## Acceptance Criteria
 
@@ -26,20 +25,12 @@ The cards still come from list calls.
 
 ## Blockers
 
-None if the endpoint is in the contract.
+None.
 
 ## Open Questions
 
-- Q1: Is `/admin/orders/counts` in the backend contract? -> Answer: unanswered
-
-## Reuse
-
-Orders admin module.
+None.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

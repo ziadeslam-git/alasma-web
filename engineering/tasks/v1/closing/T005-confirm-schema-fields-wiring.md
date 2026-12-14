@@ -1,28 +1,39 @@
-# T005 · Confirm books[], itemsCount and suggestions against the schema
+# T005 · تأكيد books[] وitemsCount وsuggestions (F-A5)
 
-Status: Ready
-Depends on: none
-Pair: none
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-A5
+Status: Ready Depends on: —
 
 ## What
 
-Read the schema against the code and report which of `books[]`, `itemsCount` and `suggestions` are wired.
+From the plan, المرحلة A, row F-A5:
+
+- What: تأكيد books[] وitemsCount وsuggestions.
+- Why: ماتراجعتش.
+- How: قراءة schema مقابل الكود.
+- Location: admin-orders, cart, search.
+- Validation: تقرير wired/not.
 
 ## Why
 
-This was never checked.
+Fields that the API sends may not be shown.
 
 ## How
 
-1. Read `schema.d.ts` for the three fields.
-2. Search the modules that read them.
-3. Report a table; change nothing unless a follow-up task is planned.
+Already found (schema `src/shared/lib/api/openapi.json` against the code at 3e4c54d):
+
+| Field           | Schema                                                               | Code                                                                                                           | Wired     |
+| --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------- |
+| `books`         | `AdminOrderListItemDto.books`                                        | `admin-orders/components/orders-columns.tsx`: the "books" column shows `itemsCount`                            | No        |
+| `paymentStatus` | `AdminOrderListItemDto.paymentStatus`                                | same file: the column shows a dash                                                                             | No        |
+| `itemsCount`    | `AdminOrderListItemDto`, `CartDto` (also `totalQuantity`)            | orders column uses it; `cart/components/mini-cart.tsx` sums quantities and says "the API sends no count field" | Partly    |
+| `suggestions`   | `/search/suggest` and `/search/suggestions` (`SearchSuggestionsDto`) | `search/api/get-suggestions.ts` calls `/search/suggest`                                                        | Old route |
+
+Steps: wire `books` and `paymentStatus` in the orders list, read the cart count from the API, and move search to
+`/search/suggestions` if it replaces the old route; one small change each, with unit tests.
 
 ## Acceptance Criteria
 
-- [ ] A wired / not wired table with file paths.
+- [x] A wired / not wired table with file paths — see How.
+- [ ] Each "No" row is wired or recorded as not wanted.
 
 ## Blockers
 
@@ -32,14 +43,6 @@ None.
 
 None.
 
-## Reuse
-
-None needed.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

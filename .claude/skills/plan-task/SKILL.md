@@ -1,45 +1,39 @@
 ---
 name: plan-task
-description: Use when the owner asks for new frontend work, a screen, a change or a fix to be planned, or says "plan", "create a task", "اعمل تاسك" or "خطط"; also when a closing item, a V2 item or a backend pair task has to become a TXXX task in alasma-web.
+description: Use when the owner asks to plan new frontend work (a screen, flow, change or fix) as a task, says "/plan-task", "plan", "خطط" or "اعمل تاسك", or when a V2 or closing item must become a TXXX task. Writes one task file in engineering/tasks; no code.
 ---
 
 # Plan a task
 
-Turn one request into one task file in `engineering/tasks/`. Planning writes no code.
-
 ## Rules
 
-1. Zero assumptions. If the request, the frame, the contract or the code do not say it, it is an open question.
-   Ask the owner; never fill the gap with a guess, a "probably" or a default you invented.
-2. One problem per task. If the request holds two problems, plan two tasks and link them in `Depends on`.
-3. No duplicates. Before writing, search `engineering/tasks/` (titles and What sections) for the same problem.
-   If one exists, show it and ask what is different; extend it instead of creating a second one.
-4. Read before you plan: `engineering/README.md`, `engineering/architecture.md`, `engineering/api-contract.md`,
-   `engineering/design-system/README.md`, and only the `AGENTS.md` sections the request touches.
-5. Name the frame. A visible change names its `design/*.dc.html` frame and region. No frame for it means an open
-   question, never an invented design.
-6. Name the contract. Every API field the screen shows must be in `src/shared/lib/api/openapi.json`. If it is not,
-   the feature stays `soon` and the task is Blocked on a backend pair (`Pair: AlAsmaPro TXXX`).
-7. Write What, then Why, then How. Do not start How until What and Why are agreed.
-8. Every decision the owner gives goes into Open Questions with its answer, who gave it and the date.
-9. If an answer changes an earlier decision (a rule in `AGENTS.md` or `CLAUDE.md`, a Notion page, another task),
-   list every place that must be updated in the task's How, so nothing goes stale.
-10. A task with any unanswered question stays To Do or Blocked. It is Ready only when the gate in
-    `engineering/tasks/README.md` passes.
-11. Planning edits only `engineering/` files. Never git add, commit or push; the owner commits.
+- Architecture & data first: read `engineering/architecture.md`, `engineering/ERD.md` and the contract `src/shared/lib/api/openapi.json` before planning, and state whether the backend already serves every field the screen needs.
+- Design first: name the frame `design/<Frame>.dc.html` and the region the task ports; the frame is ported, never redesigned (`CLAUDE.md`).
+- Take the task input and requirements from the owner; docs, frames and code only confirm them.
+- Zero assumptions: never put an assumed business rule, field, status code, error behaviour or design detail in a task. Ask the owner, with options and a recommendation (`.claude/rules/no-assumptions.md`).
+- Write What, then Why, then How, in that order. How starts only after What and Why are agreed.
+- One problem per task. If it grows, split it into tasks linked by `Depends on`.
+- Duplicate guard: if a similar task exists (planned or done), show it and ask what is different before planning.
+- Index: next repo-wide `TXXX`, file `TXXX-short-english-slug.md`, one line in the folder README table, counts in `engineering/tasks/README.md`.
+- Record decisions: every answer goes under `## Open Questions` as `→ answer (owner, YYYY-MM-DD)`. The task stays Blocked until every question is answered.
+- No stale docs: when an answer adds or changes a decision, update `engineering/BRD.md` / `engineering/TRD.md` (and `ERD.md`, `architecture.md`, `design-system/README.md`) in the same change.
+- Missing backend is never mocked: the task depends on `AlAsmaPro TXXX`, or the feature is planned as `soon` in `src/shared/config/features.ts`.
+- Planning writes no code; it writes only under `engineering/`.
+- Use `templates/task.template.md` exactly; `## Bugs` is always present.
 
 ## Steps
 
-1. Restate the request in one sentence and ask the owner to confirm it, unless it is already exact.
-2. Search for duplicates (rule 3).
-3. Read the docs in rule 4. Note the frame, the contract fields, and the shared components that exist.
-4. Ask every open question in one numbered list. Wait for answers.
-5. Take the next number: the highest `TXXX` in `engineering/tasks/` plus one.
-6. Write `engineering/tasks/<version>/<folder>/TXXX-short-english-name.md` from `engineering/tasks/_template.md`.
-   The folder is the current week or `v1/closing`; ask if it is unclear.
-7. Add the row to that folder's README and, for a new folder, to `engineering/tasks/README.md`.
-8. If the backend must deliver first, say so and name the AlAsmaPro task to plan (`Pair:`).
-
-## Output
-
-The task ID, its status, the open questions still waiting, and the list of files you changed.
+1. Restate the request in one line: the feature, the scope (e.g. "admin page only"), what is out of scope. Ask the owner to confirm if anything is unclear.
+2. Duplicate guard: grep `engineering/tasks/` (titles, What, Required, Where) for the feature words, routes, frame names and module names. On a match, show the IDs and ask what differs; wait.
+3. Read `engineering/README.md`, the BRD and TRD sections for the feature, `engineering/architecture.md`, `engineering/ERD.md`, `engineering/design-system/README.md`.
+4. Read the frame region and the code it touches with targeted grep (`src/modules/<feature>/`, `src/app/`, `src/shared/config/features.ts`, `src/shared/config/routes.ts`); note the existing code to mirror.
+5. Contract check: for each field and action, find the operation in `src/shared/lib/api/openapi.json`. Missing → a backend dependency (`AlAsmaPro TXXX`) or `soon`; ask which.
+6. Ask every open question in one numbered list: scope, roles and permissions, empty and error states, Arabic copy, feature flag state. Give options and a recommendation for each. Wait.
+7. If the answers show two problems, propose the split and the order; plan each task separately.
+8. Number: highest `T` number under `engineering/tasks/` + 1. Folder: `engineering/tasks/v1/closing/` for V1 work, `engineering/tasks/v2/` for deferred work; ask if unclear.
+9. Write the file from `templates/task.template.md`: What; Why with the BRD/TRD section it comes from; How bottom-up (contract → module api/hooks → components from the frame → route page → tests) with the files to mirror; checkable Acceptance Criteria; Blockers; Open Questions with every answer.
+10. Set Status: Blocked if any question is unanswered; To Do if answered but a dependency is not Done; Ready if the gate in `.claude/rules/task-workflow.md` passes.
+11. Add the row to the folder README table and update `engineering/tasks/README.md`.
+12. Apply the BRD/TRD/ERD/architecture/design-system updates for every answer that changed or added a decision.
+13. Run `pnpm exec prettier --write` on the files you wrote.
+14. Report: task ID, status, unanswered questions, backend requests, docs updated, files changed.

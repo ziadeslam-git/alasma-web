@@ -1,50 +1,100 @@
-# Tasks - alasma-web
+# Tasks
 
-One task = one problem = one file. Tasks are grouped by version, then by week.
+One task = one problem = one file. Tasks are grouped by version, then by week. This file is the global index and
+the algorithm every session follows; the rules behind it are
+[`task-workflow.md`](../../.claude/rules/task-workflow.md),
+[`no-assumptions.md`](../../.claude/rules/no-assumptions.md) and
+[`bugs-trace-to-tasks.md`](../../.claude/rules/bugs-trace-to-tasks.md).
 
 ## Index
 
-| Folder                                                                         | What                             | Tasks      | State                                                     |
-| ------------------------------------------------------------------------------ | -------------------------------- | ---------- | --------------------------------------------------------- |
-| [v1/week-f1-foundation-storefront](v1/week-f1-foundation-storefront/README.md) | Foundation and public storefront | 83         | Done in Notion (F1-63, F1-68, F1-77 marked Ready there)   |
-| [v1/week-f2-customer-flows](v1/week-f2-customer-flows/README.md)               | Cart, checkout, orders, account  | 29         | Done (F2-7, F2-8, F2-9 need a real-API check)             |
-| [v1/week-f3-admin-launch](v1/week-f3-admin-launch/README.md)                   | Dashboard and launch readiness   | 52         | In progress (F3-36 smoke, F3-39 deploy wait on the owner) |
-| [v1/closing](v1/closing/README.md)                                             | What is left before V1 is closed | 19         | Open                                                      |
-| [v2](v2/README.md)                                                             | Everything deferred from V1      | see folder | To Do                                                     |
+| Folder                                                                         | Title                                                               | Tasks      | Status      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------- | ---------- | ----------- |
+| [v1/week-f1-foundation-storefront](v1/week-f1-foundation-storefront/README.md) | Week F1 · Foundation and public storefront (الأساس والموقع العام)   | 83         | Done        |
+| [v1/week-f2-customer-flows](v1/week-f2-customer-flows/README.md)               | Week F2 · Customer flows (السلة والطلب والحساب)                     | 29         | Done        |
+| [v1/week-f3-admin-launch](v1/week-f3-admin-launch/README.md)                   | Week F3 · Admin and launch readiness (لوحة الإدارة وجاهزية الإطلاق) | 52         | In Progress |
+| [v1/closing](v1/closing/README.md)                                             | V1 closing: what is still open before V1 is closed                  | see folder | In Progress |
+| [v2](v2/README.md)                                                             | Version 2: everything deferred from V1                              | see folder | To Do       |
 
-## Task IDs
-
-- Weeks F1 to F3 keep their Notion numbers with a week prefix: `F3-10` is Week F3, task 10 (أ = a, ب = b, ج = c).
-  Their files are short records that point to the Notion page holding the full brief.
-- Every new task gets the next global number of this repo: `T001`, `T002`, ... File name:
-  `TXXX-short-english-name.md`.
-- A task needing both repos names its partner in `Pair:` (for example `AlAsmaPro T001`). The backend delivers the
-  endpoint, `openapi.json` and tests first; then this repo runs `pnpm api:sync` and wires it.
+- Week F1 (closed 2026-11-20): 80 Done; carried over: F1-63 cart (→ Week F2), F1-68 catalog revalidate policy
+  (→ Week F3), F1-77 orders filter and add-address (Ready, not started in that week).
+- Week F2 (closed 2026-11-22): 26 Done; F2-7 checkout, F2-8 idempotency and F2-9 success page are built and wait
+  for a check against the real API.
+- Week F3: 50 Done; F3-36 smoke run and MSW clean-up (code ready, real-API run by the owner) and F3-39 deploy (repo
+  part done, the rest by the owner) are open.
 
 ## Status flow
 
 ```text
-To Do -> Ready -> In Progress -> Done
-  \        \           \
-   +--------+-----------+--> Blocked (say what unblocks it)     Cancelled (say why)
+To Do ──▶ Ready ──▶ In Progress ──▶ Done
+  │         │            │
+  └─────────┴────────────┴──▶ Blocked (Blockers says what unblocks it)      Cancelled (reason in ## Notes)
 ```
 
-- **To Do**: written, not yet groomed.
-- **Ready** only when all three hold: every open question is answered, every task in `Depends on` is Done (and its
-  backend pair is delivered in `openapi.json`), and every related decision is Accepted.
-- **In Progress**: one task at a time.
-- **Done**: only through `/close-task`, after the Definition of Done in [../conventions.md](../conventions.md).
-- **Blocked**: the Blockers section says who or what unblocks it.
+| Status      | Meaning                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| To Do       | Planned with `/plan-task`, not yet through the readiness gate                               |
+| Ready       | Passed the readiness gate                                                                   |
+| In Progress | Being built with `/implement-task`; one task at a time in this repo                         |
+| Done        | Every acceptance criterion has evidence; the file is converted and indexes and docs updated |
+| Blocked     | An open question or a dependency that is not Done                                           |
+| Cancelled   | Dropped; the reason is in `## Notes`                                                        |
 
-## Writing a task
+### Readiness gate (To Do → Ready)
 
-Copy [\_template.md](_template.md). The order is fixed: What, Why, How, Acceptance Criteria, Blockers, Open
-Questions, Reuse, Bugs, Log. Use `/plan-task`; do not write task files by hand without it.
+All three must hold:
 
-## Rules
+1. `## Open Questions` has zero unanswered questions.
+2. Every task in `Depends on` is Done. A backend dependency (`AlAsmaPro TXXX`) counts as Done only when its
+   endpoint is in the synced `src/shared/lib/api/openapi.json`.
+3. Every [BRD](../BRD.md#decisions) / [TRD](../TRD.md#decisions) decision the task relies on is Accepted.
 
-1. One problem per task. If it grows past one problem, split it and link the parts in `Depends on`.
-2. Zero assumptions. Anything not written in the task, the docs, the frame or the code is an open question.
-3. No duplicate tasks. Search this folder first; if a similar task exists, extend it or say what differs.
-4. The week README and this index are updated in the same change as the task file.
-5. Every bug links back to the task it came from ([../bugs/README.md](../bugs/README.md)).
+The frontend is built only on backend that is delivered and tested; until then the feature stays `soon` through
+`FeatureGate`.
+
+## The loop
+
+```text
+request ──▶ /plan-task ──▶ TXXX (To Do, questions listed)
+                │
+   owner answers questions, deps land
+                ▼
+           /groom-task TXXX ──▶ checked against code, contract, frames, BRD, TRD, earlier tasks ──▶ Ready
+                ▼
+         /implement-task TXXX ──▶ bottom-up: contract → module api → components (frame port) → page → tests
+                │                  gates green ──▶ file converted to the implemented format ──▶ Done
+                ▼
+   error at any point ──▶ /debug-task ──▶ root cause, fix, test, one line in the task's ## Bugs
+```
+
+| Step      | Skill                                                             | Output                                                                                            |
+| --------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Plan      | [`/plan-task`](../../.claude/skills/plan-task/SKILL.md)           | One task file, no code; asks instead of assuming                                                  |
+| Groom     | [`/groom-task`](../../.claude/skills/groom-task/SKILL.md)         | Stale task checked and rewritten; needed when it was planned days ago or other tasks landed since |
+| Implement | [`/implement-task`](../../.claude/skills/implement-task/SKILL.md) | Code + tests, gates run, task file converted, indexes and docs updated                            |
+| Debug     | [`/debug-task`](../../.claude/skills/debug-task/SKILL.md)         | Fix + a test that fails before and passes after + `## Bugs` line                                  |
+| New skill | [`/create-skill`](../../.claude/skills/create-skill/SKILL.md)     | A skill in `.claude/skills/`                                                                      |
+
+Human in the loop: the owner answers every open question and commits; agents never write to Git.
+
+## Bugs
+
+- There is no bugs folder. Every bug is one line in the `## Bugs` section of the task it belongs to; every task file
+  has the section, reading `None recorded.` until the first bug.
+- Line: ``- YYYY-MM-DD · <symptom> → cause: <cause> → fix: <fix> (`path`) · status: Fixed`` (or `Open`).
+- A bug whose cause is in the API stays `Open` here and becomes a backend request.
+
+## Files
+
+- Week tasks keep their Notion IDs with the week prefix (`F1-63`, `F2-12b`, `F3-10`); never renumbered.
+- A new task gets the next repo-wide number: the highest `TXXX` under `engineering/tasks/` + 1.
+- File name `<ID>-<short-english-slug>.md`, slug 2 to 5 lowercase English words joined by `-`.
+- Where a task goes: finished week work in `v1/<week>/`, open V1 work in [`v1/closing/`](v1/closing/README.md),
+  deferred work in [`v2/`](v2/README.md).
+- Planned format (template `.claude/skills/plan-task/templates/task.template.md`): `# TXXX · title`,
+  `Status: … Depends on: …`, then `## What`, `## Why`, `## How`, `## Acceptance Criteria`, `## Blockers`,
+  `## Open Questions`, `## Bugs`.
+- Implemented format (template `.claude/skills/implement-task/templates/implemented-task.template.md`): `# <ID> · title`,
+  `Status: Done Depends on: …`, then `## Required`, `## Implemented`, `## Where`, `## Acceptance`, `## Notes`,
+  `## Bugs`.
+- Every status change updates the task's row in its folder README and the counts here in the same change.

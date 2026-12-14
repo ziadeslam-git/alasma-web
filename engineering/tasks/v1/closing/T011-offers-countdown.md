@@ -1,22 +1,24 @@
-# T011 · Offers countdown
+# T011 · عداد العروض
 
-Status: Blocked
-Depends on: none
-Pair: AlAsmaPro T001
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item closing note
+Status: Ready Depends on: —
 
 ## What
 
-The offers countdown shows the time left before a discount ends.
+From the plan, "2026-12-14: الأغلفة وجدول الأكثر مبيعاً": ⏳ محتاج باك: تاريخ انتهاء الخصم في الـ API العام (عداد
+العروض). Also in "مؤجّل V2 · فرونت soon": عداد العروض (moved into V1 by the 12-14 list).
 
 ## Why
 
-The design has it; the public API has no end date.
+The offers design has a countdown; the public API had no discount end date.
 
 ## How
 
-1. After the pair: `pnpm api:sync`, wire, flip `offers-countdown`.
+Already in place: the backend sends `discountEndsAt` on `BookCardDto` and `BookDetailsDto` when a discount is
+running (AlAsmaPro T001, commit 308b174). The frontend `openapi.json` at 3e4c54d has no `discountEndsAt`, and
+`offers-countdown` is `soon`.
+
+Steps: `pnpm api:sync` and `pnpm api:types`; show the time left from `discountEndsAt` (nothing when null); flip
+`offers-countdown`; unit tests; screens at 390 and 1280.
 
 ## Acceptance Criteria
 
@@ -24,20 +26,12 @@ The design has it; the public API has no end date.
 
 ## Blockers
 
-Waits for AlAsmaPro T001.
+None.
 
 ## Open Questions
 
 None.
 
-## Reuse
-
-`offers` module.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

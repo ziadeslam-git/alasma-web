@@ -1,45 +1,37 @@
-# T007 · Show average rating and subscriber count cards
+# T007 · كارت متوسط التقييم وكارت المشتركين في النشرة (F-B1 · F-B2)
 
-Status: To Do
-Depends on: none
-Pair: backend B-1, B-2 (delivered)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-B1, F-B2
+Status: Done Depends on: — Track: V1 closing · المرحلة B
 
-## What
+## Required
 
-The admin cards show `averageRating` (with `formatNumber`) and `subscribedCount` instead of a dash.
+From the plan, المرحلة B (فجوات API، باك أولاً ثم فرونت):
 
-## Why
+- B-1 ← F-B1: `averageRating` في `/admin/reviews/counts`. Why: كارت متوسط التقييم شرطة. How: AVG على المعتمدة.
+  Location: AlAsmaPro Reviews. Integration / Validation: الفرونت يعرضه بـ formatNumber؛ unit.
+- B-2 ← F-B2: `subscribedCount` في `/admin/users/stats`. Why: كارت «اشتركوا بالنشرة» شرطة. How: join مع Subscribers
+  بالإيميل. Location: Users stats. Integration / Validation: unit + لقطة.
 
-The cards are empty.
+Backend Task 5 (Done 2026-12-10): averageRating (decimal, 2 decimals, mean of APPROVED reviews under the same
+filters; null when none); subscribedCount (customers whose email has an active newsletter subscription).
 
-## How
+## Implemented
 
-1. `pnpm api:sync` and `pnpm api:types`.
-2. Wire the two cards.
-3. Tests.
+The reviews page shows `averageRating` through `formatNumber`; the users page shows `subscribedCount`.
 
-## Acceptance Criteria
+## Where
 
-- [ ] Both cards show API values; numbers use the Latin-digit helper.
+- `src/modules/admin-reviews/components/admin-reviews-page.tsx` and `admin-reviews.test.tsx`.
+- `src/modules/admin-users/components/admin-users-page.tsx` and `admin-users.test.tsx`.
 
-## Blockers
+## Acceptance
+
+- [x] Both cards show API values — evidence: the two tests above.
+- [ ] Screenshot — not checked in this review.
+
+## Notes
 
 None.
-
-## Open Questions
-
-- Q1: `averageRating` and `subscribedCount` already appear in `admin-reviews` and `admin-users` (checked 2026-12-14). Is this done? -> Answer: unanswered
-
-## Reuse
-
-`src/shared/lib/format`.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

@@ -1,43 +1,46 @@
-# T013 · Book of the month and editor's pick on the home page
+# T013 · كتاب الشهر واختيار المحرر في الرئيسية
 
-Status: Blocked
-Depends on: none
-Pair: AlAsmaPro T003
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item closing note
+Status: To Do Depends on: —
 
 ## What
 
-The home page shows the book of the month (first best seller, rating not counted) and the editor's pick.
+From the plan:
+
+- "2026-12-14": ⏳ محتاج باك: كتاب الشهر واختيار المحرر.
+- "2026-12-14: الاقتباسات وكتاب الشهر": ✅ «كتاب الشهر» بقى أول كتاب في الأكثر مبيعاً (قرار زياد). التقييم مش داخل في
+  الحساب.
+- "ملاحظات Ziad على الأدمن (2026-12-13)": ⏸ قرار Ziad: إخفاء أقسام الرئيسية الباهتة (كتاب الشهر، اختيار المحرر،
+  اختيارات الفريق).
 
 ## Why
 
-Owner decision on "book of the month".
+The home design has both sections.
 
 ## How
 
-1. After the pair: sync, wire `home-book-of-month` and `home-editor-pick`.
+Already in place at 3e4c54d: `home-book-of-month` is `live` and shows `data.bestSellers.items[0]`
+(`src/modules/home/components/home-showcase-section.tsx`); `home-editor-pick` and `home-team-picks` are `soon`.
+The backend now has `GET /highlights` and `/admin/highlights/book-of-the-month|editors-pick` (AlAsmaPro T003), which
+the frontend contract does not have yet.
+
+Next, after Q1: `pnpm api:sync`, wire the editor's pick (and the book of the month if Q1 says so) and the admin
+screen to pick them.
 
 ## Acceptance Criteria
 
-- [ ] Sections show API data or stay `soon`.
+- [ ] The editor's pick shows the API pick, or stays hidden when none.
+- [ ] The book of the month follows Q1.
 
 ## Blockers
 
-Waits for AlAsmaPro T003 and Q1.
+None.
 
 ## Open Questions
 
-- Q1: Hide the faded home sections (book of the month, editor's pick, team picks) until then? -> Answer: unanswered (owner)
-
-## Reuse
-
-Home components.
+- Q1: Book of the month: keep "first best seller", or use the owner's pick from `/highlights`? -> Answer:
+  unanswered (Ziad)
+- Q2: Hide the faded home sections (editor's pick, team picks) until they have data? -> Answer: unanswered (Ziad)
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

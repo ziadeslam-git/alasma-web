@@ -1,45 +1,39 @@
-# T006 · "إصدار الدار" badge on the house's own books
+# T006 · شارة «إصدار الدار» على كتب الدار (F-A6)
 
-Status: Blocked
-Depends on: none
-Pair: none
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-A6
+Status: Done Depends on: — Track: V1 closing · المرحلة A
 
-## What
+## Required
 
-A badge built from tokens shows on book cards and the book page when `isOwn` is true. Text in `ar.json`.
+From the plan, المرحلة A, row F-A6:
 
-## Why
+- What: شارة «إصدار الدار» على شكل مدالية فوق غلاف كتب الدار.
+- Why: قرار Ziad 2026-12-09 (isOwn).
+- How: مكوّن badge بـ tokens، يظهر لما `isOwn=true` في الكارت وصفحة الكتاب؛ النص في ar.json.
+- Location: catalog/components (book-card, book page).
+- Validation: unit + لقطات 390/1280؛ ⏸️ مستنية «نفّذ» من Ziad.
 
-Owner decision 2026-12-09: a gold medal badge in the cover corner, with the golden feather from the logo instead of a star.
+Design decision (Ziad, 2026-12-09): مدالية ذهبية في ركن الغلاف، والريشة الذهبية (من شعار الدار) مكان النجمة.
+Question 2: ✅ isOwn: شارة مدالية (F-A6).
 
-## How
+## Implemented
 
-1. Component in `src/shared/ui` or `catalog` (Q1).
-2. Use on the card and the book page.
-3. Tests and screens at 390 and 1280.
+A `HouseMedal` component shown on book cards and the book page when `isOwn` is true.
 
-## Acceptance Criteria
+## Where
 
-- [ ] The badge shows only for `isOwn = true`.
+- `src/modules/catalog/components/house-medal.tsx`, `house-medal.module.css`.
+- Used in `src/modules/catalog/components/book-card.tsx` and `book-details-view.tsx`.
+- Tests: `house-medal.test.tsx` ("names the medal for assistive technology"), `book-card.test.tsx` (`isOwn` cases).
 
-## Blockers
+## Acceptance
 
-Waits for the owner's go-ahead ("نفّذ").
+- [x] The medal shows only for `isOwn = true` — evidence: `book-card.test.tsx`.
+- [ ] Screens at 390 and 1280 — not checked in this review.
 
-## Open Questions
+## Notes
 
-- Q1: `isOwn` is already read in `catalog/components/book-details-view.tsx`. Is part of the badge already built? -> Answer: unanswered
-
-## Reuse
-
-`book-cover`, `catalog` components.
+Notion does not record Ziad's «نفّذ»; the code has the medal at 3e4c54d.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

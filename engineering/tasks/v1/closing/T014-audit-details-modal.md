@@ -1,44 +1,38 @@
-# T014 · Audit log details modal
+# T014 · نافذة تفاصيل سجل التدقيق (F-B3)
 
-Status: To Do
-Depends on: none
-Pair: backend B-3 (delivered)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-B3
+Status: Done Depends on: — Track: V1 closing · المرحلة B
 
-## What
+## Required
 
-Clicking an audit row opens a modal with field / old / new, with loading, 404 and error states, under `Audit.View`.
+From the plan, المرحلة B, row B-3 ← F-B3: `GET /admin/audit-logs/{id}` بالقيم القديمة/الجديدة. Why: تفاصيل التدقيق
+(مذكورة في V2 كدين). How: DTO للـ diff. Location: Audit. Validation: قرار Ziad: V1 ولا V2.
 
-## Why
+Question 1: ✅ B-3 تفاصيل التدقيق: V1 (قرار Ziad 2026-12-09). الفرونت (F-B3): ضغطة على سطر السجل تفتح Modal فيه
+جدول «الحقل / القيمة القديمة / القيمة الجديدة» من `GET /admin/audit-logs/{id}`، مع حالات loading/404/error، وAudit.View.
+يبدأ بعد ما الباك يسلّم الـ endpoint في openapi.json.
 
-Decided for V1.
+Backend Task 2 (Done): الصف + `changes: [{field, oldValue, newValue}]`؛ 404 `audit_log_not_found`؛ Audit.View.
 
-## How
+## Implemented
 
-1. Wire the modal on `GET /admin/audit-logs/{id}`.
-2. Tests for each state.
+A row click opens a dialog with field / old / new from `GET /admin/audit-logs/{id}`, with the 404 state.
 
-## Acceptance Criteria
+## Where
 
-- [ ] The modal shows the changes; 404 and errors are handled.
+- `src/modules/admin-audit-log/components/audit-details-dialog.tsx`.
+- `src/modules/admin-audit-log/api/audit-api.ts` — `getAuditLog`.
+- `src/modules/admin-audit-log/components/admin-audit-log.test.tsx` — "opens the old and new values of a row", "says
+  so when the row is gone (404)", "shows the forbidden screen without Audit.View".
 
-## Blockers
+## Acceptance
+
+- [x] The dialog shows the changes — evidence: "opens the old and new values of a row".
+- [x] 404 handled — evidence: "says so when the row is gone (404)".
+
+## Notes
 
 None.
-
-## Open Questions
-
-- Q1: `admin-audit-log/api/audit-api.ts` already calls `GET /admin/audit-logs/{id}`. Is the modal done? -> Answer: unanswered
-
-## Reuse
-
-`modal`, `data-table`.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

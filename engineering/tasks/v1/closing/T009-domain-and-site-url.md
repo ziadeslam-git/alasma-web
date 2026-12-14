@@ -1,46 +1,45 @@
-# T009 · Domain: Vercel domain, SITE_URL, CORS, sitemap and robots
+# T009 · الدومين: Vercel domain وSITE_URL وCORS وsitemap/robots (C-4)
 
-Status: Blocked
-Depends on: F3-39
-Pair: AlAsmaPro T006
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item C-4
+Status: Blocked Depends on: —
 
 ## What
 
-The site runs on its own domain with refresh, sitemap and robots working.
+From the plan, المرحلة C (جاهزية الإطلاق), row C-4:
+
+- What: الدومين. Why: لسه ما اتشتراش.
+- How: شراء ← Vercel domain ← `SITE_URL` ← CORS في الباك ← sitemap/robots.
+- Location: Vercel + API config.
+- Validation: refresh يشتغل على الدومين، SEO spec.
+
+Current state in the plan (0): الفرونت على Vercel والـ API على MonsterASP. الدومين لسه ما اتشتراش. الكوكي: الـ refresh
+شغال same-origin عن طريق rewrite `/api/v1/*` (اتأكد 2026-12-07). CORS بيقبل أصل الموقع. يعني مهمة 39 أغلبها خلص،
+الناقص: الدومين وما بعده.
 
 ## Why
 
-It is the missing part of task 39 (same-origin cookie).
+The site must run on its own domain with the cookie refresh, sitemap and robots working.
 
 ## How
 
-1. Owner buys the domain.
-2. Vercel domain, `SITE_URL`.
-3. Backend CORS (pair).
-4. sitemap / robots check.
+1. Ziad buys the domain.
+2. Add it in Vercel; set `SITE_URL`.
+3. Backend CORS for the new origin (AlAsmaPro T006).
+4. Check sitemap and robots; run the SEO spec.
 
 ## Acceptance Criteria
 
-- [ ] Refresh works on the domain; SEO spec passes.
+- [ ] Refresh works on the domain.
+- [ ] The SEO spec passes.
 
 ## Blockers
 
-The domain is not bought yet (owner).
+- The domain is not bought (Ziad).
+- Backend hosting steps (AlAsmaPro T006).
 
 ## Open Questions
 
 None.
 
-## Reuse
-
-`docs/deployment.md`.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

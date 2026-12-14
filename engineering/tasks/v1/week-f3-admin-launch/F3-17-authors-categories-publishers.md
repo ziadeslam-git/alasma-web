@@ -1,0 +1,64 @@
+# F3-17 · المؤلفون والأقسام والناشرون
+
+Status: Done Depends on: F3-4, F3-6, F3-7 Track: 🟣 D · الكتالوج
+
+## Required
+
+**المنفّذ والحجم (Notion):** Claude Code · كبيرة
+
+**الهدف:** إدارة الجداول المرجعية الثلاثة بنمط موحّد.
+
+**العائد:** تصنيف سليم للكتالوج وصفحات مؤلفين.
+
+**بتعتمد على:** 4 و6 و7 · **بتكلّم:** CRUD `/admin/authors` (+ photo) · `/admin/categories` (+ reorder) · `/admin/publishers` · **بتأثر على:** فورم الكتاب، صفحات المؤلفين العامة.
+
+**المدخلات:** مؤلف: الاسم، النبذة، `isHouseAuthor`، `userId` اختياري/`unlinkUser`، صورة. قسم: الاسم، الأب. ناشر: الاسم، `isOwn`.
+
+**المخرجات:** قوايم + فورمات. جسم JSON **بدون slug أو روابط صور أو rowVersion** (آخر كتابة تكسب).
+
+**الصلاحيات:** `Authors.Manage` / `Categories.Manage` / `Publishers.Manage` (المالك). الحذف أيضاً.
+
+**أماكن الملفات:** `src/app/(admin)/admin/{authors,categories,publishers}/*` · `src/modules/admin-taxonomy/*`.
+
+**المعالجة:**
+
+1. **مفيش GET بالرقم للقسم والناشر** ← الفورم يتعبى من صف القايمة (قرار 17). المؤلف له GET.
+2. الأقسام شجرة: `reorder` بـ `{parentId, categoryIds}` بكل الأقسام تحت نفس الأب. دوران الشجرة ← 422 `categories_parent_cycle`.
+3. الحذف: 409 لو مرتبط (`authors_has_books`، قسم فيه أبناء أو كتب، ناشر له كتب) ← رسالة بالسبب. ناشر واحد فقط `isOwn` (409 `publishers_own_taken`).
+4. صورة المؤلف: `POST /admin/authors/{id}/photo` منفصلة.
+5. تحذير "آخر كتابة تكسب" صغير في الفورم.
+6. ⚠️ ناشرين غير موجودة في التصميم: نبنيها بنفس نمط المؤلفين ونسجل الفرق (قرار 24).
+
+**الاختبارات:** MSW CRUD والـ 409/422. اختبار بناء `reorder`. e2e.
+
+**خارج المهمة:** صور للأقسام والناشرين (الباك ما بيدعمهاش).
+
+**سكرينات:** الثلاث شاشات، شجرة الأقسام، حوار حذف مرتبط، 390.
+
+## Implemented
+
+- المؤلفون: قايمة ونموذج وصورة (`POST /admin/authors/{id}/photo`) وروابط اجتماعية.
+- الأقسام: شجرة (`category-tree.ts`) وترتيب `PUT /admin/categories/reorder` ونموذج جانبي.
+- الناشرون: قايمة ونموذج جانبي على `/admin/publishers`.
+
+## Where
+
+- `src/app/(admin)/admin/authors/` · `categories/` · `publishers/`
+- `src/modules/admin-taxonomy/api/authors-api.ts` · `categories-api.ts` · `publishers-api.ts`
+- `src/modules/admin-taxonomy/components/authors-page.tsx` · `author-form.tsx` · `author-photo-card.tsx` · `categories-page.tsx` · `category-form.tsx` · `publishers-page.tsx` · `publisher-form.tsx` · `taxonomy-sub-nav.tsx`
+- `src/modules/admin-taxonomy/components/admin-taxonomy.test.tsx` · `lib/category-tree.test.ts` · `lib/social-links.test.ts` — الاختبارات
+- `e2e/admin-taxonomy.spec.ts` — e2e
+
+## Acceptance
+
+- [x] MSW CRUD و409 و422 — evidence: `admin-taxonomy.test.tsx`
+- [x] بناء `reorder` — evidence: `category-tree.test.ts`
+- [x] e2e — evidence: `e2e/admin-taxonomy.spec.ts`
+
+## Notes
+
+**النتيجة (2026-11-29):** اتنفذت. المؤلفون (قايمة + نموذج + صورة + ربط/فك حساب)، الأقسام (شجرة + ترتيب بالأسهم + نموذج جانبي)، الناشرون (قايمة + نموذج جانبي). 22 اختبار وحدة + 12 e2e جداد، الحزمة كلها خضرا، الصور week3/task17. نواقص للباك: عدد الحساب المربوط في القايمة، رابط القسم (slug) للتعديل، فلتر المحذوفين.
+
+## Bugs
+
+- 2026-12-07 · صفحة المؤلفين بتقول «مفيش نتائج» → cause: غالباً اللقطة اتاخدت قبل ما أول مؤلف يتضاف (القايمة فاضية، مش بحث) → fix: F3-43 خلّى نص الحالة الفاضية «مفيش بيانات لسه» بدل «مفيش نتائج» (`src/modules/admin-taxonomy/components/authors-page.tsx`) · status: Fixed

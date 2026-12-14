@@ -1,45 +1,30 @@
-# T017 · Remove MSW handlers with no real endpoint
+# T017 · تنضيف MSW (C-2)
 
-Status: To Do
-Depends on: F3-36
-Pair: none
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item C-2
+Status: Done Depends on: — Track: V1 closing · المرحلة C
 
-## What
+## Required
 
-Delete every handler in `src/mocks` that has no real endpoint.
+From the plan, المرحلة C, row C-2: تنضيف MSW. Why: handlers مش مستخدمة. How: حذف أي handler مالوش endpoint حقيقي.
+Location: src/mocks. Validation: pnpm test أخضر.
+Current state (0): MSW: `src/mocks/handlers.ts` فيه 4 handlers عامة بس، والباقي جوه الاختبارات. التنضيف صغير.
 
-## Why
+## Implemented
 
-Unused handlers.
+Nothing to delete: the four global handlers all match real endpoints in `openapi.json`.
 
-## How
+## Where
 
-1. List handlers vs `openapi.json`.
-2. Delete the extra ones.
-3. `pnpm test` green.
+- `src/mocks/handlers.ts` — ping, payment proof, receipt, invoice.
 
-## Acceptance Criteria
+## Acceptance
 
-- [ ] No handler without an endpoint; tests pass.
+- [x] No handler without an endpoint — evidence: `src/mocks/handlers.ts` against `openapi.json`.
+- [ ] `pnpm test` green — not run in this review.
 
-## Blockers
+## Notes
 
-After the real-server smoke (F3-36).
-
-## Open Questions
-
-None.
-
-## Reuse
-
-None.
+The plan ordered C-2 after the C-1 smoke (T022); nothing here depends on it.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

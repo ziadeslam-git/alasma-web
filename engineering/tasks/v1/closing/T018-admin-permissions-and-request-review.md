@@ -1,27 +1,43 @@
-# T018 · Per-admin permissions page and staff request review page
+# T018 · صفحة أدمن واحد وصفحة مراجعة الطلبات (FE-2 · FE-5 من خطة 12-11)
 
-Status: To Do
-Depends on: none
-Pair: backend BE-1, BE-4 (delivered)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item FE-2, FE-5 (12-11 plan)
+Status: Ready Depends on: —
 
 ## What
 
-One admin's page shows each permission with a switch, its source (role or exception) and its history. A review page lists staff requests by status, compares, edits then approves, or rejects with a reason.
+From the plan "📋 خطة التنفيذ الكاملة (2026-12-11)":
+
+- FE-2 صفحة أدمن واحد (بعد BE-1): صلاحياته مجمّعة بالقسم، كل صلاحية بسويتش ومكتوب جنبها «من الدور» أو «استثناء»،
+  وسجل التغييرات.
+- FE-5 صفحة مراجعة الطلبات (بعد BE-4): قايمة الطلبات مع تبويبات الحالة، مقارنة القديم بالجديد، تعديل ثم قبول، رفض
+  بسبب. بادج العدّاد في القايمة الجانبية والداشبورد.
+
+Approved decisions 1 and 3: صلاحيات لكل أدمن لوحده؛ SuperAdmin يقدر يعدّل قبل ما يقبل، أو يرفض بسبب.
 
 ## Why
 
-The owner wants to grant and remove permissions per admin and keep the final say on staff requests.
+Ziad grants and removes permissions per admin, and keeps the final say on staff requests.
 
 ## How
 
-1. Check what `team/[id]` and `book-requests` already do.
-2. Plan the missing part only.
+Already in place at 3e4c54d:
+
+- FE-2: `admin/team/[id]` → `src/modules/admin-permissions/components/user-permissions-page.tsx`, tested in
+  `user-permissions.test.tsx` (role or override per permission, Roles.Manage never on, reset one override, history
+  from the audit log).
+- FE-5: `admin/book-requests` → `src/modules/admin-book-requests/components/book-requests-page.tsx`, tested in
+  `book-requests.test.tsx` (list with counts, URL filters, requested vs current values, approve, reject with reason).
+  The counter shows in `src/modules/admin-books/components/books-sub-nav.tsx` (`/admin/book-requests/counts`).
+
+Still open:
+
+1. Edit before approve: the approve call sends no `changes` (the API takes `changes?`).
+2. Counter badge in the sidebar and on the dashboard: `pendingBookRequests` from the summary is not used.
 
 ## Acceptance Criteria
 
-- [ ] Per-admin switches change the effective permissions; review actions work.
+- [x] Per-admin switches show role or override and save — evidence: `user-permissions.test.tsx`.
+- [ ] The owner can edit the requested values before approving.
+- [ ] The pending counter shows in the sidebar and on the dashboard.
 
 ## Blockers
 
@@ -29,16 +45,8 @@ None.
 
 ## Open Questions
 
-- Q1: `admin/team/[id]` and `admin/book-requests` pages exist. What is missing, if anything? -> Answer: unanswered
-
-## Reuse
-
-Admin team and book-requests modules.
+None.
 
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

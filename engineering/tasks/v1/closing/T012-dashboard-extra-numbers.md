@@ -1,43 +1,38 @@
-# T012 · Dashboard numbers (sold books, new customers, payment methods, monthly goal, last month)
+# T012 · أرقام الداشبورد: الكتب المباعة، عملاء جدد، طرق الدفع، هدف الشهر، مقارنة الشهر اللي فات
 
-Status: Blocked
-Depends on: none
-Pair: AlAsmaPro T002
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item closing note
+Status: Ready Depends on: —
 
 ## What
 
-The dashboard shows the missing numbers.
+From the plan, "2026-12-14": ⏳ محتاج باك: أرقام الداشبورد (الكتب المباعة، عملاء جدد، طرق الدفع، هدف الشهر، مقارنة
+الشهر اللي فات).
+Design decision (2026-12-09): صندوق طرق الدفع في الداشبورد: يفضل «قريباً» كما هو (لا صندوقين حقيقيين).
 
 ## Why
 
-The summary API does not return them.
+The dashboard cards for these numbers are empty.
 
 ## How
 
-1. After the pair: sync, wire each card.
+Already in place: the backend `DashboardSummaryDto` has `booksSold`, `newCustomers`, `previousMonthRevenueRealized`,
+`revenueByPaymentMethod`, `monthlySalesGoal`, and `PUT /admin/dashboard/sales-goal` (AlAsmaPro T002, commit
+308b174). The frontend `openapi.json` at 3e4c54d has none of them.
+
+Steps: `pnpm api:sync` and `pnpm api:types`; wire books sold, new customers, last month and the monthly goal (with
+its edit for `Settings.Manage`); keep the payment methods box "قريباً" (decision); unit tests; screens.
 
 ## Acceptance Criteria
 
-- [ ] Each card shows the API value. Payment methods stays `soon` (decision).
+- [ ] Each card shows the API value; the payment methods box stays "قريباً".
 
 ## Blockers
 
-Waits for AlAsmaPro T002.
+None.
 
 ## Open Questions
 
 None.
 
-## Reuse
-
-Dashboard module.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

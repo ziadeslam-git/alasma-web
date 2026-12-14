@@ -1,29 +1,29 @@
-# T010 · Reader reviews star breakdown
+# T010 · توزيع النجوم في «آراء القراء»
 
-Status: To Do
-Depends on: none
-Pair: backend (delivered)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item closing note
+Status: Ready Depends on: —
 
 ## What
 
-The bars under the average show the count per star.
+From the plan, "📌 لسه مفتوح": توزيع النجوم في «آراء القراء» مكتوب عليه «قريباً»: الـ API مش بيرجّع عدد كل نجمة (محتاج
+باك). كتابة التقييم ومراجعته في الداشبورد شغالين.
 
 ## Why
 
-The flag `review-distribution` is `soon` because the frontend contract has no count per star.
+The star bars under the average are a design element still shown as "قريباً".
 
 ## How
 
-1. `pnpm api:sync` then `pnpm api:types`: the backend `BookReviewsDto.ratingDistribution` is not in the frontend `openapi.json` yet (checked 2026-12-14).
-2. Wire the bars from the `Product` frame.
-3. Flip `review-distribution` to `live`.
-4. Tests.
+Already in place: the backend sends `BookReviewsDto.ratingDistribution` (commit f09d5ea "rating distribution" in
+AlAsmaPro). The frontend `src/shared/lib/api/openapi.json` at 3e4c54d has no `ratingDistribution`, and
+`review-distribution` is `soon` in `features.ts` ("the API sends no count per star").
+
+Steps: `pnpm api:sync` and `pnpm api:types`; draw the bars from the API counts; flip `review-distribution` to
+`live`; unit tests; screens at 390 and 1280.
 
 ## Acceptance Criteria
 
-- [ ] Bars match the API counts; screens at 390 and 1280.
+- [ ] Bars match the API counts.
+- [ ] Screens at 390 and 1280.
 
 ## Blockers
 
@@ -33,14 +33,6 @@ None.
 
 None.
 
-## Reuse
-
-Reviews section in `catalog`.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.

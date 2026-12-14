@@ -28,10 +28,15 @@ This rule wins over every other frontend rule and over any agent's own taste. Ow
 
 ## Engineering system (task files and skills)
 
-- Start of every session: read `engineering/README.md`, then only the task file and docs the work needs.
-- Tasks live in `engineering/tasks/` by version and week (`F3-10` = Week F3 task 10; new tasks `T001`, ...).
-  Every bug lives in `engineering/bugs/` and names the task it came from.
-- Skills: `/plan-task`, `/groom-task`, `/implement-task`, `/close-task`, `/log-bug` (in `.claude/skills/`).
-  A task is Done only after `/close-task` has updated the task file, its week index and every doc it changed.
-- These skills add to the rules above and in `AGENTS.md` and never relax them: frames are still ported, agents
-  still never commit or push, and the owner still commits.
+- Start of every session: read `engineering/README.md` first, then only the task file and docs the work needs.
+- Rules in `.claude/rules/`: no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
+  They add to this file and `AGENTS.md` and never relax them.
+- Skills in `.claude/skills/`:
+  - `/plan-task`: turn one request into one task file `TXXX`; asks instead of assuming; no code.
+  - `/groom-task TXXX`: check a stale task against the code, contract, frames, BRD, TRD and earlier tasks; ask;
+    rewrite it.
+  - `/implement-task TXXX`: build a Ready task bottom-up from the frame, run the gates, convert the task file,
+    update indexes and docs.
+  - `/debug-task`: reproduce, find the root cause, fix under the repo rules, record it in the task's `## Bugs`.
+  - `/create-skill`: create or change a skill in this repo.
+- Frames are still ported, agents still never commit, push or install packages, and the owner commits.

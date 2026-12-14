@@ -1,28 +1,32 @@
-# T015 · Audit log user filter
+# T015 · فلتر المستخدم في سجل التدقيق (F-B4)
 
-Status: To Do
-Depends on: none
-Pair: backend (delivered)
-Related decisions: none
-Source: Notion "V1 Closing Plan" (https://app.notion.com/p/431d82e8642881d7a550d52a88aedf3f), read 2026-12-14, item F-B4
+Status: Ready Depends on: —
 
 ## What
 
-A user select in the audit log toolbar, filled from `GET /admin/staff/options`.
+From the plan, المرحلة B, row B-4 ← F-B4: قايمة موظفين تحت Audit.View. Why: فلتر المستخدم في سجل التدقيق. How:
+options endpoint. Location: Users. Validation: select في التولبار.
+
+Backend Task 2 (Done): GET /admin/staff/options: `{ items: [{id, name, role}] }` لفلتر المستخدم.
 
 ## Why
 
-Admins need to filter the log by user.
+An admin with `Audit.View` but without `Users.View` cannot filter the log by user.
 
 ## How
 
-1. Add the call in `audit-api.ts` (not there on 2026-12-14).
-2. Select in the toolbar, URL state.
-3. Tests.
+Already in place at 3e4c54d: the staff select, `userId` in the URL and the query (`admin-audit-log.test.tsx`: "sends
+the search text and the chosen staff member as q and userId", "puts the chosen staff member into the URL", "hides
+the staff filter when the staff cannot be listed").
+Still open: `listStaffOptions` in `src/modules/admin-audit-log/api/audit-api.ts` calls `GET /admin/users` once per
+staff role (needs `Users.View`), not `GET /admin/staff/options` (`Audit.View`), which is in the contract.
+
+Steps: switch `listStaffOptions` to `/admin/staff/options`; update the test mocks; keep the hidden-filter fallback.
 
 ## Acceptance Criteria
 
-- [ ] Choosing a user filters the list; the choice survives reload.
+- [ ] The select is filled from `/admin/staff/options` in one call.
+- [ ] Choosing a user filters the list and survives reload (already covered).
 
 ## Blockers
 
@@ -32,14 +36,6 @@ None.
 
 None.
 
-## Reuse
-
-`data-table` filter bar.
-
 ## Bugs
 
 None recorded.
-
-## Log
-
-- 2026-12-14: imported from the V1 Closing Plan.
