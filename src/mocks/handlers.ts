@@ -8,6 +8,10 @@ const invoicePage = '<!doctype html><html lang="ar" dir="rtl"><body>invoice</bod
 // Test-only request handlers. MSW is never started in the browser, in dev or in production.
 // Add a handler here only for an endpoint that exists in the delivered backend (docs/openapi.json).
 export const handlers = [
+  // GET /highlights: nothing chosen is the default of a new store.
+  http.get(`${origin}/highlights`, () =>
+    HttpResponse.json({ bookOfTheMonth: null, editorsPick: null }),
+  ),
   http.get(`${origin}/ping`, () => HttpResponse.json({ status: 'ok' })),
   // POST /orders/{id}/payment-proof: the order moves to PaymentReview with a Submitted payment.
   http.post(`${origin}/orders/:id/payment-proof`, () =>

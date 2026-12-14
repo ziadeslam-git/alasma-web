@@ -166,6 +166,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     flag: f.marketingBanners,
   },
   {
+    href: adminRoute('highlights'),
+    labelKey: 'highlights',
+    group: 'content',
+    permission: p.contentManage,
+  },
+  {
     href: adminRoute('quotes'),
     labelKey: 'quotes',
     group: 'books',
@@ -381,6 +387,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('reviews'),
   adminRoute('reservations'),
   adminRoute('quotes'),
+  adminRoute('highlights'),
   adminRoute('events'),
   adminRoute('banners'),
   adminRoute('newsletter'),

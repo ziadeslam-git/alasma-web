@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
 import { BookGrid } from '@/modules/catalog';
+import { Countdown } from '@/shared/ui/countdown';
 import { routes } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { BOOK_COVER_SIZES_THUMB, BookCover } from '@/shared/ui/book-cover';
@@ -71,13 +72,20 @@ export function OffersView({
   discounted: DiscountedBooksResult;
 }) {
   const text = messages.offers;
+  // The banner counts down to the discount that ends first.
+  const endsFirst = discounted.items
+    .flatMap((book) => (book.discountEndsAt ? [book.discountEndsAt] : []))
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const hasNothing = bundles.status === 'empty' && discounted.status === 'empty';
 
   return (
     <div className={styles.page}>
       <section className={styles.banner}>
-        <h1>{text.heading}</h1>
-        <p>{text.intro}</p>
+        <div>
+          <h1>{text.heading}</h1>
+          <p>{text.intro}</p>
+        </div>
+        {endsFirst ? <Countdown endsAt={endsFirst} /> : null}
       </section>
 
       {hasNothing ? (

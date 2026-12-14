@@ -165,7 +165,6 @@ describe('HomeView', () => {
     const dimmed = Array.from(container.querySelectorAll('[data-feature]'));
     expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual([
       'event-register',
-      'home-editor-pick',
       'home-team-picks',
     ]);
     for (const node of dimmed) {
@@ -232,10 +231,14 @@ describe('HomeView', () => {
     const stateSpy = vi
       .spyOn(featureConfig, 'getFeatureState')
       .mockImplementation((key) => (key === 'home-editor-pick' ? 'live' : 'soon'));
-    render(<HomeView data={buildTestHomeData('ok')} />);
-    expect(
-      screen.getByRole('heading', { name: messages.home.spotlight.heading }),
-    ).toBeInTheDocument();
+    const book = sampleBooks[0] as BookCardItem;
+    const editorsPick = { book, title: 'Picked title', text: 'Picked text' };
+    render(
+      <HomeView
+        data={{ ...buildTestHomeData('ok'), highlights: { bookOfTheMonth: null, editorsPick } }}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Picked title' })).toBeInTheDocument();
     expect(document.querySelector('[data-feature="home-editor-pick"]')).toBeNull();
     stateSpy.mockRestore();
   });

@@ -19,6 +19,7 @@ export const HOME_CACHE_TAGS = {
   bestSellers: 'books:best-sellers',
   banners: 'banners',
   quote: 'quotes',
+  highlights: 'highlights',
 } as const;
 
 export type GetHomeDataOptions = ServerClientOptions;
@@ -62,6 +63,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     bestSellersSettled,
     bannersSettled,
     quoteSettled,
+    highlightsSettled,
   ] = await Promise.allSettled([
     client
       .GET('/api/v1/books/featured', {
@@ -106,6 +108,11 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
       })
       // 204 means no quote is active today: an empty section, not a failure.
       .then((result) => (result.response.status === 204 ? [] : [throwIfError(result)])),
+    client
+      .GET('/api/v1/highlights', {
+        ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.highlights] }),
+      })
+      .then(throwIfError),
   ]);
 
   return {
@@ -116,5 +123,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     bestSellers: toSectionResult(bestSellersSettled, 'bestSellers'),
     banners: toSectionResult(bannersSettled, 'banners'),
     quote: toSectionResult(quoteSettled, 'quote'),
+    // Without the picks the page still has its best seller, so a failure here is just "nothing chosen".
+    highlights: highlightsSettled.status === 'fulfilled' ? highlightsSettled.value : undefined,
   };
 }

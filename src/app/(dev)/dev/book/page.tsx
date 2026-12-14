@@ -39,12 +39,25 @@ function devReviewsFixture(raw: string | string[] | undefined): BookReviewsResul
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (value === 'error') return { status: 'error' };
   if (value === 'empty') {
-    return { status: 'ok', page: { items: [], page: 1, pageSize: 48, totalCount: 0 } };
+    return {
+      status: 'ok',
+      page: { items: [], page: 1, pageSize: 48, totalCount: 0, ratingDistribution: [] },
+    };
   }
   if (value === 'list') {
     return {
       status: 'ok',
-      page: { items: [...devReviews], page: 1, pageSize: 48, totalCount: 2, hasNextPage: false },
+      page: {
+        items: [...devReviews],
+        page: 1,
+        pageSize: 48,
+        totalCount: 2,
+        hasNextPage: false,
+        ratingDistribution: [
+          { rating: 5, count: 1 },
+          { rating: 4, count: 1 },
+        ],
+      },
     };
   }
   return undefined;

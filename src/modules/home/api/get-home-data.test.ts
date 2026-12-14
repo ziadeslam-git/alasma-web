@@ -52,6 +52,14 @@ const sampleCategory: CategoryNode = {
 describe('getHomeData', () => {
   beforeEach(() => {
     server.use(
+      http.get(`${ORIGIN}/api/v1/highlights`, () =>
+        HttpResponse.json({ bookOfTheMonth: null, editorsPick: null }),
+      ),
+    );
+  });
+
+  beforeEach(() => {
+    server.use(
       http.get(`${ORIGIN}/api/v1/banners`, () => HttpResponse.json([])),
       http.get(`${ORIGIN}/api/v1/quotes/today`, () => new HttpResponse(null, { status: 204 })),
     );
@@ -71,6 +79,7 @@ describe('getHomeData', () => {
       bestSellers: 'books:best-sellers',
       banners: 'banners',
       quote: 'quotes',
+      highlights: 'highlights',
     });
   });
 
@@ -87,6 +96,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [sampleEvent], status: 'ok' },
       bestSellers: { items: [sampleBook], status: 'ok' },
       banners: { items: [], status: 'empty' },
@@ -110,6 +120,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [], status: 'empty' },
       bestSellers: { items: [], status: 'empty' },
       banners: { items: [], status: 'empty' },
@@ -162,6 +173,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      highlights: { bookOfTheMonth: null, editorsPick: null },
       featured: { items: [], status: 'error' },
       newArrivals: { items: [], status: 'error' },
       categories: { items: [], status: 'error' },

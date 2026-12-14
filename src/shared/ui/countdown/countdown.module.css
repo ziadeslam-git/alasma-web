@@ -1,0 +1,38 @@
+/* ".cd" of design/Offers.dc.html. The boxes take the text colour of the place they sit in. */
+.countdown {
+  display: flex;
+  gap: 10px;
+}
+
+.countdown div {
+  min-inline-size: 72px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  text-align: center;
+}
+
+.countdown b {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown span {
+  font-size: 12px;
+}
+
+@media (width <= 760px) {
+  .countdown div {
+    min-inline-size: 0;
+    flex: 1;
+    padding: 10px 6px;
+  }
+
+  .countdown b {
+    font-size: 20px;
+  }
+}

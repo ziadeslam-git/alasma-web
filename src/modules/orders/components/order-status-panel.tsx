@@ -40,6 +40,9 @@ export function OrderStatusPanel({ order }: { order: Order }) {
             {shipment.shippedAt
               ? ` · ${text.shippedAt.replace('{date}', formatDate(shipment.shippedAt))}`
               : null}
+            {shipment.expectedDeliveryDate && !shipment.deliveredAt
+              ? ` · ${text.expectedDelivery.replace('{date}', formatDate(shipment.expectedDeliveryDate))}`
+              : null}
             {shipment.deliveredAt
               ? ` · ${text.deliveredAt.replace('{date}', formatDate(shipment.deliveredAt))}`
               : null}

@@ -22,6 +22,11 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   return result.data;
 }
 
+// PUT .../sales-goal (Settings.Manage): null removes the goal.
+export async function setSalesGoal(amount: number | null): Promise<void> {
+  await getAdminApiClient().PUT('/api/v1/admin/dashboard/sales-goal', { body: { amount } });
+}
+
 // GET .../sales-chart?range: one point per period of the range, empty periods included (the backend fills them).
 export async function getSalesChart(range: DashboardRange): Promise<SalesPoint[]> {
   const result = await getAdminApiClient().GET('/api/v1/admin/dashboard/sales-chart', {

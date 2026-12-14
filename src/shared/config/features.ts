@@ -9,7 +9,7 @@ export const features = {
   'book-sample-pdf': 'soon', // Sample PDF action on the product detail design.
   'book-report-error': 'soon', // Report-error action on the product detail design.
   'book-short-link': 'soon', // Short-link action on the product detail design.
-  'review-distribution': 'soon', // Star bars under the average: the API sends no count per star.
+  'review-distribution': 'live', // Star bars under the average: ratingDistribution of GET /books/{slug}/reviews.
   'review-helpful': 'soon', // Helpful vote beneath a review.
   'reviews-section': 'live', // Reviews on the book page: GET /books/{slug}/reviews and POST /books/{id}/reviews (Task 92).
   'review-sort': 'soon', // Sort control above the reviews: the API only returns the newest first.
@@ -41,7 +41,7 @@ export const features = {
   'home-event-card': 'live', // Upcoming event card in the home hero: GET /events?when=upcoming (Task 93).
   'event-register': 'soon', // Register action on the event card: the API has no registration endpoint.
   'home-newsletter': 'live', // Footer newsletter form: POST /newsletter/subscribe (Task 93).
-  'home-editor-pick': 'soon', // Editor pick on the home design.
+  'home-editor-pick': 'live', // The owner's pick (GET /highlights); hidden when none is chosen.
   'home-team-picks': 'soon', // Team picks on the home design.
   'home-book-of-month': 'live', // The best seller (GET /books/best-sellers), by the owner's decision.
   'home-most-popular': 'live', // Most popular band on the home page, the header link and /bestsellers: GET /books/best-sellers (Task 95).

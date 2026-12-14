@@ -5,7 +5,12 @@ import { toRowVersion } from '@/shared/lib/api/admin';
 export type AdminOrderDetails = components['schemas']['AdminOrderDetailsDto'];
 export type AdminOrderItem = components['schemas']['OrderItemDto'];
 export type AdminOrderPayment = components['schemas']['AdminOrderPaymentDto'];
-export type ShipmentInput = { carrierName: string; trackingNumber: string };
+export type ShipmentInput = {
+  carrierName: string;
+  /** "yyyy-MM-dd"; null when none is chosen. */
+  expectedDeliveryDate: string | null;
+  trackingNumber: string;
+};
 
 // The three transitions that only need the row version of the order.
 export type VersionedTransition = 'confirm' | 'deliver' | 'prepare';
@@ -64,6 +69,7 @@ export async function shipAdminOrder(
   const result = await getAdminApiClient().POST('/api/v1/admin/orders/{id}/ship', {
     body: {
       carrierName: shipment.carrierName,
+      expectedDeliveryDate: shipment.expectedDeliveryDate,
       notes: null,
       rowVersion: toRowVersion(rowVersion),
       trackingNumber: shipment.trackingNumber,
@@ -82,6 +88,7 @@ export async function updateAdminOrderShipment(
   const result = await getAdminApiClient().PUT('/api/v1/admin/orders/{id}/shipment', {
     body: {
       carrierName: shipment.carrierName,
+      expectedDeliveryDate: shipment.expectedDeliveryDate,
       notes: null,
       trackingNumber: shipment.trackingNumber,
     },

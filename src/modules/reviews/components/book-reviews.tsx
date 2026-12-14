@@ -51,7 +51,9 @@ export async function BookReviews({
                 </div>
               ) : null}
               <FeatureGate feature="review-distribution" label={messages.site.soon}>
-                <RatingBars />
+                <RatingBars
+                  distribution={result.status === 'ok' ? result.page.ratingDistribution : []}
+                />
               </FeatureGate>
               <WriteReview bookId={bookId} />
             </div>

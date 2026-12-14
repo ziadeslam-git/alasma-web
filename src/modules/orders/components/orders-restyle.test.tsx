@@ -89,6 +89,7 @@ describe('order details design', () => {
         trackingNumber: 'TRK-1',
         shippedAt: '2026-10-12T10:00:00Z',
         deliveredAt: null,
+        expectedDeliveryDate: null,
       },
     });
     const { container } = render(<OrderDetails fixture={order} id={order.id} />);

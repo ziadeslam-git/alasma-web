@@ -10,6 +10,7 @@ import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
 
+import type { HomePick } from '../types';
 import { QUILL_PATH } from './quill-path';
 import { TrendControls } from './trend-controls';
 import styles from './home-soon-sections.module.css';
@@ -20,15 +21,18 @@ const TRENDING_SLOTS = 5;
 const TEAM_PICK_SLOTS = [1, 2, 3] as const;
 const TREND_ROW_ID = 'home-trending-row';
 
-// The lower sections of Main.dc.html. Editor's Pick (.spot) and Team Picks (.picks) have no API: they keep the frame's
-// markup, inert and labelled soon, with no book data and no live link. The trending band (.band) shows the best sellers.
+// The lower sections of Main.dc.html. Editor's Pick (.spot) is the owner's choice. Team Picks (.picks) has no API: it
+// keeps the frame's markup, inert and labelled soon, with no book data and no live link. The trending band (.band) shows the best sellers.
 export function HomeSoonSections({
   beforePicks,
   bestSellers: allBestSellers,
+  editorsPick,
 }: {
   /** A live section that sits between the trending band and the team picks. */
   beforePicks?: ReactNode;
   bestSellers: readonly BookCardItem[];
+  /** Nothing chosen: the section is not drawn. */
+  editorsPick?: HomePick | null;
 }) {
   // The band has five slots.
   const bestSellers = allBestSellers.slice(0, TRENDING_SLOTS);
@@ -39,31 +43,33 @@ export function HomeSoonSections({
 
   return (
     <>
-      <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
-        <FeatureGate feature="home-editor-pick" label={soonLabel}>
-          <div className={styles.spot}>
-            <div className={styles.spotText}>
-              <span className={styles.spotEyebrow}>{spotlight.eyebrow}</span>
-              <h2 className={styles.spotHeading} id="home-spotlight-heading">
-                {spotlight.heading}
-              </h2>
-              <p className={styles.spotDescription}>{spotlight.description}</p>
-              <span className={styles.spotAction}>
-                <span>{spotlight.cta}</span>
-                <Icon name="arrow" size="sm" />
-              </span>
+      {editorsPick ? (
+        <FeatureGate feature="home-editor-pick" label={soonLabel} whenSoon="hide">
+          <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
+            <div className={styles.spot}>
+              <div className={styles.spotText}>
+                <span className={styles.spotEyebrow}>{spotlight.eyebrow}</span>
+                <h2 className={styles.spotHeading} id="home-spotlight-heading">
+                  {editorsPick.title || editorsPick.book.title}
+                </h2>
+                <p className={styles.spotDescription}>{editorsPick.text}</p>
+                <Link className={styles.spotAction} href={bookRoute(editorsPick.book.slug)}>
+                  <span>{spotlight.cta}</span>
+                  <Icon name="arrow" size="sm" />
+                </Link>
+              </div>
+              <div aria-hidden="true" className={styles.spotVisual}>
+                {[styles.featherFly, styles.featherLow].map((className) => (
+                  <svg className={className} key={className} viewBox="33 33 640 640">
+                    <path d={QUILL_PATH} fillRule="evenodd" />
+                  </svg>
+                ))}
+                <p className={styles.spotQuote}>{spotlight.quote}</p>
+              </div>
             </div>
-            <div aria-hidden="true" className={styles.spotVisual}>
-              {[styles.featherFly, styles.featherLow].map((className) => (
-                <svg className={className} key={className} viewBox="33 33 640 640">
-                  <path d={QUILL_PATH} fillRule="evenodd" />
-                </svg>
-              ))}
-              <p className={styles.spotQuote}>{spotlight.quote}</p>
-            </div>
-          </div>
+          </section>
         </FeatureGate>
-      </section>
+      ) : null}
 
       {bestSellers.length > 0 ? (
         <FeatureGate feature="home-most-popular" label={soonLabel} whenSoon="hide">

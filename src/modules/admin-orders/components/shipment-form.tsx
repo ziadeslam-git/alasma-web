@@ -25,12 +25,13 @@ type ShipmentFormProps = {
 };
 
 // design/AdmOrder.dc.html "الشحن اليدوي": the carrier, the tracking number and the save button. The frame's two date
-// boxes are not drawn (owner's complaint: they looked editable): the server sets the shipped date itself, and the API
-// has no field for an expected delivery date.
+// shipped date box is not drawn (owner's complaint: it looked editable): the server sets it. The expected delivery date
+// is the owner's to choose.
 export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
   const shipment = order.shipment;
   const [carrier, setCarrier] = useState(shipment?.carrierName ?? '');
   const [tracking, setTracking] = useState(shipment?.trackingNumber ?? '');
+  const [expected, setExpected] = useState(shipment?.expectedDeliveryDate ?? '');
   const [hasTried, setTried] = useState(false);
   const inFlight = useRef(false);
   const [isPending, setPending] = useState(false);
@@ -47,7 +48,12 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
     setPending(true);
 
     try {
-      await onSubmit({ carrierName: carrier.trim(), trackingNumber: tracking.trim() });
+      await onSubmit({
+        carrierName: carrier.trim(),
+        // Always sent: the API clears the date when it is left out.
+        expectedDeliveryDate: expected || null,
+        trackingNumber: tracking.trim(),
+      });
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -90,6 +96,16 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
             readOnly={!isEditable}
             type="text"
             value={tracking}
+          />
+        </label>
+        <label className={styles.lbl}>
+          {copy.expected}
+          <input
+            className={styles.field}
+            onChange={(event) => setExpected(event.target.value)}
+            readOnly={!isEditable}
+            type="date"
+            value={expected}
           />
         </label>
       </div>

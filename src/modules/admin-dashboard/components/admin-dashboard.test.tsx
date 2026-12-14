@@ -62,6 +62,11 @@ const SUMMARY = {
   newPackageRequests: 4,
   openAlerts: 2,
   pendingPaymentReviews: 3,
+  booksSold: 61,
+  monthlySalesGoal: 90000,
+  newCustomers: 17,
+  previousMonthRevenueRealized: 39000,
+  revenueByPaymentMethod: [{ method: 'CashOnDelivery', revenue: 31000 }],
   today: { orders: 7, revenueExpected: 300, revenueRealized: 1250 },
 };
 const SALES = [
@@ -189,16 +194,16 @@ describe('admin dashboard', () => {
     expect(within(today).getByText(formatMoney(1250))).toBeInTheDocument();
     expect(within(balance).getByText(formatMoney(45000))).toBeInTheDocument();
     expect(within(balance).getByText(formatMoney(8000))).toBeInTheDocument();
-    // No field in the API for these two tiles yet: no number is drawn, only the soon note.
-    expect(within(today).getAllByText(copy.kpis.soon)).toHaveLength(2);
     expect(within(today).getByText(copy.kpis.books)).toBeInTheDocument();
+    expect(within(today).getByText('61')).toBeInTheDocument();
     expect(within(today).getByText(copy.kpis.customers)).toBeInTheDocument();
+    expect(within(today).getByText('17')).toBeInTheDocument();
     expect(
       screen.getByText(copy.lastUpdated.replace('{time}', formatDateTime(GENERATED_AT))),
     ).toBeInTheDocument();
   });
 
-  it('draws the frame parts the API cannot fill as inert placeholders with no numbers', async () => {
+  it('shows the month figures the API sends, with a dash for a payment method it left out', async () => {
     serve();
     render(<DashboardPage />);
 
@@ -208,14 +213,15 @@ describe('admin dashboard', () => {
     });
     const goal = region(copy.balance.goalTitle);
 
-    for (const name of copy.balance.paymentMethods) {
+    for (const name of Object.values(copy.balance.paymentMethods)) {
       expect(within(payments).getByText(name)).toBeInTheDocument();
     }
-    expect(within(payments).getAllByText('—')).toHaveLength(3);
+    expect(within(payments).getAllByText('—')).toHaveLength(1);
     expect(within(balance).getByText(copy.balance.deltaNote)).toBeInTheDocument();
-    // The goal shows the real month revenue; its target has no source yet.
+    expect(within(balance).getByText(formatMoney(39000))).toBeInTheDocument();
+    expect(within(balance).getByText(formatMoney(31000))).toBeInTheDocument();
     expect(within(goal).getByText(formatMoney(45000))).toBeInTheDocument();
-    expect(within(goal).getByText(copy.actionSoon)).toBeInTheDocument();
+    expect(within(goal).getByText(formatMoney(90000))).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: copy.lowStock.restock })).toBeDisabled();
   });
 
