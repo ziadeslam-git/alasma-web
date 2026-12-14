@@ -1,6 +1,6 @@
 # V1 closing · alasma-web
 
-Status: In Progress · 28/42 Done (2 Cancelled)
+Status: In Progress · 29/42 Done (2 Cancelled)
 
 V1 is not closed. This folder holds every frontend task of the shared Notion plan "V1 Closing Plan – Frontend +
 Backend" (created 2026-12-09, last read 2026-12-14), split into four phases the same way as the AlAsmaPro closing
@@ -13,7 +13,7 @@ folder. Re-checked against the code at a693eae (merged into this branch as 05e5e
 | [Phase 1 · Immediate fixes](phase-1-immediate-fixes/README.md)                   | Section 2, المرحلة A (F-A1 to F-A7), frontend only                      | 7     | 2    | In Progress |
 | [Phase 2 · API gaps](phase-2-api-gaps/README.md)                                 | Section 3, المرحلة B, backend Tasks 1 to 5, B-04a/b, B-06, FE-5 to FE-9 | 14    | 11   | In Progress |
 | [Phase 3 · Team and publisher staff](phase-3-team-and-publisher-staff/README.md) | 2026-12-11 plan (FE-1 to FE-6), Ziad's admin notes 12-13 and 12-14      | 15    | 13   | In Progress |
-| [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 2    | In Progress |
+| [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 3    | In Progress |
 
 Order (plan section 7): «A (فرونت، بالتوازي مع B في الباك) ← B (كل زوج باك ثم فرونت) ← C-3 وC-4 (باك وZiad) ← C-1 Smoke ←
 C-2 ← إطلاق». Phase 3 follows its own order from the 2026-12-11 plan; its Notion entries are dated 2026-12-11 to
@@ -36,7 +36,6 @@ From the plan's sync rules (section 1), launch phase (section 4) and order (sect
 | Blocker                                                                                        | Task                                                                              | Owner                |
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------- |
 | Domain not bought                                                                              | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md)                      | Ziad                 |
-| Real-server smoke not run                                                                      | [T022](phase-4-launch-readiness/T022-real-server-smoke.md)                        | Ziad, after T009     |
 | Receipt download returned a person's photo, cause not confirmed                                | [T037](phase-4-launch-readiness/T037-receipt-downloads-wrong-image.md)            | Ziad's reproduction  |
 | Public bundle has no id                                                                        | [T002](phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md)                   | Ziad / backend       |
 | Admin screens with no API (shipping, abandoned carts, home sections, where to find, campaigns) | [T038](phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) | AlAsmaPro T023, Ziad |

@@ -1,6 +1,6 @@
 # F2-7 · الـ Checkout: الصفحة والعنوان والملخص والكوبون والدفع
 
-Status: In Progress Depends on: F2-3, F2-4 Track: 🔴 D · Checkout وإنشاء الطلب
+Status: Done Depends on: F2-3, F2-4 Track: 🔴 D · Checkout وإنشاء الطلب
 
 ## Required
 
@@ -51,11 +51,11 @@ Status: In Progress Depends on: F2-3, F2-4 Track: 🔴 D · Checkout وإنشا�
 - [x] الإجماليات من الـ API — evidence: `order-summary.test.tsx`
 - [x] اختبار MSW لكل endpoint — evidence: `preview.test.ts`, `payment-methods.test.ts`
 - [x] اختبارات تفاعل للكوبون — evidence: `coupon-box.test.tsx`
-- [ ] تحقق على API حقيقي — `real-cart-checkout.spec.ts` مكتوب ومتخطّى من غير `E2E_REAL_API=1`؛ التشغيل مع F3-36 عند Ziad
+- [x] تحقق على API حقيقي — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
 
 ## Notes
 
-Status In Progress لأن Notion سجّلها 🟡: متنفذة وناقصها تحقق الـ API الحقيقي (اتنقل لـ F3-36).
+اتقفلت 2026-12-14 بعد تجربة Ziad.
 
 **النتيجة 🟡:** متنفذة ومعمولها commit (`f437379` و`74ae7eb`)، ناقص تحقق الـ API الحقيقي (مهمة 11). حراس الإيميل المؤكد محتاجين حالة محدّثة بعد `confirm-email`.
 

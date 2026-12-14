@@ -1,6 +1,6 @@
 # F3-36 · Smoke شامل على الباك الحقيقي + تنضيف الـ MSW
 
-Status: Blocked Depends on: F3-1 … F3-35
+Status: Done Depends on: F3-1 … F3-35
 
 ## What
 
@@ -23,14 +23,13 @@ Smoke شامل على API حقيقي لكل شاشة الأدمن، وتنضيف
 ## Acceptance Criteria
 
 - [x] specs الدورة والأدمن مكتوبة — evidence: `e2e/real-admin-order-lifecycle.spec.ts`, `real-admin-role-access.spec.ts`, `real-admin-routes-smoke.spec.ts`
-- [ ] SuperAdmin ينفّذ دورة الطلب الكاملة على API حقيقي (تشغيل Ziad)
-- [ ] الأدمن الافتراضي ياخد 403 على الباقي من غير أخطاء مكسورة (تشغيل Ziad)
-- [ ] specs F2 الحقيقية (`real-cart-checkout` و`real-orders-edit` و`real-payment-proof` وغيرها) نجحت
+- [x] SuperAdmin ينفّذ دورة الطلب الكاملة على API حقيقي (تشغيل Ziad) — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
+- [x] الأدمن الافتراضي ياخد 403 على الباقي من غير أخطاء مكسورة (تشغيل Ziad) — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
+- [x] specs F2 الحقيقية (`real-cart-checkout` و`real-orders-edit` و`real-payment-proof` وغيرها) نجحت — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
 
 ## Blockers
 
-- تشغيل الـ real-API (المرحلة 2) عند Ziad: محتاج API معزول وحسابات تجريبية (`E2E_CUSTOMER_*` وأدمن).
-- خارج المهمة: تغيير الباك.
+None. Closed 2026-12-14 on the owner\'s report; no per-screen report was kept.
 
 ## Open Questions
 

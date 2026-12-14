@@ -1,6 +1,6 @@
 # Week F3 · Admin + Launch Readiness (لوحة التحكم وجاهزية الإطلاق)
 
-Status: In Progress · 50/52 Done
+Status: In Progress · 51/52 Done
 
 ## Goal
 
@@ -118,7 +118,7 @@ Status: In Progress · 50/52 Done
 | [F3-33](F3-33-publishing-packages-admin.md)     | إدارة باقات النشر                                            | F3-4, F3-7        | Done    |
 | [F3-34](F3-34-manuscript-requests.md)           | طلبات المخطوطات                                              | F3-4, F3-6        | Done    |
 | [F3-35](F3-35-audit-notifications-log.md)       | سجل التدقيق وسجل الإيميلات                                   | F3-4              | Done    |
-| [F3-36](F3-36-real-api-smoke.md)                | Smoke شامل على الباك الحقيقي + تنضيف الـ MSW                 | F3-1 … F3-35      | Blocked |
+| [F3-36](F3-36-real-api-smoke.md)                | Smoke شامل على الباك الحقيقي + تنضيف الـ MSW                 | F3-1 … F3-35      | Done    |
 | [F3-37](F3-37-test-data-cleanup.md)             | تنضيف بيانات الاختبار                                        | —                 | Done    |
 | [F3-38](F3-38-security-perf-a11y-seo.md)        | الأمان والأداء وإمكانية الوصول والـ SEO النهائي              | —                 | Done    |
 | [F3-39](F3-39-deploy-readiness.md)              | تجهيز النشر                                                  | F3-36, F3-38      | Blocked |
@@ -139,7 +139,7 @@ Status: In Progress · 50/52 Done
 ## Week acceptance
 
 - [x] كل مهام A–G (Tier A) خضرا بشاشاتها ومقارنتها بـ `design/` — evidence: F3-1 … F3-26
-- [ ] SuperAdmin ينفّذ دورة الطلب الكاملة على API حقيقي — `e2e/real-admin-order-lifecycle.spec.ts` مكتوب ومستني تشغيل Ziad (F3-36)
+- [x] SuperAdmin ينفّذ دورة الطلب الكاملة على API حقيقي — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين (F3-36).
 - [ ] الأدمن الافتراضي يشوف العرض والملاحظات والتنبيهات بس وباقي العمليات 403 — متغطّي بـ MSW، والحقيقي مستني F3-36 (`e2e/real-admin-role-access.spec.ts`)
 - [x] كل الشاشات فيها loading وempty وerror و403 وconflict — evidence: `src/shared/ui/admin/data-table/data-table.test.tsx`, `src/modules/admin-shell/components/admin-gate.test.tsx`
 - [x] Tier B (H وI) خضرا — evidence: F3-27 … F3-35

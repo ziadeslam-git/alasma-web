@@ -76,41 +76,41 @@ Status: Done · 26/29 Done
 
 ## Tasks
 
-| ID                                               | Task                                                                                       | Depends on              | Status      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------- | ----------- |
-| [F2-1](F2-1-customer-shared-foundation.md)       | الأساس المشترك للعميل                                                                      | —                       | Done        |
-| [F2-2](F2-2-account-shell-guard.md)              | الحساب: هيكل الحساب وحماية الدخول                                                          | F2-1                    | Done        |
-| [F2-3](F2-3-customer-addresses.md)               | العناوين                                                                                   | F2-2                    | Done        |
-| [F2-88](F2-88-profile-password-email.md)         | الحساب: تعديل البروفايل وتغيير الإيميل وكلمة السر وlogout-all وإعادة إرسال التأكيد (+ 88b) | F2-2                    | Done        |
-| [F2-4](F2-4-cart-minicart-add.md)                | السلة وMiniCart وزر الإضافة                                                                | F2-1, F2-2              | Done        |
-| [F2-63](F2-63-cart-drawer-page-design.md)        | السلة: درج وصفحة بتصميم                                                                    | F2-4                    | Done        |
-| [F2-96](F2-96-cart-design-followup.md)           | السلة (متابعة 63)                                                                          | F2-63                   | Done        |
-| [F2-5](F2-5-orders-list-details.md)              | الطلبات: القائمة والتفاصيل                                                                 | F2-1, F2-2              | Done        |
-| [F2-6](F2-6-order-edit-cancel.md)                | الطلبات: التعديل والإلغاء                                                                  | F2-5                    | Done        |
-| [F2-89](F2-89-payment-proof-receipt.md)          | رفع إيصال التحويل وإيصال الدفع المطبوع                                                     | F2-5, F2-9              | Done        |
-| [F2-90](F2-90-order-invoice.md)                  | فاتورة الطلب                                                                               | F2-5, F2-89             | Done        |
-| [F2-7](F2-7-checkout-page-summary.md)            | الـ Checkout: الصفحة والعنوان والملخص والكوبون والدفع                                      | F2-3, F2-4              | In Progress |
-| [F2-8](F2-8-create-order-idempotency.md)         | إنشاء الطلب بمفتاح تكرار (Idempotency-Key)                                                 | F2-7                    | In Progress |
-| [F2-9](F2-9-order-success-page.md)               | صفحة نجاح الطلب                                                                            | F2-8                    | In Progress |
-| [F2-91](F2-91-wishlist.md)                       | المفضلة                                                                                    | F2-2                    | Done        |
-| [F2-92](F2-92-book-reviews.md)                   | التقييمات                                                                                  | F2-2                    | Done        |
-| [F2-93](F2-93-home-content.md)                   | محتوى الرئيسية (بانرات واقتباسات وفعاليات ونشرة)                                           | —                       | Done        |
-| [F2-94](F2-94-publishing-packages-manuscript.md) | الباقات وتقديم المخطوطة                                                                    | —                       | Done        |
-| [F2-95](F2-95-offers-bestsellers.md)             | العروض (Bundles) وأكثر مبيعاً                                                              | —                       | Done        |
-| [F2-10](F2-10-b2-gaps.md)                        | فجوات المرحلة السابقة (B2)                                                                 | F2-2, F2-6              | Done        |
-| [F2-11](F2-11-real-api-e2e.md)                   | اختبارات الـ API الحقيقي (real-API)                                                        | F2-7, F2-8, F2-9, F2-86 | Done        |
-| [F2-12](F2-12-performance-split.md)              | الأداء                                                                                     | F2-11                   | Done        |
-| [F2-12b](F2-12b-image-sizes.md)                  | الصور                                                                                      | F2-12                   | Done        |
-| [F2-86](F2-86-real-api-reuse-guard.md)           | سد ثغرة الـ reuse في اختبارات real-API (+ 86b + 86c)                                       | —                       | Done        |
-| [F2-87](F2-87-code-cleanup.md)                   | تنظيف                                                                                      | —                       | Done        |
-| [F2-97](F2-97-orders-restyle.md)                 | ريستايل تفاصيل الطلب وقائمة الطلبات                                                        | F2-5, F2-89, F2-90      | Done        |
-| [F2-98](F2-98-account-sidebar-header.md)         | سايدبار وهيدر الحساب بالتصميم                                                              | F2-2, F2-91             | Done        |
-| [F2-99](F2-99-proof-reupload-after-reject.md)    | إعادة رفع الإيصال بعد الرفض                                                                | F2-89                   | Done        |
-| [F2-H](F2-H-restyle-wave.md)                     | موجة الريستايل: الشاشات بتتطابق مع design/                                                 | —                       | Done        |
+| ID                                               | Task                                                                                       | Depends on              | Status |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------- | ------ |
+| [F2-1](F2-1-customer-shared-foundation.md)       | الأساس المشترك للعميل                                                                      | —                       | Done   |
+| [F2-2](F2-2-account-shell-guard.md)              | الحساب: هيكل الحساب وحماية الدخول                                                          | F2-1                    | Done   |
+| [F2-3](F2-3-customer-addresses.md)               | العناوين                                                                                   | F2-2                    | Done   |
+| [F2-88](F2-88-profile-password-email.md)         | الحساب: تعديل البروفايل وتغيير الإيميل وكلمة السر وlogout-all وإعادة إرسال التأكيد (+ 88b) | F2-2                    | Done   |
+| [F2-4](F2-4-cart-minicart-add.md)                | السلة وMiniCart وزر الإضافة                                                                | F2-1, F2-2              | Done   |
+| [F2-63](F2-63-cart-drawer-page-design.md)        | السلة: درج وصفحة بتصميم                                                                    | F2-4                    | Done   |
+| [F2-96](F2-96-cart-design-followup.md)           | السلة (متابعة 63)                                                                          | F2-63                   | Done   |
+| [F2-5](F2-5-orders-list-details.md)              | الطلبات: القائمة والتفاصيل                                                                 | F2-1, F2-2              | Done   |
+| [F2-6](F2-6-order-edit-cancel.md)                | الطلبات: التعديل والإلغاء                                                                  | F2-5                    | Done   |
+| [F2-89](F2-89-payment-proof-receipt.md)          | رفع إيصال التحويل وإيصال الدفع المطبوع                                                     | F2-5, F2-9              | Done   |
+| [F2-90](F2-90-order-invoice.md)                  | فاتورة الطلب                                                                               | F2-5, F2-89             | Done   |
+| [F2-7](F2-7-checkout-page-summary.md)            | الـ Checkout: الصفحة والعنوان والملخص والكوبون والدفع                                      | F2-3, F2-4              | Done   |
+| [F2-8](F2-8-create-order-idempotency.md)         | إنشاء الطلب بمفتاح تكرار (Idempotency-Key)                                                 | F2-7                    | Done   |
+| [F2-9](F2-9-order-success-page.md)               | صفحة نجاح الطلب                                                                            | F2-8                    | Done   |
+| [F2-91](F2-91-wishlist.md)                       | المفضلة                                                                                    | F2-2                    | Done   |
+| [F2-92](F2-92-book-reviews.md)                   | التقييمات                                                                                  | F2-2                    | Done   |
+| [F2-93](F2-93-home-content.md)                   | محتوى الرئيسية (بانرات واقتباسات وفعاليات ونشرة)                                           | —                       | Done   |
+| [F2-94](F2-94-publishing-packages-manuscript.md) | الباقات وتقديم المخطوطة                                                                    | —                       | Done   |
+| [F2-95](F2-95-offers-bestsellers.md)             | العروض (Bundles) وأكثر مبيعاً                                                              | —                       | Done   |
+| [F2-10](F2-10-b2-gaps.md)                        | فجوات المرحلة السابقة (B2)                                                                 | F2-2, F2-6              | Done   |
+| [F2-11](F2-11-real-api-e2e.md)                   | اختبارات الـ API الحقيقي (real-API)                                                        | F2-7, F2-8, F2-9, F2-86 | Done   |
+| [F2-12](F2-12-performance-split.md)              | الأداء                                                                                     | F2-11                   | Done   |
+| [F2-12b](F2-12b-image-sizes.md)                  | الصور                                                                                      | F2-12                   | Done   |
+| [F2-86](F2-86-real-api-reuse-guard.md)           | سد ثغرة الـ reuse في اختبارات real-API (+ 86b + 86c)                                       | —                       | Done   |
+| [F2-87](F2-87-code-cleanup.md)                   | تنظيف                                                                                      | —                       | Done   |
+| [F2-97](F2-97-orders-restyle.md)                 | ريستايل تفاصيل الطلب وقائمة الطلبات                                                        | F2-5, F2-89, F2-90      | Done   |
+| [F2-98](F2-98-account-sidebar-header.md)         | سايدبار وهيدر الحساب بالتصميم                                                              | F2-2, F2-91             | Done   |
+| [F2-99](F2-99-proof-reupload-after-reject.md)    | إعادة رفع الإيصال بعد الرفض                                                                | F2-89                   | Done   |
+| [F2-H](F2-H-restyle-wave.md)                     | موجة الريستايل: الشاشات بتتطابق مع design/                                                 | —                       | Done   |
 
 ## Week acceptance
 
-- [ ] كل البطاقات ✅ أو مؤجّلة بقرار صريح من Ziad — F2-7 وF2-8 وF2-9 🟡 لحد تشغيل الـ real-API (F3-36)
+- [x] كل البطاقات ✅ — F2-7 وF2-8 وF2-9 اتقفلوا 2026-12-14 بتجربة Ziad على السيرفر الحقيقي
 - [ ] `real-catalog` و`real-cart-checkout` و`real-orders-edit` نجحوا على API معزول — ما اتشغّلوش (عند Ziad)
 - [x] الـ gates الستة خضرا ومعاها `build` وe2e بدون API — evidence: Notion (2026-11-27: 1447 وحدة، 445 e2e، 0 فشل)
 - [x] لقطات المهام الأخيرة اتقارنت بـ `design/` — evidence: Notion (موجة الريستايل F2-H)

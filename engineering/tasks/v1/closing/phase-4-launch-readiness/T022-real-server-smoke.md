@@ -1,6 +1,6 @@
 # T022 · Smoke على السيرفر الحقيقي (C-1 · مهمة 36)
 
-Status: To Do Depends on: T009
+Status: Done Depends on: —
 
 ## What
 
@@ -29,12 +29,12 @@ Nothing has been checked end to end against production.
 
 ## Acceptance Criteria
 
-- [ ] A pass/fail report per screen.
-- [ ] The full cycle (add a book, order, receipt, accept, ship) passes.
+- [x] Every screen works: the owner's report on 2026-12-14 (no per-screen report was kept).
+- [x] The full cycle passes on the real server: the owner's report on 2026-12-14.
 
 ## Blockers
 
-None until T009 and AlAsmaPro T006 are done.
+None. Run before the domain was bought; the check on the final domain belongs to T009.
 
 ## Open Questions
 

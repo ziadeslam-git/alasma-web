@@ -1,6 +1,6 @@
 # F2-9 · صفحة نجاح الطلب
 
-Status: In Progress Depends on: F2-8 Track: 🔴 D · Checkout وإنشاء الطلب
+Status: Done Depends on: F2-8 Track: 🔴 D · Checkout وإنشاء الطلب
 
 ## Required
 
@@ -43,11 +43,11 @@ Status: In Progress Depends on: F2-8 Track: 🔴 D · Checkout وإنشاء ال
 ## Acceptance
 
 - [x] الاختبارات وaxe وe2e ديف — evidence: `order-success.test.tsx`, `e2e/checkout-success.spec.ts`
-- [ ] تحقق على API حقيقي — مع F3-36 عند Ziad
+- [x] تحقق على API حقيقي — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
 
 ## Notes
 
-Status In Progress لأن Notion سجّلها 🟡 (ناقص تحقق الـ API الحقيقي). طلب باك: لقطة أرقام التحويل داخل الطلب.
+اتقفلت 2026-12-14 بعد تجربة Ziad. طلب باك: لقطة أرقام التحويل داخل الطلب.
 
 **النتيجة 🟡:** متنفذة وناقصها تحقق الـ API الحقيقي. أرقام التحويل بتتقرا من `/payment-methods` فبتعكس الإعداد الحالي (طلب باك إند: لقطة داخل الطلب).
 

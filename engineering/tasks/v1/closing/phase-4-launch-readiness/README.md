@@ -1,6 +1,6 @@
 # Phase 4 · جاهزية الإطلاق (Launch readiness)
 
-Status: In Progress · 2/6 Done (1 Cancelled)
+Status: In Progress · 3/6 Done (1 Cancelled)
 
 ## Goal
 
@@ -30,7 +30,7 @@ off, rate limit behind the proxy; BE-7 / B-24 deploy; the full Integration run) 
 | ID                                            | Task                                                         | Depends on | Status    |
 | --------------------------------------------- | ------------------------------------------------------------ | ---------- | --------- |
 | [T009](T009-domain-and-site-url.md)           | الدومين: Vercel domain وSITE_URL وCORS وsitemap/robots (C-4) | —          | Blocked   |
-| [T022](T022-real-server-smoke.md)             | Smoke على السيرفر الحقيقي (C-1 · مهمة 36)                    | T009       | To Do     |
+| [T022](T022-real-server-smoke.md)             | Smoke على السيرفر الحقيقي (C-1 · مهمة 36)                    | T009       | Done      |
 | [T017](T017-msw-cleanup.md)                   | تنضيف MSW (C-2)                                              | —          | Done      |
 | [T023](T023-vercel-plan.md)                   | خطة Vercel (C-5)                                             | —          | Cancelled |
 | [T037](T037-receipt-downloads-wrong-image.md) | الإيصال اللي كان بينزل صورة شخص                              | —          | Blocked   |
@@ -40,8 +40,8 @@ off, rate limit behind the proxy; BE-7 / B-24 deploy; the full Integration run) 
 
 - [ ] C-4: the domain bought, added in Vercel, `SITE_URL` set, backend CORS, sitemap and robots — T009 Blocked
       (Ziad; AlAsmaPro T006)
-- [ ] C-1: pass / fail per screen on the real server, and the full cycle (add a book, order, receipt, accept,
-      ship) — T022 To Do; it also closes Week F2 tasks 7, 8 and 9
+- [x] C-1: pass / fail per screen on the real server, and the full cycle (add a book, order, receipt, accept,
+      ship) — T022 Done (2026-12-14), and Week F2 tasks 7, 8 and 9
 - [x] C-2: no MSW handler without a real endpoint — evidence: T017
 - [x] C-5: dropped by Ziad's decision — T023 Cancelled
 - [x] CI green on `main` (`verify` and `e2e`) — T042 Done

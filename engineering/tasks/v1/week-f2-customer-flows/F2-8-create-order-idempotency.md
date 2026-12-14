@@ -1,6 +1,6 @@
 # F2-8 · إنشاء الطلب بمفتاح تكرار (Idempotency-Key)
 
-Status: In Progress Depends on: F2-7 Track: 🔴 D · Checkout وإنشاء الطلب
+Status: Done Depends on: F2-7 Track: 🔴 D · Checkout وإنشاء الطلب
 
 ## Required
 
@@ -51,11 +51,11 @@ Status: In Progress Depends on: F2-7 Track: 🔴 D · Checkout وإنشاء ال
 
 - [x] نقرتان = طلب واحد — evidence: `place-order.test.tsx`
 - [x] فروع الأخطاء (`stock_insufficient` و`cart_has_unavailable_items` و`coupon_busy` و`idempotency_*`) — evidence: `create-order.test.ts`, `place-order.test.tsx`
-- [ ] تحقق على API حقيقي — مع F3-36 عند Ziad
+- [x] تحقق على API حقيقي — تقرير Ziad (2026-12-14): جرّب الطلب والدفع على السيرفر الحقيقي وشغالين.
 
 ## Notes
 
-Status In Progress لأن Notion سجّلها 🟡 (ناقص تحقق الـ API الحقيقي).
+اتقفلت 2026-12-14 بعد تجربة Ziad.
 
 **النتيجة 🟡:** متنفذة وناقصها تحقق الـ API الحقيقي. استثناء متوافَق عليه: `sessionStorage` لسجل المحاولة في `attempt-storage.ts` فقط (TTL 30 دقيقة).
 

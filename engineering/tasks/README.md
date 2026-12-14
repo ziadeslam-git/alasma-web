@@ -21,13 +21,12 @@ on. Update this table whenever a task changes status (re-checked against the cod
 | 5     | [T016 كروت الطلبات](v1/closing/phase-2-api-gaps/T016-orders-counts.md)                                                          | 2 · API gaps                 | Ready   | —                                          |
 | 6     | [T018 صفحة أدمن واحد ومراجعة الطلبات](v1/closing/phase-3-team-and-publisher-staff/T018-admin-permissions-and-request-review.md) | 3 · Team and publisher staff | Ready   | —                                          |
 | —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)                                                       | 2 · API gaps                 | To Do   | The owner picks the PNG                    |
-| —     | [T022 Smoke على السيرفر الحقيقي](v1/closing/phase-4-launch-readiness/T022-real-server-smoke.md)                                 | 4 · Launch readiness         | To Do   | T009                                       |
 | —     | [T002 bundle-add-to-cart live](v1/closing/phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md)                              | 1 · Immediate fixes          | Blocked | A public bundle id in the backend contract |
 | —     | [T038 شاشات أدمن مستنية باك](v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md)              | 3 · Team and publisher staff | Blocked | AlAsmaPro T023                             |
 | —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md)                                                 | 4 · Launch readiness         | Blocked | The domain is not bought yet               |
 | —     | [T037 الإيصال اللي بينزل صورة شخص](v1/closing/phase-4-launch-readiness/T037-receipt-downloads-wrong-image.md)                   | 4 · Launch readiness         | Blocked | A test by the owner                        |
 
-F2-7, F2-8 and F2-9 are built and stay In Progress until the owner's real-API run. Week F3 still has F3-36 (real-API smoke and MSW clean-up) and F3-39 (deploy) open; both are the owner's runs.
+Week F3 still has F3-39 (deploy) open: it waits on the domain.
 
 ## Index
 
@@ -41,15 +40,13 @@ F2-7, F2-8 and F2-9 are built and stay In Progress until the owner's real-API ru
 
 - Week F1 (closed 2026-11-20): 80 Done; carried over: F1-63 cart (→ Week F2), F1-68 catalog revalidate policy
   (→ Week F3), F1-77 orders filter and add-address (Ready, not started in that week).
-- Week F2 (closed 2026-11-22): 26 Done; F2-7 checkout, F2-8 idempotency and F2-9 success page are built and wait
-  for a check against the real API.
-- Week F3: 50 Done; F3-36 smoke run and MSW clean-up (code ready, real-API run by the owner) and F3-39 deploy (repo
-  part done, the rest by the owner) are open.
-- V1 closing (re-checked against the code at 5ed68f8, 2026-12-14): 28 of 42 Done, 2 Cancelled, in four phases:
+- Week F2 (closed 2026-11-22): 29 Done; checkout, idempotency and the success page closed 2026-12-14 on the owner's test.
+- Week F3: 51 Done; F3-39 deploy (repo part done, the rest by the owner) is open.
+- V1 closing (re-checked against the code at 5ed68f8, 2026-12-14): 29 of 42 Done, 2 Cancelled, in four phases:
   [Phase 1 · Immediate fixes](v1/closing/phase-1-immediate-fixes/README.md) 2/7,
   [Phase 2 · API gaps](v1/closing/phase-2-api-gaps/README.md) 11/14,
   [Phase 3 · Team and publisher staff](v1/closing/phase-3-team-and-publisher-staff/README.md) 13/15,
-  [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 2/6. V1 is not closed: the blockers
+  [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 3/6. V1 is not closed: the blockers
   are listed in [`v1/closing/README.md`](v1/closing/README.md#what-still-blocks-v1).
 
 ## Status flow
