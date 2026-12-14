@@ -247,10 +247,13 @@ test.describe('without the API', () => {
       onlyDesktopProject(testInfo);
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      // Book of the month (the best seller) and the editor's pick are live: they show a book or nothing, so with no API
-      // neither is on the page, and neither is a dimmed "soon" block.
-      for (const feature of ['home-book-of-month', 'home-editor-pick']) {
-        await expect(page.locator(`main [data-feature="${feature}"]`)).toHaveCount(0);
+      // Book of the month and the editor's pick are always drawn: with no API they show the frame's own words and a
+      // link to the store, never a dimmed "soon" block.
+      for (const name of [
+        messages.home.showcase.bookOfMonthTitle,
+        messages.home.spotlight.heading,
+      ]) {
+        await expect(page.getByRole('heading', { name })).toBeVisible();
       }
       // Team picks is still a frame section.
       const gate = page.locator('main [data-feature="home-team-picks"]');
@@ -258,7 +261,7 @@ test.describe('without the API', () => {
       await expect(gate).toHaveAttribute('inert', '');
       await expect(gate.locator('[data-soon-badge]')).toHaveText(messages.site.soon);
       await expect(gate.locator('a')).toHaveCount(0);
-      await expect(page.getByText(messages.home.showcase.eventTitle)).toHaveCount(0);
+      await expect(page.getByText(messages.home.showcase.eventTitle)).toBeVisible();
       // "most popular" is live (Task 95): the band exists only with books, so an API that is up shows it with items and an API that is
       // down shows nothing. Either way there is never a band with a heading and no book. The header link also carries the label.
       const band = page.locator('main #home-trending-heading');

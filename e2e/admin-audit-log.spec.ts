@@ -202,7 +202,7 @@ test('switches to the email log and retries a failed email after a confirmation'
   await signIn(page);
   await serveApi(page, calls);
   await page.goto('/admin/audit-log');
-  await page.getByLabel(copy.viewLabel).selectOption({ label: copy.views.emails });
+  await page.getByLabel(copy.viewLabel, { exact: true }).selectOption({ label: copy.views.emails });
   await expect(page).toHaveURL(/view=emails/);
   await expect(page.getByText('a***@gmail.com').first()).toBeVisible();
 
