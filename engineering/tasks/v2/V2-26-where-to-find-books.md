@@ -14,7 +14,8 @@ that manages it (`design/AdmStores.dc.html`, sheet entry `whereToFind`).
 - Open Questions §3: «نقاط البيع (للعميل والأدمن)» has no endpoint.
 - Week F3: «بره الأسبوع (مفيش API → Soon أو V2): … الفروع `/admin/stores`».
 - V1 Closing Plan, ملاحظات Ziad 2026-12-13: «⏸ محتاج باك: … أين تجد الكتب»; V1 closing
-  [T038](../v1/closing/T038-admin-screens-waiting-on-backend.md) lists the same screen.
+  [T038](../v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) lists the same screen.
+- Main spec (V1 page, 🟡 متوسط): ««أين تجد الكتب» | قائمة نقاط بيع ثابتة تُدار من الداشبورد».
 
 ## How
 
@@ -26,6 +27,16 @@ From code (c225f6b):
   `FeatureGate badge="inline" feature="where-to-find"`; no route.
 - `src/modules/admin-shell/nav/nav-config.ts`: `{ key: 'whereToFind', page: 'pages', soon: true }`.
 - Frames: Where «نقاط البيع المعتمدة. تُدار من لوحة التحكم»; AdmStores «لوحة التحكم: أين تجد الكتب».
+
+### Screens and API
+
+| Screen / route                                         | Component(s)                                                                                               | Endpoint (METHOD path)                          | Fields shown (from the response)                                                    | States                                                                         |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Where to find our books · new public route (name = Q4) | new page, frame `design/Where.dc.html`; entry in `site-header.tsx` (`FeatureGate feature="where-to-find"`) | list points of sale: no route, Open Question Q4 | frame fields: library name, city (filter «كل المدن»), address, «الاتجاهات» map link | loading; empty; error; soon: `where-to-find` (inline badge in the header menu) |
+
+| Screen / route                                            | Component(s)                                     | Endpoint (METHOD path)                               | Fields shown (from the response)                                           | States                                                                                              |
+| --------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Admin points of sale · `/admin` sheet entry `whereToFind` | new admin page, frame `design/AdmStores.dc.html` | list, create, edit, hide: no route, Open Question Q4 | frame fields: الاسم، المدينة، العنوان، الهاتف، رابط الخريطة، الحالة (ظاهر) | loading; empty; error; soon: nav item `soon: true`; permission: Q4 (`Content.Manage` like banners?) |
 
 ## Acceptance Criteria
 
@@ -41,6 +52,8 @@ From code (c225f6b):
 - Q1: What does a point of sale show (the fields of AlAsmaPro V2-26 Q1)? -> Answer: unanswered (Ziad)
 - Q2: Is this part of [V2-25](V2-25-languages-and-branches.md) (multi-branch)? -> Answer: unanswered (Ziad)
 - Q3: T038 lists the same screen; does V1 closing or V2 own it? -> Answer: unanswered (Ziad)
+- Q4: The contract (public list, admin CRUD, permission). AlAsmaPro V2-26 has no route; its Q1 lists the candidate
+  fields. -> Answer: unanswered (Ziad)
 
 ## Bugs
 

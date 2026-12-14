@@ -13,6 +13,9 @@ Backend item: مقارنة الكتب (V1 Closing Plan §5). Frontend side: the 
 - Open Questions #6: «مقارنة الكتب (Compare): خارج V1 حتى القرار». BRD B12.
 - Design Coverage Audit: Compare «⏸ مؤجل عن قصد»، 7c مهمة 54: «V2 رسمياً».
 - V1 Closing Plan §5: «المقارنة».
+- Main spec (client document, قرار مبدئي معتمد: مقارنة الكتب): «إضافة خاصية مقارنة بسيطة تتيح للعميل مقارنة كتابين أو
+  أكثر في صفحة واحدة. تقتصر بيانات المقارنة على السعر، واسم المؤلف، ودار النشر، ونوع التجليد.»
+- Main spec (V1 page, §7 بانتظار قرار Ziad): «مقارنة الكتب».
 
 ## How
 
@@ -20,6 +23,16 @@ Not planned yet.
 
 From code (c225f6b): `compare-books` is `soon` in `src/shared/config/features.ts`; no component reads it and there is
 no route.
+
+### Screens and API
+
+| Screen / route                  | Component(s)                                                              | Endpoint (METHOD path)                     | Fields shown (from the response)                                                                                                                                                            | States                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Compare · new route (name = Q1) | new page, frame `design/Compare.dc.html` («قارن حتى 4 كتب جنبًا إلى جنب») | `GET /api/v1/books/{slug}` (once per book) | `BookDetailsDto`: `title`, `authors` `name`, `finalPrice`, `publisher` `name`, `coverType`, `pageCount`, `publishYear`, `language`, `isbn`, `stockStatus`, `ratingAverage`, `coverImageUrl` | empty («أضف كتابًا»); loading per column; error per column; soon: `compare-books` |
+
+| Screen / route                         | Component(s)                             | Endpoint (METHOD path)                                       | Fields shown (from the response) | States                                |
+| -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ | -------------------------------- | ------------------------------------- |
+| Entry points · book card and book page | `book-card.tsx`, `book-details-view.tsx` | none: adds the slug to the compare list (client or API = Q1) | —                                | soon: `compare-books`; full (4 books) |
 
 ## Acceptance Criteria
 

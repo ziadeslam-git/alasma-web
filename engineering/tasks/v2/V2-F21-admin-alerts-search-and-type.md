@@ -9,6 +9,7 @@ Wire the search field and the type filter on `/admin/alerts` to the API.
 ## Why
 
 - Week F3 مهمة 25: «البحث وفلتر النوع قريباً (الـ API مفيهوش)».
+- Main spec: no line names the alerts search or type filter. The source is Week F3 مهمة 25 above.
 
 ## How
 
@@ -19,6 +20,13 @@ From code (c225f6b):
 - The synced contract now has `GET /admin/alerts` with `status`, `page`, `pageSize`, `q`, `type`, and `OrderAlertType`
   is already imported in `src/modules/admin-alerts/api/alerts-api.ts`.
 - Same pattern as the status filter: URL state, debounce for `q`.
+
+### Screens and API
+
+| Screen / route           | Component(s)                       | Endpoint (METHOD path)                                                 | Fields shown (from the response)                                                                                                                                                                            | States                                                                                                                    |
+| ------------------------ | ---------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Alerts · `/admin/alerts` | `alerts-page.tsx`, `alerts-api.ts` | `GET /api/v1/admin/alerts` (`status`, `q`, `type`, `page`, `pageSize`) | `OrderAlertDto`: `orderNumber`, `type` (`OrderAlertType`: `PaymentMismatch`, `SuspiciousOrder`, `CustomerIssue`, `Other`), `message`, `status`, `raisedByName`, `createdAt`, `resolvedAt`, `resolutionNote` | loading; empty; no results for `q`; error; permission: `Alerts.View` (`Alerts.Resolve` to resolve) + flag `Orders.Alerts` |
+|                          |                                    | `PATCH /api/v1/admin/alerts/{id}/resolve`                              | body `ResolveAlertRequest`; reply `OrderAlertDto`                                                                                                                                                           |                                                                                                                           |
 
 ## Acceptance Criteria
 

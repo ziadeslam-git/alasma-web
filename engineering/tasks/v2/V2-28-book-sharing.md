@@ -12,6 +12,9 @@ page (flag `book-short-link`).
 
 - Open Questions §6 (قرار Ziad): «… والرابط المختصر … = قريباً».
 - Design Coverage Audit مهمة 64: «العينة والمشاركة مطفيين بـ«قريباً» (قرار Ziad)».
+- Main spec (client document, مشاركة صفحة الكتاب): «تتضمن صفحة الكتاب أزرار مشاركة مباشرة على واتساب وفيسبوك، بالإضافة
+  إلى خيار نسخ رابط صفحة الكتاب.»
+- Main spec (V1 page, 🟠 مهم): «مشاركة الكتاب | رابط مختصر + مشاركة».
 
 ## How
 
@@ -19,6 +22,13 @@ Not planned yet.
 
 From code (c225f6b): `src/modules/catalog/components/book-details-view.tsx` gates the share button (inline badge in
 the actions row) and the «رابط مختصر» extra option (`whenSoon="hide"`) with `book-short-link`.
+
+### Screens and API
+
+| Screen / route                    | Component(s)                                                                                   | Endpoint (METHOD path)                        | Fields shown (from the response)                                                                             | States                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Book page share · `/books/[slug]` | `book-details-view.tsx` (share button and «رابط مختصر» option), frame `design/Product.dc.html` | `GET /api/v1/books/{slug}`                    | `BookDetailsDto`: `title`, `slug` (the shared page link), `coverImageUrl` and `description` (page meta tags) | soon: `book-short-link`; copied toast; error (clipboard refused) |
+|                                   |                                                                                                | short link: no route, Q1 (AlAsmaPro V2-28 Q1) | —                                                                                                            |                                                                  |
 
 ## Acceptance Criteria
 

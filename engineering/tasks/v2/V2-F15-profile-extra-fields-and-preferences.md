@@ -10,6 +10,8 @@ Birth date and preferred language on the profile (flag `profile-extra-fields`) a
 ## Why
 
 - `features.ts`: extra fields "GET/PUT /me has only fullName"; preferences "no preferences API".
+- Main spec (client document): «دعم العربية والإنجليزية عند الإطلاق» (the language field, see
+  [V2-25](V2-25-languages-and-branches.md)). No main-spec line asks for a birth date or reading preferences.
 
 ## How
 
@@ -21,6 +23,13 @@ From code (c225f6b):
   `FeatureGate feature="profile-extra-fields"`. First and last name are live (backend B-06, 2026-12-10).
 - `src/modules/account/components/reading-preferences.tsx`: `FeatureGate feature="reading-preferences"`.
 - Contract: `UpdateMeCommand` already has `preferredLanguage`; no birth date and no preferences fields.
+
+### Screens and API
+
+| Screen / route               | Component(s)                                                             | Endpoint (METHOD path) | Fields shown (from the response)                                                                                 | States                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Profile · `/account/profile` | `profile-form.tsx`, `soon-profile-fields.tsx`, `reading-preferences.tsx` | `GET /api/v1/me`       | `MeResponse`: `firstName`, `lastName`, `fullName`, `email`, `phone`, `preferredLanguage`                         | saving; saved; error; soon: `profile-extra-fields`, `reading-preferences` |
+|                              |                                                                          | `PUT /api/v1/me`       | body `UpdateMeCommand`: `firstName`, `lastName`, `phone`, `preferredLanguage`; no birth date or preferences (Q3) |                                                                           |
 
 ## Acceptance Criteria
 
@@ -35,6 +44,8 @@ From code (c225f6b):
 - Q1: The language half is unblocked in the contract; wire it now, or only with English (V2-25)? -> Answer:
   unanswered (Ziad)
 - Q2: Is a birth date needed at all, and what is it used for? -> Answer: unanswered (Ziad)
+- Q3: The contract for birth date and reading preferences on `MeResponse` and `UpdateMeCommand`. No AlAsmaPro V2 task
+  covers it. -> Answer: unanswered (Ziad)
 
 ## Bugs
 

@@ -12,6 +12,9 @@ From Notion "Version 2" (قرارات Ziad اللي اتأجّلت): register ي
 
 مخاطرة مقبولة في V1 (تسريب وجود الحساب)، قرار Ziad المؤجّل.
 
+- Main spec (V2 page, قرارات Ziad اللي اتأجّلت): «register يرجّع 409 للإيميل الموجود | مخاطرة مقبولة (تسريب وجود
+  الحساب). البديل: رد 202 موحّد + إيميل لصاحب العنوان.»
+
 ## How
 
 Not planned yet.
@@ -25,6 +28,13 @@ From code (c225f6b):
   `RegisterResponse { userId, email, emailConfirmed }`.
 - A 409 shows `apiErrors.codes.auth_email_taken` from `src/i18n/messages/ar.json` («هذا البريد الإلكتروني مسجّل لدينا
   بالفعل…»).
+
+### Screens and API
+
+| Screen / route         | Component(s)                              | Endpoint (METHOD path)                  | Fields shown (from the response)                                                                                                                                                                                 | States                                                                                                                                                                                  |
+| ---------------------- | ----------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Register · `/register` | `register-form.tsx`, `ResendConfirmation` | `POST /api/v1/auth/register`            | body `RegisterCommand`: `fullName`, `email`, `phone`, `password`. Today 201 `RegisterResponse` (`userId`, `email`, `emailConfirmed`); the panel reads none of it and shows the typed email. Planned 202 body: Q1 | submitting; success panel (`registerSuccessTitle`); error: 400 field errors, 409 `auth_email_taken` until AlAsmaPro V2-02; soon: none (`auth-register`, `resend-confirmation` are live) |
+|                        |                                           | `POST /api/v1/auth/resend-confirmation` | body `ResendConfirmationCommand` `email`; no body read                                                                                                                                                           |                                                                                                                                                                                         |
 
 ## Acceptance Criteria
 

@@ -14,6 +14,12 @@ backend item brings them.
 - Open Questions #3: «النسخة الإنجليزية (LTR) ضمن V1؟ — ✅ محسوم: مؤجلة، مع تهيئة البنية للـ i18n». BRD B11.
 - Design Coverage Audit: English «⏸ مؤجل عن قصد (V2 / Soon)»، `language-switch-en` = soon، V2؛ مهمة 54: «V2 رسمياً».
 - Version 2 open question: «إدارة متعددة الفروع واللغات: مستنية قرار خارطة طريق V3».
+- Main spec (client document, دعم العربية والإنجليزية عند الإطلاق): «يُطلق الموقع باللغتين العربية والإنجليزية من
+  البداية، مع توفير وسيلة واضحة للتبديل بين اللغتين. يجب أن تدعم الواجهة اتجاه الكتابة من اليمين إلى اليسار (RTL)
+  للعربية ومن اليسار إلى اليمين (LTR) للإنجليزية.»
+- Main spec (V1 page): «واجهة ثنائية اللغة | عربي/إنجليزي مع RTL/LTR (بيانات الكتب بالعربية فقط في V1)»; §9 moves «ترجمة
+  بيانات الكتب للإنجليزية» out of V1.
+- Main spec (client document, مؤجّل): «تأجيل إدارة المخازن المتعددة … يقتصر الإصدار الأول على مخزن واحد».
 
 ## How
 
@@ -28,6 +34,22 @@ From code (c225f6b):
   numbers through `src/shared/lib/format`.
 - `GET /me` has `preferredLanguage`; `src/modules/account/components/profile-form.tsx` sends it back unchanged.
 - `design/English.dc.html`: «Interface in English; book data is Arabic-only in V1».
+
+### Screens and API
+
+| Screen / route                | Component(s)                                                                                | Endpoint (METHOD path) | Fields shown (from the response)                                                           | States                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Language switch · site header | `site-header.tsx` (no reader of `language-switch-en` today), frame `design/English.dc.html` | `GET /api/v1/me`       | `MeResponse.preferredLanguage`                                                             | soon: `language-switch-en`; works for visitors without `/me` (Q1 URL scheme) |
+|                               |                                                                                             | `PUT /api/v1/me`       | body `UpdateMeCommand.preferredLanguage` (today sent back unchanged by `profile-form.tsx`) |                                                                              |
+
+| Screen / route               | Component(s)                                                  | Endpoint (METHOD path)                                               | Fields shown (from the response)                                    | States                     |
+| ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------- |
+| Every public page in English | all `(site)` routes under a `[locale]` segment (FE-ADR-5, Q1) | `GET /api/v1/shipping/zones`                                         | `ShippingZonePublicDto.nameEn` (the only translated API data today) | soon: `language-switch-en` |
+|                              |                                                               | English book data (titles, descriptions): no field, Open Question Q2 | —                                                                   |                            |
+
+| Screen / route    | Component(s) | Endpoint (METHOD path)                  | Fields shown (from the response) | States                             |
+| ----------------- | ------------ | --------------------------------------- | -------------------------------- | ---------------------------------- |
+| Branches (if any) | no frame     | branch routes: none, AlAsmaPro V2-25 Q1 | —                                | only after the V3 roadmap decision |
 
 ## Acceptance Criteria
 

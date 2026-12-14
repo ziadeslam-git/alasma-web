@@ -12,6 +12,8 @@ first sign-in, the owner is held on a change-password step before the dashboard.
 
 Deferred technical debt: the seeded SuperAdmin keeps its first password until someone changes it by hand.
 
+- Main spec (V2 page, دين تقني مؤجّل): «تغيير إجباري لكلمة مرور SuperAdmin عند أول دخول.»
+
 ## How
 
 Not planned yet: Notion gives no approach.
@@ -22,7 +24,18 @@ From code (c225f6b):
   staff go to `/admin` by role (BRD B9). Nothing checks for a required password change.
 - Password change exists only for the signed-in user: `src/modules/account/components/change-password-form.tsx` on
   `POST /api/v1/auth/change-password`.
-- `GET /me` (`MeDto`) has no field that asks for a password change.
+- `GET /me` (`MeResponse`) has no field that asks for a password change.
+
+### Screens and API
+
+| Screen / route     | Component(s)     | Endpoint (METHOD path)    | Fields shown (from the response)                                                                                                      | States                                                                     |
+| ------------------ | ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Sign-in · `/login` | `login-form.tsx` | `POST /api/v1/auth/login` | reply `AuthResponse`: `accessToken`, `expiresAt`, `user` (`AuthUserResponse` `roles` for the staff redirect); must-change marker = Q2 | submitting; error; redirect to the change step when the marker is set (Q2) |
+
+| Screen / route                                           | Component(s)                        | Endpoint (METHOD path)              | Fields shown (from the response)                                                                                    | States                                                                                                |
+| -------------------------------------------------------- | ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Forced change step · new page or `/account/profile` (Q1) | `change-password-form.tsx` (reused) | `POST /api/v1/auth/change-password` | body `ChangePasswordCommand` `currentPassword`, `newPassword`; reply `AuthResponse` (new token, other sessions end) | submitting; error (400 rules); blocked: `/admin` stays closed until done; permission: SuperAdmin only |
+|                                                          |                                     | `GET /api/v1/me`                    | `MeResponse` (`roles`, `permissions`); no must-change field today (Q2)                                              |                                                                                                       |
 
 ## Acceptance Criteria
 
