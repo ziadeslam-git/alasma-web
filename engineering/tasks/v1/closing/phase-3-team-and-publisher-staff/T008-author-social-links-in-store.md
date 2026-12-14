@@ -13,7 +13,7 @@ The admin form saves the links, but readers never see them.
 
 ## How
 
-Already in place at 3e4c54d: the admin form saves social links (`src/modules/admin-taxonomy/lib/author-form.ts`), and
+Already in place at a693eae: the admin form saves social links (`src/modules/admin-taxonomy/lib/author-form.ts`), and
 `AuthorDetailsDto.socialLinks` is in the contract. `src/modules/authors/components/author-view.tsx` does not render
 it; `author-view.test.tsx` only sets `socialLinks: null` in its fixture.
 

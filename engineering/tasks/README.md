@@ -2,9 +2,9 @@
 
 One task = one problem = one file. Tasks are grouped by version, then by week. This file is the global index and
 the algorithm every session follows; the rules behind it are
-[`task-workflow.md`](../../.claude/rules/task-workflow.md),
-[`no-assumptions.md`](../../.claude/rules/no-assumptions.md) and
-[`bugs-trace-to-tasks.md`](../../.claude/rules/bugs-trace-to-tasks.md).
+[`task-workflow.md`](../claude-skills/rules/task-workflow.md),
+[`no-assumptions.md`](../claude-skills/rules/no-assumptions.md) and
+[`bugs-trace-to-tasks.md`](../claude-skills/rules/bugs-trace-to-tasks.md).
 
 ## Index
 
@@ -13,7 +13,7 @@ the algorithm every session follows; the rules behind it are
 | [v1/week-f1-foundation-storefront](v1/week-f1-foundation-storefront/README.md) | Week F1 · Foundation and public storefront (الأساس والموقع العام)   | 83         | Done        |
 | [v1/week-f2-customer-flows](v1/week-f2-customer-flows/README.md)               | Week F2 · Customer flows (السلة والطلب والحساب)                     | 29         | Done        |
 | [v1/week-f3-admin-launch](v1/week-f3-admin-launch/README.md)                   | Week F3 · Admin and launch readiness (لوحة الإدارة وجاهزية الإطلاق) | 52         | In Progress |
-| [v1/closing](v1/closing/README.md)                                             | V1 closing: what is still open before V1 is closed                  | see folder | In Progress |
+| [v1/closing](v1/closing/README.md)                                             | V1 closing: four phases of what is still open before V1 is closed   | 42         | In Progress |
 | [v2](v2/README.md)                                                             | Version 2: everything deferred from V1                              | see folder | To Do       |
 
 - Week F1 (closed 2026-11-20): 80 Done; carried over: F1-63 cart (→ Week F2), F1-68 catalog revalidate policy
@@ -22,6 +22,12 @@ the algorithm every session follows; the rules behind it are
   for a check against the real API.
 - Week F3: 50 Done; F3-36 smoke run and MSW clean-up (code ready, real-API run by the owner) and F3-39 deploy (repo
   part done, the rest by the owner) are open.
+- V1 closing (re-checked at a693eae, 2026-12-14): 24 of 42 Done, 1 Cancelled, in four phases:
+  [Phase 1 · Immediate fixes](v1/closing/phase-1-immediate-fixes/README.md) 2/7,
+  [Phase 2 · API gaps](v1/closing/phase-2-api-gaps/README.md) 9/14,
+  [Phase 3 · Team and publisher staff](v1/closing/phase-3-team-and-publisher-staff/README.md) 12/15,
+  [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 1/6. V1 is not closed: the blockers
+  are listed in [`v1/closing/README.md`](v1/closing/README.md#what-still-blocks-v1).
 
 ## Status flow
 
@@ -67,13 +73,13 @@ request ──▶ /plan-task ──▶ TXXX (To Do, questions listed)
    error at any point ──▶ /debug-task ──▶ root cause, fix, test, one line in the task's ## Bugs
 ```
 
-| Step      | Skill                                                             | Output                                                                                            |
-| --------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Plan      | [`/plan-task`](../../.claude/skills/plan-task/SKILL.md)           | One task file, no code; asks instead of assuming                                                  |
-| Groom     | [`/groom-task`](../../.claude/skills/groom-task/SKILL.md)         | Stale task checked and rewritten; needed when it was planned days ago or other tasks landed since |
-| Implement | [`/implement-task`](../../.claude/skills/implement-task/SKILL.md) | Code + tests, gates run, task file converted, indexes and docs updated                            |
-| Debug     | [`/debug-task`](../../.claude/skills/debug-task/SKILL.md)         | Fix + a test that fails before and passes after + `## Bugs` line                                  |
-| New skill | [`/create-skill`](../../.claude/skills/create-skill/SKILL.md)     | A skill in `.claude/skills/`                                                                      |
+| Step      | Skill                                                                | Output                                                                                            |
+| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Plan      | [`/plan-task`](../claude-skills/skills/plan-task/SKILL.md)           | One task file, no code; asks instead of assuming                                                  |
+| Groom     | [`/groom-task`](../claude-skills/skills/groom-task/SKILL.md)         | Stale task checked and rewritten; needed when it was planned days ago or other tasks landed since |
+| Implement | [`/implement-task`](../claude-skills/skills/implement-task/SKILL.md) | Code + tests, gates run, task file converted, indexes and docs updated                            |
+| Debug     | [`/debug-task`](../claude-skills/skills/debug-task/SKILL.md)         | Fix + a test that fails before and passes after + `## Bugs` line                                  |
+| New skill | [`/create-skill`](../claude-skills/skills/create-skill/SKILL.md)     | A skill in `engineering/claude-skills/skills/` and its stub in `.claude/skills/`                  |
 
 Human in the loop: the owner answers every open question and commits; agents never write to Git.
 
@@ -89,12 +95,13 @@ Human in the loop: the owner answers every open question and commits; agents nev
 - Week tasks keep their Notion IDs with the week prefix (`F1-63`, `F2-12b`, `F3-10`); never renumbered.
 - A new task gets the next repo-wide number: the highest `TXXX` under `engineering/tasks/` + 1.
 - File name `<ID>-<short-english-slug>.md`, slug 2 to 5 lowercase English words joined by `-`.
-- Where a task goes: finished week work in `v1/<week>/`, open V1 work in [`v1/closing/`](v1/closing/README.md),
+- Where a task goes: finished week work in `v1/<week>/`, open V1 work in the phase folder of
+  [`v1/closing/`](v1/closing/README.md) that matches its plan section,
   deferred work in [`v2/`](v2/README.md).
-- Planned format (template `.claude/skills/plan-task/templates/task.template.md`): `# TXXX · title`,
+- Planned format (template [`task.template.md`](../claude-skills/skills/plan-task/templates/task.template.md)): `# TXXX · title`,
   `Status: … Depends on: …`, then `## What`, `## Why`, `## How`, `## Acceptance Criteria`, `## Blockers`,
   `## Open Questions`, `## Bugs`.
-- Implemented format (template `.claude/skills/implement-task/templates/implemented-task.template.md`): `# <ID> · title`,
+- Implemented format (template [`implemented-task.template.md`](../claude-skills/skills/implement-task/templates/implemented-task.template.md)): `# <ID> · title`,
   `Status: Done Depends on: …`, then `## Required`, `## Implemented`, `## Where`, `## Acceptance`, `## Notes`,
   `## Bugs`.
 - Every status change updates the task's row in its folder README and the counts here in the same change.

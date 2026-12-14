@@ -22,7 +22,7 @@ A drawer on the publisher staff page shows one member's totals and latest reques
 ## Acceptance
 
 - [x] One member's activity with the status of each request — evidence: `staff-activity-drawer.tsx`.
-- [ ] Unit test — no test for the drawer found at 3e4c54d.
+- [ ] Unit test — no test for the drawer found at a693eae.
 
 ## Notes
 

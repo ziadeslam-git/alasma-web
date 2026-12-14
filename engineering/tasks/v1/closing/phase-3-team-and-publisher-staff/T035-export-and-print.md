@@ -34,4 +34,7 @@ None.
 
 ## Bugs
 
-None recorded.
+- 2026-12-14 · V1 was reported as finished while «تصدير» in orders, books and stock was locked and «طباعة» /
+  «طباعة الكل» / report print only opened a page (Notion "⚠️ غلطات حصلت") → cause: the report did not check those
+  buttons → fix: CSV export of the filtered results and the browser print dialog
+  (`src/shared/lib/export/export-button.tsx`, `src/shared/lib/print-document.ts`) · status: Fixed

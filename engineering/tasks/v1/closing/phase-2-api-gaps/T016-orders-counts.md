@@ -13,7 +13,7 @@ Four list calls fill four cards.
 
 ## How
 
-Already in place: `/admin/orders/counts` is in `src/shared/lib/api/openapi.json`. At 3e4c54d
+Already in place: `/admin/orders/counts` is in `src/shared/lib/api/openapi.json`. At a693eae
 `src/modules/admin-orders/hooks/use-order-kpis.ts` still reads "four counts from the list endpoint" (Preparing,
 PaymentReview, Shipped, ...).
 

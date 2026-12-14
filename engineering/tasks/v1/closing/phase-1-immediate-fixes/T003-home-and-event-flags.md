@@ -18,7 +18,7 @@ Later in the plan: "FE-6 وFE-7: اقتباس اليوم وبانرات الرئ
 
 ## Implemented
 
-| Flag             | Endpoint                  | State at 3e4c54d                                          |
+| Flag             | Endpoint                  | State at a693eae                                          |
 | ---------------- | ------------------------- | --------------------------------------------------------- |
 | `home-quotes`    | `GET /quotes/today`       | `live`: home section and header link (owner decision)     |
 | `home-banners`   | `GET /banners?placement=` | `soon`: wired, hidden until the design has a place (T019) |

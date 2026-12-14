@@ -18,7 +18,7 @@ The edit dialog opens empty, and the subscriber cards on mobile cannot be select
 
 ## How
 
-Already in place at 3e4c54d:
+Already in place at a693eae:
 
 - `src/modules/admin-reservations/components/reservation-edit-dialog.tsx` starts `days` as `''` with the hint
   "leave empty to keep the expiry"; it does not show the current period.

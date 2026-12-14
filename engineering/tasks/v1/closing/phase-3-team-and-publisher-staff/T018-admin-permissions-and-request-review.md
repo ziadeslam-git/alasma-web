@@ -19,7 +19,7 @@ Ziad grants and removes permissions per admin, and keeps the final say on staff 
 
 ## How
 
-Already in place at 3e4c54d:
+Already in place at a693eae:
 
 - FE-2: `admin/team/[id]` → `src/modules/admin-permissions/components/user-permissions-page.tsx`, tested in
   `user-permissions.test.tsx` (role or override per permission, Roles.Manage never on, reset one override, history

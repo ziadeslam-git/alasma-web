@@ -15,7 +15,7 @@ An admin with `Audit.View` but without `Users.View` cannot filter the log by use
 
 ## How
 
-Already in place at 3e4c54d: the staff select, `userId` in the URL and the query (`admin-audit-log.test.tsx`: "sends
+Already in place at a693eae: the staff select, `userId` in the URL and the query (`admin-audit-log.test.tsx`: "sends
 the search text and the chosen staff member as q and userId", "puts the chosen staff member into the URL", "hides
 the staff filter when the staff cannot be listed").
 Still open: `listStaffOptions` in `src/modules/admin-audit-log/api/audit-api.ts` calls `GET /admin/users` once per

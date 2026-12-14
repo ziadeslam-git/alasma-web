@@ -18,7 +18,7 @@ Fields that the API sends may not be shown.
 
 ## How
 
-Already found (schema `src/shared/lib/api/openapi.json` against the code at 3e4c54d):
+Already found (schema `src/shared/lib/api/openapi.json` against the code at a693eae):
 
 | Field           | Schema                                                               | Code                                                                                                           | Wired     |
 | --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------- |

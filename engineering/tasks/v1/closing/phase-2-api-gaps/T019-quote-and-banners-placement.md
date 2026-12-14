@@ -17,7 +17,7 @@ Both are wired to the API; only the banners still have no approved place.
 
 ## How
 
-Already in place at 3e4c54d: the quote of the day is `live` (`home-quote-of-day.tsx`, header link). Banners are
+Already in place at a693eae: the quote of the day is `live` (`home-quote-of-day.tsx`, header link). Banners are
 wired (`home-banners.tsx`, button text and safe links tested in `home-view.test.tsx`) and `soon`.
 
 After Q1: place the banners, flip `home-banners`, screens at 390 and 1280.

@@ -18,7 +18,7 @@ The bundle form can only pick among the first 100 published books.
 
 ## How
 
-Already in place at 3e4c54d:
+Already in place at a693eae:
 
 - `src/modules/admin-bundles/components/bundle-form.tsx` loads `listBookOptions` from
   `src/modules/admin-bundles/api/bundles-api.ts`: `GET /admin/books` page 1, `pageSize: BOOK_OPTIONS_LIMIT` (100),

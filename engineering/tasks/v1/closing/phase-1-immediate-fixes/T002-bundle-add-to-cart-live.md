@@ -18,7 +18,7 @@ The offers page shows bundles but the add button stays "قريباً".
 
 ## How
 
-Already in place at 3e4c54d: `bundle-add-to-cart` is `soon` in `src/shared/config/features.ts` with the reason "the
+Already in place at a693eae: `bundle-add-to-cart` is `soon` in `src/shared/config/features.ts` with the reason "the
 public bundle has no id, so POST /cart/items cannot name it". The public `BundleDto` in the backend
 `docs/openapi.json` (308b174) still has `slug` and no `id`, while `AddCartItemRequest` takes `bundleId`.
 

@@ -13,8 +13,10 @@ These screens have no API behind them.
 
 ## How
 
-Already in place at 3e4c54d: `admin/shipping/zones` and `admin/newsletter` pages exist; `where-to-find` is `soon` ("no page
-yet"); `home-editor-pick` and `home-team-picks` are `soon`. Each screen gets its own task once the backend contract
+Already in place at a693eae: `admin/shipping/zones` and `admin/newsletter` pages exist; `where-to-find` is `soon` ("no page
+yet"); `home-team-picks` is `soon`. The book of the month and the editor's pick got their admin screen
+(`/admin/highlights`) in a693eae ([T013](../phase-2-api-gaps/T013-book-of-the-month.md)), so of the home sections only
+the team picks still wait on an API. Each screen gets its own task once the backend contract
 exists.
 
 ## Acceptance Criteria

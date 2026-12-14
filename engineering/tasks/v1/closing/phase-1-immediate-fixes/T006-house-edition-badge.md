@@ -32,7 +32,7 @@ A `HouseMedal` component shown on book cards and the book page when `isOwn` is t
 
 ## Notes
 
-Notion does not record Ziad's «نفّذ»; the code has the medal at 3e4c54d.
+Notion does not record Ziad's «نفّذ»; the code has the medal at a693eae.
 
 ## Bugs
 
