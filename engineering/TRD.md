@@ -190,6 +190,8 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 - Ports: 3000 `pnpm dev`, 3100 e2e production build, 3101 e2e `next dev`; API 5198 main (never used by e2e), 5391
   spawn port of a real-API spec.
 - Still open (V1 Closing C-4): domain not bought → Vercel domain → `SITE_URL` → CORS → sitemap/robots.
+- Not verified on the live hosts (check in T009): receipts (5MB) and manuscripts (25MB) pass through the Vercel
+  rewrite; the API's background jobs (order expiry, e-mail queue) keep running when the host idles the process.
 
 ## Decisions
 

@@ -221,6 +221,7 @@ Rules and skills live in `engineering/claude-skills/`. Claude Code finds the ski
 ### Rules ([`claude-skills/rules/`](claude-skills/rules/))
 
 - [`no-assumptions.md`](claude-skills/rules/no-assumptions.md): every unknown is an open question, never a guess
+- [`working-method.md`](claude-skills/rules/working-method.md): how work runs from `engineering/` and is recorded in it
 - [`task-workflow.md`](claude-skills/rules/task-workflow.md): status flow, readiness gate, plan → groom → implement
 - [`docs-stay-current.md`](claude-skills/rules/docs-stay-current.md): update BRD, TRD, ERD, architecture and the week
   README when work changes them

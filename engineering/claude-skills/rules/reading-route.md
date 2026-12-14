@@ -9,7 +9,7 @@ task has what it needs, and never read outside the route. If a fact the task nee
 1. [`AGENTS.md`](../../../AGENTS.md): owner decisions, the frames rule and the binding code rules
    ([`CLAUDE.md`](../../../CLAUDE.md) imports it). Then [`engineering/decisions/`](../../decisions/README.md).
 2. This file, then the other rules in this folder: [`repo-safety.md`](repo-safety.md) (wins over everything),
-   [`no-assumptions.md`](no-assumptions.md), [`task-workflow.md`](task-workflow.md),
+   [`no-assumptions.md`](no-assumptions.md), [`task-workflow.md`](task-workflow.md), [`working-method.md`](working-method.md),
    [`bugs-trace-to-tasks.md`](bugs-trace-to-tasks.md), [`docs-stay-current.md`](docs-stay-current.md).
 3. [`engineering/README.md`](../../README.md): the map, to know which doc holds what. Read the headings, not every
    doc.
@@ -62,7 +62,7 @@ Each skill's steps name its own reads; they follow this route and never skip ste
 - Whole week or phase folders, or every task file: only the task and the tasks in its `Depends on`.
 - Whole frames: only the region the task names.
 - `node_modules/`, `.next/`, build output, lock files, generated `schema.d.ts` (search it; do not read it whole).
-- Notion: the task file already holds the content. Ask the owner when a Notion fact seems missing.
+- Notion: archived. Ask the owner when a fact seems missing.
 
 ## After the work
 

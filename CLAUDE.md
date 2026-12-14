@@ -9,7 +9,7 @@ task file → only the sources the task touches → the skill. Never read outsid
 ## Engineering system (task files and skills)
 
 - Start of every session: the reading route above (`engineering/claude-skills/rules/reading-route.md`).
-- Rules in `engineering/claude-skills/rules/`: reading-route, no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
+- Rules in `engineering/claude-skills/rules/`: reading-route, no-assumptions, task-workflow, working-method, docs-stay-current, bugs-trace-to-tasks, repo-safety.
   They add to this file and `AGENTS.md` and never relax them.
 - Skills in `engineering/claude-skills/skills/` (Claude Code finds them through the stubs in `.claude/skills/`):
   - `/plan-task`: turn one request into one task file `TXXX`; asks instead of assuming; no code.

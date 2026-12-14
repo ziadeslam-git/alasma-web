@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 11/14 Done
+Status: In Progress · 11/15 Done
 
 ## Goal
 
@@ -42,22 +42,23 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 
 ## Tasks
 
-| ID                                                  | Task                                                                                   | Depends on | Status |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- | ------ |
-| [T007](T007-average-rating-and-subscriber-cards.md) | كارت متوسط التقييم وكارت المشتركين في النشرة (F-B1 · F-B2)                             | —          | Done   |
-| [T014](T014-audit-details-modal.md)                 | نافذة تفاصيل سجل التدقيق (F-B3)                                                        | —          | Done   |
-| [T015](T015-audit-user-filter.md)                   | فلتر المستخدم في سجل التدقيق (F-B4)                                                    | —          | Ready  |
-| [T016](T016-orders-counts.md)                       | كروت الطلبات من /admin/orders/counts (F-B5)                                            | —          | Ready  |
-| [T021](T021-confirm-email-change-page.md)           | صفحة تأكيد تغيير الإيميل (F-B6 · FE-8)                                                 | —          | Done   |
-| [T028](T028-sort-and-language-filter.md)            | ترتيب الأكثر مبيعاً والأقدم وفلتر اللغة (FE-5)                                         | —          | Done   |
-| [T019](T019-quote-and-banners-placement.md)         | مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7)                                  | —          | Done   |
-| [T010](T010-review-star-breakdown.md)               | توزيع النجوم في «آراء القراء» (FE-9)                                                   | —          | Done   |
-| [T011](T011-offers-countdown.md)                    | عداد العروض (FE-9)                                                                     | —          | Done   |
-| [T012](T012-dashboard-extra-numbers.md)             | أرقام الداشبورد: الكتب المباعة، عملاء جدد، طرق الدفع، هدف الشهر، الشهر اللي فات (FE-9) | —          | Done   |
-| [T013](T013-book-of-the-month.md)                   | كتاب الشهر واختيار المحرر في الرئيسية (FE-9)                                           | —          | Done   |
-| [T039](T039-book-quotes-on-book-page.md)            | اقتباسات الكتاب في صفحة الكتاب (FE-9)                                                  | —          | Done   |
-| [T040](T040-expected-delivery-date.md)              | تاريخ التسليم المتوقع (FE-9)                                                           | —          | Done   |
-| [T041](T041-email-logo-asset.md)                    | لوجو الإيميل `public/brand/logo-alasma-email.png`                                      | —          | To Do  |
+| ID                                                    | Task                                                                                   | Depends on | Status  |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- | ------- |
+| [T007](T007-average-rating-and-subscriber-cards.md)   | كارت متوسط التقييم وكارت المشتركين في النشرة (F-B1 · F-B2)                             | —          | Done    |
+| [T014](T014-audit-details-modal.md)                   | نافذة تفاصيل سجل التدقيق (F-B3)                                                        | —          | Done    |
+| [T015](T015-audit-user-filter.md)                     | فلتر المستخدم في سجل التدقيق (F-B4)                                                    | —          | Ready   |
+| [T016](T016-orders-counts.md)                         | كروت الطلبات من /admin/orders/counts (F-B5)                                            | —          | Ready   |
+| [T021](T021-confirm-email-change-page.md)             | صفحة تأكيد تغيير الإيميل (F-B6 · FE-8)                                                 | —          | Done    |
+| [T028](T028-sort-and-language-filter.md)              | ترتيب الأكثر مبيعاً والأقدم وفلتر اللغة (FE-5)                                         | —          | Done    |
+| [T019](T019-quote-and-banners-placement.md)           | مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7)                                  | —          | Done    |
+| [T010](T010-review-star-breakdown.md)                 | توزيع النجوم في «آراء القراء» (FE-9)                                                   | —          | Done    |
+| [T011](T011-offers-countdown.md)                      | عداد العروض (FE-9)                                                                     | —          | Done    |
+| [T012](T012-dashboard-extra-numbers.md)               | أرقام الداشبورد: الكتب المباعة، عملاء جدد، طرق الدفع، هدف الشهر، الشهر اللي فات (FE-9) | —          | Done    |
+| [T013](T013-book-of-the-month.md)                     | كتاب الشهر واختيار المحرر في الرئيسية (FE-9)                                           | —          | Done    |
+| [T039](T039-book-quotes-on-book-page.md)              | اقتباسات الكتاب في صفحة الكتاب (FE-9)                                                  | —          | Done    |
+| [T040](T040-expected-delivery-date.md)                | تاريخ التسليم المتوقع (FE-9)                                                           | —          | Done    |
+| [T041](T041-email-logo-asset.md)                      | لوجو الإيميل `public/brand/logo-alasma-email.png`                                      | —          | To Do   |
+| [T043](T043-alerts-count-and-payment-method-error.md) | عداد التنبيهات ورسالة طرق الدفع                                                        | AlAsmaPro  | Blocked |
 
 ## Phase acceptance
 

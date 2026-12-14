@@ -54,3 +54,10 @@ time.
 ```text
 /create-skill <البرومبت اللي بيتكرر، وبيتعمل إمتى، ومش المفروض يعمل إيه>
 ```
+
+## Coordinator dispatch
+
+```text
+اقرا engineering/claude-skills/rules/reading-route.md وامشي عليه، وبعدين نفّذ: /implement-task <TXXX>
+(أو /plan-task <الطلب> أو /debug-task <العرَض>). سجّل في engineering قبل التقرير، وابعت git block واحد.
+```
