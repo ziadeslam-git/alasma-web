@@ -1,4 +1,12 @@
 {
+  "countdown": {
+    "label": "الوقت المتبقي على العرض",
+    "days": "أيام",
+    "hours": "ساعة",
+    "minutes": "دقيقة",
+    "seconds": "ثانية",
+    "until": "العرض لحد {date}"
+  },
   "authors": {
     "emptyTitle": "لا يوجد مؤلفون حالياً",
     "emptyDescription": "ستظهر قائمة المؤلفين هنا.",
@@ -241,6 +249,7 @@
     "home": "العودة للرئيسية"
   },
   "reviews": {
+    "starCount": "{star} نجوم: {count} تقييم",
     "title": "آراء القراء",
     "basedOn": "بناءً على {count} تقييم",
     "starsLabel": "التقييم {rating} من 5",
@@ -527,6 +536,7 @@
     "stepShipping": "خرج للتوصيل",
     "stepDelivered": "تم التسليم",
     "trackerLabel": "مراحل الطلب",
+    "expectedDelivery": "متوقع يوصل يوم {date}",
     "shippingNote": "الشحن:",
     "trackingNumber": "رقم التتبع",
     "shippedAt": "خرج الطلب {date}",
@@ -963,6 +973,22 @@
     "brandCopyright": "© دار الأسمى للنشر والتوزيع"
   },
   "admin": {
+    "highlights": {
+      "title": "ترشيحات الرئيسية",
+      "subtitle": "اختار كتاب الشهر واختيار المحرر اللي بيظهروا في الصفحة الرئيسية.",
+      "slots": { "book-of-the-month": "كتاب الشهر", "editors-pick": "اختيار المحرر" },
+      "book": "الكتاب",
+      "noBook": "اختار كتاب",
+      "titleField": "العنوان (اختياري)",
+      "textField": "كلام قصير (اختياري)",
+      "save": "حفظ",
+      "remove": "إزالة الترشيح",
+      "saved": "اتحفظ.",
+      "removed": "اتشال.",
+      "chooseBook": "اختار كتاب الأول.",
+      "loading": "جاري التحميل…",
+      "loadFailed": "ماقدرناش نحمّل الترشيحات."
+    },
     "csv": {
       "failed": "تعذّر تصدير الملف. حاول تاني."
     },
@@ -1265,6 +1291,7 @@
         "trackingPlaceholder": "[TRACKING-NO]",
         "shippedOn": "تم الشحن يوم {date}",
         "shippedAuto": "تاريخ الشحن بيتسجل تلقائي لما تضغط «شحن الطلب».",
+        "expected": "تاريخ التسليم المتوقع (اختياري)",
         "save": "حفظ بيانات الشحن",
         "ship": "شحن الطلب",
         "required": "شركة الشحن ورقم التتبع مطلوبين.",
@@ -1622,6 +1649,7 @@
         "settings": "الإعدادات"
       },
       "items": {
+        "highlights": "ترشيحات الرئيسية",
         "dashboard": "نظرة عامة",
         "orders": "الطلبات",
         "payments": "المدفوعات",
@@ -2440,11 +2468,20 @@
         "caption": "الإيراد المحقق هذا الشهر",
         "deltaNote": "عن الشهر الماضي",
         "paymentsTitle": "طرق الدفع",
-        "paymentMethods": ["عند الاستلام", "فودافون كاش", "إنستاباي"],
+        "paymentMethods": {
+          "CashOnDelivery": "عند الاستلام",
+          "ManualTransfer": "تحويل يدوي"
+        },
         "goalTitle": "هدف المبيعات الشهري",
         "goalAchieved": "تم تحقيقها من",
         "goalTarget": "الهدف",
         "addBook": "إضافة كتاب"
+      },
+      "goal": {
+        "label": "هدف الشهر (ج.م)",
+        "save": "حفظ الهدف",
+        "invalid": "اكتب مبلغ أكبر من صفر، أو سيب الخانة فاضية لإلغاء الهدف.",
+        "failed": "ماقدرناش نحفظ الهدف. جرّب تاني."
       },
       "kpis": {
         "sales": "إجمالي المبيعات",
@@ -3778,6 +3815,8 @@
     },
     "couponFallback": "تعذر استخدام رمز الخصم. تحقق منه وحاول مرة أخرى.",
     "adminCodes": {
+      "highlight_book_unavailable": "الكتاب ده مش منشور، اختار كتاب منشور.",
+      "order_expected_delivery_before_shipping": "تاريخ التسليم المتوقع ماينفعش يكون قبل يوم الشحن.",
       "audit_log_not_found": "السجل ده اتمسح أو مش موجود.",
       "book_request_already_decided": "الطلب ده اتاخد فيه قرار قبل كده.",
       "book_request_not_found": "الطلب ده مش موجود.",
@@ -3973,6 +4012,7 @@
     "errorLabel": "خطأ"
   },
   "catalog": {
+    "quotes": { "heading": "اقتباسات من الكتاب", "page": "صفحة {page}" },
     "library": {
       "title": "مكتبة الأسمى",
       "description": "كتب وإصدارات دار الأسمى للنشر والتوزيع."
@@ -4286,7 +4326,7 @@
       "eyebrow": "اختيار المحرر",
       "heading": "أدب جديد بروح كلاسيكية",
       "description": "مختارات من إصدارات الدار تتناول أسئلة العصر بلغة تحترم القارئ. ليست مجرد كتب، بل محادثات مع جيلنا.",
-      "cta": "اقرأ المقال",
+      "cta": "تعرف على الكتاب",
       "quote": "نقطة.. فكرة.. وأثر لا يزول!"
     },
     "trending": {

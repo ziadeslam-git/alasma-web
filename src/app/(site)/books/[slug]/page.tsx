@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { buildBookBreadcrumbJsonLd, buildBookJsonLd, buildBookMetadata } from '@/modules/books-seo';
-import { BookDetailsView, getBook, normalizeBookSlug } from '@/modules/catalog';
+import { BookDetailsView, BookQuotes, getBook, normalizeBookSlug } from '@/modules/catalog';
 import { BookReviews } from '@/modules/reviews';
 import { JsonLd } from '@/shared/seo';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -77,6 +77,9 @@ export default async function BookPage({ params }: BookPageProps) {
           </>
         }
       >
+        <Suspense fallback={null}>
+          <BookQuotes slug={slug} />
+        </Suspense>
         <Suspense fallback={<Skeleton shape="card" />}>
           <BookReviews
             bookId={book.id}

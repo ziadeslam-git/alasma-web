@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { features, getFeatureState, isLive, type FeatureKey, type FeatureState } from './features';
 
 const expectedLiveKeys = [
+  'review-distribution',
   'reviews-section',
   'wishlist-heart',
   'home-quotes',
@@ -10,6 +11,7 @@ const expectedLiveKeys = [
   'catalog-library',
   'home-event-card',
   'home-newsletter',
+  'home-editor-pick',
   'home-book-of-month',
   'home-most-popular',
   'offers-bundles',

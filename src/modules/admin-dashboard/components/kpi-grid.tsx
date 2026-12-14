@@ -10,7 +10,6 @@ import { CardState } from './card-state';
 import styles from './dashboard.module.css';
 
 const copy = messages.admin.dashboard;
-const NO_VALUE = '—';
 
 type KpiProps = {
   icon: IconName;
@@ -31,15 +30,14 @@ function Kpi({ icon, isAccent = false, label, note, value }: KpiProps) {
       </div>
       <div className={styles.big}>{value}</div>
       <div className={styles.kpFoot}>
-        <span className={styles.dl}>{NO_VALUE}</span>
         <small className={styles.kpNote}>{note}</small>
       </div>
     </div>
   );
 }
 
-// The four tiles of the frame. Two are today's numbers straight from the summary. "Books sold" and "new customers"
-// have no field in the API yet, so they stay inert (backend request in the report) and show no number at all.
+// The four tiles of the frame, straight from the summary: sales and orders are today's, books sold and new customers
+// are this month's (that is what the API counts).
 export function KpiGrid({ state }: { state: CardLoad<DashboardSummary> }) {
   const { data } = state;
 
@@ -66,8 +64,18 @@ export function KpiGrid({ state }: { state: CardLoad<DashboardSummary> }) {
               note={copy.periods.today}
               value={formatNumber(data.today.orders)}
             />
-            <Kpi icon="book" label={copy.kpis.books} note={copy.kpis.soon} value={NO_VALUE} />
-            <Kpi icon="users" label={copy.kpis.customers} note={copy.kpis.soon} value={NO_VALUE} />
+            <Kpi
+              icon="book"
+              label={copy.kpis.books}
+              note={copy.periods.month}
+              value={formatNumber(data.booksSold ?? 0)}
+            />
+            <Kpi
+              icon="users"
+              label={copy.kpis.customers}
+              note={copy.periods.month}
+              value={formatNumber(data.newCustomers ?? 0)}
+            />
           </div>
         ) : null}
       </CardState>

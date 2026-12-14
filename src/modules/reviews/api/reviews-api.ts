@@ -8,7 +8,7 @@ import {
 } from '@/shared/lib/api';
 
 export type PublicReview = components['schemas']['PublicReviewDto'];
-export type ReviewsPage = components['schemas']['PagedResultOfPublicReviewDto'];
+export type ReviewsPage = components['schemas']['BookReviewsDto'];
 export type CreatedReview = components['schemas']['ReviewDto'];
 
 // Limits of the API contract (CreateReviewRequestValidator: rating 1..5, title at most 100 and comment at most 2000

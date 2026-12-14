@@ -20,8 +20,8 @@ const defaultAdmin: NavContext = {
 };
 
 describe('filterNav', () => {
-  it('has 30 items in the config: 29 for the owner plus the developer item', () => {
-    expect(NAV_ITEMS).toHaveLength(31);
+  it('has 32 items in the config: 31 for the owner plus the developer item', () => {
+    expect(NAV_ITEMS).toHaveLength(32);
   });
 
   it('shows the default Admin Orders and Payments only, not the dashboard', () => {
@@ -39,19 +39,19 @@ describe('filterNav', () => {
       roles: ['SuperAdmin'],
     });
 
-    expect(result).toHaveLength(30);
+    expect(result).toHaveLength(31);
     expect(result).not.toContain('/admin/dev');
     expect(result).toContain('/admin/permissions');
   });
 
-  it('shows a Developer all 30 items including the Developer item', () => {
+  it('shows a Developer all 32 items including the Developer item', () => {
     const result = hrefs({
       features: allFlagsOn,
       permissions: allPermissions,
       roles: ['Developer'],
     });
 
-    expect(result).toHaveLength(31);
+    expect(result).toHaveLength(32);
     expect(result).toContain('/admin/dev');
   });
 
@@ -68,7 +68,12 @@ describe('filterNav', () => {
   it('hides a section whose permission is missing even when its flag is on', () => {
     const result = hrefs({ ...defaultAdmin, permissions: ['Content.Manage'] });
 
-    expect(result).toEqual(['/admin/quotes', '/admin/banners', '/admin/events']);
+    expect(result).toEqual([
+      '/admin/quotes',
+      '/admin/banners',
+      '/admin/highlights',
+      '/admin/events',
+    ]);
   });
 
   it('shows Pages to Pages.Manage even when Cms.StaticPages is switched off', () => {
@@ -105,7 +110,7 @@ describe('filterNav', () => {
       roles: ['Admin'],
     });
 
-    expect(result).toEqual(['/admin/quotes', '/admin/events']);
+    expect(result).toEqual(['/admin/quotes', '/admin/highlights', '/admin/events']);
   });
 
   it('hides an item whose flag the API did not send, from the owner too', () => {
@@ -113,10 +118,12 @@ describe('filterNav', () => {
 
     expect(hrefs({ features, permissions: ['Content.Manage'], roles: ['SuperAdmin'] })).toEqual([
       '/admin/quotes',
+      '/admin/highlights',
       '/admin/events',
     ]);
     expect(hrefs({ features, permissions: ['Content.Manage'], roles: ['Admin'] })).toEqual([
       '/admin/quotes',
+      '/admin/highlights',
       '/admin/events',
     ]);
   });

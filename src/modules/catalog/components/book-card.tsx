@@ -5,7 +5,7 @@ import messages from '@/i18n/messages/ar.json';
 import { AddToCartButton } from '@/modules/cart';
 import { WishlistHeart } from '@/modules/wishlist';
 import { bookRoute } from '@/shared/config/routes';
-import { formatDiscountBadge, formatMoney, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatDiscountBadge, formatMoney, formatNumber } from '@/shared/lib/format';
 import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
@@ -141,6 +141,11 @@ export function BookCard({
             {hasDiscount ? <s className={styles.oldPrice}>{formatNumber(book.price)}</s> : null}
           </span>
         </div>
+        {hasDiscount && book.discountEndsAt ? (
+          <small className={styles.until}>
+            {messages.countdown.until.replace('{date}', formatDate(book.discountEndsAt))}
+          </small>
+        ) : null}
       </div>
     </article>
   );

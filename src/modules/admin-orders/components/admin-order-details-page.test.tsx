@@ -323,6 +323,7 @@ describe('AdminOrderDetailsPage', () => {
           shipment: {
             carrierName: 'بوسطة',
             deliveredAt: null,
+            expectedDeliveryDate: null,
             shippedAt: '2026-10-13T09:00:00Z',
             trackingNumber: 'TRK-1',
           },
@@ -351,7 +352,13 @@ describe('AdminOrderDetailsPage', () => {
 
     await waitFor(() =>
       expect(seen).toEqual([
-        { carrierName: 'بوسطة', notes: null, rowVersion: ROW_VERSION, trackingNumber: 'TRK-1' },
+        {
+          carrierName: 'بوسطة',
+          expectedDeliveryDate: null,
+          notes: null,
+          rowVersion: ROW_VERSION,
+          trackingNumber: 'TRK-1',
+        },
       ]),
     );
     expect(await screen.findByRole('button', { name: copy.shipping.save })).toBeInTheDocument();
@@ -372,6 +379,7 @@ describe('AdminOrderDetailsPage', () => {
       shipment: {
         carrierName: 'بوسطة',
         deliveredAt: null,
+        expectedDeliveryDate: null,
         shippedAt: '2026-10-13T09:00:00Z',
         trackingNumber: 'TRK-1',
       },
@@ -385,7 +393,9 @@ describe('AdminOrderDetailsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: copy.shipping.save }));
 
     await waitFor(() =>
-      expect(seen).toEqual([{ carrierName: 'بوسطة', notes: null, trackingNumber: 'TRK-2' }]),
+      expect(seen).toEqual([
+        { carrierName: 'بوسطة', expectedDeliveryDate: null, notes: null, trackingNumber: 'TRK-2' },
+      ]),
     );
   });
 

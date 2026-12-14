@@ -154,6 +154,35 @@
         ],
         "type": "object"
       },
+      "AdminHighlightsDto": {
+        "properties": {
+          "bookOfTheMonth": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HighlightRequest"
+              }
+            ]
+          },
+          "editorsPick": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HighlightRequest"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookOfTheMonth",
+          "editorsPick"
+        ],
+        "type": "object"
+      },
       "AdminOrderCountsDto": {
         "properties": {
           "byStatus": {
@@ -1917,6 +1946,13 @@
               "string"
             ]
           },
+          "discountEndsAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "discountPercent": {
             "format": "double",
             "type": "number"
@@ -2041,6 +2077,13 @@
             ]
           },
           "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "discountEndsAt": {
+            "format": "date-time",
             "type": [
               "null",
               "string"
@@ -2257,6 +2300,32 @@
         ],
         "type": "object"
       },
+      "BookQuoteDto": {
+        "properties": {
+          "pageNumber": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "speaker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "speaker",
+          "pageNumber"
+        ],
+        "type": "object"
+      },
       "BookRequestCountsDto": {
         "properties": {
           "approved": {
@@ -2399,6 +2468,52 @@
           "id",
           "name",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "BookReviewsDto": {
+        "properties": {
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicReviewDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ratingDistribution": {
+            "items": {
+              "$ref": "#/components/schemas/RatingCountDto"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalPages": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "ratingDistribution"
         ],
         "type": "object"
       },
@@ -4690,6 +4805,11 @@
       },
       "DashboardSummaryDto": {
         "properties": {
+          "booksSold": {
+            "default": 0,
+            "format": "int32",
+            "type": "integer"
+          },
           "generatedAt": {
             "format": "date-time",
             "type": "string"
@@ -4700,6 +4820,18 @@
           },
           "month": {
             "$ref": "#/components/schemas/DashboardPeriodDto"
+          },
+          "monthlySalesGoal": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "newCustomers": {
+            "default": 0,
+            "format": "int32",
+            "type": "integer"
           },
           "newPackageRequests": {
             "format": "int32",
@@ -4726,6 +4858,20 @@
           "pendingPaymentReviews": {
             "format": "int32",
             "type": "integer"
+          },
+          "previousMonthRevenueRealized": {
+            "default": 0,
+            "format": "double",
+            "type": "number"
+          },
+          "revenueByPaymentMethod": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentMethodRevenue"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
           },
           "today": {
             "$ref": "#/components/schemas/DashboardPeriodDto"
@@ -5177,6 +5323,80 @@
         },
         "required": [
           "email"
+        ],
+        "type": "object"
+      },
+      "HighlightDto": {
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/BookCardDto"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "book",
+          "title",
+          "text"
+        ],
+        "type": "object"
+      },
+      "HighlightRequest": {
+        "properties": {
+          "bookId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "bookId",
+          "title",
+          "text"
+        ],
+        "type": "object"
+      },
+      "HighlightsDto": {
+        "properties": {
+          "bookOfTheMonth": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HighlightDto"
+              }
+            ]
+          },
+          "editorsPick": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HighlightDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookOfTheMonth",
+          "editorsPick"
         ],
         "type": "object"
       },
@@ -6129,6 +6349,13 @@
               "string"
             ]
           },
+          "expectedDeliveryDate": {
+            "format": "date",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "shippedAt": {
             "format": "date-time",
             "type": [
@@ -6147,7 +6374,8 @@
           "carrierName",
           "trackingNumber",
           "shippedAt",
-          "deliveredAt"
+          "deliveredAt",
+          "expectedDeliveryDate"
         ],
         "type": "object"
       },
@@ -7775,45 +8003,6 @@
         ],
         "type": "object"
       },
-      "PagedResultOfPublicReviewDto": {
-        "properties": {
-          "hasNextPage": {
-            "type": "boolean"
-          },
-          "hasPreviousPage": {
-            "type": "boolean"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/PublicReviewDto"
-            },
-            "type": "array"
-          },
-          "page": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "pageSize": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "totalCount": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "totalPages": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalCount"
-        ],
-        "type": "object"
-      },
       "PagedResultOfPublisherAdminListItemDto": {
         "properties": {
           "hasNextPage": {
@@ -8217,6 +8406,22 @@
         "required": [
           "method",
           "details"
+        ],
+        "type": "object"
+      },
+      "PaymentMethodRevenue": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "revenue": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "method",
+          "revenue"
         ],
         "type": "object"
       },
@@ -8798,6 +9003,23 @@
         "required": [
           "type",
           "message"
+        ],
+        "type": "object"
+      },
+      "RatingCountDto": {
+        "properties": {
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rating": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rating",
+          "count"
         ],
         "type": "object"
       },
@@ -9744,6 +9966,21 @@
         ],
         "type": "object"
       },
+      "SetSalesGoalRequest": {
+        "properties": {
+          "amount": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "type": "object"
+      },
       "SetStaffPublishersRequest": {
         "properties": {
           "publisherIds": {
@@ -9807,6 +10044,13 @@
       "ShipOrderRequest": {
         "properties": {
           "carrierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expectedDeliveryDate": {
+            "format": "date",
             "type": [
               "null",
               "string"
@@ -11215,6 +11459,13 @@
       "UpdateShipmentRequest": {
         "properties": {
           "carrierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expectedDeliveryDate": {
+            "format": "date",
             "type": [
               "null",
               "string"
@@ -18186,6 +18437,92 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/sales-goal": {
+      "put": {
+        "description": "Sets the monthly sales goal shown in the dashboard summary. Body { amount }; null removes it.",
+        "operationId": "setAdminMonthlySalesGoal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSalesGoalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Dashboard"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard/summary": {
       "get": {
         "description": "The numbers of today and of this month (Cairo time) and what waits for the owner. Figures can be up to 60 seconds old (server cache). openAlertsCount is null for a caller without Alerts.View or while the Orders.Alerts flag is closed.",
@@ -18795,6 +19132,314 @@
         ],
         "tags": [
           "Admin Events"
+        ]
+      }
+    },
+    "/api/v1/admin/highlights": {
+      "get": {
+        "description": "What is stored for both picks.",
+        "operationId": "getAdminHighlights",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHighlightsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
+        ]
+      }
+    },
+    "/api/v1/admin/highlights/book-of-the-month": {
+      "delete": {
+        "description": "Removes the pick.",
+        "operationId": "clearAdminBookOfTheMonth",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
+        ]
+      },
+      "put": {
+        "description": "Body { bookId, title, text }. 422 highlight_book_unavailable for a missing or unpublished book.",
+        "operationId": "setAdminBookOfTheMonth",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HighlightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
+        ]
+      }
+    },
+    "/api/v1/admin/highlights/editors-pick": {
+      "delete": {
+        "description": "Removes the pick.",
+        "operationId": "clearAdminEditorsPick",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
+        ]
+      },
+      "put": {
+        "description": "Body { bookId, title, text }. 422 highlight_book_unavailable for a missing or unpublished book.",
+        "operationId": "setAdminEditorsPick",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HighlightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
         ]
       }
     },
@@ -20711,7 +21356,7 @@
     },
     "/api/v1/admin/orders/{id}/ship": {
       "post": {
-        "description": "Preparing to Shipped together with the shipment, in one transaction. Body { rowVersion, carrierName, trackingNumber, notes? } (carrier and tracking number are required, at most 100 characters each, notes at most 500). 422 invalid_state_transition from any other status, 409 order_concurrency_conflict for a stale rowVersion. The customer gets an email with the tracking number after the commit.",
+        "description": "Preparing to Shipped together with the shipment, in one transaction. Body { rowVersion, carrierName, trackingNumber, notes?, expectedDeliveryDate? } (carrier and tracking number are required, at most 100 characters each, notes at most 500; a date before the shipping day is 422 order_expected_delivery_before_shipping). 422 invalid_state_transition from any other status, 409 order_concurrency_conflict for a stale rowVersion. The customer gets an email with the tracking number after the commit.",
         "operationId": "shipAdminOrder",
         "parameters": [
           {
@@ -20838,7 +21483,7 @@
     },
     "/api/v1/admin/orders/{id}/shipment": {
       "put": {
-        "description": "Changes the carrier, tracking number and note of the order\u0027s shipment while the order is Shipped. Body { carrierName, trackingNumber, notes? }. Once the order is delivered (or in any other status) it answers 422 order_shipment_not_editable.",
+        "description": "Changes the carrier, tracking number and note of the order\u0027s shipment while the order is Shipped. Body { carrierName, trackingNumber, notes?, expectedDeliveryDate? } (an omitted date clears it). Once the order is delivered (or in any other status) it answers 422 order_shipment_not_editable.",
         "operationId": "updateAdminOrderShipment",
         "parameters": [
           {
@@ -31001,6 +31646,70 @@
         ]
       }
     },
+    "/api/v1/books/{slug}/quotes": {
+      "get": {
+        "description": "The active quotes of one published book by page number (at most 50): text, speaker and page. 404 for an unknown or unpublished book.",
+        "operationId": "listBookQuotes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookQuoteDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/v1/books/{slug}/related": {
       "get": {
         "operationId": "getRelatedBooks",
@@ -31066,7 +31775,7 @@
     },
     "/api/v1/books/{slug}/reviews": {
       "get": {
-        "description": "The approved reviews of a published book, newest first: a short display name, the rating, the comment and the date. 404 review_book_not_found for an unknown book.",
+        "description": "The approved reviews of a published book, newest first: a short display name, the rating, the comment and the date, with the number of approved reviews per star. 404 review_book_not_found for an unknown book.",
         "operationId": "listBookReviews",
         "parameters": [
           {
@@ -31101,7 +31810,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPublicReviewDto"
+                  "$ref": "#/components/schemas/BookReviewsDto"
                 }
               }
             },
@@ -31371,6 +32080,16 @@
       "post": {
         "description": "Returns 201 with the whole cart when a new line was created. When the quantity was merged into an existing line the status is 200 with the same body. A 409 stock_insufficient problem carries availableQuantity.",
         "operationId": "addCartItem",
+        "parameters": [
+          {
+            "description": "8 to 100 characters of letters, digits, hyphen or underscore. Scoped per user.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -32474,6 +33193,37 @@
         ]
       }
     },
+    "/api/v1/highlights": {
+      "get": {
+        "description": "The book of the month and the editor\u0027s pick: the book card, a title and a short text. Each is null when not chosen or its book is not published.",
+        "operationId": "getHighlights",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HighlightsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/v1/manuscript-types": {
       "get": {
         "description": "The active manuscript types in order, for the manuscript form.",
@@ -32676,6 +33426,16 @@
       },
       "post": {
         "operationId": "createAddress",
+        "parameters": [
+          {
+            "description": "8 to 100 characters of letters, digits, hyphen or underscore. Scoped per user.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -35232,6 +35992,9 @@
     },
     {
       "name": "Admin Events"
+    },
+    {
+      "name": "Admin Highlights"
     },
     {
       "name": "Admin Manuscript Types"

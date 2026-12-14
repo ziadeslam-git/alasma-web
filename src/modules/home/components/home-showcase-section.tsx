@@ -8,14 +8,24 @@ import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
 
-import type { HomeEvent } from '../types';
+import type { HomeEvent, HomePick } from '../types';
 import { QUILL_PATH } from './quill-path';
 
 import styles from './home-showcase-section.module.css';
 
-// Matches the ".hero" grid on Main.dc.html: Book of the Month (the best seller, by the owner's decision), Author Event card
+// Matches the ".hero" grid on Main.dc.html: Book of the Month (the owner's pick, else the best seller), Author Event card
 // (home-event-card, live: the nearest upcoming event), and New Releases store CTA card (live link to /books?sort=newest).
-export function HomeShowcaseSection({ book, event }: { book?: BookCardItem; event?: HomeEvent }) {
+export function HomeShowcaseSection({
+  bestSeller,
+  event,
+  pick,
+}: {
+  bestSeller?: BookCardItem;
+  event?: HomeEvent;
+  /** The owner's own choice; without one the best seller is shown. */
+  pick?: HomePick | null;
+}) {
+  const book = pick?.book ?? bestSeller;
   const text = messages.home.showcase;
   const soonLabel = messages.site.soon;
 
@@ -30,8 +40,10 @@ export function HomeShowcaseSection({ book, event }: { book?: BookCardItem; even
                   <div className={styles.badgeRow}>
                     <span className={styles.badge}>{text.bookOfMonthBadge}</span>
                   </div>
-                  <h2 className={styles.mainTitle}>{book.title}</h2>
-                  <p className={styles.mainDescription}>{text.bookOfMonthPick}</p>
+                  <h2 className={styles.mainTitle}>{pick?.title || book.title}</h2>
+                  <p className={styles.mainDescription}>
+                    {pick ? pick.text : text.bookOfMonthPick}
+                  </p>
                   <div className={styles.mainActions}>
                     <Link className={styles.primaryAction} href={bookRoute(book.slug)}>
                       <span>{text.orderNow}</span>

@@ -7,6 +7,7 @@ const CATALOG = [
   'books:new-arrivals',
   'books:best-sellers',
   'books:discounted',
+  'highlights',
   'categories',
   'authors',
   'authors:options',
@@ -32,6 +33,7 @@ const TAGS_BY_RESOURCE: Readonly<Record<string, readonly string[]>> = {
   pages: ['pages', 'sitemap'],
   banners: ['banners'],
   quotes: ['quotes'],
+  highlights: ['highlights'],
 };
 
 const ADMIN_PREFIX = '/api/v1/admin/';

@@ -39,6 +39,7 @@ const pageOf = (items: PublicReview[], hasNextPage = false, page = 1): ReviewsPa
   page,
   pageSize: 48,
   totalCount: items.length,
+  ratingDistribution: [],
   totalPages: hasNextPage ? 2 : 1,
   hasNextPage,
   hasPreviousPage: page > 1,

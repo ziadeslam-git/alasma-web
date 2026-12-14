@@ -306,6 +306,11 @@
   line-height: 1.2;
 }
 
+.until {
+  color: var(--discount-ink);
+  font-size: 12px;
+}
+
 .priceSale {
   color: var(--discount-ink);
 }

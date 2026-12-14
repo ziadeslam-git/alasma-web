@@ -18,6 +18,7 @@ export type HomeData = {
   banners: HomeSectionResult<HomeBanner>;
   /** The quote of the day (at most one item). */
   quote: HomeSectionResult<HomeQuote>;
+  highlights?: HomeHighlights;
   categories: HomeSectionResult<CategoryNode>;
   /** The nearest upcoming event (at most one item). */
   events: HomeSectionResult<HomeEvent>;
@@ -26,3 +27,6 @@ export type HomeData = {
   bestSellers: HomeSectionResult<BookCardItem>;
   newArrivals: HomeSectionResult<BookCardItem>;
 };
+
+export type HomePick = components['schemas']['HighlightDto'];
+export type HomeHighlights = components['schemas']['HighlightsDto'];

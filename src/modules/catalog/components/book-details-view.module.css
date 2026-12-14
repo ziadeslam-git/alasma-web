@@ -589,3 +589,13 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* The end of the discount, under the price. */
+.offerEnds {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  color: var(--discount-ink);
+  font-size: 14px;
+  font-weight: 600;
+}

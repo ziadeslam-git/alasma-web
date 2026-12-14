@@ -4,7 +4,14 @@ import messages from '@/i18n/messages/ar.json';
 import { WishlistHeart } from '@/modules/wishlist';
 import { isLive, type FeatureKey } from '@/shared/config/features';
 import { authorRoute, categoryRoute, routes } from '@/shared/config/routes';
-import { formatDiscountBadge, formatMoney, formatNumber, formatYear } from '@/shared/lib/format';
+import { Countdown } from '@/shared/ui/countdown';
+import {
+  formatDate,
+  formatDiscountBadge,
+  formatMoney,
+  formatNumber,
+  formatYear,
+} from '@/shared/lib/format';
 import { Breadcrumbs, type BreadcrumbItem } from '@/shared/ui/breadcrumbs';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Icon } from '@/shared/ui/icon';
@@ -238,6 +245,15 @@ export function BookDetailsView({
               </span>
             ) : null}
           </div>
+
+          {hasDiscount && book.discountEndsAt ? (
+            <div className={styles.offerEnds}>
+              <span>
+                {messages.countdown.until.replace('{date}', formatDate(book.discountEndsAt))}
+              </span>
+              <Countdown endsAt={book.discountEndsAt} />
+            </div>
+          ) : null}
 
           {coverTypeLabel ? (
             <div aria-label={text.formats.legend} className={styles.formatsGroup} role="group">

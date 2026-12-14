@@ -31,7 +31,7 @@
   padding: var(--space-6);
 }
 
-/* The frame's .bar rows. They stay empty: no number is shown until the API sends one. */
+/* The frame's .bar rows: the track is the progress element itself. */
 .bars {
   display: grid;
   gap: 10px;
@@ -52,10 +52,28 @@
   color: var(--star);
 }
 
-.bar i {
+.bar progress {
+  inline-size: 100%;
   block-size: 7px;
+  overflow: hidden;
+  border: 0;
   border-radius: 5px;
   background: var(--green-100);
+  appearance: none;
+}
+
+.bar progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.bar progress::-webkit-progress-value {
+  border-radius: 5px;
+  background: var(--star);
+}
+
+.bar progress::-moz-progress-bar {
+  border-radius: 5px;
+  background: var(--star);
 }
 
 .score {

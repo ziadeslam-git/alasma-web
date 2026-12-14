@@ -789,6 +789,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/sales-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Sets the monthly sales goal shown in the dashboard summary. Body { amount }; null removes it. */
+        put: operations["setAdminMonthlySalesGoal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard/summary": {
         parameters: {
             query?: never;
@@ -855,6 +872,59 @@ export interface paths {
         post?: never;
         /** @description 204. A hard delete (the table has no IsDeleted column); the image file is removed after the commit. 404 events_not_found. */
         delete: operations["deleteAdminEvent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/highlights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What is stored for both picks. */
+        get: operations["getAdminHighlights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/highlights/book-of-the-month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Body { bookId, title, text }. 422 highlight_book_unavailable for a missing or unpublished book. */
+        put: operations["setAdminBookOfTheMonth"];
+        post?: never;
+        /** @description Removes the pick. */
+        delete: operations["clearAdminBookOfTheMonth"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/highlights/editors-pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Body { bookId, title, text }. 422 highlight_book_unavailable for a missing or unpublished book. */
+        put: operations["setAdminEditorsPick"];
+        post?: never;
+        /** @description Removes the pick. */
+        delete: operations["clearAdminEditorsPick"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1127,7 +1197,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Preparing to Shipped together with the shipment, in one transaction. Body { rowVersion, carrierName, trackingNumber, notes? } (carrier and tracking number are required, at most 100 characters each, notes at most 500). 422 invalid_state_transition from any other status, 409 order_concurrency_conflict for a stale rowVersion. The customer gets an email with the tracking number after the commit. */
+        /** @description Preparing to Shipped together with the shipment, in one transaction. Body { rowVersion, carrierName, trackingNumber, notes?, expectedDeliveryDate? } (carrier and tracking number are required, at most 100 characters each, notes at most 500; a date before the shipping day is 422 order_expected_delivery_before_shipping). 422 invalid_state_transition from any other status, 409 order_concurrency_conflict for a stale rowVersion. The customer gets an email with the tracking number after the commit. */
         post: operations["shipAdminOrder"];
         delete?: never;
         options?: never;
@@ -1143,7 +1213,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Changes the carrier, tracking number and note of the order's shipment while the order is Shipped. Body { carrierName, trackingNumber, notes? }. Once the order is delivered (or in any other status) it answers 422 order_shipment_not_editable. */
+        /** @description Changes the carrier, tracking number and note of the order's shipment while the order is Shipped. Body { carrierName, trackingNumber, notes?, expectedDeliveryDate? } (an omitted date clears it). Once the order is delivered (or in any other status) it answers 422 order_shipment_not_editable. */
         put: operations["updateAdminOrderShipment"];
         post?: never;
         delete?: never;
@@ -2802,6 +2872,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/books/{slug}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The active quotes of one published book by page number (at most 50): text, speaker and page. 404 for an unknown or unpublished book. */
+        get: operations["listBookQuotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books/{slug}/related": {
         parameters: {
             query?: never;
@@ -2825,7 +2912,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The approved reviews of a published book, newest first: a short display name, the rating, the comment and the date. 404 review_book_not_found for an unknown book. */
+        /** @description The approved reviews of a published book, newest first: a short display name, the rating, the comment and the date, with the number of approved reviews per star. 404 review_book_not_found for an unknown book. */
         get: operations["listBookReviews"];
         put?: never;
         post?: never;
@@ -3092,6 +3179,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listEnabledFeatureFlags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/highlights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The book of the month and the editor's pick: the book card, a title and a short text. Each is null when not chosen or its book is not published. */
+        get: operations["getHighlights"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3668,6 +3772,10 @@ export interface components {
             /** Format: int32 */
             parentId: null | number;
         };
+        AdminHighlightsDto: {
+            bookOfTheMonth: null | components["schemas"]["HighlightRequest"];
+            editorsPick: null | components["schemas"]["HighlightRequest"];
+        };
         AdminOrderCountsDto: {
             byStatus: {
                 [key: string]: number | string;
@@ -4116,6 +4224,8 @@ export interface components {
         BookCardDto: {
             authors: string[];
             coverImageUrl: null | string;
+            /** Format: date-time */
+            discountEndsAt?: null | string;
             /** Format: double */
             discountPercent: number;
             /** Format: double */
@@ -4149,6 +4259,8 @@ export interface components {
             coverImageUrl: null | string;
             coverType: null | components["schemas"]["CoverType"];
             description: null | string;
+            /** Format: date-time */
+            discountEndsAt?: null | string;
             /** Format: double */
             discountPercent: number;
             /** Format: double */
@@ -4201,6 +4313,12 @@ export interface components {
             shortDescription: null | string;
             slug: string;
         };
+        BookQuoteDto: {
+            /** Format: int32 */
+            pageNumber: null | number;
+            speaker: null | string;
+            text: string;
+        };
         BookRequestCountsDto: {
             /** Format: int32 */
             approved: number;
@@ -4240,6 +4358,20 @@ export interface components {
             id: number;
             isActive: boolean;
             name: string;
+        };
+        BookReviewsDto: {
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+            items: components["schemas"]["PublicReviewDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            ratingDistribution: components["schemas"]["RatingCountDto"][];
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
         /** @enum {string} */
         BookStatus: "Draft" | "Published" | "Hidden" | "OutOfPrint";
@@ -4838,11 +4970,23 @@ export interface components {
             revenueRealized: number;
         };
         DashboardSummaryDto: {
+            /**
+             * Format: int32
+             * @default 0
+             */
+            booksSold: number;
             /** Format: date-time */
             generatedAt: string;
             /** Format: int32 */
             lowStockBooks: number;
             month: components["schemas"]["DashboardPeriodDto"];
+            /** Format: double */
+            monthlySalesGoal?: null | number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            newCustomers: number;
             /** Format: int32 */
             newPackageRequests: number;
             /** Format: int32 */
@@ -4853,6 +4997,12 @@ export interface components {
             pendingBookRequests?: null | number;
             /** Format: int32 */
             pendingPaymentReviews: number;
+            /**
+             * Format: double
+             * @default 0
+             */
+            previousMonthRevenueRealized: number;
+            revenueByPaymentMethod?: null | components["schemas"]["PaymentMethodRevenue"][];
             today: components["schemas"]["DashboardPeriodDto"];
         };
         DeleteSubscribersRequest: {
@@ -4966,6 +5116,21 @@ export interface components {
         };
         ForgotPasswordCommand: {
             email: string;
+        };
+        HighlightDto: {
+            book: components["schemas"]["BookCardDto"];
+            text: string;
+            title: string;
+        };
+        HighlightRequest: {
+            /** Format: int32 */
+            bookId: number;
+            text: null | string;
+            title: null | string;
+        };
+        HighlightsDto: {
+            bookOfTheMonth: null | components["schemas"]["HighlightDto"];
+            editorsPick: null | components["schemas"]["HighlightDto"];
         };
         HttpValidationProblemDetails: {
             code?: null | string;
@@ -5217,6 +5382,8 @@ export interface components {
             carrierName: null | string;
             /** Format: date-time */
             deliveredAt: null | string;
+            /** Format: date */
+            expectedDeliveryDate: null | string;
             /** Format: date-time */
             shippedAt: null | string;
             trackingNumber: null | string;
@@ -5719,19 +5886,6 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
-        PagedResultOfPublicReviewDto: {
-            hasNextPage?: boolean;
-            hasPreviousPage?: boolean;
-            items: components["schemas"]["PublicReviewDto"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int32 */
-            totalCount: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
         PagedResultOfPublisherAdminListItemDto: {
             hasNextPage?: boolean;
             hasPreviousPage?: boolean;
@@ -5860,6 +6014,11 @@ export interface components {
         PaymentMethodDto: {
             details: null | components["schemas"]["PaymentMethodDetailsDto"];
             method: components["schemas"]["PaymentMethod"];
+        };
+        PaymentMethodRevenue: {
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: double */
+            revenue: number;
         };
         PaymentProofForm: {
             screenshot?: null | components["schemas"]["IFormFile"];
@@ -6008,6 +6167,12 @@ export interface components {
         RaiseOrderAlertRequest: {
             message: null | string;
             type: null | components["schemas"]["OrderAlertType"];
+        };
+        RatingCountDto: {
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            rating: number;
         };
         RegisterCommand: {
             email: string;
@@ -6226,6 +6391,10 @@ export interface components {
         SetPackageStatusRequest: {
             isActive: null | boolean;
         };
+        SetSalesGoalRequest: {
+            /** Format: double */
+            amount: null | number;
+        };
         SetStaffPublishersRequest: {
             publisherIds: null | number[];
         };
@@ -6239,6 +6408,8 @@ export interface components {
         };
         ShipOrderRequest: {
             carrierName: null | string;
+            /** Format: date */
+            expectedDeliveryDate?: null | string;
             notes: null | string;
             rowVersion: null | string;
             trackingNumber: null | string;
@@ -6581,6 +6752,8 @@ export interface components {
         };
         UpdateShipmentRequest: {
             carrierName: null | string;
+            /** Format: date */
+            expectedDeliveryDate?: null | string;
             notes: null | string;
             trackingNumber: null | string;
         };
@@ -11542,6 +11715,75 @@ export interface operations {
             };
         };
     };
+    setAdminMonthlySalesGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSalesGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getAdminDashboardSummary: {
         parameters: {
             query?: never;
@@ -11974,6 +12216,277 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminHighlights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHighlightsDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setAdminBookOfTheMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HighlightRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    clearAdminBookOfTheMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setAdminEditorsPick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HighlightRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    clearAdminEditorsPick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21135,6 +21648,55 @@ export interface operations {
             };
         };
     };
+    listBookQuotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookQuoteDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getRelatedBooks: {
         parameters: {
             query?: never;
@@ -21204,7 +21766,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PagedResultOfPublicReviewDto"];
+                    "application/json": components["schemas"]["BookReviewsDto"];
                 };
             };
             /** @description Bad Request */
@@ -21421,7 +21983,10 @@ export interface operations {
     addCartItem: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description 8 to 100 characters of letters, digits, hyphen or underscore. Scoped per user. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -22294,6 +22859,35 @@ export interface operations {
             };
         };
     };
+    getHighlights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HighlightsDto"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getManuscriptTypes: {
         parameters: {
             query?: never;
@@ -22462,7 +23056,10 @@ export interface operations {
     createAddress: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description 8 to 100 characters of letters, digits, hyphen or underscore. Scoped per user. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
