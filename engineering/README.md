@@ -12,16 +12,22 @@ pnpm build        # production build
 
 ## Start here
 
-A new Claude Code session reads, in order, and stops when it has what the task needs:
+Every session follows one path, written in
+[`claude-skills/rules/reading-route.md`](claude-skills/rules/reading-route.md), and never reads outside it:
 
-1. This file.
-2. [`tasks/README.md`](tasks/README.md), then the one task file the work is about.
-3. [`architecture.md`](architecture.md) and [`conventions.md`](conventions.md) before writing code.
-4. [`design-system/README.md`](design-system/README.md) when anything visible changes, and the task's frame in
-   `design/`.
-5. [`BRD.md`](BRD.md), [`TRD.md`](TRD.md), [`ERD.md`](ERD.md) for the decision, rule or data the task relies on.
-6. [`testing.md`](testing.md) before writing or running tests.
-7. [`claude-skills/README.md`](claude-skills/README.md) for the rules and skills Claude Code follows.
+1. The rules: `CLAUDE.md`, `AGENTS.md`, then [`claude-skills/rules/`](claude-skills/rules/).
+2. This file, for the map below (headings only).
+3. The task whose turn it is: [`tasks/README.md`](tasks/README.md#now) → Now, or the task the owner named.
+4. The task file, whole.
+5. Only the sources the task touches (the route's table): [`BRD.md`](BRD.md) for business rules,
+   [`TRD.md`](TRD.md) for technical choices, [`ERD.md`](ERD.md) and the contract for data,
+   [`architecture.md`](architecture.md) for where code goes, [`design-system/README.md`](design-system/README.md) and
+   the frame region for anything visible, [`conventions.md`](conventions.md) and [`testing.md`](testing.md) for the
+   gates.
+6. The skill for the work: plan, groom, implement, debug or create-skill
+   ([`claude-skills/README.md`](claude-skills/README.md)).
+
+Ready prompts that start a session down this path: [`claude-skills/prompts.md`](claude-skills/prompts.md).
 
 ## Documentation
 

@@ -7,6 +7,7 @@ description: Use when the owner reports an error, a failing test, a fetch error 
 
 ## Rules
 
+- Reading route first: steps 1 to 3 of `engineering/claude-skills/rules/reading-route.md` before this skill's own reads, and nothing outside the route's step 4 table.
 - Reproduce first, with the owner's exact error, page, action, command and environment (port, `API_ORIGIN`). No fix for a bug you have not reproduced or traced in the code.
 - Full context: read the owning task, its BRD/TRD sections, the frame region and the code path end to end (page → component → hook → module `api/` → contract operation) before naming a cause.
 - Root cause from the code, with `path:line`. Never "probably"; if the cause is unclear, say what is missing and ask.

@@ -1,5 +1,11 @@
 @AGENTS.md
 
+## Session start: the reading route
+
+Before any work, follow [`engineering/claude-skills/rules/reading-route.md`](engineering/claude-skills/rules/reading-route.md)
+step by step: rules → `engineering/README.md` → the task whose turn it is (`engineering/tasks/README.md` → Now) → the
+task file → only the sources the task touches → the skill. Never read outside the route; ask instead.
+
 ## Owner decisions outrank the design frames
 
 Ziad's explicit decisions win over `design/*` and over the frame rule below. Never "fix" these back to the frame, and
@@ -28,8 +34,8 @@ This rule wins over every other frontend rule and over any agent's own taste. Ow
 
 ## Engineering system (task files and skills)
 
-- Start of every session: read `engineering/README.md` first, then only the task file and docs the work needs.
-- Rules in `engineering/claude-skills/rules/`: no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
+- Start of every session: the reading route above (`engineering/claude-skills/rules/reading-route.md`).
+- Rules in `engineering/claude-skills/rules/`: reading-route, no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
   They add to this file and `AGENTS.md` and never relax them.
 - Skills in `engineering/claude-skills/skills/` (Claude Code finds them through the stubs in `.claude/skills/`):
   - `/plan-task`: turn one request into one task file `TXXX`; asks instead of assuming; no code.

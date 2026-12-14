@@ -6,6 +6,34 @@ the algorithm every session follows; the rules behind it are
 [`no-assumptions.md`](../claude-skills/rules/no-assumptions.md) and
 [`bugs-trace-to-tasks.md`](../claude-skills/rules/bugs-trace-to-tasks.md).
 
+## Now
+
+The task whose turn it is ([reading route](../claude-skills/rules/reading-route.md), step 2). Take the first row,
+In Progress or Ready, whose Waits on is empty. Blocked and To Do rows are not started; each says what it waits
+on. Update this table whenever a task changes status (re-checked at a693eae, 2026-12-14).
+
+| Order | Task                                                                                                                            | Phase                        | Status      | Waits on                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------- | ------------------------------------------ |
+| 1     | [T013 كتاب الشهر واختيار المحرر](v1/closing/phase-2-api-gaps/T013-book-of-the-month.md)                                         | 2 · API gaps                 | In Progress | Team picks API                             |
+| 2     | [T001 فورم العروض و BookOptionPicker](v1/closing/phase-1-immediate-fixes/T001-offers-form-book-picker.md)                       | 1 · Immediate fixes          | Ready       | —                                          |
+| 3     | [T004 تعديل الحجز وحذف المشتركين](v1/closing/phase-1-immediate-fixes/T004-reservation-edit-and-subscriber-bulk-delete.md)       | 1 · Immediate fixes          | Ready       | —                                          |
+| 4     | [T005 تأكيد books[] وitemsCount وsuggestions](v1/closing/phase-1-immediate-fixes/T005-confirm-schema-fields-wiring.md)          | 1 · Immediate fixes          | Ready       | —                                          |
+| 5     | [T015 فلتر المستخدم في سجل التدقيق](v1/closing/phase-2-api-gaps/T015-audit-user-filter.md)                                      | 2 · API gaps                 | Ready       | —                                          |
+| 6     | [T016 كروت الطلبات](v1/closing/phase-2-api-gaps/T016-orders-counts.md)                                                          | 2 · API gaps                 | Ready       | —                                          |
+| 7     | [T008 روابط سوشيال المؤلف](v1/closing/phase-3-team-and-publisher-staff/T008-author-social-links-in-store.md)                    | 3 · Team and publisher staff | Ready       | —                                          |
+| 8     | [T018 صفحة أدمن واحد ومراجعة الطلبات](v1/closing/phase-3-team-and-publisher-staff/T018-admin-permissions-and-request-review.md) | 3 · Team and publisher staff | Ready       | —                                          |
+| —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)                                                       | 2 · API gaps                 | To Do       | The owner picks the PNG                    |
+| —     | [T020 تحديث صفحات Notion](v1/closing/phase-1-immediate-fixes/T020-notion-f2-f3-sync.md)                                         | 1 · Immediate fixes          | To Do       | The owner (Notion is outside the repo)     |
+| —     | [T022 Smoke على السيرفر الحقيقي](v1/closing/phase-4-launch-readiness/T022-real-server-smoke.md)                                 | 4 · Launch readiness         | To Do       | T009                                       |
+| —     | [T002 bundle-add-to-cart live](v1/closing/phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md)                              | 1 · Immediate fixes          | Blocked     | A public bundle id in the backend contract |
+| —     | [T019 اقتباس اليوم والبانرات](v1/closing/phase-2-api-gaps/T019-quote-and-banners-placement.md)                                  | 2 · API gaps                 | Blocked     | The owner approves a place for the banners |
+| —     | [T038 شاشات أدمن مستنية باك](v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md)              | 3 · Team and publisher staff | Blocked     | AlAsmaPro T023                             |
+| —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md)                                                 | 4 · Launch readiness         | Blocked     | The domain is not bought yet               |
+| —     | [T037 الإيصال اللي بينزل صورة شخص](v1/closing/phase-4-launch-readiness/T037-receipt-downloads-wrong-image.md)                   | 4 · Launch readiness         | Blocked     | A test by the owner                        |
+| —     | [T042 CI أخضر على main](v1/closing/phase-4-launch-readiness/T042-ci-green-on-main.md)                                           | 4 · Launch readiness         | Blocked     | A green CI run on main after PR #2         |
+
+Week F3 still has F3-36 (real-API smoke and MSW clean-up) and F3-39 (deploy) open; both are the owner's runs.
+
 ## Index
 
 | Folder                                                                         | Title                                                               | Tasks      | Status      |

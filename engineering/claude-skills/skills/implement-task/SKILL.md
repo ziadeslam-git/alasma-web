@@ -7,6 +7,7 @@ description: Use when the owner says "/implement-task TXXX", "نفّذ" or "impl
 
 ## Rules
 
+- Reading route first: steps 1 to 3 of `engineering/claude-skills/rules/reading-route.md` before this skill's own reads, and nothing outside the route's step 4 table.
 - Start only when Open Questions = 0 unanswered, every task in `Depends on` is Done (a backend `AlAsmaPro TXXX` only when its operation is in the synced contract), and the BRD/TRD decisions it relies on are decided. Otherwise stop: ask the missing questions or run `/groom-task`.
 - Mark `Status: In Progress` (task file and README row) before the first code change.
 - Build bottom-up, one layer at a time: API contract → module `api/` and hooks → components ported from the frame → route page → tests for each layer.

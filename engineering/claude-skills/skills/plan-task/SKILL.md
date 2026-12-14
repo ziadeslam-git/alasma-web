@@ -7,6 +7,7 @@ description: Use when the owner asks to plan new frontend work (a screen, flow, 
 
 ## Rules
 
+- Reading route first: steps 1 to 3 of `engineering/claude-skills/rules/reading-route.md` before this skill's own reads, and nothing outside the route's step 4 table.
 - Architecture & data first: read `engineering/architecture.md`, `engineering/ERD.md` and the contract `src/shared/lib/api/openapi.json` before planning, and state whether the backend already serves every field the screen needs.
 - Design first: name the frame `design/<Frame>.dc.html` and the region the task ports; the frame is ported, never redesigned (`CLAUDE.md`).
 - Take the task input and requirements from the owner; docs, frames and code only confirm them.
