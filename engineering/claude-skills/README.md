@@ -28,7 +28,7 @@ debug as a skill, human in the loop, zero assumptions) on top of [`AGENTS.md`](.
 | [`no-assumptions.md`](rules/no-assumptions.md)           | Every unknown is a numbered open question with options and a recommendation; facts need a source                                      | Always; planning and grooming most of all     |
 | [`task-workflow.md`](rules/task-workflow.md)             | Status values and flow, readiness gate, numbering, plan → groom → implement, one task In Progress                                     | Any status change or new task                 |
 | [`docs-stay-current.md`](rules/docs-stay-current.md)     | Which doc to update for which change (BRD, TRD, ERD, architecture, design system, indexes)                                            | Every change that alters a decision or the UI |
-| [`bugs-trace-to-tasks.md`](rules/bugs-trace-to-tasks.md) | No bugs folder; one line in the owning task's `## Bugs`; a test that fails before the fix                                             | Every bug                                     |
+| [`bugs-trace-to-tasks.md`](rules/bugs-trace-to-tasks.md) | One file per bug in `engineering/bugs/`, linked from the task; a failing test first                                                   | Every bug                                     |
 | [`repo-safety.md`](rules/repo-safety.md)                 | Restates AGENTS.md: no agent git writes, no installs, read-only `design/`, contract and backend                                       | Always                                        |
 
 ## Skills

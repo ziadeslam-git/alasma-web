@@ -94,7 +94,7 @@ if this file and `AGENTS.md` / `CLAUDE.md` ever differ, those two win. Agent rul
 - Every number, status code or header in a report comes from a command that was run; otherwise "not run".
 - Report sections: A files changed, B decisions and trade-offs, C commands run and results, D commands the owner must
   run with the result that means success, E deviations and changed assertions, F open questions and
-  Notion-versus-repo differences, G backend requests.
+  doc-versus-code differences, G backend requests.
 - Shared files (`ar.json`, `features.ts`, `routes.ts`, their tests, `AGENTS.md`, `dev-routes.test.ts`, `proxy.ts`,
   `segment-guard.ts`, `package.json`, other modules' `index.ts`) are edited only by the coordinator in umbrella tasks.
 

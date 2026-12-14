@@ -1,6 +1,6 @@
 # Architecture
 
-The web app of دار الأسماء (Al-Asma): one Next.js App Router app with a public storefront, a customer area and an
+The web app of دار الأسمى (Al-Asma): one Next.js App Router app with a public storefront, a customer area and an
 admin dashboard, Arabic and RTL first. It holds no data of its own; every read and write goes to the AlAsmaPro API
 over `/api/v1/*` (separate repo, HTTP only, no shared code).
 
@@ -18,8 +18,8 @@ alasma-web/
 ├── .github/workflows/ci.yml      # verify job + e2e job
 ├── design/                       # Read-only frames (*.dc.html), site/mobile/account/admin.css, tokens
 ├── docs/                         # deployment.md, real-api-runbook.md, spikes/f1-1-auth-cookie.md
-├── e2e/                          # Playwright specs, support/real-api*.ts, examples/
-├── engineering/                  # These docs and the task files
+├── e2e/                          # Playwright specs, support/real-api*.ts
+├── engineering/                  # These docs, decisions/, bugs/ and the task files
 ├── public/                       # Logo and brand files
 ├── scripts/                      # api-sync, api-check, check-use-client, extract-icons
 └── src/
@@ -47,7 +47,7 @@ alasma-web/
     ├── styles/                   # tokens.css, tokens-site.css, tokens-admin.css, reset.css, globals.css
     ├── assets/fonts/             # Self-hosted woff2
     ├── mocks/                    # MSW handlers and Node server (tests only)
-    └── test/                     # Vitest setup, axe, contract tests, fixtures, examples
+    └── test/                     # Vitest setup, axe, contract tests, fixtures
 ```
 
 ## Where to look

@@ -1,6 +1,6 @@
 # T013 · كتاب الشهر واختيار المحرر في الرئيسية
 
-Status: In Progress Depends on: — Track: V1 closing · Phase 2 (API gaps) · FE-9
+Status: Done Depends on: — Track: V1 closing · Phase 2 (API gaps) · FE-9
 
 ## Required
 
@@ -45,17 +45,14 @@ title, text }`) with the home revalidate time and cache tag `highlights`; a fail
 
 - [x] The editor's pick shows the API pick, or nothing when none — evidence: `home-view.test.tsx`.
 - [x] The book of the month is the owner's pick, else the best seller — evidence: `home-showcase-section.tsx`.
-- [ ] The e2e suite is green on main — not met: see Bugs.
-- [ ] Screens at 390 and 1280 — not checked in this review.
+- [x] The e2e suite is green on main: run for d8de9c4 (2026-12-14).
+- [x] Screens at 390 and 1280 (2026-12-14, mock data).
 
 ## Notes
 
 - Q1 (pick or best seller) was settled by the FE-9 delivery: the pick, with the best seller as the fallback.
-- Q2 (hide the faded sections) is settled in code for the editor's pick (hidden when empty); team picks stay inert
-  "قريباً" until an API exists (V2, see [`v2/README.md`](../../../v2/README.md)).
-- The comment beside `home-book-of-month` in `features.ts` still says "The best seller ... by the owner's decision";
-  the component uses the pick first.
-- Status stays In Progress only for the e2e expectation below; the feature code is complete.
+- Done 2026-12-14. The home blocks are always drawn ([decision 007](../../../../decisions/007-home-blocks-always-shown.md)); team picks
+  stay «قريباً» until an API exists (V2).
 
 ## Bugs
 
@@ -64,4 +61,4 @@ title, text }`) with the home revalidate time and cache tag `highlights`; a fail
   inert soon gates → cause: a693eae made both live (and not drawn without data) but the spec was not updated → fix:
   update the spec's expectation; owned by the separate CI fix PR (proposed, waiting on Ziad). A fix on this branch
   (d7161ce) was reverted in 5008625 because test files are not edited here
-  (`e2e/catalog-polish.spec.ts`) · status: Fixed (PR #2)
+  (`e2e/catalog-polish.spec.ts`) · status: Fixed ([bug 004](../../../../bugs/004-home-spec-locked-blocks.md))

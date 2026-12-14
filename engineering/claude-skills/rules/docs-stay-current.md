@@ -1,7 +1,8 @@
 # Docs stay current
 
-- Decisions live inside `engineering/BRD.md` (business) and `engineering/TRD.md` (technical); never in a separate decisions file.
-- When an answer or a change alters a decision, update its BRD/TRD section in the same change. No doc may go stale.
+- An owner decision → a file in `engineering/decisions/`; a technical one → the TRD table. Update the BRD/TRD section it changes in the same commit.
+- A bug → a file in `engineering/bugs/` in the same commit as its fix.
+- A finished task → `Status: Done` with the date and the result, in the same commit as the work.
 - New or changed API data the UI depends on → `engineering/ERD.md` in the same change.
 - Module, route group, folder or dependency change → `engineering/architecture.md`.
 - New token, component pattern or frame mapping → `engineering/design-system/README.md`.

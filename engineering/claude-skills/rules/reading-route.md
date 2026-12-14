@@ -6,8 +6,8 @@ task has what it needs, and never read outside the route. If a fact the task nee
 
 ## Step 1 · Always, every session
 
-1. [`CLAUDE.md`](../../../CLAUDE.md): owner decisions, the frames rule, the session start. Then
-   [`AGENTS.md`](../../../AGENTS.md): the binding code rules.
+1. [`AGENTS.md`](../../../AGENTS.md): owner decisions, the frames rule and the binding code rules
+   ([`CLAUDE.md`](../../../CLAUDE.md) imports it). Then [`engineering/decisions/`](../../decisions/README.md).
 2. This file, then the other rules in this folder: [`repo-safety.md`](repo-safety.md) (wins over everything),
    [`no-assumptions.md`](no-assumptions.md), [`task-workflow.md`](task-workflow.md),
    [`bugs-trace-to-tasks.md`](bugs-trace-to-tasks.md), [`docs-stay-current.md`](docs-stay-current.md).

@@ -16,7 +16,7 @@ pnpm api:check                  # committed schema.d.ts matches openapi.json
 
 ## Test suites
 
-### Unit and component (`src/**/*.test.{ts,tsx}`, 290 files)
+### Unit and component (`src/**/*.test.{ts,tsx}`, 288 files)
 
 - Vitest, `jsdom`, `testTimeout` 15000 (`vitest.config.mts`). Files sit next to the code they test.
 - `src/test/setup.ts`: jest-dom matchers, `vitest-axe` matchers, `asyncUtilTimeout` 5000, dialog polyfill and DOM

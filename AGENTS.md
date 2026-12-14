@@ -12,20 +12,25 @@ If porting a frame would undo a decision of his or remove something that exists,
 
 ## Design frames are code to port (highest priority)
 
-Wins over every other rule. `design/*.dc.html` (+ `design/*.css`) are the FINAL design and the SOURCE CODE. COPY the
-frame's markup structure and CSS values region by region into our CSS Modules/TSX, then only wire real data, routing,
-state and handlers. No re-designing, no "build then compare", no "close enough". Reuse a shared component only if it
-renders the frame's exact markup/values, otherwise restyle or replace it. Use a token only where it equals the frame
-value, otherwise add a token with the exact value. Navigation, buttons, pages, navbar, sidebar and footer are wired as
-the frame's architecture shows (no page/API yet = inert "soon", never a fake page). Only missing API data and
-unavailable images may differ, each named under Deviations. Verify with a pixel diff (frame vs built, same data, 390
-and 1280), inspected region by region and fixed before reporting. Full text: CLAUDE.md.
+This rule wins over every other frontend rule and over any agent's own taste. Owner decision, final.
+
+- `design/*.dc.html` (with `design/*.css`) are the FINAL design and the SOURCE CODE of every screen.
+- COPY the frame's markup structure and CSS values (sizes, spacing, radii, colors, typography, breakpoints) region by
+  region into our CSS Modules and TSX. Then only wire real data, routing, state and handlers.
+- Never re-design, re-interpret or "build then compare". "Close to the frame" and "close enough" are failures.
+- Reuse a shared component only if it renders the frame's exact markup and values. Otherwise restyle or replace it.
+- Use a token only where it equals the frame's value. Otherwise add a token with the exact frame value and say so.
+- Navigation, buttons, pages, navbar, sidebar and footer must be wired exactly as the frame's architecture shows.
+  A target with no page or API yet uses the inert "soon" pattern, never a fake page.
+- The ONLY allowed differences are missing API data and unavailable images. Name each one under Deviations.
+- Verify with a pixel diff: Playwright screenshots of the frame and the built page, same data, at 390 and 1280. Inspect
+  it region by region and fix every difference before reporting. Report the region table and the side-by-side images.
 
 ## Read first
 
-The source of truth is the Notion Frontend pages: "Architecture & Folder Structure & Coding Standards", "Overview &
-Decisions", "Routes & Pages Map", "Components Inventory", "API Integration", "Design -> Code Migration" and the
-current "Week F" page. If the repo and the pages disagree, STOP and ask.
+The source of truth is this repository: this file for the rules, then [`engineering/README.md`](engineering/README.md)
+for the order to read (decisions, tasks, docs). Notion is not needed. Owner decisions live in `engineering/decisions/`,
+bugs in `engineering/bugs/`. If the repo and a doc disagree, STOP and ask.
 
 ## Project
 
@@ -96,8 +101,7 @@ spawns its own isolated API on a `_FrontendDev` database (not a service). The fr
 - jsdom cannot compute colour contrast, so `src/test/axe.ts` turns that one rule off; contrast is covered by the
   Playwright axe run.
 - End-to-end and accessibility tests (Playwright, Chromium only, 360 / 768 / 1280 wide, port 3100, against the
-  production build) live in `e2e/`. `pnpm test:e2e` is run by the OWNER or Claude Code, NOT by Codex (its sandbox cannot
-  run a browser reliably). CI runs it in a separate job.
+  production build) live in `e2e/`. `pnpm test:e2e` is run by the OWNER or Claude Code; CI runs it in a separate job.
 - Real-API e2e (`E2E_REAL_API=1`, owner only): each spec spawns its OWN isolated API on `E2E_API_PORT` (default 5391, an
   internal spawn port, not a service). Port 5198 is the main backend on the main database and is FORBIDDEN for e2e:
   `playwright.config.ts` fails at load through `e2e/support/real-api-port.ts`, even with the reuse flag. A running API is
@@ -106,14 +110,14 @@ spawns its own isolated API on a `_FrontendDev` database (not a service). The fr
   Specs that sign in (`real-cart-checkout`, `real-orders-edit`) FAIL, not skip, when `E2E_REAL_API=1` and `E2E_CUSTOMER_EMAIL` or
   `E2E_CUSTOMER_PASSWORD` is missing; `real-catalog` needs no credentials.
   All real-API specs use the 3101 `next dev` server: the 3100 production build prerenders `/` before the spec's API exists.
-- A task is not finished until its tests pass. Definition of Done: see section 14 of the Architecture page (Notion).
+- A task is not finished until its tests pass. Definition of Done: `engineering/conventions.md`.
 
 ## API layer (src/shared/lib/api)
 
 - The contract is `openapi.json`, a COMMITTED copy of `../AlAsmaPro/docs/openapi.json`, and `schema.d.ts` is generated
   from it. `pnpm api:sync` copies the contract from the sibling backend folder, `pnpm api:types` regenerates
   `schema.d.ts`, `pnpm api:check` (CI) fails when the committed `schema.d.ts` is stale. Never edit either file by hand
-  (both are ignored by Prettier and ESLint). Codex and CI never need the backend folder.
+  (both are ignored by Prettier and ESLint). CI never needs the backend folder.
 - Storefront freshness: every public server fetch passes `nextFetch({ revalidate, tags })`. After a successful admin
   write the admin client calls `POST /revalidate`, which checks the caller's token with the API and expires the tags in
   `src/shared/lib/revalidation/storefront-tags.ts`. A new cache tag must be added there.
@@ -204,7 +208,7 @@ reporting a task done (CI runs them in this order).
 
 - Do only the current task. Anything else you notice goes under "Observed but not changed" in your report.
 - Never commit or push. Never print secrets.
-- Codex cannot install packages: if a task needs a new package, stop and report which one.
+- Agents never install packages: if a task needs a new package, stop and report which one.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -218,7 +222,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Agent task protocol (applies to every task prompt from the Team Lead)
 
-1. Read this file first. Notion is read-only. design/ and the backend repo are read-only. If Notion and the repository disagree, list the difference in the report and continue.
+1. Read this file first. design/ and the backend repo are read-only. If a doc and the code disagree, list the difference in the report and continue.
 2. FORBIDDEN: git add/commit/push/stash/reset/checkout/restore/clean, installing packages, running E2E_REAL_API specs, starting the API, editing next.config.ts (unless the task says so), stopping the dev server on port 3000.
 3. Code rules: use-client guard; CSS Modules with tokens only; logical properties only (inline-start/end, never left/right); no hex colours; no !important; the only breakpoint literals are 760px and 1000px; no magic strings; strict TypeScript; no dangerouslySetInnerHTML.
 4. Arabic text only in src/i18n/messages/ar.json, written with the file-editing tool, never through PowerShell/echo/Set-Content/node -e. ar.test.ts must stay green.
@@ -228,10 +232,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 8. Detail-route recipe (ISR): no route-level loading.tsx; await the main data in the page (so notFound() is decided before the response starts); export generateStaticParams() { return []; } and revalidate; API 404 or 400 means notFound(); API 5xx or network error means throw (error.tsx); validate the slug/key BEFORE any API call with a named constant per entity (book 350, author 200, category 200, page key 50 with only a-z 0-9 and "-"); secondary sections go in Suspense; use one fetch tag per entity family (never a tag per slug).
    Rendering rule: public store pages are static/ISR, except listing pages that read `searchParams` (/books, /authors, /categories/[slug]), which render per request while their data fetches stay cached through nextFetch.
    404 note: a `notFound()` thrown by a routed page makes Next 16.4 (observed on 16.4.2; not re-measured on the installed 16.4.6) return status 404 with an empty recovery shell in the raw HTML (the Arabic 404 appears after hydration); this is accepted for unknown valid slugs (Task 51). Malformed slugs are handled by `src/proxy.ts` and render server-side.
-9. Sandbox: you can run pnpm typecheck, pnpm lint, pnpm lint:css, pnpm format:check. You cannot run pnpm test, pnpm build or Playwright (spawn EPERM): do not work around it. Write tests anyway, and write "tests written, not run".
+9. Run the gates yourself; a gate you did not run is reported as "not run".
 10. Every number, status code or header in a report must come from a command you ran; anything you did not run is "not run" or "not measured".
 11. Stop and ask (in the report, after finishing the safe part) when: a contract or decision is missing and the answer changes behaviour; a security rule would be broken; or uncommitted files outside the task appear.
-12. REPORT SECTIONS (all required): A files changed (path + one line); B decisions and trade-offs; C commands you ran and their results; D commands the OWNER must run, each with the exact result that means success; E deviations from the prompt (every one, or "none") and every assertion you changed; F open questions and Notion-versus-repository differences; G backend requests.
+12. REPORT SECTIONS (all required): A files changed (path + one line); B decisions and trade-offs; C commands you ran and their results; D commands the OWNER must run, each with the exact result that means success; E deviations from the prompt (every one, or "none") and every assertion you changed; F open questions and doc-versus-code differences; G backend requests.
 
 ## Umbrella tasks (coordinator + sub-agents)
 

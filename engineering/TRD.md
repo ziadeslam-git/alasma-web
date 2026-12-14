@@ -96,7 +96,7 @@ The frontend has no database. Its data model is the backend contract (see [ERD.m
 - `pnpm api:sync` (`scripts/api-sync.mjs`) copies the contract from the sibling backend folder and fails when it is
   missing. `pnpm api:types` regenerates `schema.d.ts`. `pnpm api:check` (`scripts/api-check.mjs`, first CI step)
   regenerates into a temp folder and fails when the committed `schema.d.ts` differs.
-- Codex and CI never need the backend folder (FE-ADR-7).
+- CI never needs the backend folder (FE-ADR-7).
 - Workflow for a task that needs new API: the backend task delivers endpoint + `openapi.json` + tests first; then the
   frontend task runs `pnpm api:sync`, `pnpm api:types`, wires the feature, and flips its `features.ts` entry.
 - Never type an API shape by hand: import `paths` / `components` from `@/shared/lib/api`.
@@ -200,7 +200,7 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 | FE-ADR-3   | CSS Modules + tokens instead of Tailwind                                                                                        | Accepted                                      |
 | FE-ADR-4   | API types generated from `openapi.json`; no hand-written types                                                                  | Accepted                                      |
 | FE-ADR-5   | No `[locale]` and no next-intl while English is out of V1; groups move under `[locale]` if it comes                             | Accepted                                      |
-| FE-ADR-6   | Codex has no internet and cannot run `pnpm test`/`build` (spawn EPERM); Claude Code or Ziad run them                            | Accepted                                      |
+| FE-ADR-6   | Codex has no internet and cannot run `pnpm test`/`build` (spawn EPERM); Claude Code or Ziad run them                            | Superseded: Codex is not used (2026-12-14)    |
 | FE-ADR-7   | Committed copy of `openapi.json` in the repo, synced by `pnpm api:sync`                                                         | Accepted                                      |
 | FE-ADR-8   | The Soon rule (`features.ts`) and the sequencing rule (build only on delivered backend; MSW tests only)                         | Accepted                                      |
 | FE-ADR-9   | `tokens.css` byte copy; extra site values in `tokens-site.css` (only hex files with it); breakpoints literal `760px` / `1000px` | Accepted                                      |
@@ -223,7 +223,7 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 
 ## Sources
 
-- Notion: Frontend Overview & Decisions, Frontend Architecture & Folder Structure & Coding Standards, API Integration,
+- History only (archived, not needed to work): Notion Frontend Overview & Decisions, Frontend Architecture & Folder Structure & Coding Standards, API Integration,
   the Week F1–F3 pages, V1 Closing Plan, SRS (§5 NFR, FR-SRC-04). Content transferred, no links.
 - Repo: `package.json`, `next.config.ts`, `src/shared/config/*`, `src/shared/lib/api/*`,
   `src/shared/lib/revalidation/storefront-tags.ts`, `src/modules/auth/session/*`, `playwright.config.ts`,

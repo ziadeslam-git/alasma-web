@@ -2,7 +2,13 @@
 
 The engineering docs of the Al-Asma web app: Next.js 16 App Router storefront, customer area and admin dashboard,
 Arabic and RTL first, talking to the AlAsmaPro API over HTTP only. `AGENTS.md` and `CLAUDE.md` hold the binding repo
-rules and win wherever a doc here differs.
+rules and win wherever a doc here differs. Notion is not needed: the old pages are archived
+([decision 009](decisions/009-engineering-is-the-source.md)).
+
+**Read in this order:** `AGENTS.md` → this file → [`decisions/`](decisions/README.md) → [`tasks/README.md`](tasks/README.md) (Now) →
+the docs the task touches.
+
+**Keep current, in the same commit:** a decision → `decisions/`; a bug → `bugs/`; a finished task → `Done` with date and result.
 
 ```bash
 pnpm dev          # http://localhost:3000, API at API_ORIGIN (default http://127.0.0.1:5198)
@@ -151,10 +157,10 @@ Commands, suites (unit, contract, MSW, e2e, real API), failure handling and how 
 
 - Commands
 - Test suites
-  - Unit and component (`src/**/*.test.{ts,tsx}`, 290 files)
+  - Unit and component (`src/**/*.test.{ts,tsx}`, 288 files)
   - Contract (`src/test/contract/`)
   - MSW (`src/mocks/`)
-  - End-to-end (`e2e/*.spec.ts`, 100 files)
+  - End-to-end (`e2e/*.spec.ts`, 98 files)
   - Real API (`E2E_REAL_API=1`, owner only)
 - Failure handling
 - Writing new tests
@@ -178,6 +184,14 @@ What each rule, skill and template is, when to use it, how Claude Code loads the
 - Rules
 - Skills
 - How to add a skill
+
+### [`decisions/`](decisions/README.md)
+
+One file per owner decision: date, decision, reason, rejected alternatives, effect.
+
+### [`bugs/`](bugs/README.md)
+
+One file per bug: date, symptom, cause, fix, status.
 
 ## Tasks
 

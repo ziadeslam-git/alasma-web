@@ -17,7 +17,7 @@ description: Use when the owner reports an error, a failing test, a fetch error 
 - Fix the cause, not the symptom; smallest change; no refactor beyond the bug.
 - Environment problems (API not running, wrong port, missing `.env.local`) are reported, never "fixed" by editing tests or config; never stop the dev server on port 3000 or start the API.
 - Add a test that fails before the fix and passes after. Never weaken, skip or delete a test or an assertion.
-- Record the bug in the owning task's `## Bugs` (`engineering/claude-skills/rules/bugs-trace-to-tasks.md`); never a bugs folder.
+- Record the bug in the owning task's `## Bugs` (`engineering/claude-skills/rules/bugs-trace-to-tasks.md`).
 
 ## Steps
 
@@ -29,5 +29,5 @@ description: Use when the owner reports an error, a failing test, a fetch error 
 6. Propose to the owner: cause, fix, files, the new test. Cause in the API → record `Open`, write the backend request, stop.
 7. Fix: write the test first and see it fail, fix, see it pass.
 8. Run the gates from `/implement-task` in CI order, and the pixel diff if the fix is visible.
-9. Record the line from `templates/bug-entry.template.md` in the task's `## Bugs` (replace `None recorded.`). If the fix changed what the task's Implemented or Where say, or a BRD/TRD decision, update them. Run `pnpm exec prettier --write` on the task file.
+9. Record the line from `templates/bug-entry.template.md` in the task's `## Bugs` (replace `None recorded.`) as a link to its new file in `engineering/bugs/`, and add that file's row to `engineering/bugs/README.md`. If the fix changed what the task's Implemented or Where say, or a BRD/TRD decision, update them. Run `pnpm exec prettier --write` on the task file.
 10. Report: sections A to G from `AGENTS.md`, plus the bug line, the test name and the gate results.

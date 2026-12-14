@@ -144,6 +144,7 @@ Added 2026-12-14 (a88391c): the events and news tabs, author social links.
 E-book format and per-format prices, sample PDF, report error, short link, review helpful vote,
 review sort, notify-me, compare, wishlist clear-all and add-available, English switch, popular and top-rated sort,
 cover-type and rating filters, facet counts, search tabs for authors and events, team picks,
+home banners (wired, no design yet),
 event book link, event registration, best-sellers period tabs, online payment, public coupons, save
 for later, bundle add-to-cart, authors search, profile extra fields (birth date and language), reading preferences,
 account delete, orders stats cards, where-to-find.
@@ -156,6 +157,8 @@ The single source is `src/shared/config/features.ts`. A `soon` flag turns `live`
 both delivered and the real-API e2e passed on Ziad's machine.
 
 ## Decisions
+
+Owner decisions have one file each in [`decisions/`](decisions/README.md).
 
 | #   | Decision                                                                                                  | Status                           |
 | --- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
@@ -171,7 +174,7 @@ both delivered and the real-API e2e passed on Ziad's machine.
 | B10 | الأرقام لاتينية                                                                                           | Accepted                         |
 | B11 | النسخة الإنجليزية (LTR) خارج V1، والبنية جاهزة لـ i18n                                                    | Accepted                         |
 | B12 | المقارنة ومركز الإشعارات خارج V1                                                                          | Accepted                         |
-| B13 | «كتاب الشهر»: اختيار المالك، وإلا الأكثر مبيعاً، وإلا أحدث كتاب                                           | Accepted (2026-12-14)            |
+| B13 | «كتاب الشهر»: اختيار الأدمن من `GET /highlights` بس                                                       | Accepted (2026-12-14)            |
 | B14 | صلاحيات لكل أدمن لوحده: الفعّالة = الدور + المنح − السحب، وRoles.Manage عمره ما يتمنح                     | Accepted                         |
 | B15 | موظف دار النشر الخارجية يتربط بدار أو أكتر، وSuperAdmin بس اللي يعيّنه؛ كل تعديل منه طلب بانتظار المراجعة | Accepted                         |
 | B16 | تفاصيل سجل التدقيق (القديم/الجديد) في V1                                                                  | Accepted                         |
@@ -197,9 +200,7 @@ both delivered and the real-API e2e passed on Ziad's machine.
 
 - B19 «صندوق طرق الدفع يفضل قريباً» (2026-12-09) vs code at `a693eae`: the dashboard payment box shows the real
   `revenueByPaymentMethod` values (T012). Needs Ziad's confirmation.
-- B13 «كتاب الشهر = أول كتاب في الأكثر مبيعاً» vs code: the owner's pick from `GET /highlights` comes first; the best
-  seller is the fallback only (T013).
-- `features.ts` comments that no longer match the code: `home-book-of-month` says "the best seller";
+- `features.ts` comments that no longer match the code:
   `offers-countdown` is `soon` but nothing reads it (the countdown renders whenever `discountEndsAt` is set);
   `profile-extra-fields` says first/last name, but it gates only birth date and language now.
 - The Notion Overview proposed TanStack Query and React Hook Form + Zod; the code uses neither ([TRD.md](TRD.md#stack)).
@@ -207,7 +208,7 @@ both delivered and the real-API e2e passed on Ziad's machine.
 
 ## Sources
 
-- Notion: Frontend Overview & Decisions, Routes & Pages Map, Open Questions & Conflicts, SRS (FR and NFR), V1 Closing
+- History only (archived, not needed to work): Notion Frontend Overview & Decisions, Routes & Pages Map, Open Questions & Conflicts, SRS (FR and NFR), V1 Closing
   Plan (incl. «📌 لسه مفتوح», FE-9, «⚠️ غلطات حصلت», Ziad's admin notes). Content transferred, no links.
 - Code: `src/shared/config/features.ts`, `src/shared/config/admin-permissions.ts`,
   `src/modules/admin-shell/nav/nav-config.ts`, `src/app/**`, the module files named above.
