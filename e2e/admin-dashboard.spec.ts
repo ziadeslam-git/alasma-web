@@ -15,7 +15,7 @@ const SUMMARY = {
   lowStockBooks: 9,
   month: { orders: 120, revenueExpected: 8000, revenueRealized: 45000 },
   newPackageRequests: 4,
-  openAlerts: 2,
+  openAlertsCount: 2,
   pendingPaymentReviews: 3,
   today: { orders: 7, revenueExpected: 300, revenueRealized: 1250 },
 };

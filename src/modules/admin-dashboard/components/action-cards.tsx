@@ -41,7 +41,7 @@ const ACTIONS: readonly ActionConfig[] = [
   },
   {
     flag: ADMIN_FLAGS.ordersAlerts,
-    key: 'openAlerts',
+    key: 'openAlertsCount',
     path: `${routes.admin}/alerts`,
     permission: ADMIN_PERMISSIONS.alertsView,
   },
@@ -95,7 +95,11 @@ export function ActionCards({ state }: { state: CardLoad<DashboardSummary> }) {
   const isFlagOn = (flag: AdminFlag | undefined) =>
     flag === undefined || user?.features.some((f) => f.key === flag && f.isEnabled) === true;
   const visible = ACTIONS.filter(
-    (config) => hasPermission(user?.permissions ?? [], config.permission) && isFlagOn(config.flag),
+    (config) =>
+      hasPermission(user?.permissions ?? [], config.permission) &&
+      isFlagOn(config.flag) &&
+      // null is the API's «not yours to see», which a zero would hide.
+      data?.[config.key] !== null,
   );
 
   // Nothing to show when the user may open none of the pages: no empty box.

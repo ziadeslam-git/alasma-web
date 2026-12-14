@@ -111,6 +111,7 @@ Exact keys: `src/modules/admin-shell/nav/nav-config.ts` and `src/shared/config/a
 - 🔒 الواجهة لا تحسب أسعارًا ولا خصومات ولا شحنًا ولا إجماليات: totals come from `/checkout/preview` and order
   `pricing`, coupon messages from `/coupons/validate`.
 - Stock is shown as متاح / كمية قليلة / نفد (`InStock`, `LowStock`, `OutOfStock`), never the number.
+- One payment method is always on: closing both is refused (422 `payment_method_required`, backend decision 010).
 - No guest checkout; buying needs a confirmed email (403 `email_not_confirmed` → «أكّد بريدك» with resend).
 - Payment methods: `ManualTransfer` (Vodafone Cash and InstaPay numbers from `GET /payment-methods`) and
   `CashOnDelivery`. Visa and Fawry = قريباً.

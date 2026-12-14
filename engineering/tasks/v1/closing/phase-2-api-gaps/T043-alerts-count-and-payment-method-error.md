@@ -1,37 +1,37 @@
 # T043 · عداد تنبيهات الداشبورد ورسالة قفل طريقتي الدفع
 
-Status: Blocked Depends on: AlAsmaPro commit removing `openAlerts` and adding `payment_method_required`
+Status: Done Depends on: AlAsmaPro `payment_method_required` and removal of `openAlerts`
 
-## What
+## Required
 
-1. `action-cards.tsx` reads `openAlerts`, which the backend is removing from the dashboard summary.
-2. Saving settings with both payment methods closed returns 422 `payment_method_required`, with no Arabic text.
+- What: `action-cards.tsx` read `openAlerts`, which the backend removes from the dashboard summary; 422
+  `payment_method_required` had no Arabic text.
+- Why: the next contract sync would break the card, and the settings screen showed a generic error. Source: the
+  backend thread, 2026-12-14.
 
-## Why
+## Implemented
 
-`pnpm api:sync` after the backend commit would break the dashboard card's type, and the settings screen would show a
-generic error. Source: the backend thread, 2026-12-14.
+- The dashboard alerts card reads `openAlertsCount` and is hidden when the API sends `null`.
+- `apiErrors.adminCodes.payment_method_required` in `src/i18n/messages/ar.json`.
+- Contract synced (`openAlerts` removed). Done 2026-12-14.
 
-## How
+## Where
 
-1. Read `openAlertsCount` (`number | null`) in `src/modules/admin-dashboard/components/action-cards.tsx`.
-2. Add `payment_method_required` to `apiErrors.adminCodes` in `src/i18n/messages/ar.json`.
-3. After the backend commit: `pnpm api:sync`, `pnpm api:types`, `pnpm api:check`.
-4. Tests: the card with a number and with `null`; the settings error text.
+- `src/modules/admin-dashboard/components/action-cards.tsx`
+- `src/shared/lib/api/openapi.json`, `schema.d.ts`
 
-## Acceptance Criteria
+## Acceptance
 
-- [ ] The dashboard card shows `openAlertsCount`, and is right when it is `null`.
-- [ ] Closing both payment methods shows the Arabic message.
-- [ ] Gates green.
+- [x] The card shows `openAlertsCount` and handles `null` — evidence: `admin-dashboard.test.tsx` «hides the alerts
+      card when the API sends no count»
+- [x] Closing both payment methods shows the Arabic message — evidence: `admin-settings.test.tsx` «says why when both
+      payment methods would be closed»
+- [x] Gates green: format, typecheck, lint, lint:css, 2392 unit tests, api:check, build; e2e `admin-dashboard` 30
+      passed
 
-## Blockers
+## Notes
 
-The backend commit is not pushed yet.
-
-## Open Questions
-
-None.
+- The contract was copied from the backend working folder; on 2026-12-14 that change was not yet on `origin/master`.
 
 ## Bugs
 

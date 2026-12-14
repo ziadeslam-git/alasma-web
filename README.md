@@ -100,7 +100,7 @@ Start at [engineering/README.md](engineering/README.md).
 
 - V1 weeks F1 and F2 are done; week F3 has 50 of 52 tasks done (the smoke run and the deploy wait on the owner). See
   [engineering/tasks/README.md](engineering/tasks/README.md).
-- V1 closing is in progress in four phases: 29 of 43 tasks done, 2 cancelled.
+- V1 closing is in progress in four phases: 30 of 43 tasks done, 2 cancelled.
   [What still blocks V1](engineering/tasks/v1/closing/README.md#what-still-blocks-v1).
   - [Phase 1 · Immediate fixes](engineering/tasks/v1/closing/phase-1-immediate-fixes/README.md)
   - [Phase 2 · API gaps](engineering/tasks/v1/closing/phase-2-api-gaps/README.md)

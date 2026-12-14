@@ -60,7 +60,7 @@ const SUMMARY = {
   lowStockBooks: 9,
   month: { orders: 120, revenueExpected: 8000, revenueRealized: 45000 },
   newPackageRequests: 4,
-  openAlerts: 2,
+  openAlertsCount: 2,
   pendingPaymentReviews: 3,
   booksSold: 61,
   monthlySalesGoal: 90000,
@@ -282,9 +282,23 @@ describe('admin dashboard', () => {
       await within(actions).findByText(copy.actions.pendingPaymentReviews),
     ).toBeInTheDocument();
     // Alerts.View is granted but the Orders.Alerts flag is off, so the card is hidden too.
-    expect(within(actions).queryByText(copy.actions.openAlerts)).toBeNull();
+    expect(within(actions).queryByText(copy.actions.openAlertsCount)).toBeNull();
     expect(within(actions).queryByText(copy.actions.lowStockBooks)).toBeNull();
     expect(within(actions).queryByText(copy.actions.newPackageRequests)).toBeNull();
+  });
+
+  it('hides the alerts card when the API sends no count', async () => {
+    serve({ summary: { ...SUMMARY, openAlertsCount: null } });
+    render(<DashboardPage />);
+
+    const actions = await screen.findByRole('region', { name: copy.actionsTitle });
+
+    expect(
+      await within(actions).findByText(copy.actions.pendingPaymentReviews),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(actions).queryByText(copy.actions.openAlertsCount)).toBeNull(),
+    );
   });
 
   it('draws one bar per bucket, zero buckets included, with a table for screen readers', async () => {
@@ -345,7 +359,7 @@ describe('admin dashboard', () => {
         lowStockBooks: 0,
         month: { orders: 0, revenueExpected: 0, revenueRealized: 0 },
         newPackageRequests: 0,
-        openAlerts: 0,
+        openAlertsCount: 0,
         pendingPaymentReviews: 0,
         today: { orders: 0, revenueExpected: 0, revenueRealized: 0 },
       },

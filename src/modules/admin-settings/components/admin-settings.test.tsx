@@ -320,6 +320,20 @@ describe('SettingsPage', () => {
     expect(saveButton()).toBeEnabled();
   });
 
+  it('says why when both payment methods would be closed (422 payment_method_required)', async () => {
+    serve();
+    server.use(http.put(`${BASE}/admin/settings`, () => problem(422, 'payment_method_required')));
+    renderPage();
+    await screen.findByRole('tab', { name: copy.groups.Shipping });
+
+    await typeInto(field(SETTING_KEYS.freeShippingThreshold), '300');
+    await userEvent.click(saveButton());
+
+    expect(
+      await screen.findByText(new RegExp(messages.apiErrors.adminCodes.payment_method_required)),
+    ).toBeInTheDocument();
+  });
+
   it('refuses a value outside the limits before sending anything', async () => {
     serve();
 

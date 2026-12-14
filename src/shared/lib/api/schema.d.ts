@@ -4990,8 +4990,6 @@ export interface components {
             /** Format: int32 */
             newPackageRequests: number;
             /** Format: int32 */
-            openAlerts: number;
-            /** Format: int32 */
             openAlertsCount: null | number;
             /** Format: int32 */
             pendingBookRequests?: null | number;

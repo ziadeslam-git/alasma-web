@@ -2539,7 +2539,7 @@
       "actionSoon": "قريباً",
       "actions": {
         "pendingPaymentReviews": "بانتظار مراجعة دفع",
-        "openAlerts": "تنبيهات مفتوحة",
+        "openAlertsCount": "تنبيهات مفتوحة",
         "lowStockBooks": "مخزون منخفض",
         "newPackageRequests": "طلبات نشر جديدة"
       },
@@ -3829,6 +3829,7 @@
     },
     "couponFallback": "تعذر استخدام رمز الخصم. تحقق منه وحاول مرة أخرى.",
     "adminCodes": {
+      "payment_method_required": "لازم تسيب طريقة دفع واحدة على الأقل مفعّلة.",
       "highlight_book_unavailable": "الكتاب ده مش منشور، اختار كتاب منشور.",
       "order_expected_delivery_before_shipping": "تاريخ التسليم المتوقع ماينفعش يكون قبل يوم الشحن.",
       "audit_log_not_found": "السجل ده اتمسح أو مش موجود.",
