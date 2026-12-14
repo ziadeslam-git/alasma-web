@@ -13,7 +13,7 @@ From the plan, "✅ فرونت FE-5 لـ FE-8 (2026-12-13)": FE-6 وFE-7: اقت
 
 ## Why
 
-Both are wired to the API; only the banners still have no approved place.
+Both are wired to the API; the banners have no design on the home page.
 
 ## How
 
@@ -25,7 +25,7 @@ After Q1: place the banners, flip `home-banners`, screens at 390 and 1280.
 ## Acceptance Criteria
 
 - [x] The quote of the day shows in the approved place — evidence: `features.ts` `home-quotes: live`.
-- [x] The banners show under the hero. Evidence: `home-view.tsx`, `features.ts` `home-banners: live` (a88391c). Real-API run by the owner still pending.
+- [x] The banners are hidden until the home has a design for them. Evidence: `features.ts` `home-banners: soon`.
 
 ## Blockers
 
@@ -33,7 +33,7 @@ None.
 
 ## Open Questions
 
-- Q1: Where do the banners go on the home page, or do they wait for a design? -> Answer: under the hero (Ziad, 2026-12-14)
+- Q1: Where do the banners go on the home page, or do they wait for a design? -> Answer: they wait for a design and stay hidden (Ziad, 2026-12-14)
 
 ## Bugs
 

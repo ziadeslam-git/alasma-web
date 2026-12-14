@@ -67,7 +67,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 - [ ] B-5 → F-B5: order cards from `/admin/orders/counts` — T016 Ready (still four list calls)
 - [x] B-6 → F-B6: `/confirm-email-change` and `email-change` live — evidence: T021
 - [x] FE-5: best seller and oldest sort, language filter — evidence: T028
-- [ ] FE-6/FE-7: banners placed — T019 Blocked on Ziad's placement (quote of the day is live)
+- [x] FE-6/FE-7: quote of the day live; banners hidden until a design exists — T019
 - [x] FE-9: star breakdown, countdown, dashboard figures, book quotes, delivery date — evidence: T010, T011, T012,
       T039, T040
 - [ ] FE-9: book of the month and editor's pick with a green e2e run — T013 In Progress (e2e expectation, Open bug)

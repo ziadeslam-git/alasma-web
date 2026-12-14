@@ -137,7 +137,7 @@ email change, cart, checkout, orders, payment proof, invoice and receipt, profil
 Added at `a693eae`: review star breakdown, the owner's book of the month and editor's pick (`/admin/highlights`),
 the discount countdown on offers and the book page, book quotes on the book page, the expected delivery date on an
 order, and the dashboard month figures and sales goal.
-Added 2026-12-14 (a88391c): home banners under the hero, the events and news tabs, author social links.
+Added 2026-12-14 (a88391c): the events and news tabs, author social links.
 
 ### Soon (dimmed, inert, «قريباً»)
 
@@ -176,7 +176,7 @@ both delivered and the real-API e2e passed on Ziad's machine.
 | B15 | موظف دار النشر الخارجية يتربط بدار أو أكتر، وSuperAdmin بس اللي يعيّنه؛ كل تعديل منه طلب بانتظار المراجعة | Accepted                         |
 | B16 | تفاصيل سجل التدقيق (القديم/الجديد) في V1                                                                  | Accepted                         |
 | B17 | شارة «إصدار الدار» (isOwn) مدالية ذهبية بالريشة في ركن الغلاف                                             | Proposed (مستنية «نفّذ» من Ziad) |
-| B18 | البانرات ظاهرة تحت الـ hero، واقتباس اليوم ظاهر                                                           | Accepted (2026-12-14)            |
+| B18 | البانرات متوصلة بالـ API ومخفية لحد ما يبقى لها تصميم؛ اقتباس اليوم ظاهر                                  | Accepted (2026-12-14)            |
 | B19 | صندوق طرق الدفع في الداشبورد يفضل «قريباً»؛ علامة قريباً على خانات التحديد شارة ظاهرة                     | Accepted                         |
 | B20 | مفيش Vercel Pro: Vercel تجريبي لحد النقل على سيرفرات الدار                                                | Accepted                         |
 | B21 | الأدمن العادي يشوف الداشبورد؟ (الافتراضي لأ)                                                              | Open                             |

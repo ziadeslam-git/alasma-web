@@ -32,7 +32,7 @@ export const features = {
   'search-tab-events': 'soon', // Events tab in search results.
 
   // Home page sections (banners and the quote of the day have no frame yet)
-  'home-banners': 'live', // GET /banners, under the hero (owner decision).
+  'home-banners': 'soon', // Wired to GET /banners; hidden until the home has a design for it (owner decision).
   'home-quotes': 'live', // GET /quotes/today: the home section and its header link (owner decision).
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).
   'catalog-library': 'live', // Al-Asma library page and header link: GET /books?scope=library.
