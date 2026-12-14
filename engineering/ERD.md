@@ -213,8 +213,7 @@ number }`. Payment proof form: `screenshot`, `senderPhone`, `transactionReferenc
 `EventKind` is `Event` | `News` in the contract.
 
 Highlights: `HighlightsDto` (`GET /highlights`, tag `highlights`) holds `bookOfTheMonth` and `editorsPick`, each a
-`HighlightDto` (`book`, `title`, `text`) or null. `home` shows the owner's book of the month, else the first best
-seller, and always draws the editorial block (the pick, else the latest news, else the frame text). Admin: `AdminHighlightsDto`, `HighlightRequest` (`bookId`,
+`HighlightDto` (`book`, `title`, `text`) or null. `home` shows the admin's book of the month only, and always draws the editorial block (the pick, else the latest news, else the frame text). Admin: `AdminHighlightsDto`, `HighlightRequest` (`bookId`,
 `title`, `text`), module `admin-highlights`, page `/admin/highlights`.
 
 ## Dashboard read models

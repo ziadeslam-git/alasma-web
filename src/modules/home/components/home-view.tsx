@@ -24,12 +24,7 @@ export function HomeView({ data }: HomeViewProps) {
     <div className={styles.page}>
       <ManifestoHero />
       <HomeBanners banners={data.banners.items} />
-      <HomeShowcaseSection
-        bestSeller={data.bestSellers.items[0]}
-        event={data.events.items[0]}
-        newest={data.newArrivals.items[0]}
-        pick={data.highlights?.bookOfTheMonth}
-      />
+      <HomeShowcaseSection event={data.events.items[0]} pick={data.highlights?.bookOfTheMonth} />
       <HomeCategoriesSection result={data.categories} />
       <HomeBooksShelf
         emptyDescription={newArrivalsText.emptyDescription}

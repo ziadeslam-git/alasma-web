@@ -43,7 +43,7 @@ export const features = {
   'home-newsletter': 'live', // Footer newsletter form: POST /newsletter/subscribe (Task 93).
   'home-editor-pick': 'live', // The owner's pick (GET /highlights); hidden when none is chosen.
   'home-team-picks': 'soon', // Team picks on the home design.
-  'home-book-of-month': 'live', // The best seller (GET /books/best-sellers), by the owner's decision.
+  'home-book-of-month': 'live', // The admin's pick (GET /highlights).
   'home-most-popular': 'live', // Most popular band on the home page, the header link and /bestsellers: GET /books/best-sellers (Task 95).
   'bestsellers-period': 'soon', // Week / month / all-time tabs on the best sellers page: the API has one 90-day ranking.
   'pay-online-gateway': 'soon', // Online payment option in checkout.

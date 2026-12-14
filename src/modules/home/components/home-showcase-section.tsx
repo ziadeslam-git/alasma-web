@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
-import type { BookCardItem } from '@/modules/catalog';
 import { WishlistHeart } from '@/modules/wishlist';
 import { bookRoute, eventRoute, routes } from '@/shared/config/routes';
 import { BookCover } from '@/shared/ui/book-cover';
@@ -13,22 +12,17 @@ import { QUILL_PATH } from './quill-path';
 
 import styles from './home-showcase-section.module.css';
 
-// Matches the ".hero" grid on Main.dc.html: Book of the Month (the owner's pick, else the best seller), Author Event card
+// Matches the ".hero" grid on Main.dc.html: Book of the Month (the admin's pick), Author Event card
 // (home-event-card, live: the nearest upcoming event), and New Releases store CTA card (live link to /books?sort=newest).
 export function HomeShowcaseSection({
-  bestSeller,
   event,
-  newest,
   pick,
 }: {
-  bestSeller?: BookCardItem;
   event?: HomeEvent;
-  /** The newest book, for a store that has no sale yet. */
-  newest?: BookCardItem;
-  /** The owner's own choice; without one the best seller is shown. */
+  /** The admin's choice; without one the card keeps the frame text. */
   pick?: HomePick | null;
 }) {
-  const book = pick?.book ?? bestSeller ?? newest;
+  const book = pick?.book;
   const text = messages.home.showcase;
   const soonLabel = messages.site.soon;
 
@@ -36,17 +30,15 @@ export function HomeShowcaseSection({
     <section aria-label={text.ariaLabel} className={styles.section}>
       <div className={styles.grid}>
         <div className={styles.mainSlot}>
-          {book ? (
+          {pick && book ? (
             <FeatureGate feature="home-book-of-month" label={soonLabel} whenSoon="hide">
               <div className={styles.mainCard}>
                 <div className={styles.mainText}>
                   <div className={styles.badgeRow}>
                     <span className={styles.badge}>{text.bookOfMonthBadge}</span>
                   </div>
-                  <h2 className={styles.mainTitle}>{pick?.title || book.title}</h2>
-                  <p className={styles.mainDescription}>
-                    {pick ? pick.text : text.bookOfMonthPick}
-                  </p>
+                  <h2 className={styles.mainTitle}>{pick.title || book.title}</h2>
+                  <p className={styles.mainDescription}>{pick.text}</p>
                   <div className={styles.mainActions}>
                     <Link className={styles.primaryAction} href={bookRoute(book.slug)}>
                       <span>{text.orderNow}</span>
