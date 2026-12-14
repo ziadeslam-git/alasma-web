@@ -1,0 +1,46 @@
+# V2-F20 · نواقص بيانات الكتب والمخزون في الداشبورد
+
+Status: To Do Depends on: —
+
+## What
+
+The parts of the admin books and stock frames drawn as dashes or left out because the API has no data.
+
+## Why
+
+Week F3 «Version 2 / نواقص الباك (مش blockers)»:
+
+- «حقل «السعر بعد الخصم» جاهز من الـ API (الواجهة ما بتحسبش أسعار)».
+- «المؤلف والقسم والناشر في قايمة الكتب (`BookAdminListItemDto` ما فيهاش)».
+- «فلتر «المحذوفين فقط» (الـ API فيه includeDeleted بس)».
+- «من المخزون: ملخّص إجمالي النسخ وعدد «نفد»، وعدد طلبات «أبلغني» لكل كتاب، وفلتر «نفد» في قايمة الكتب، واسم
+  المنفّذ في حركة المخزون (فيه createdBy رقم بس)، وendpoint لحركات كل الكتب».
+
+## How
+
+Not planned yet.
+
+From code (c225f6b):
+
+- `BookAdminListItemDto`: no author, category, publisher or price after discount. `BookAdminDetailsDto` now has
+  `effectiveDiscountPercent` (backend B-04b), still no final price.
+- `GET /admin/books`: `includeDeleted`, no deleted-only or out-of-stock filter.
+- `StockMovementDto.createdBy` is a number; movements exist only per book (`/admin/books/{id}/stock-movements`).
+- Stock export is done client-side ([T035](../v1/closing/T035-export-and-print.md)).
+
+## Acceptance Criteria
+
+- [ ] Each part shows API data as in `design/AdmBooks.dc.html` and `design/AdmStock.dc.html`; the UI computes no price or total.
+
+## Blockers
+
+- No backend item in the AlAsmaPro "Version 2" list.
+
+## Open Questions
+
+- Q1: Which of these gaps does Ziad want, and in which order? -> Answer: unanswered (Ziad)
+- Q2: Notify-me counts per book: part of [V2-17](V2-17-notify-me-and-cart-reminder.md)? -> Answer: unanswered (Ziad)
+
+## Bugs
+
+None recorded.
