@@ -33,7 +33,7 @@ export const features = {
 
   // Home page sections (banners and the quote of the day have no frame yet)
   'home-banners': 'soon', // Wired to GET /banners, hidden until the design has a place for it.
-  'home-quotes': 'soon', // Wired to GET /quotes/today, hidden until the design has a place for it.
+  'home-quotes': 'live', // GET /quotes/today: the home section and its header link (owner decision).
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).
   'catalog-library': 'live', // Al-Asma library page and header link: GET /books?scope=library.
   'events-news-filter': 'soon', // The events/news tabs: the API has no news and no event type.
@@ -43,7 +43,7 @@ export const features = {
   'home-newsletter': 'live', // Footer newsletter form: POST /newsletter/subscribe (Task 93).
   'home-editor-pick': 'soon', // Editor pick on the home design.
   'home-team-picks': 'soon', // Team picks on the home design.
-  'home-book-of-month': 'soon', // Book of the month on the home design.
+  'home-book-of-month': 'live', // The best seller (GET /books/best-sellers), by the owner's decision.
   'home-most-popular': 'live', // Most popular band on the home page, the header link and /bestsellers: GET /books/best-sellers (Task 95).
   'bestsellers-period': 'soon', // Week / month / all-time tabs on the best sellers page: the API has one 90-day ranking.
   'pay-online-gateway': 'soon', // Online payment option in checkout.

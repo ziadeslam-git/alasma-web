@@ -3,7 +3,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { routes, staticPageRoute } from '@/shared/config/routes';
+import { routes, homeQuoteRoute, staticPageRoute } from '@/shared/config/routes';
 import { MobileNavMenu, MobileQuickTiles } from '@/shared/layout/mobile-nav';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
@@ -88,6 +88,7 @@ export function SiteHeader({
           <HeaderLink feature="offers-bundles" href={routes.offers} label={text.header.offers} />
           <HeaderLink feature="catalog-authors" href={routes.authors} label={text.header.authors} />
           <HeaderLink feature="home-events" href={routes.events} label={text.header.events} />
+          <HeaderLink feature="home-quotes" href={homeQuoteRoute} label={text.header.quote} />
           <HeaderLink
             feature="publish-packages"
             href={routes.publish}
@@ -154,6 +155,12 @@ export function SiteHeader({
               href={routes.events}
               icon="calendar"
               label={text.header.events}
+            />
+            <MenuLink
+              feature="home-quotes"
+              href={homeQuoteRoute}
+              icon="book-open"
+              label={text.header.quote}
             />
             <MenuLink
               feature="publish-packages"

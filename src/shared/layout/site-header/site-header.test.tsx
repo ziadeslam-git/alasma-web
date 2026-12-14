@@ -71,6 +71,7 @@ describe('SiteHeader', () => {
       messages.site.header.offers,
       messages.site.header.authors,
       messages.site.header.events,
+      messages.site.header.quote,
       messages.site.header.publishPackages,
     ]);
   });
@@ -169,6 +170,7 @@ describe('SiteHeader', () => {
       messages.site.header.offers,
       messages.site.header.authors,
       messages.site.header.events,
+      messages.site.header.quote,
       messages.site.header.publishPackages,
       messages.site.header.categories,
       messages.site.footer.about,

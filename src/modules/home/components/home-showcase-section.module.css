@@ -153,6 +153,11 @@
   }
 }
 
+/* No best seller yet: the side cards take the whole row. */
+.grid.gridAlone {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* One card or two: each takes an equal share of the column's height, so the live "new releases" card fills the column
    when the event card is hidden. */
 .side {
