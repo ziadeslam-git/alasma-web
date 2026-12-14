@@ -1,8 +1,11 @@
 # V2 · Deferred work (alasma-web)
 
-Everything deferred from V1 that needs frontend work: 20 items paired with the AlAsmaPro V2 list and 34 frontend-only
+Everything deferred from V1 that needs frontend work: 21 items paired with the AlAsmaPro V2 list and 34 frontend-only
 items (V2-F24 to V2-F34 added on 2026-12-14 from the main spec). Built in the course format of
 [`../README.md`](../README.md).
+
+The store ↔ AlAsma.Admin link is backend-to-backend (AlAsmaPro V2-32 … V2-34); the only screen work is V2-F35, and only
+if D9 says yes.
 
 ## Goal
 
@@ -22,66 +25,67 @@ Nothing joins V1 without Ziad's decision (V1 Closing Plan §5).
 
 ## Tasks
 
-| ID                                                       | Task                                       | Pair            | Depends on      | Status | Screens |
-| -------------------------------------------------------- | ------------------------------------------ | --------------- | --------------- | ------ | ------- |
-| [V2-01](V2-01-dev-totp-gate.md)                          | TOTP code for the `/dev` area              | AlAsmaPro V2-01 | AlAsmaPro V2-01 | To Do  | 2       |
-| [V2-02](V2-02-register-unified-reply.md)                 | Register: one 202 reply instead of 409     | AlAsmaPro V2-02 | AlAsmaPro V2-02 | To Do  | 1       |
-| [V2-04](V2-04-multipart-idempotency.md)                  | Idempotency on multipart uploads           | AlAsmaPro V2-04 | AlAsmaPro V2-04 | To Do  | 3       |
-| [V2-05](V2-05-bundles-packages-rowversion.md)            | RowVersion for bundles and packages        | AlAsmaPro V2-05 | AlAsmaPro V2-05 | To Do  | 3       |
-| [V2-11](V2-11-audit-log-details.md)                      | Audit log details                          | AlAsmaPro V2-11 | AlAsmaPro V2-11 | Done   | 2       |
-| [V2-13](V2-13-forced-owner-password-change.md)           | Forced SuperAdmin password change          | AlAsmaPro V2-13 | AlAsmaPro V2-13 | To Do  | 2       |
-| [V2-15](V2-15-sample-pdf.md)                             | Sample PDF on the book page                | AlAsmaPro V2-15 | AlAsmaPro V2-15 | To Do  | 2       |
-| [V2-17](V2-17-notify-me-and-cart-reminder.md)            | «أبلغني» and abandoned-cart reminder       | AlAsmaPro V2-17 | AlAsmaPro V2-17 | To Do  | 4       |
-| [V2-18](V2-18-excel-reports.md)                          | Excel reports                              | AlAsmaPro V2-18 | AlAsmaPro V2-18 | To Do  | 3       |
-| [V2-19](V2-19-online-payment.md)                         | Online payment (Visa/Fawry)                | AlAsmaPro V2-19 | AlAsmaPro V2-19 | To Do  | 4       |
-| [V2-21](V2-21-review-rejection-reason.md)                | Review rejection reason                    | AlAsmaPro V2-21 | AlAsmaPro V2-21 | To Do  | 2       |
-| [V2-22](V2-22-outside-authors-pages.md)                  | Outside authors' pages                     | AlAsmaPro V2-22 | AlAsmaPro V2-22 | To Do  | 3       |
-| [V2-23](V2-23-per-admin-permissions-custom-roles.md)     | Per-admin permissions and custom roles     | AlAsmaPro V2-23 | AlAsmaPro V2-23 | To Do  | 3       |
-| [V2-24](V2-24-packages-online-payment.md)                | Online payment for packages                | AlAsmaPro V2-24 | AlAsmaPro V2-24 | To Do  | 2       |
-| [V2-25](V2-25-languages-and-branches.md)                 | More languages and branches                | AlAsmaPro V2-25 | AlAsmaPro V2-25 | To Do  | 3       |
-| [V2-26](V2-26-where-to-find-books.md)                    | Where to find our books (public and admin) | AlAsmaPro V2-26 | AlAsmaPro V2-26 | To Do  | 2       |
-| [V2-27](V2-27-home-sections-management.md)               | Admin home sections                        | AlAsmaPro V2-27 | AlAsmaPro V2-27 | To Do  | 2       |
-| [V2-28](V2-28-book-sharing.md)                           | Book sharing and short link                | AlAsmaPro V2-28 | AlAsmaPro V2-28 | To Do  | 1       |
-| [V2-30](V2-30-compare-books.md)                          | Compare books                              | AlAsmaPro V2-30 | AlAsmaPro V2-30 | To Do  | 2       |
-| [V2-31](V2-31-notifications-center.md)                   | Notifications centre                       | AlAsmaPro V2-31 | AlAsmaPro V2-31 | To Do  | 3       |
-| [V2-F01](V2-F01-ebook-and-format-prices.md)              | E-book and format prices                   | —               | —               | To Do  | 2       |
-| [V2-F02](V2-F02-book-report-error.md)                    | Report an error on the book page           | —               | —               | To Do  | 2       |
-| [V2-F03](V2-F03-review-helpful-and-sort.md)              | Review «مفيد»/«إبلاغ» and review sort      | —               | —               | To Do  | 2       |
-| [V2-F04](V2-F04-popular-and-top-rated-sort.md)           | Popular and top-rated sorts                | —               | —               | To Do  | 1       |
-| [V2-F05](V2-F05-cover-rating-filters-and-counts.md)      | Cover and rating filters, facet counts     | —               | —               | To Do  | 1       |
-| [V2-F06](V2-F06-search-authors-and-events-tabs.md)       | Search tabs for authors and events         | —               | —               | To Do  | 2       |
-| [V2-F07](V2-F07-most-searched.md)                        | «الأكثر بحثاً» in admin search             | —               | —               | To Do  | 1       |
-| [V2-F08](V2-F08-bestsellers-period.md)                   | Best-seller periods                        | —               | —               | To Do  | 1       |
-| [V2-F09](V2-F09-authors-search.md)                       | Authors list search                        | —               | —               | To Do  | 1       |
-| [V2-F10](V2-F10-events-news-book-link-registration.md)   | Events: news tab, book link, registration  | —               | —               | To Do  | 3       |
-| [V2-F11](V2-F11-public-coupons-list.md)                  | Public coupons list                        | —               | —               | To Do  | 2       |
-| [V2-F12](V2-F12-save-for-later.md)                       | Save for later in the cart                 | —               | —               | To Do  | 1       |
-| [V2-F13](V2-F13-wishlist-bulk-actions.md)                | Wishlist clear and add available           | —               | —               | To Do  | 1       |
-| [V2-F14](V2-F14-reading-goal-and-my-books.md)            | Reading goal and «كتبي»                    | —               | —               | To Do  | 2       |
-| [V2-F15](V2-F15-profile-extra-fields-and-preferences.md) | Profile birth date, language, preferences  | —               | —               | To Do  | 1       |
-| [V2-F16](V2-F16-account-delete.md)                       | Delete account                             | —               | —               | To Do  | 1       |
-| [V2-F17](V2-F17-customer-orders-stats.md)                | Customer orders stats                      | —               | —               | To Do  | 1       |
-| [V2-F18](V2-F18-admin-abandoned-carts.md)                | Admin abandoned carts                      | —               | —               | To Do  | 1       |
-| [V2-F19](V2-F19-admin-bulk-selection.md)                 | Admin bulk selection                       | —               | —               | To Do  | 5       |
-| [V2-F20](V2-F20-admin-books-and-stock-gaps.md)           | Admin books and stock data gaps            | —               | —               | To Do  | 3       |
-| [V2-F21](V2-F21-admin-alerts-search-and-type.md)         | Admin alerts search and type filter        | —               | —               | Ready  | 1       |
-| [V2-F22](V2-F22-admin-orders-inert-controls-and-bell.md) | Admin orders inert controls and bell       | —               | —               | To Do  | 2       |
-| [V2-F23](V2-F23-customer-message-and-export.md)          | Customer message and export                | —               | —               | Done   | 1       |
-| [V2-F24](V2-F24-pre-order.md)                            | Pre-order for out-of-stock books           | —               | —               | To Do  | 3       |
-| [V2-F25](V2-F25-bought-together-from-sales.md)           | Bought together from sales data            | —               | —               | To Do  | 1       |
-| [V2-F26](V2-F26-whatsapp-buttons.md)                     | «اسأل عن الكتاب» and floating WhatsApp     | —               | —               | To Do  | 2       |
-| [V2-F27](V2-F27-dark-mode.md)                            | Dark mode                                  | —               | —               | To Do  | 1       |
-| [V2-F28](V2-F28-purchases-and-supply.md)                 | Purchases and supply                       | —               | —               | To Do  | 2       |
-| [V2-F29](V2-F29-credit-sales-and-receivables.md)         | Credit sales and receivables               | —               | —               | To Do  | 2       |
-| [V2-F30](V2-F30-site-analytics-dashboard.md)             | Site analytics dashboard                   | —               | —               | To Do  | 1       |
-| [V2-F31](V2-F31-admin-review-replies.md)                 | Admin replies to reviews                   | —               | —               | To Do  | 2       |
-| [V2-F32](V2-F32-cms-preview-and-schedule.md)             | CMS preview and scheduled publish          | —               | —               | To Do  | 2       |
-| [V2-F33](V2-F33-customer-coupons-and-quantity-offers.md) | Customer coupons and quantity offers       | —               | —               | To Do  | 3       |
-| [V2-F34](V2-F34-admin-edit-customer.md)                  | Admin edits a customer account             | —               | —               | To Do  | 1       |
+| ID                                                       | Task                                        | Pair            | Depends on      | Status  | Screens |
+| -------------------------------------------------------- | ------------------------------------------- | --------------- | --------------- | ------- | ------- |
+| [V2-01](V2-01-dev-totp-gate.md)                          | TOTP code for the `/dev` area               | AlAsmaPro V2-01 | AlAsmaPro V2-01 | To Do   | 2       |
+| [V2-02](V2-02-register-unified-reply.md)                 | Register: one 202 reply instead of 409      | AlAsmaPro V2-02 | AlAsmaPro V2-02 | To Do   | 1       |
+| [V2-04](V2-04-multipart-idempotency.md)                  | Idempotency on multipart uploads            | AlAsmaPro V2-04 | AlAsmaPro V2-04 | To Do   | 3       |
+| [V2-05](V2-05-bundles-packages-rowversion.md)            | RowVersion for bundles and packages         | AlAsmaPro V2-05 | AlAsmaPro V2-05 | To Do   | 3       |
+| [V2-11](V2-11-audit-log-details.md)                      | Audit log details                           | AlAsmaPro V2-11 | AlAsmaPro V2-11 | Done    | 2       |
+| [V2-13](V2-13-forced-owner-password-change.md)           | Forced SuperAdmin password change           | AlAsmaPro V2-13 | AlAsmaPro V2-13 | To Do   | 2       |
+| [V2-15](V2-15-sample-pdf.md)                             | Sample PDF on the book page                 | AlAsmaPro V2-15 | AlAsmaPro V2-15 | To Do   | 2       |
+| [V2-17](V2-17-notify-me-and-cart-reminder.md)            | «أبلغني» and abandoned-cart reminder        | AlAsmaPro V2-17 | AlAsmaPro V2-17 | To Do   | 4       |
+| [V2-18](V2-18-excel-reports.md)                          | Excel reports                               | AlAsmaPro V2-18 | AlAsmaPro V2-18 | To Do   | 3       |
+| [V2-19](V2-19-online-payment.md)                         | Online payment (Visa/Fawry)                 | AlAsmaPro V2-19 | AlAsmaPro V2-19 | To Do   | 4       |
+| [V2-21](V2-21-review-rejection-reason.md)                | Review rejection reason                     | AlAsmaPro V2-21 | AlAsmaPro V2-21 | To Do   | 2       |
+| [V2-22](V2-22-outside-authors-pages.md)                  | Outside authors' pages                      | AlAsmaPro V2-22 | AlAsmaPro V2-22 | To Do   | 3       |
+| [V2-23](V2-23-per-admin-permissions-custom-roles.md)     | Per-admin permissions and custom roles      | AlAsmaPro V2-23 | AlAsmaPro V2-23 | To Do   | 3       |
+| [V2-24](V2-24-packages-online-payment.md)                | Online payment for packages                 | AlAsmaPro V2-24 | AlAsmaPro V2-24 | To Do   | 2       |
+| [V2-25](V2-25-languages-and-branches.md)                 | More languages and branches                 | AlAsmaPro V2-25 | AlAsmaPro V2-25 | To Do   | 3       |
+| [V2-26](V2-26-where-to-find-books.md)                    | Where to find our books (public and admin)  | AlAsmaPro V2-26 | AlAsmaPro V2-26 | To Do   | 2       |
+| [V2-27](V2-27-home-sections-management.md)               | Admin home sections                         | AlAsmaPro V2-27 | AlAsmaPro V2-27 | To Do   | 2       |
+| [V2-28](V2-28-book-sharing.md)                           | Book sharing and short link                 | AlAsmaPro V2-28 | AlAsmaPro V2-28 | To Do   | 1       |
+| [V2-30](V2-30-compare-books.md)                          | Compare books                               | AlAsmaPro V2-30 | AlAsmaPro V2-30 | To Do   | 2       |
+| [V2-31](V2-31-notifications-center.md)                   | Notifications centre                        | AlAsmaPro V2-31 | AlAsmaPro V2-31 | To Do   | 3       |
+| [V2-F01](V2-F01-ebook-and-format-prices.md)              | E-book and format prices                    | —               | —               | To Do   | 2       |
+| [V2-F02](V2-F02-book-report-error.md)                    | Report an error on the book page            | —               | —               | To Do   | 2       |
+| [V2-F03](V2-F03-review-helpful-and-sort.md)              | Review «مفيد»/«إبلاغ» and review sort       | —               | —               | To Do   | 2       |
+| [V2-F04](V2-F04-popular-and-top-rated-sort.md)           | Popular and top-rated sorts                 | —               | —               | To Do   | 1       |
+| [V2-F05](V2-F05-cover-rating-filters-and-counts.md)      | Cover and rating filters, facet counts      | —               | —               | To Do   | 1       |
+| [V2-F06](V2-F06-search-authors-and-events-tabs.md)       | Search tabs for authors and events          | —               | —               | To Do   | 2       |
+| [V2-F07](V2-F07-most-searched.md)                        | «الأكثر بحثاً» in admin search              | —               | —               | To Do   | 1       |
+| [V2-F08](V2-F08-bestsellers-period.md)                   | Best-seller periods                         | —               | —               | To Do   | 1       |
+| [V2-F09](V2-F09-authors-search.md)                       | Authors list search                         | —               | —               | To Do   | 1       |
+| [V2-F10](V2-F10-events-news-book-link-registration.md)   | Events: news tab, book link, registration   | —               | —               | To Do   | 3       |
+| [V2-F11](V2-F11-public-coupons-list.md)                  | Public coupons list                         | —               | —               | To Do   | 2       |
+| [V2-F12](V2-F12-save-for-later.md)                       | Save for later in the cart                  | —               | —               | To Do   | 1       |
+| [V2-F13](V2-F13-wishlist-bulk-actions.md)                | Wishlist clear and add available            | —               | —               | To Do   | 1       |
+| [V2-F14](V2-F14-reading-goal-and-my-books.md)            | Reading goal and «كتبي»                     | —               | —               | To Do   | 2       |
+| [V2-F15](V2-F15-profile-extra-fields-and-preferences.md) | Profile birth date, language, preferences   | —               | —               | To Do   | 1       |
+| [V2-F16](V2-F16-account-delete.md)                       | Delete account                              | —               | —               | To Do   | 1       |
+| [V2-F17](V2-F17-customer-orders-stats.md)                | Customer orders stats                       | —               | —               | To Do   | 1       |
+| [V2-F18](V2-F18-admin-abandoned-carts.md)                | Admin abandoned carts                       | —               | —               | To Do   | 1       |
+| [V2-F19](V2-F19-admin-bulk-selection.md)                 | Admin bulk selection                        | —               | —               | To Do   | 5       |
+| [V2-F20](V2-F20-admin-books-and-stock-gaps.md)           | Admin books and stock data gaps             | —               | —               | To Do   | 3       |
+| [V2-F21](V2-F21-admin-alerts-search-and-type.md)         | Admin alerts search and type filter         | —               | —               | Ready   | 1       |
+| [V2-F22](V2-F22-admin-orders-inert-controls-and-bell.md) | Admin orders inert controls and bell        | —               | —               | To Do   | 2       |
+| [V2-F23](V2-F23-customer-message-and-export.md)          | Customer message and export                 | —               | —               | Done    | 1       |
+| [V2-F24](V2-F24-pre-order.md)                            | Pre-order for out-of-stock books            | —               | —               | To Do   | 3       |
+| [V2-F25](V2-F25-bought-together-from-sales.md)           | Bought together from sales data             | —               | —               | To Do   | 1       |
+| [V2-F26](V2-F26-whatsapp-buttons.md)                     | «اسأل عن الكتاب» and floating WhatsApp      | —               | —               | To Do   | 2       |
+| [V2-F27](V2-F27-dark-mode.md)                            | Dark mode                                   | —               | —               | To Do   | 1       |
+| [V2-F28](V2-F28-purchases-and-supply.md)                 | Purchases and supply                        | —               | —               | To Do   | 2       |
+| [V2-F29](V2-F29-credit-sales-and-receivables.md)         | Credit sales and receivables                | —               | —               | To Do   | 2       |
+| [V2-F30](V2-F30-site-analytics-dashboard.md)             | Site analytics dashboard                    | —               | —               | To Do   | 1       |
+| [V2-F31](V2-F31-admin-review-replies.md)                 | Admin replies to reviews                    | —               | —               | To Do   | 2       |
+| [V2-F32](V2-F32-cms-preview-and-schedule.md)             | CMS preview and scheduled publish           | —               | —               | To Do   | 2       |
+| [V2-F33](V2-F33-customer-coupons-and-quantity-offers.md) | Customer coupons and quantity offers        | —               | —               | To Do   | 3       |
+| [V2-F34](V2-F34-admin-edit-customer.md)                  | Admin edits a customer account              | —               | —               | To Do   | 1       |
+| [V2-F35](V2-F35-google-sign-in.md)                       | Google (Gmail) sign-in, only if D9 says yes | AlAsmaPro V2-35 | AlAsmaPro V2-35 | Blocked | 2       |
 
 ## Screens and API
 
-Every task has `### Screens and API` at the end of `## How`: one table per screen, 107 tables in all (the
+Every task has `### Screens and API` at the end of `## How`: one table per screen, 109 tables in all (the
 Screens column above), and the main-spec line behind it quoted under `## Why`.
 
 - Endpoint: an existing route, with path and field names exactly as in `src/shared/lib/api/openapi.json` (synced at
