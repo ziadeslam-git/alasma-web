@@ -25,3 +25,13 @@ This rule wins over every other frontend rule and over any agent's own taste. Ow
 - The ONLY allowed differences are missing API data and unavailable images. Name each one under Deviations.
 - Verify with a pixel diff: Playwright screenshots of the frame and the built page, same data, at 390 and 1280. Inspect
   it region by region and fix every difference before reporting. Report the region table and the side-by-side images.
+
+## Engineering system (task files and skills)
+
+- Start of every session: read `engineering/README.md`, then only the task file and docs the work needs.
+- Tasks live in `engineering/tasks/` by version and week (`F3-10` = Week F3 task 10; new tasks `T001`, ...).
+  Every bug lives in `engineering/bugs/` and names the task it came from.
+- Skills: `/plan-task`, `/groom-task`, `/implement-task`, `/close-task`, `/log-bug` (in `.claude/skills/`).
+  A task is Done only after `/close-task` has updated the task file, its week index and every doc it changed.
+- These skills add to the rules above and in `AGENTS.md` and never relax them: frames are still ported, agents
+  still never commit or push, and the owner still commits.
