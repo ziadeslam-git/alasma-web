@@ -25,3 +25,18 @@ This rule wins over every other frontend rule and over any agent's own taste. Ow
 - The ONLY allowed differences are missing API data and unavailable images. Name each one under Deviations.
 - Verify with a pixel diff: Playwright screenshots of the frame and the built page, same data, at 390 and 1280. Inspect
   it region by region and fix every difference before reporting. Report the region table and the side-by-side images.
+
+## Engineering system (task files and skills)
+
+- Start of every session: read `engineering/README.md` first, then only the task file and docs the work needs.
+- Rules in `engineering/claude-skills/rules/`: no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
+  They add to this file and `AGENTS.md` and never relax them.
+- Skills in `engineering/claude-skills/skills/` (Claude Code finds them through the stubs in `.claude/skills/`):
+  - `/plan-task`: turn one request into one task file `TXXX`; asks instead of assuming; no code.
+  - `/groom-task TXXX`: check a stale task against the code, contract, frames, BRD, TRD and earlier tasks; ask;
+    rewrite it.
+  - `/implement-task TXXX`: build a Ready task bottom-up from the frame, run the gates, convert the task file,
+    update indexes and docs.
+  - `/debug-task`: reproduce, find the root cause, fix under the repo rules, record it in the task's `## Bugs`.
+  - `/create-skill`: create or change a skill in this repo.
+- Frames are still ported, agents still never commit, push or install packages, and the owner commits.
