@@ -5,7 +5,7 @@ items (V2-F24 to V2-F34 added on 2026-12-14 from the main spec). Built in the co
 [`../README.md`](../README.md).
 
 The store ↔ AlAsma.Admin link is backend-to-backend (AlAsmaPro V2-32 … V2-34); the only screen work is V2-F35, and only
-if D9 says yes.
+if AlAsmaPro V2-35 Q1 says yes.
 
 ## Goal
 
@@ -81,7 +81,7 @@ Nothing joins V1 without Ziad's decision (V1 Closing Plan §5).
 | [V2-F32](V2-F32-cms-preview-and-schedule.md)             | CMS preview and scheduled publish           | —               | —               | To Do   | 2       |
 | [V2-F33](V2-F33-customer-coupons-and-quantity-offers.md) | Customer coupons and quantity offers        | —               | —               | To Do   | 3       |
 | [V2-F34](V2-F34-admin-edit-customer.md)                  | Admin edits a customer account              | —               | —               | To Do   | 1       |
-| [V2-F35](V2-F35-google-sign-in.md)                       | Google (Gmail) sign-in, only if D9 says yes | AlAsmaPro V2-35 | AlAsmaPro V2-35 | Blocked | 2       |
+| [V2-F35](V2-F35-google-sign-in.md)                       | Google (Gmail) sign-in (AlAsmaPro V2-35 Q1) | AlAsmaPro V2-35 | AlAsmaPro V2-35 | Blocked | 2       |
 
 ## Screens and API
 
