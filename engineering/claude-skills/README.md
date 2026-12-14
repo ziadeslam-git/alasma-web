@@ -6,9 +6,10 @@ debug as a skill, human in the loop, zero assumptions) on top of [`AGENTS.md`](.
 
 ## How Claude Code loads them
 
-- At session start Claude Code reads `CLAUDE.md` (its first line `@AGENTS.md` imports `AGENTS.md`). Its section
-  "Engineering system (task files and skills)" points to this folder and tells the session to read
-  [`engineering/README.md`](../README.md) first.
+- At session start Claude Code reads `CLAUDE.md` (its first line `@AGENTS.md` imports `AGENTS.md`). Its first
+  section, "Session start: the reading route", sends the session down
+  [`rules/reading-route.md`](rules/reading-route.md): rules → [`engineering/README.md`](../README.md) → the task whose
+  turn it is → the task file → only the sources it touches → the skill.
 - Skills: Claude Code discovers skills only under `.claude/skills/<name>/SKILL.md`. Each of those files is a stub that
   keeps the skill's frontmatter (`name`, `description`) and one line: "This skill lives in
   `engineering/claude-skills/skills/<name>/SKILL.md`. Read that file now and follow it exactly." The `description`
@@ -21,13 +22,14 @@ debug as a skill, human in the loop, zero assumptions) on top of [`AGENTS.md`](.
 
 ## Rules
 
-| Rule                                                     | What it says                                                                                      | When it applies                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| [`no-assumptions.md`](rules/no-assumptions.md)           | Every unknown is a numbered open question with options and a recommendation; facts need a source  | Always; planning and grooming most of all     |
-| [`task-workflow.md`](rules/task-workflow.md)             | Status values and flow, readiness gate, numbering, plan → groom → implement, one task In Progress | Any status change or new task                 |
-| [`docs-stay-current.md`](rules/docs-stay-current.md)     | Which doc to update for which change (BRD, TRD, ERD, architecture, design system, indexes)        | Every change that alters a decision or the UI |
-| [`bugs-trace-to-tasks.md`](rules/bugs-trace-to-tasks.md) | No bugs folder; one line in the owning task's `## Bugs`; a test that fails before the fix         | Every bug                                     |
-| [`repo-safety.md`](rules/repo-safety.md)                 | Restates AGENTS.md: no agent git writes, no installs, read-only `design/`, contract and backend   | Always                                        |
+| Rule                                                     | What it says                                                                                                                          | When it applies                               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| [`reading-route.md`](rules/reading-route.md)             | The one reading path: what to read first, how to find the task whose turn it is, which doc for which kind of work, what never to read | Every session, before any work                |
+| [`no-assumptions.md`](rules/no-assumptions.md)           | Every unknown is a numbered open question with options and a recommendation; facts need a source                                      | Always; planning and grooming most of all     |
+| [`task-workflow.md`](rules/task-workflow.md)             | Status values and flow, readiness gate, numbering, plan → groom → implement, one task In Progress                                     | Any status change or new task                 |
+| [`docs-stay-current.md`](rules/docs-stay-current.md)     | Which doc to update for which change (BRD, TRD, ERD, architecture, design system, indexes)                                            | Every change that alters a decision or the UI |
+| [`bugs-trace-to-tasks.md`](rules/bugs-trace-to-tasks.md) | No bugs folder; one line in the owning task's `## Bugs`; a test that fails before the fix                                             | Every bug                                     |
+| [`repo-safety.md`](rules/repo-safety.md)                 | Restates AGENTS.md: no agent git writes, no installs, read-only `design/`, contract and backend                                       | Always                                        |
 
 ## Skills
 
@@ -38,6 +40,8 @@ debug as a skill, human in the loop, zero assumptions) on top of [`AGENTS.md`](.
 | [`/implement-task TXXX`](skills/implement-task/SKILL.md) | A Ready task ("نفّذ")                                                                          | Code and tests bottom-up, gates, the converted task file, indexes, docs      | [`implemented-task.template.md`](skills/implement-task/templates/implemented-task.template.md) |
 | [`/debug-task`](skills/debug-task/SKILL.md)              | An error, failing test, fetch error or wrong behaviour ("فيه bug")                             | Root cause, fix, a test that fails before and passes after, a `## Bugs` line | [`bug-entry.template.md`](skills/debug-task/templates/bug-entry.template.md)                   |
 | [`/create-skill`](skills/create-skill/SKILL.md)          | A prompt that keeps repeating, or the owner asks for a skill ("اعمل skill")                    | A skill here, its stub in `.claude/skills/`, its templates, the index lines  | [`SKILL.template.md`](skills/create-skill/templates/SKILL.template.md)                         |
+
+Ready prompts that start a session down the route, one per kind of work: [`prompts.md`](prompts.md).
 
 Order of use: `/plan-task` → `/groom-task` (when stale) → `/implement-task`; `/debug-task` at any point. The loop and
 the readiness gate are drawn in [`tasks/README.md`](../tasks/README.md#the-loop).

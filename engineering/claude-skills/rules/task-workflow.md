@@ -13,5 +13,6 @@
 - One task In Progress at a time in this repo.
 - Done only when every acceptance criterion has evidence and `/implement-task` has converted the file and updated indexes and docs.
 - Cancelled needs the reason in `## Notes`.
-- Every status change updates the task's row in its folder README and the counts in `engineering/tasks/README.md` in the same change.
+- Every status change updates the task's row in its folder README, its row in the Now table and the counts in `engineering/tasks/README.md` in the same change.
+- The task whose turn it is: the first row of the Now table, In Progress or Ready, whose Waits on is empty. A new task gets its row there when it is planned.
 - Groom before implementing when the task was planned days ago or other tasks landed since, in or out of order.

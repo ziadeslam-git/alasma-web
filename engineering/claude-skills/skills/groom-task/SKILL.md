@@ -7,6 +7,7 @@ description: Use when the owner says "/groom-task TXXX" or "راجع التاس�
 
 ## Rules
 
+- Reading route first: steps 1 to 3 of `engineering/claude-skills/rules/reading-route.md` before this skill's own reads, and nothing outside the route's step 4 table.
 - Grooming answers two questions: what was each decision in the task based on, and is it still true after what changed elsewhere?
 - Analyse the current logic first: read the code the task touches and state how the task will change it (modules, components, routes, flags, tests).
 - Flag every drift between the task and the code, the contract `src/shared/lib/api/openapi.json`, the frame `design/*.dc.html`, `engineering/BRD.md`, `engineering/TRD.md`, `engineering/ERD.md` and earlier tasks (its `Depends on` and any task that touched the same files since). One row per drift; never pick a side silently.
