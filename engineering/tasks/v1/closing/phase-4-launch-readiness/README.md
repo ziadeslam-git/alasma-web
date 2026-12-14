@@ -1,6 +1,6 @@
 # Phase 4 · جاهزية الإطلاق (Launch readiness)
 
-Status: In Progress · 3/6 Done (1 Cancelled)
+Status: In Progress · 4/6 Done (1 Cancelled)
 
 ## Goal
 
@@ -33,7 +33,7 @@ off, rate limit behind the proxy; BE-7 / B-24 deploy; the full Integration run) 
 | [T022](T022-real-server-smoke.md)             | Smoke على السيرفر الحقيقي (C-1 · مهمة 36)                    | T009       | Done      |
 | [T017](T017-msw-cleanup.md)                   | تنضيف MSW (C-2)                                              | —          | Done      |
 | [T023](T023-vercel-plan.md)                   | خطة Vercel (C-5)                                             | —          | Cancelled |
-| [T037](T037-receipt-downloads-wrong-image.md) | الإيصال اللي كان بينزل صورة شخص                              | —          | Blocked   |
+| [T037](T037-receipt-downloads-wrong-image.md) | الإيصال اللي كان بينزل صورة شخص                              | —          | Done      |
 | [T042](T042-ci-green-on-main.md)              | CI أخضر على main                                             | T013       | Done      |
 
 ## Phase acceptance
@@ -45,5 +45,5 @@ off, rate limit behind the proxy; BE-7 / B-24 deploy; the full Integration run) 
 - [x] C-2: no MSW handler without a real endpoint — evidence: T017
 - [x] C-5: dropped by Ziad's decision — T023 Cancelled
 - [x] CI green on `main` (`verify` and `e2e`) — T042 Done
-- [ ] No open bug without an owner: T037 (receipt, needs Ziad's reproduction)
+- [x] No open bug without an owner: T037 (receipt) closed 2026-12-14
 - [ ] Backend launch items done: C-3, BE-7 deploy, full Integration run — AlAsmaPro T006 and T007

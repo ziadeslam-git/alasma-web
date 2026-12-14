@@ -15,18 +15,12 @@ const ORDERS = Array.from({ length: 5 }, (_, index) => ({
   orderId: `00000000-0000-0000-0000-00000000000${index + 1}`,
   orderNumber: `AS-2040${index}`,
   paymentMethod: index % 2 === 0 ? 'CashOnDelivery' : 'ManualTransfer',
+  paymentStatus: index % 2 === 0 ? null : index === 1 ? 'Submitted' : 'Approved',
   phone: '01000000000',
   recipientName: 'أحمد محمد',
   status: index % 2 === 0 ? 'PaymentReview' : 'Shipped',
   total: 412 + index,
 }));
-
-const KPI_TOTALS: Record<string, number> = {
-  '': 23,
-  PaymentReview: 7,
-  Preparing: 12,
-  Shipped: 18,
-};
 
 async function openOrders(page: Page, permissions: string[], orders = ORDERS) {
   await page
@@ -70,24 +64,13 @@ async function openOrders(page: Page, permissions: string[], orders = ORDERS) {
       ],
     }),
   );
+  // The four summary cards: today's total (with a period) and the number per status (without one).
+  await page.route('**/api/v1/admin/orders/counts**', (route) =>
+    route.fulfill({
+      json: { byStatus: { PaymentReview: 7, Preparing: 12, Shipped: 18 }, total: 23 },
+    }),
+  );
   await page.route('**/api/v1/admin/orders?**', (route) => {
-    const url = new URL(route.request().url());
-
-    // The four summary cards ask for one row and read only totalCount; the list asks for a page.
-    if (url.searchParams.get('pageSize') === '1') {
-      return route.fulfill({
-        json: {
-          hasNextPage: true,
-          hasPreviousPage: false,
-          items: [],
-          page: 1,
-          pageSize: 1,
-          totalCount: KPI_TOTALS[url.searchParams.get('status') ?? ''] ?? 0,
-          totalPages: 1,
-        },
-      });
-    }
-
     return route.fulfill({
       json: {
         hasNextPage: false,

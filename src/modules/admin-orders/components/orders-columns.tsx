@@ -26,8 +26,8 @@ export function orderHref(order: Pick<AdminOrderListItem, 'orderId'>): string {
 }
 
 // The columns of design/AdmOrders.dc.html. Money comes from the API as sent. What the list endpoint has no data for
-// is drawn but inert: the selection boxes (no bulk action), the payment status (a dash for every row) and the edit and
-// delete buttons (no screen yet). Nothing is invented.
+// is drawn but inert: the selection boxes (no bulk action) and the edit and delete buttons (no screen yet). An order with
+// no payment status gets the frame's dash. Nothing is invented.
 export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
   {
     cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
@@ -65,7 +65,12 @@ export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
     id: 'payment',
   },
   {
-    cell: () => <span className={styles.dashPill}>—</span>,
+    cell: (order) =>
+      order.paymentStatus ? (
+        <StatusPill status={order.paymentStatus} type="payment" />
+      ) : (
+        <span className={styles.dashPill}>—</span>
+      ),
     header: copy.columns.paymentStatus,
     id: 'paymentStatus',
   },

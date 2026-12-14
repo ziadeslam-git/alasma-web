@@ -1,6 +1,6 @@
 # Phase 3 · فريق العمل وموظفو دور النشر (Team and publisher staff)
 
-Status: In Progress · 13/15 Done
+Status: In Progress · 13/14 Done
 
 ## Goal
 
@@ -25,7 +25,7 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
   still open there: deploy the new build with `--seed`, and one full Integration run (AlAsmaPro T006, T007).
 - Ziad's admin notes (2026-12-13): tasks 1 to 3 done (T029 to T031), task 4 = staff board, staff activity and the
   pending counter (T026, T027, T018). «⏸ محتاج باك»: shipping screen, abandoned carts, home sections, where to find
-  the books, newsletter campaigns (T038). «⏸ قرار Ziad»: hide the faded home sections (now handled in T013).
+  the books, newsletter campaigns (moved to V2). «⏸ قرار Ziad»: hide the faded home sections (now handled in T013).
 - Mistakes recorded (Notion «⚠️ غلطات حصلت»): a git block with whole folders took unfinished work into 8f977a3 and
   broke the builds until 6773612 (T034 Bugs); V1 was called finished while export and print were not working (T035
   Bugs).
@@ -34,23 +34,22 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 
 ## Tasks
 
-| ID                                                   | Task                                              | Depends on | Status  |
-| ---------------------------------------------------- | ------------------------------------------------- | ---------- | ------- |
-| [T024](T024-team-page-admins-tab.md)                 | صفحة «فريق العمل» · تبويب الأدمن (FE-1)           | —          | Done    |
-| [T018](T018-admin-permissions-and-request-review.md) | صفحة أدمن واحد وصفحة مراجعة الطلبات (FE-2 · FE-5) | —          | Ready   |
-| [T025](T025-publisher-staff-tab.md)                  | تبويب موظفي دور النشر (FE-3)                      | —          | Done    |
-| [T026](T026-publisher-staff-board.md)                | لوحة موظف دار النشر المحدودة (FE-4 · تاسك 4)      | —          | Done    |
-| [T027](T027-staff-activity.md)                       | جدول نشاط الموظف (FE-6)                           | —          | Done    |
-| [T029](T029-admin-notes-task-1.md)                   | ملاحظات Ziad على الأدمن · تاسك 1                  | —          | Done    |
-| [T030](T030-email-link-pages.md)                     | لينكات الإيميل: الطلب وإلغاء الاشتراك · تاسك 2    | —          | Done    |
-| [T031](T031-permissions-table-alignment.md)          | محاذاة جدول الصلاحيات · تاسك 3                    | —          | Done    |
-| [T032](T032-author-form.md)                          | فورم المؤلف                                       | —          | Done    |
-| [T008](T008-author-social-links-in-store.md)         | روابط سوشيال المؤلف في صفحة المؤلف في المتجر      | —          | Done    |
-| [T033](T033-upload-timeout-and-progress.md)          | تجربة رفع الصور: المهلة والتحميل                  | —          | Done    |
-| [T034](T034-after-upload-work.md)                    | شغل الفرونت بعد تجربة الرفع                       | —          | Done    |
-| [T035](T035-export-and-print.md)                     | التصدير والطباعة                                  | —          | Done    |
-| [T036](T036-covers-and-top-books-row.md)             | الأغلفة وجدول الأكثر مبيعاً                       | —          | Done    |
-| [T038](T038-admin-screens-waiting-on-backend.md)     | شاشات أدمن مستنية باك                             | —          | Blocked |
+| ID                                                   | Task                                              | Depends on | Status |
+| ---------------------------------------------------- | ------------------------------------------------- | ---------- | ------ |
+| [T024](T024-team-page-admins-tab.md)                 | صفحة «فريق العمل» · تبويب الأدمن (FE-1)           | —          | Done   |
+| [T018](T018-admin-permissions-and-request-review.md) | صفحة أدمن واحد وصفحة مراجعة الطلبات (FE-2 · FE-5) | —          | Ready  |
+| [T025](T025-publisher-staff-tab.md)                  | تبويب موظفي دور النشر (FE-3)                      | —          | Done   |
+| [T026](T026-publisher-staff-board.md)                | لوحة موظف دار النشر المحدودة (FE-4 · تاسك 4)      | —          | Done   |
+| [T027](T027-staff-activity.md)                       | جدول نشاط الموظف (FE-6)                           | —          | Done   |
+| [T029](T029-admin-notes-task-1.md)                   | ملاحظات Ziad على الأدمن · تاسك 1                  | —          | Done   |
+| [T030](T030-email-link-pages.md)                     | لينكات الإيميل: الطلب وإلغاء الاشتراك · تاسك 2    | —          | Done   |
+| [T031](T031-permissions-table-alignment.md)          | محاذاة جدول الصلاحيات · تاسك 3                    | —          | Done   |
+| [T032](T032-author-form.md)                          | فورم المؤلف                                       | —          | Done   |
+| [T008](T008-author-social-links-in-store.md)         | روابط سوشيال المؤلف في صفحة المؤلف في المتجر      | —          | Done   |
+| [T033](T033-upload-timeout-and-progress.md)          | تجربة رفع الصور: المهلة والتحميل                  | —          | Done   |
+| [T034](T034-after-upload-work.md)                    | شغل الفرونت بعد تجربة الرفع                       | —          | Done   |
+| [T035](T035-export-and-print.md)                     | التصدير والطباعة                                  | —          | Done   |
+| [T036](T036-covers-and-top-books-row.md)             | الأغلفة وجدول الأكثر مبيعاً                       | —          | Done   |
 
 ## Phase acceptance
 
@@ -63,5 +62,5 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 - [x] FE-6: staff activity table — evidence: T027 (no unit test for the drawer)
 - [x] Admin notes tasks 1 to 3 — evidence: T029, T030, T031
 - [x] Author social links shown in the store author page — T008 Done
-- [ ] Screens that need a backend contract planned or moved to V2 — T038 Blocked (AlAsmaPro T023)
+- [x] Screens that need a backend contract moved to V2 (V2-26, V2-27, V2-F18, V2-F36; decision 011)
 - [ ] Real backend run of the staff flow — not run («الباك الحقيقي لسه متجربش»)

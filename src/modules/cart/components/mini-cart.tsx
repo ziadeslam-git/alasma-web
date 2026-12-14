@@ -16,8 +16,8 @@ import styles from './cart.module.css';
 export function MiniCart() {
   const [isOpen, setOpen] = useState(false);
   const { cart, isLoading, error } = useCart();
-  // The badge counts books (the sum of the line quantities), as the design's label says; the API sends no count field.
-  const bookCount = cart ? cart.items.reduce((total, item) => total + item.quantity, 0) : 0;
+  // The badge counts books, as the design's label says: the API's totalQuantity (itemsCount counts lines).
+  const bookCount = cart?.totalQuantity ?? 0;
   return (
     <>
       <button

@@ -10,7 +10,7 @@ The admin abandoned-carts screen of `design/AdmCarts.dc.html` (sheet entry `aban
 
 - Week F3: «بره الأسبوع (مفيش API → Soon أو V2): سلات العملاء `/admin/carts`».
 - V1 Closing Plan, ملاحظات Ziad 2026-12-13: «⏸ محتاج باك: … السلات المتروكة»; V1 closing
-  [T038](../v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) lists it.
+  T038 (moved to V2) lists it.
 - Main spec (client document, استعادة سلات التسوق المتروكة): «إضافة نظام لحفظ سلات التسوق التي لم يُكمل العملاء شراءها،
   وإرسال تذكيرات عبر البريد الإلكتروني والرسائل النصية القصيرة (SMS) لمساعدتهم على استكمال الطلب».
 

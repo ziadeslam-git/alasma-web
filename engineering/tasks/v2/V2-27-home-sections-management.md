@@ -14,7 +14,7 @@ page reading that order.
 - Design Coverage Audit 7b: backend request `GET/PUT /admin/home-sections` (key, title, source, bookCount, isVisible,
   sortOrder).
 - V1 Closing Plan, ملاحظات Ziad 2026-12-13: «⏸ محتاج باك: … أقسام الرئيسية»; V1 closing
-  [T038](../v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) lists it.
+  T038 (moved to V2) lists it.
 - Main spec (client document, §4 عناصر يجب أن تكون قابلة للإدارة دون مبرمج): «أقسام الصفحة الرئيسية ومحتواها الأساسي.»
 - Main spec (client document, قسم العروض والخصومات في الصفحة الرئيسية): «… وتتحكم الإدارة يدويًا في إظهار القسم أو
   إخفائه وترتيبه ضمن الصفحة.» and for best sellers: «تتيح لوحة التحكم لإدارة دار الأسمى تثبيت كتب معينة أو تعديل الترتيب

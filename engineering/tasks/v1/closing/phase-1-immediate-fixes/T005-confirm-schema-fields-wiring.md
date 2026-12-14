@@ -1,47 +1,39 @@
-# T005 · تأكيد books[] وitemsCount وsuggestions (F-A5)
+# T005 · تأكيد books[] وitemsCount وsuggestions
 
-Status: Ready Depends on: —
+Status: Done Depends on: —
 
-## What
+## Required
 
-From the plan, المرحلة A, row F-A5:
+From the plan, المرحلة A, row F-A5: confirm that `books[]`, `paymentStatus`, `itemsCount` and `suggestions`, which the
+API sends, are wired; each "No" is wired or recorded as not wanted.
 
-- What: تأكيد books[] وitemsCount وsuggestions.
-- Why: ماتراجعتش.
-- How: قراءة schema مقابل الكود.
-- Location: admin-orders, cart, search.
-- Validation: تقرير wired/not.
+## Implemented
 
-## Why
+Done 2026-12-14.
 
-Fields that the API sends may not be shown.
+| Field                                 | Result                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `AdminOrderListItemDto.paymentStatus` | Wired: a status pill in the orders list; a dash when `null`                                            |
+| `CartDto.totalQuantity`               | Wired: the header badge and the mini cart read it instead of adding the lines up                       |
+| `AdminOrderListItemDto.itemsCount`    | Already wired: the «كتب» column                                                                        |
+| `AdminOrderListItemDto.books`         | Not wanted: `design/AdmOrders.dc.html` shows a number in «كتب», not titles or covers                   |
+| `/search/suggestions`                 | Not wanted in V1: its extra part is authors, which is V2 (V2-F06); the overlay keeps `/search/suggest` |
 
-## How
+## Where
 
-Already found (schema `src/shared/lib/api/openapi.json` against the code at a693eae):
+- `src/modules/admin-orders/components/orders-columns.tsx`
+- `src/modules/cart/components/mini-cart.tsx`, `cart-count-badge.tsx`
 
-| Field           | Schema                                                               | Code                                                                                                           | Wired     |
-| --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------- |
-| `books`         | `AdminOrderListItemDto.books`                                        | `admin-orders/components/orders-columns.tsx`: the "books" column shows `itemsCount`                            | No        |
-| `paymentStatus` | `AdminOrderListItemDto.paymentStatus`                                | same file: the column shows a dash                                                                             | No        |
-| `itemsCount`    | `AdminOrderListItemDto`, `CartDto` (also `totalQuantity`)            | orders column uses it; `cart/components/mini-cart.tsx` sums quantities and says "the API sends no count field" | Partly    |
-| `suggestions`   | `/search/suggest` and `/search/suggestions` (`SearchSuggestionsDto`) | `search/api/get-suggestions.ts` calls `/search/suggest`                                                        | Old route |
+## Acceptance
 
-Steps: wire `books` and `paymentStatus` in the orders list, read the cart count from the API, and move search to
-`/search/suggestions` if it replaces the old route; one small change each, with unit tests.
+- [x] A wired / not wired table with file paths — above.
+- [x] Each "No" row is wired or recorded as not wanted — above.
+- [x] Gates: format, typecheck, lint, lint:css, 2393 unit tests, api:check, build; e2e `admin-orders` and `cart-dev`
+      33 passed
 
-## Acceptance Criteria
+## Notes
 
-- [x] A wired / not wired table with file paths — see How.
-- [ ] Each "No" row is wired or recorded as not wanted.
-
-## Blockers
-
-None.
-
-## Open Questions
-
-None.
+- Deviations from the frame: none; the pill is the existing `StatusPill` with the `admin.status.payment` words.
 
 ## Bugs
 

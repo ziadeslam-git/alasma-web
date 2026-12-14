@@ -12,6 +12,7 @@ import { axe } from '@/test/axe';
 
 import type { AdminOrderListItem } from '../api/admin-orders-api';
 import { AdminOrdersPage } from './admin-orders-page';
+import { ORDER_COLUMNS } from './orders-columns';
 
 function Toasts({ children }: { children: ReactNode }) {
   return <ToastProvider label={messages.admin.toastClose}>{children}</ToastProvider>;
@@ -83,12 +84,8 @@ const ZONES = [
 ];
 
 // What the four summary cards count, written here by hand (never read from the code under test).
-const KPI_TOTALS: Record<string, number> = {
-  '': 23,
-  Preparing: 12,
-  PaymentReview: 7,
-  Shipped: 18,
-};
+const COUNTS = { PaymentReview: 7, Preparing: 12, Shipped: 18 };
+const TODAY_TOTAL = 23;
 
 function page(items: AdminOrderListItem[], extra: Record<string, unknown> = {}) {
   return {
@@ -104,28 +101,30 @@ function page(items: AdminOrderListItem[], extra: Record<string, unknown> = {}) 
 }
 
 let kpiSeen: URL[] = [];
-let kpiFailure: string | null = null;
+let kpiFailure: 'status' | 'today' | null = null;
 
-const isKpiRequest = (url: URL) => url.searchParams.get('pageSize') === '1';
+const counts = ({ request }: { request: Request }) => {
+  const url = new URL(request.url);
+  const kind = url.searchParams.has('from') ? 'today' : 'status';
 
-// The list requests go to `handler`; the one-row count requests of the summary cards are answered here.
+  kpiSeen.push(url);
+
+  if (kpiFailure === kind) return HttpResponse.json({ status: 500 }, { status: 500 });
+
+  return HttpResponse.json(
+    kind === 'today' ? { byStatus: {}, total: TODAY_TOTAL } : { byStatus: COUNTS, total: 90 },
+  );
+};
+
+// The list requests go to `handler`; the count requests of the summary cards are answered here.
 function serve(handler: (url: URL) => Response | Promise<Response>) {
   const seen: URL[] = [];
 
   server.use(
     http.get(`${base}/shipping/zones`, () => HttpResponse.json(ZONES)),
+    http.get(`${base}/admin/orders/counts`, counts),
     http.get(`${base}/admin/orders`, ({ request }) => {
       const url = new URL(request.url);
-
-      if (isKpiRequest(url)) {
-        const status = url.searchParams.get('status') ?? '';
-
-        kpiSeen.push(url);
-
-        if (kpiFailure === status) return HttpResponse.json({ status: 500 }, { status: 500 });
-
-        return HttpResponse.json(page([], { pageSize: 1, totalCount: KPI_TOTALS[status] ?? 0 }));
-      }
 
       seen.push(url);
 
@@ -240,7 +239,7 @@ describe('AdminOrdersPage', () => {
     click.mockRestore();
   });
 
-  it('fills the four summary cards from the API totals, one row per request', async () => {
+  it('fills the four summary cards from the API totals, in two calls', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
     render(<AdminOrdersPage />, { wrapper: Toasts });
 
@@ -255,16 +254,10 @@ describe('AdminOrdersPage', () => {
     expect(within(cards).getByText(copy.kpis.preparing)).toBeInTheDocument();
     expect(within(cards).getByText(copy.kpis.shipped)).toBeInTheDocument();
 
-    expect(kpiSeen).toHaveLength(4);
-    expect(kpiSeen.every((url) => url.searchParams.get('page') === '1')).toBe(true);
-    expect(kpiSeen.map((url) => url.searchParams.get('status')).sort()).toEqual([
-      'PaymentReview',
-      'Preparing',
-      'Shipped',
-      null,
-    ]);
+    expect(kpiSeen).toHaveLength(2);
+    expect(kpiSeen.every((url) => !url.searchParams.has('status'))).toBe(true);
 
-    const today = kpiSeen.find((url) => !url.searchParams.has('status'));
+    const today = kpiSeen.find((url) => url.searchParams.has('from'));
     const from = new Date(today?.searchParams.get('from') ?? '');
     const to = new Date(today?.searchParams.get('to') ?? '');
 
@@ -275,16 +268,15 @@ describe('AdminOrdersPage', () => {
     expect(to.getTime() - from.getTime()).toBeLessThanOrEqual(25 * 3_600_000);
   });
 
-  it('shows a dash on the card whose request failed and keeps the others and the list', async () => {
-    kpiFailure = 'Shipped';
+  it('shows a dash on the cards whose call failed and keeps the other and the list', async () => {
+    kpiFailure = 'status';
     serve(() => HttpResponse.json(page([ORDER])));
     render(<AdminOrdersPage />, { wrapper: Toasts });
 
     const cards = screen.getByRole('region', { name: copy.kpiLabel });
 
-    expect(await within(cards).findByText(copy.kpiUnavailable)).toBeInTheDocument();
-    expect(within(cards).getByText('7')).toBeInTheDocument();
-    expect(within(cards).queryByText('18')).not.toBeInTheDocument();
+    await waitFor(() => expect(within(cards).getAllByText(copy.kpiUnavailable)).toHaveLength(3));
+    expect(await within(cards).findByText('23')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: '#AS-20418' })).toBeInTheDocument();
   });
 
@@ -293,7 +285,7 @@ describe('AdminOrdersPage', () => {
     serve(() => HttpResponse.json(page([ORDER])));
     render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
-    await waitFor(() => expect(kpiSeen).toHaveLength(4));
+    await waitFor(() => expect(kpiSeen).toHaveLength(2));
 
     expect(kpiSeen.some((url) => url.searchParams.has('q'))).toBe(false);
   });
@@ -435,13 +427,8 @@ describe('AdminOrdersPage', () => {
   it('keeps the list when the zone list fails', async () => {
     server.use(
       http.get(`${base}/shipping/zones`, () => HttpResponse.json({ status: 500 }, { status: 500 })),
-      http.get(`${base}/admin/orders`, ({ request }) =>
-        HttpResponse.json(
-          isKpiRequest(new URL(request.url))
-            ? page([], { pageSize: 1, totalCount: 1 })
-            : page([ORDER]),
-        ),
-      ),
+      http.get(`${base}/admin/orders/counts`, counts),
+      http.get(`${base}/admin/orders`, () => HttpResponse.json(page([ORDER]))),
     );
     render(<AdminOrdersPage />, { wrapper: Toasts });
 
@@ -469,5 +456,16 @@ describe('AdminOrdersPage', () => {
       '/admin/orders?page=2',
     );
     expect(screen.queryByRole('combobox', { name: tableCopy.pageSize })).not.toBeInTheDocument();
+  });
+
+  it('shows the payment status of the API, and a dash when there is none', () => {
+    const column = ORDER_COLUMNS.find((item) => item.id === 'paymentStatus');
+    const order = { paymentStatus: 'Submitted' } as AdminOrderListItem;
+
+    const { rerender } = render(<>{column?.cell(order)}</>);
+    expect(screen.getByText(messages.admin.status.payment.Submitted)).toBeInTheDocument();
+
+    rerender(<>{column?.cell({ ...order, paymentStatus: null })}</>);
+    expect(screen.getByText('—')).toBeInTheDocument();
   });
 });

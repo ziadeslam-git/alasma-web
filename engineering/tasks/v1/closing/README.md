@@ -1,6 +1,6 @@
 # V1 closing · alasma-web
 
-Status: In Progress · 30/43 Done (2 Cancelled)
+Status: In Progress · 32/42 Done (2 Cancelled)
 
 V1 is not closed. This folder holds every frontend task of the shared Notion plan "V1 Closing Plan – Frontend +
 Backend" (created 2026-12-09, last read 2026-12-14), split into four phases the same way as the AlAsmaPro closing
@@ -10,10 +10,10 @@ folder. Re-checked against the code at a693eae (merged into this branch as 05e5e
 
 | Phase                                                                            | Plan source                                                             | Tasks | Done | Status      |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----- | ---- | ----------- |
-| [Phase 1 · Immediate fixes](phase-1-immediate-fixes/README.md)                   | Section 2, المرحلة A (F-A1 to F-A7), frontend only                      | 7     | 2    | In Progress |
+| [Phase 1 · Immediate fixes](phase-1-immediate-fixes/README.md)                   | Section 2, المرحلة A (F-A1 to F-A7), frontend only                      | 7     | 3    | In Progress |
 | [Phase 2 · API gaps](phase-2-api-gaps/README.md)                                 | Section 3, المرحلة B, backend Tasks 1 to 5, B-04a/b, B-06, FE-5 to FE-9 | 15    | 12   | In Progress |
-| [Phase 3 · Team and publisher staff](phase-3-team-and-publisher-staff/README.md) | 2026-12-11 plan (FE-1 to FE-6), Ziad's admin notes 12-13 and 12-14      | 15    | 13   | In Progress |
-| [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 3    | In Progress |
+| [Phase 3 · Team and publisher staff](phase-3-team-and-publisher-staff/README.md) | 2026-12-11 plan (FE-1 to FE-6), Ziad's admin notes 12-13 and 12-14      | 14    | 13   | In Progress |
+| [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 4    | In Progress |
 
 Order (plan section 7): «A (فرونت، بالتوازي مع B في الباك) ← B (كل زوج باك ثم فرونت) ← C-3 وC-4 (باك وZiad) ← C-1 Smoke ←
 C-2 ← إطلاق». Phase 3 follows its own order from the 2026-12-11 plan; its Notion entries are dated 2026-12-11 to
@@ -33,29 +33,25 @@ From the plan's sync rules (section 1), launch phase (section 4) and order (sect
 
 ## What still blocks V1
 
-| Blocker                                                                                        | Task                                                                              | Owner                |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------- |
-| Domain not bought                                                                              | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md)                      | Ziad                 |
-| Receipt download returned a person's photo, cause not confirmed                                | [T037](phase-4-launch-readiness/T037-receipt-downloads-wrong-image.md)            | Ziad's reproduction  |
-| Public bundle has no id                                                                        | [T002](phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md)                   | Ziad / backend       |
-| Admin screens with no API (shipping, abandoned carts, home sections, where to find, campaigns) | [T038](phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) | AlAsmaPro T023, Ziad |
-| Email logo file missing                                                                        | [T041](phase-2-api-gaps/T041-email-logo-asset.md)                                 | Ziad (asset)         |
-| Ready frontend work not started: T001, T004, T005, T015, T016, T018                            | phase READMEs                                                                     | frontend             |
-| Backend: deploy (BE-7), C-3, full Integration run, CI on master                                | AlAsmaPro T006, T007                                                              | backend, Ziad        |
+| Blocker                                                         | Task                                                            | Owner          |
+| --------------------------------------------------------------- | --------------------------------------------------------------- | -------------- |
+| Domain not bought                                               | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md)    | Ziad           |
+| Public bundle has no id                                         | [T002](phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md) | Ziad / backend |
+| Email logo file missing                                         | [T041](phase-2-api-gaps/T041-email-logo-asset.md)               | Ziad (asset)   |
+| Ready frontend work not started: T001, T004, T015, T016, T018   | phase READMEs                                                   | frontend       |
+| Backend: deploy (BE-7), C-3, full Integration run, CI on master | AlAsmaPro T006, T007                                            | backend, Ziad  |
 
 ## Cross-repo pairs (AlAsmaPro closing tasks)
 
 - AlAsmaPro T001 (discount end date, Done) → T011 Done; T002 (dashboard month figures, Done) → T012 Done; T003
   (highlights, Done) → T013; T004 (order email design, Done) → T041 (logo file).
-- AlAsmaPro T005 (remove `openAlerts`) waits on this repo: `admin-dashboard/components/action-cards.tsx` still reads
-  `openAlerts` at a693eae.
 - AlAsmaPro T006 (hosting and deploy) unblocks T009 and T022; T007 (full Integration run) is a phase-4 exit item.
 - AlAsmaPro T009 (audit details and staff options) backs T014 and T015; T012 (review counts) backs T007.
 - AlAsmaPro T015 (`firstName` and `lastName` in `/me`) is wired in `account/components/profile-form.tsx`; the
   `profile-extra-fields` flag now gates only birth date and language and its reason in `features.ts` is out of date.
 - AlAsmaPro T016 and T019 (per-admin permissions, book requests) back T018; T017 (publisher staff role) backs T024
   and T025; T019 and T020 back T026 and T027.
-- AlAsmaPro T022 (bestseller and oldest sort) backs T028; T023 (admin screens needing endpoints) blocks T038.
+- AlAsmaPro T022 (bestseller and oldest sort) backs T028.
 - T002 needs a public bundle id that no backend task covers yet.
 
 ## Files

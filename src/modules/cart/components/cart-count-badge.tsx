@@ -9,7 +9,7 @@ import { useCart } from './use-cart';
 // empty or not loaded.
 export function CartCountBadge() {
   const { cart } = useCart();
-  const bookCount = cart ? cart.items.reduce((total, item) => total + item.quantity, 0) : 0;
+  const bookCount = cart?.totalQuantity ?? 0;
 
   if (bookCount <= 0) return null;
 

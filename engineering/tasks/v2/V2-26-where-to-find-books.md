@@ -14,7 +14,7 @@ that manages it (`design/AdmStores.dc.html`, sheet entry `whereToFind`).
 - Open Questions §3: «نقاط البيع (للعميل والأدمن)» has no endpoint.
 - Week F3: «بره الأسبوع (مفيش API → Soon أو V2): … الفروع `/admin/stores`».
 - V1 Closing Plan, ملاحظات Ziad 2026-12-13: «⏸ محتاج باك: … أين تجد الكتب»; V1 closing
-  [T038](../v1/closing/phase-3-team-and-publisher-staff/T038-admin-screens-waiting-on-backend.md) lists the same screen.
+  T038 (moved to V2) lists the same screen.
 - Main spec (V1 page, 🟡 متوسط): ««أين تجد الكتب» | قائمة نقاط بيع ثابتة تُدار من الداشبورد».
 
 ## How
@@ -49,11 +49,11 @@ From code (c225f6b):
 
 ## Open Questions
 
-- Q1: What does a point of sale show (the fields of AlAsmaPro V2-26 Q1)? -> Answer: unanswered (Ziad)
-- Q2: Is this part of [V2-25](V2-25-languages-and-branches.md) (multi-branch)? -> Answer: unanswered (Ziad)
-- Q3: T038 lists the same screen; does V1 closing or V2 own it? -> Answer: unanswered (Ziad)
+- Q1: What does a point of sale show (the fields of AlAsmaPro V2-26 Q1)? -> Answer: V2 (AlAsmaPro decision 011, 2026-12-14)
+- Q2: Is this part of [V2-25](V2-25-languages-and-branches.md) (multi-branch)? -> Answer: V2 (AlAsmaPro decision 011, 2026-12-14)
+- Q3: T038 lists the same screen; does V1 closing or V2 own it? -> Answer: V2 (AlAsmaPro decision 011, 2026-12-14)
 - Q4: The contract (public list, admin CRUD, permission). AlAsmaPro V2-26 has no route; its Q1 lists the candidate
-  fields. -> Answer: unanswered (Ziad)
+  fields. -> Answer: V2 (AlAsmaPro decision 011, 2026-12-14)
 
 ## Bugs
 

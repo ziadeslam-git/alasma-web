@@ -1,6 +1,6 @@
 # Phase 1 · تصحيحات فورية (Immediate fixes)
 
-Status: In Progress · 2/7 Done (1 Cancelled)
+Status: In Progress · 3/7 Done (1 Cancelled)
 
 ## Goal
 
@@ -29,7 +29,7 @@ phase.
 | [T002](T002-bundle-add-to-cart-live.md)                     | قلب bundle-add-to-cart لـ live (F-A2)                                      | —          | Blocked   |
 | [T003](T003-home-and-event-flags.md)                        | مراجعة فلاجات الرئيسية والفعاليات (F-A3)                                   | —          | Done      |
 | [T004](T004-reservation-edit-and-subscriber-bulk-delete.md) | تعديل الحجز يعرض المدة الحالية، وحذف المشتركين الجماعي على الموبايل (F-A4) | —          | Ready     |
-| [T005](T005-confirm-schema-fields-wiring.md)                | تأكيد books[] وitemsCount وsuggestions (F-A5)                              | —          | Ready     |
+| [T005](T005-confirm-schema-fields-wiring.md)                | تأكيد books[] وitemsCount وsuggestions (F-A5)                              | —          | Done      |
 | [T006](T006-house-edition-badge.md)                         | شارة «إصدار الدار» على كتب الدار (F-A6)                                    | —          | Done      |
 | [T020](T020-notion-f2-f3-sync.md)                           | تحديث صفحات Week F2 وF3 في Notion (F-A7)                                   | —          | Cancelled |
 
@@ -40,7 +40,6 @@ phase.
 - [ ] F-A2: `bundle-add-to-cart` live — T002 Blocked: the public `BundleDto` has no `id` (no backend task yet)
 - [x] F-A3: home and event flags wired where a public endpoint exists — evidence: T003
 - [ ] F-A4: reservation edit shows the current period; subscriber bulk delete on mobile — T004 Ready
-- [ ] F-A5: `books[]`, `paymentStatus`, `itemsCount` and `suggestions` wired or recorded as not wanted — T005 Ready
-      (the report is done; the orders list still shows `itemsCount` and a dash for payment status)
+- [x] F-A5: `books[]`, `paymentStatus`, `itemsCount` and `suggestions` wired or recorded as not wanted — T005
 - [x] F-A6: the house medal on `isOwn` books — evidence: T006
 - [x] F-A7: cancelled; the Notion week pages are archived — T020
