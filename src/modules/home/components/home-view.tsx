@@ -23,12 +23,13 @@ export function HomeView({ data }: HomeViewProps) {
   return (
     <div className={styles.page}>
       <ManifestoHero />
+      <HomeBanners banners={data.banners.items} />
       <HomeShowcaseSection
         bestSeller={data.bestSellers.items[0]}
         event={data.events.items[0]}
+        newest={data.newArrivals.items[0]}
         pick={data.highlights?.bookOfTheMonth}
       />
-      <HomeBanners banners={data.banners.items} />
       <HomeCategoriesSection result={data.categories} />
       <HomeBooksShelf
         emptyDescription={newArrivalsText.emptyDescription}
@@ -44,6 +45,7 @@ export function HomeView({ data }: HomeViewProps) {
         beforePicks={<HomeQuoteOfDay quote={data.quote.items[0]} />}
         bestSellers={data.bestSellers.items}
         editorsPick={data.highlights?.editorsPick}
+        latestNews={data.latestNews}
       />
     </div>
   );

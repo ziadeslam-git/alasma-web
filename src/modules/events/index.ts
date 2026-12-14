@@ -7,4 +7,10 @@ export {
   type EventListItem,
 } from './api/events-api';
 export { EventDetailsView } from './components/event-details-view';
-export { EventsView, getEventsPageCount } from './components/events-view';
+export {
+  EventsView,
+  filterEvents,
+  getEventsPageCount,
+  toEventsTab,
+  type EventsTab,
+} from './components/events-view';

@@ -19,6 +19,8 @@ export type HomeData = {
   /** The quote of the day (at most one item). */
   quote: HomeSectionResult<HomeQuote>;
   highlights?: HomeHighlights;
+  /** The newest entry of kind News, for the editorial block. */
+  latestNews?: HomeEvent;
   categories: HomeSectionResult<CategoryNode>;
   /** The nearest upcoming event (at most one item). */
   events: HomeSectionResult<HomeEvent>;

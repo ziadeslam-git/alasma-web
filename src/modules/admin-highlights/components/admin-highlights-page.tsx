@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { Button } from '@/shared/ui/button';
@@ -12,7 +12,7 @@ import { HighlightForm } from './highlight-form';
 const copy = messages.admin.highlights;
 
 // "ترشيحات الرئيسية": the owner chooses the book of the month and the editor's pick.
-export function AdminHighlightsPage() {
+export function AdminHighlightsPage({ subNav }: { subNav?: ReactNode }) {
   const [data, setData] = useState<AdminHighlights | null>(null);
   const [titles, setTitles] = useState<Awaited<ReturnType<typeof getHighlightTitles>>>({});
   const [hasFailed, setFailed] = useState(false);
@@ -32,6 +32,7 @@ export function AdminHighlightsPage() {
 
   return (
     <div className={styles.page}>
+      {subNav}
       <header>
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>

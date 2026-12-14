@@ -10,6 +10,8 @@ import type { HomeData, HomeSectionResult } from '../types';
 export const HOME_REVALIDATE_SECONDS = 300;
 // The trending band of the design has five slots.
 export const HOME_BEST_SELLERS_COUNT = 5;
+// The events feed is read once per direction: enough to find the next event and the latest news.
+const HOME_EVENTS_PAGE_SIZE = 48;
 
 export const HOME_CACHE_TAGS = {
   categories: 'categories',
@@ -64,6 +66,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     bannersSettled,
     quoteSettled,
     highlightsSettled,
+    pastEventsSettled,
   ] = await Promise.allSettled([
     client
       .GET('/api/v1/books/featured', {
@@ -85,7 +88,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
       .then(throwIfError),
     client
       .GET('/api/v1/events', {
-        params: { query: { when: 'upcoming', page: 1, pageSize: 1 } },
+        params: { query: { when: 'upcoming', page: 1, pageSize: HOME_EVENTS_PAGE_SIZE } },
         ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.events] }),
       })
       .then(throwIfError)
@@ -113,13 +116,33 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
         ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.highlights] }),
       })
       .then(throwIfError),
+    client
+      .GET('/api/v1/events', {
+        params: { query: { when: 'past', page: 1, pageSize: HOME_EVENTS_PAGE_SIZE } },
+        ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.events] }),
+      })
+      .then(throwIfError)
+      .then((page) => page.items),
   ]);
+
+  // Events and news share one endpoint: the hero card shows an event, the editorial block the latest news.
+  const upcoming = eventsSettled.status === 'fulfilled' ? eventsSettled.value : [];
+  const past = pastEventsSettled.status === 'fulfilled' ? pastEventsSettled.value : [];
+  const latestNews = [...upcoming, ...past]
+    .filter((item) => item.kind === 'News')
+    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))[0];
+  const events = toSectionResult(eventsSettled, 'events');
+  const nextEvents = events.items.filter((item) => item.kind !== 'News').slice(0, 1);
 
   return {
     featured: toSectionResult(featuredSettled, 'featured'),
     newArrivals: toSectionResult(newArrivalsSettled, 'newArrivals'),
     categories: toSectionResult(categoriesSettled, 'categories'),
-    events: toSectionResult(eventsSettled, 'events'),
+    events:
+      events.status === 'error'
+        ? events
+        : { items: nextEvents, status: nextEvents.length > 0 ? 'ok' : 'empty' },
+    latestNews,
     bestSellers: toSectionResult(bestSellersSettled, 'bestSellers'),
     banners: toSectionResult(bannersSettled, 'banners'),
     quote: toSectionResult(quoteSettled, 'quote'),

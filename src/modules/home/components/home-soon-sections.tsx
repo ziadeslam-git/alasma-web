@@ -4,13 +4,13 @@ import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
 import type { BookCardItem } from '@/modules/catalog';
-import { routes, bookRoute } from '@/shared/config/routes';
+import { routes, bookRoute, eventRoute } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
 
-import type { HomePick } from '../types';
+import type { HomeEvent, HomePick } from '../types';
 import { QUILL_PATH } from './quill-path';
 import { TrendControls } from './trend-controls';
 import styles from './home-soon-sections.module.css';
@@ -21,18 +21,43 @@ const TRENDING_SLOTS = 5;
 const TEAM_PICK_SLOTS = [1, 2, 3] as const;
 const TREND_ROW_ID = 'home-trending-row';
 
-// The lower sections of Main.dc.html. Editor's Pick (.spot) is the owner's choice. Team Picks (.picks) has no API: it
+type Editorial = { title: string; text: string; links: { href: string; label: string }[] };
+
+// The words of the ".spot" block: the owner's pick, else the latest news, else the frame's own text.
+function buildEditorial(pick?: HomePick | null, news?: HomeEvent): Editorial {
+  const spotlight = messages.home.spotlight;
+  const article = news ? [{ href: eventRoute(news.slug), label: spotlight.article }] : [];
+
+  if (pick) {
+    return {
+      title: pick.title || pick.book.title,
+      text: pick.text,
+      links: [{ href: bookRoute(pick.book.slug), label: spotlight.cta }, ...article],
+    };
+  }
+
+  if (news) return { title: news.title, text: news.summary, links: article };
+
+  return {
+    title: spotlight.heading,
+    text: spotlight.description,
+    links: [{ href: routes.books, label: spotlight.store }],
+  };
+}
+
+// The lower sections of Main.dc.html. Editor's Pick (.spot) is always drawn. Team Picks (.picks) has no API: it
 // keeps the frame's markup, inert and labelled soon, with no book data and no live link. The trending band (.band) shows the best sellers.
 export function HomeSoonSections({
   beforePicks,
   bestSellers: allBestSellers,
   editorsPick,
+  latestNews,
 }: {
   /** A live section that sits between the trending band and the team picks. */
   beforePicks?: ReactNode;
   bestSellers: readonly BookCardItem[];
-  /** Nothing chosen: the section is not drawn. */
   editorsPick?: HomePick | null;
+  latestNews?: HomeEvent;
 }) {
   // The band has five slots.
   const bestSellers = allBestSellers.slice(0, TRENDING_SLOTS);
@@ -40,36 +65,39 @@ export function HomeSoonSections({
   const spotlight = messages.home.spotlight;
   const trending = messages.home.trending;
   const teamPicks = messages.home.teamPicks;
+  const editorial = buildEditorial(editorsPick, latestNews);
 
   return (
     <>
-      {editorsPick ? (
-        <FeatureGate feature="home-editor-pick" label={soonLabel} whenSoon="hide">
-          <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
-            <div className={styles.spot}>
-              <div className={styles.spotText}>
-                <span className={styles.spotEyebrow}>{spotlight.eyebrow}</span>
-                <h2 className={styles.spotHeading} id="home-spotlight-heading">
-                  {editorsPick.title || editorsPick.book.title}
-                </h2>
-                <p className={styles.spotDescription}>{editorsPick.text}</p>
-                <Link className={styles.spotAction} href={bookRoute(editorsPick.book.slug)}>
-                  <span>{spotlight.cta}</span>
-                  <Icon name="arrow" size="sm" />
-                </Link>
-              </div>
-              <div aria-hidden="true" className={styles.spotVisual}>
-                {[styles.featherFly, styles.featherLow].map((className) => (
-                  <svg className={className} key={className} viewBox="33 33 640 640">
-                    <path d={QUILL_PATH} fillRule="evenodd" />
-                  </svg>
+      <FeatureGate feature="home-editor-pick" label={soonLabel} whenSoon="hide">
+        <section aria-labelledby="home-spotlight-heading" className={styles.wrapSection}>
+          <div className={styles.spot}>
+            <div className={styles.spotText}>
+              <span className={styles.spotEyebrow}>{spotlight.eyebrow}</span>
+              <h2 className={styles.spotHeading} id="home-spotlight-heading">
+                {editorial.title}
+              </h2>
+              <p className={styles.spotDescription}>{editorial.text}</p>
+              <div className={styles.spotActions}>
+                {editorial.links.map((link) => (
+                  <Link className={styles.spotAction} href={link.href} key={link.href}>
+                    <span>{link.label}</span>
+                    <Icon name="arrow" size="sm" />
+                  </Link>
                 ))}
-                <p className={styles.spotQuote}>{spotlight.quote}</p>
               </div>
             </div>
-          </section>
-        </FeatureGate>
-      ) : null}
+            <div aria-hidden="true" className={styles.spotVisual}>
+              {[styles.featherFly, styles.featherLow].map((className) => (
+                <svg className={className} key={className} viewBox="33 33 640 640">
+                  <path d={QUILL_PATH} fillRule="evenodd" />
+                </svg>
+              ))}
+              <p className={styles.spotQuote}>{spotlight.quote}</p>
+            </div>
+          </div>
+        </section>
+      </FeatureGate>
 
       {bestSellers.length > 0 ? (
         <FeatureGate feature="home-most-popular" label={soonLabel} whenSoon="hide">

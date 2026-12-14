@@ -121,7 +121,14 @@
   line-height: 1.9;
 }
 
+.spotActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
 .spotAction {
+  min-block-size: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;

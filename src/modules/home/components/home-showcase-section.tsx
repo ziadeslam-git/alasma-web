@@ -18,22 +18,25 @@ import styles from './home-showcase-section.module.css';
 export function HomeShowcaseSection({
   bestSeller,
   event,
+  newest,
   pick,
 }: {
   bestSeller?: BookCardItem;
   event?: HomeEvent;
+  /** The newest book, for a store that has no sale yet. */
+  newest?: BookCardItem;
   /** The owner's own choice; without one the best seller is shown. */
   pick?: HomePick | null;
 }) {
-  const book = pick?.book ?? bestSeller;
+  const book = pick?.book ?? bestSeller ?? newest;
   const text = messages.home.showcase;
   const soonLabel = messages.site.soon;
 
   return (
     <section aria-label={text.ariaLabel} className={styles.section}>
-      <div className={book ? styles.grid : `${styles.grid} ${styles.gridAlone}`}>
-        {book ? (
-          <div className={styles.mainSlot}>
+      <div className={styles.grid}>
+        <div className={styles.mainSlot}>
+          {book ? (
             <FeatureGate feature="home-book-of-month" label={soonLabel} whenSoon="hide">
               <div className={styles.mainCard}>
                 <div className={styles.mainText}>
@@ -69,8 +72,32 @@ export function HomeShowcaseSection({
                 </div>
               </div>
             </FeatureGate>
-          </div>
-        ) : null}
+          ) : (
+            <div className={styles.mainCard}>
+              <div className={styles.mainText}>
+                <div className={styles.badgeRow}>
+                  <span className={styles.badge}>{text.bookOfMonthBadge}</span>
+                </div>
+                <h2 className={styles.mainTitle}>{text.bookOfMonthTitle}</h2>
+                <p className={styles.mainDescription}>{text.bookOfMonthDescription}</p>
+                <div className={styles.mainActions}>
+                  <Link className={styles.primaryAction} href={routes.books}>
+                    <span>{text.browseStore}</span>
+                    <Icon name="arrow" size="sm" />
+                  </Link>
+                </div>
+              </div>
+              <div aria-hidden="true" className={styles.mainVisual}>
+                <BookCover
+                  as="div"
+                  className={styles.cover}
+                  title={text.bookOfMonthTitle}
+                  variantKey="book-of-month"
+                />
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className={styles.side}>
           {event ? (
@@ -90,7 +117,18 @@ export function HomeShowcaseSection({
                 </FeatureGate>
               </div>
             </FeatureGate>
-          ) : null}
+          ) : (
+            <div className={styles.eventCard}>
+              <svg aria-hidden="true" className={styles.eventFeather} viewBox="33 33 640 640">
+                <path d={QUILL_PATH} fillRule="evenodd" />
+              </svg>
+              <h2 className={styles.sideTitle}>{text.eventTitle}</h2>
+              <p className={styles.eventDescription}>{text.eventDescription}</p>
+              <Link className={styles.eventAction} href={routes.events}>
+                {text.allEvents}
+              </Link>
+            </div>
+          )}
 
           <Link className={styles.releasesCard} href={routes.books}>
             <div className={styles.releasesCopy}>

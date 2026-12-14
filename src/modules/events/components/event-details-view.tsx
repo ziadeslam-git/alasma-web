@@ -40,7 +40,9 @@ export function EventDetailsView({ event }: { event: EventDetails }) {
             variantKey={event.slug}
           />
         </div>
-        <span className={`${styles.tag} ${styles.start}`}>{copy.kind}</span>
+        <span className={`${styles.tag} ${styles.start}`}>
+          {event.kind === 'News' ? copy.kindNews : copy.kind}
+        </span>
         <h1>{event.title}</h1>
         <div className={styles.info}>
           <div>

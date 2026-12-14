@@ -76,7 +76,7 @@ function Card({ event }: { event: EventEntry }) {
         ) : null}
       </div>
       <div className={styles.cardText}>
-        <span className={styles.tag}>{copy.kind}</span>
+        <span className={styles.tag}>{event.kind === 'News' ? copy.kindNews : copy.kind}</span>
         <h3>{event.title}</h3>
         <p>{event.summary}</p>
       </div>
@@ -84,9 +84,39 @@ function Card({ event }: { event: EventEntry }) {
   );
 }
 
-// "الأحداث والأخبار" (design/Events.dc.html). The API has no news and no type, so every entry is an event and the two
-// type tabs are inert.
-export function EventsView({ events, page }: { events: readonly EventEntry[]; page: number }) {
+const TABS = ['all', 'events', 'news'] as const;
+
+export type EventsTab = (typeof TABS)[number];
+
+export const toEventsTab = (value: unknown): EventsTab =>
+  TABS.find((tab) => tab === value) ?? 'all';
+
+// The API has one feed for both kinds and no filter for it, so the tab narrows the list here.
+export function filterEvents(events: readonly EventEntry[], tab: EventsTab): readonly EventEntry[] {
+  if (tab === 'all') return events;
+
+  return events.filter((event) => (event.kind === 'News') === (tab === 'news'));
+}
+
+const tabHref = (tab: EventsTab, page = 1) => {
+  const query = new URLSearchParams();
+
+  if (tab !== 'all') query.set('type', tab);
+  if (page > 1) query.set('page', String(page));
+
+  return query.size > 0 ? `${routes.events}?${query.toString()}` : routes.events;
+};
+
+// "الأحداث والأخبار" (design/Events.dc.html). `events` is already narrowed to the tab.
+export function EventsView({
+  events,
+  page,
+  tab = 'all',
+}: {
+  events: readonly EventEntry[];
+  page: number;
+  tab?: EventsTab;
+}) {
   const featured = featuredOf(events);
   const rest = featured ? events.slice(1) : events;
   const cards = rest.slice((page - 1) * CARDS_PER_PAGE, page * CARDS_PER_PAGE);
@@ -99,15 +129,19 @@ export function EventsView({ events, page }: { events: readonly EventEntry[]; pa
           <h1>{copy.title}</h1>
           <p>{copy.subtitle}</p>
         </div>
-        <div className={styles.tabs}>
-          <span aria-current="true">{copy.tabs.all}</span>
-          <FeatureGate badge="inline" feature="events-news-filter" label={messages.site.soon}>
-            <span>{copy.tabs.events}</span>
-          </FeatureGate>
-          <FeatureGate badge="inline" feature="events-news-filter" label={messages.site.soon}>
-            <span>{copy.tabs.news}</span>
-          </FeatureGate>
-        </div>
+        <FeatureGate feature="events-news-filter" label={messages.site.soon}>
+          <nav aria-label={copy.tabsLabel} className={styles.tabs}>
+            {TABS.map((item) => (
+              <Link
+                aria-current={item === tab ? 'true' : undefined}
+                href={tabHref(item)}
+                key={item}
+              >
+                {copy.tabs[item]}
+              </Link>
+            ))}
+          </nav>
+        </FeatureGate>
       </div>
       {events.length === 0 ? (
         <EmptyState description={copy.emptyDescription} icon="calendar" title={copy.emptyTitle} />
@@ -125,7 +159,7 @@ export function EventsView({ events, page }: { events: readonly EventEntry[]; pa
           {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
             <Link
               aria-current={number === page ? 'page' : undefined}
-              href={number === 1 ? routes.events : `${routes.events}?page=${number}`}
+              href={tabHref(tab, number)}
               key={number}
             >
               {formatNumber(number)}

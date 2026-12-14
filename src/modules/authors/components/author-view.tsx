@@ -7,6 +7,7 @@ import { ButtonLink } from '@/shared/ui/button';
 
 import type { Author } from '../api/authors';
 import { AuthorAvatar } from './author-avatar';
+import { AuthorLinks } from './author-links';
 import styles from './authors.module.css';
 
 // design/Author.dc.html: the breadcrumb (authors > name), the author's card (.ph2: avatar, name, bio, stat) and the
@@ -36,6 +37,7 @@ export function AuthorView({ author, stat, children }: Props) {
           {author.fullBio || author.shortBio ? (
             <p className={styles.bio}>{author.fullBio || author.shortBio}</p>
           ) : null}
+          <AuthorLinks links={author.socialLinks} />
         </div>
         {stat}
       </div>

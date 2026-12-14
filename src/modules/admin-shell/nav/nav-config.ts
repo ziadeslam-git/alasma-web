@@ -333,6 +333,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'content',
     items: [
       { key: 'homeSections', page: 'pages', soon: true },
+      { key: 'highlights', page: 'highlights' },
       { key: 'banners', page: 'banners' },
       { key: 'events', page: 'events' },
       { key: 'whereToFind', page: 'pages', soon: true },

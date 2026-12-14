@@ -21,7 +21,12 @@ const stylelintConfig = {
   },
   overrides: [
     {
-      files: ['src/styles/tokens.css', 'src/styles/tokens-site.css', 'src/styles/tokens-admin.css'],
+      files: [
+        'src/styles/tokens.css',
+        'src/styles/tokens-site.css',
+        'src/styles/tokens-admin.css',
+        'src/styles/tokens-brand.css',
+      ],
       // The tokens file is copied byte for byte from the design system, so only its notation rules are relaxed.
       rules: {
         'color-no-hex': null,

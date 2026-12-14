@@ -1,0 +1,11 @@
+/* The official colours of the social platforms, for the author page links. Not part of the design system. */
+:root {
+  --brand-facebook: #1877f2;
+  --brand-instagram: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  --brand-tiktok: #000000;
+  --brand-snapchat: #fffc00;
+  --brand-x: #000000;
+  --brand-youtube: #ff0000;
+  --brand-on-dark: #ffffff;
+  --brand-on-light: #000000;
+}

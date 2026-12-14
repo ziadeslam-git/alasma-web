@@ -32,11 +32,11 @@ export const features = {
   'search-tab-events': 'soon', // Events tab in search results.
 
   // Home page sections (banners and the quote of the day have no frame yet)
-  'home-banners': 'soon', // Wired to GET /banners, hidden until the design has a place for it.
+  'home-banners': 'live', // GET /banners, under the hero (owner decision).
   'home-quotes': 'live', // GET /quotes/today: the home section and its header link (owner decision).
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).
   'catalog-library': 'live', // Al-Asma library page and header link: GET /books?scope=library.
-  'events-news-filter': 'soon', // The events/news tabs: the API has no news and no event type.
+  'events-news-filter': 'live', // The events/news tabs: EventListItemDto.kind.
   'event-book-link': 'soon', // «Order the book» on an event: the API links no book to an event.
   'home-event-card': 'live', // Upcoming event card in the home hero: GET /events?when=upcoming (Task 93).
   'event-register': 'soon', // Register action on the event card: the API has no registration endpoint.

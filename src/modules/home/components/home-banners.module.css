@@ -1,10 +1,17 @@
 .section {
   display: grid;
   gap: var(--space-4);
-  max-inline-size: 1200px;
+  inline-size: 100%;
+  max-inline-size: 1280px;
   margin-inline: auto;
-  padding-inline: var(--space-4);
-  padding-block-start: var(--space-6);
+  padding-inline: var(--space-8);
+  padding-block: var(--space-6) var(--space-5);
+}
+
+@media (width <= 1000px) {
+  .section {
+    padding-inline: var(--space-4);
+  }
 }
 
 .banner {

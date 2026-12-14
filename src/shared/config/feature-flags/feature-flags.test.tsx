@@ -31,7 +31,7 @@ describe('visitor feature flags (T7)', () => {
     expect(resolved['reviews-section']).toBe('live');
     expect(resolved['review-sort']).toBe('soon');
     expect(resolved['reservations-notify-me']).toBe('soon');
-    expect(resolved['home-banners']).toBe('soon');
+    expect(resolved['home-banners']).toBe('live');
     expect(resolved['publish-packages']).toBe('live');
     expect(resolved['manuscript-request']).toBe('live');
     // Hidden features remain 'hidden':

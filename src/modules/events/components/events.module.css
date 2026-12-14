@@ -32,16 +32,20 @@
 }
 
 .tabs > * {
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 16px;
   border-radius: 9px;
   font: 600 13px/1 var(--font-sans);
   color: var(--ink-muted);
+  text-decoration: none;
   white-space: nowrap;
 }
 
-/* The inert tabs carry the soon badge, which must not make the strip taller than the frame's. */
-.tabs > :not([aria-current]) {
-  padding-block: 4px;
+.tabs > :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .tabs [aria-current='true'] {
@@ -207,6 +211,10 @@
   display: grid;
   gap: 8px;
   padding: 20px;
+}
+
+.cardText > span {
+  justify-self: start;
 }
 
 .cardText h3 {

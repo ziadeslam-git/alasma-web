@@ -1,0 +1,73 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  color: var(--brand-on-dark);
+}
+
+.mark svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentcolor;
+}
+
+.facebook {
+  background: var(--brand-facebook);
+}
+
+.instagram {
+  background: var(--brand-instagram);
+}
+
+.tiktok {
+  background: var(--brand-tiktok);
+}
+
+.snapchat {
+  background: var(--brand-snapchat);
+  color: var(--brand-on-light);
+}
+
+.x {
+  background: var(--brand-x);
+}
+
+.youtube {
+  background: var(--brand-youtube);
+}
+
+.website {
+  background: var(--primary);
+}
