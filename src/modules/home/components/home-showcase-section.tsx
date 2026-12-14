@@ -1,7 +1,9 @@
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
-import { eventRoute, routes } from '@/shared/config/routes';
+import type { BookCardItem } from '@/modules/catalog';
+import { WishlistHeart } from '@/modules/wishlist';
+import { bookRoute, eventRoute, routes } from '@/shared/config/routes';
 import { BookCover } from '@/shared/ui/book-cover';
 import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
@@ -11,46 +13,52 @@ import { QUILL_PATH } from './quill-path';
 
 import styles from './home-showcase-section.module.css';
 
-// Matches the ".hero" grid on Main.dc.html: Book of the Month (home-book-of-month, Soon), Author Event card
+// Matches the ".hero" grid on Main.dc.html: Book of the Month (the best seller, by the owner's decision), Author Event card
 // (home-event-card, live: the nearest upcoming event), and New Releases store CTA card (live link to /books?sort=newest).
-export function HomeShowcaseSection({ event }: { event?: HomeEvent }) {
+export function HomeShowcaseSection({ book, event }: { book?: BookCardItem; event?: HomeEvent }) {
   const text = messages.home.showcase;
   const soonLabel = messages.site.soon;
 
   return (
     <section aria-label={text.ariaLabel} className={styles.section}>
-      <div className={styles.grid}>
-        <div className={styles.mainSlot}>
-          <FeatureGate feature="home-book-of-month" label={soonLabel}>
-            <div className={styles.mainCard}>
-              <div className={styles.mainText}>
-                <div className={styles.badgeRow}>
-                  <span className={styles.badge}>{text.bookOfMonthBadge}</span>
+      <div className={book ? styles.grid : `${styles.grid} ${styles.gridAlone}`}>
+        {book ? (
+          <div className={styles.mainSlot}>
+            <FeatureGate feature="home-book-of-month" label={soonLabel} whenSoon="hide">
+              <div className={styles.mainCard}>
+                <div className={styles.mainText}>
+                  <div className={styles.badgeRow}>
+                    <span className={styles.badge}>{text.bookOfMonthBadge}</span>
+                  </div>
+                  <h2 className={styles.mainTitle}>{book.title}</h2>
+                  <p className={styles.mainDescription}>{text.bookOfMonthPick}</p>
+                  <div className={styles.mainActions}>
+                    <Link className={styles.primaryAction} href={bookRoute(book.slug)}>
+                      <span>{text.orderNow}</span>
+                      <Icon name="arrow" size="sm" />
+                    </Link>
+                    <FeatureGate feature="wishlist-heart" label={soonLabel} whenSoon="hide">
+                      <WishlistHeart
+                        bookId={book.id}
+                        className={styles.outlineAction}
+                        title={book.title}
+                      />
+                    </FeatureGate>
+                  </div>
                 </div>
-                <h2 className={styles.mainTitle}>{text.bookOfMonthTitle}</h2>
-                <p className={styles.mainDescription}>{text.bookOfMonthDescription}</p>
-                <div className={styles.mainActions}>
-                  <span className={styles.primaryAction}>
-                    <span>{text.orderNow}</span>
-                    <Icon name="arrow" size="sm" />
-                  </span>
-                  <span className={styles.outlineAction}>
-                    <Icon name="heart" size="sm" />
-                    <span>{text.addToWishlist}</span>
-                  </span>
+                <div aria-hidden="true" className={styles.mainVisual}>
+                  <BookCover
+                    as="div"
+                    className={styles.cover}
+                    imageUrl={book.coverImageUrl}
+                    title={book.title}
+                    variantKey={book.slug}
+                  />
                 </div>
               </div>
-              <div aria-hidden="true" className={styles.mainVisual}>
-                <BookCover
-                  as="div"
-                  className={styles.cover}
-                  title={text.bookOfMonthTitle}
-                  variantKey="book-of-month"
-                />
-              </div>
-            </div>
-          </FeatureGate>
-        </div>
+            </FeatureGate>
+          </div>
+        ) : null}
 
         <div className={styles.side}>
           {event ? (

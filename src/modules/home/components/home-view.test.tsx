@@ -77,6 +77,9 @@ const sampleEvent = {
   summary: messages.devHome.eventFixture.summary,
 };
 
+// The heart needs the session and the toasts, which belong to the wishlist module's own tests.
+vi.mock('@/modules/wishlist', () => ({ WishlistHeart: () => null }));
+
 function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeData {
   switch (state) {
     case 'empty':
@@ -161,7 +164,6 @@ describe('HomeView', () => {
 
     const dimmed = Array.from(container.querySelectorAll('[data-feature]'));
     expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual([
-      'home-book-of-month',
       'event-register',
       'home-editor-pick',
       'home-team-picks',
