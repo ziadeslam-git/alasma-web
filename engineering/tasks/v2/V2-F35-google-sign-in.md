@@ -1,26 +1,32 @@
 # V2-F35 · تسجيل الدخول بجوجل (Gmail)
 
-Status: Blocked Depends on: AlAsmaPro V2-35
+Status: Dropped Depends on: AlAsmaPro V2-35
 Pair: AlAsmaPro V2-35
+
+Dropped on 2026-12-14 with its pair AlAsmaPro V2-35 (Dropped). Ziad, 17:50: «ان الادمن اللي هو بيشتغل على السيستم بتاع
+الاسم ادمن، هو احنا اللي بنكريته واحنا اللي بنكريت المؤلفين … اما على المتجر انت فيك اصلا تكريت بالجيميل، وانا اديك
+رول ان انت تبقى ادمن … او اسيبك ككاستمر عادي». "Gmail" meant registering on the store with a Gmail address, which
+already works on the existing `/register` and `/login` screens (email and password, then email confirmation). So there
+is no Google sign-in button to build. The sections below are kept as history.
 
 ## What
 
-A «الدخول بحساب Google» button and its callback on the login and register screens, only if Ziad says yes to
-AlAsmaPro V2-35 Q1 and AlAsmaPro V2-35 delivers the API side. No Google sign-in exists in the code today, on either
-side.
+A «الدخول بحساب Google» button and its callback on the login and register screens, only if Ziad said yes to the
+question of AlAsmaPro V2-35 (now removed) and AlAsmaPro V2-35 delivered the API side. No Google sign-in exists in the
+code today, on either side.
 
 ## Why
 
 - Ziad's request in the Claude task thread, 2026-12-14 (store ↔ AlAsma.Admin integration), R5: «في شوية تعديلات كده
   في فكرة الايدنتيتي … هناك في تسجيل بالجيميل … في الاسماء ادمن مفيش الكلام ده، احنا اللي بنعمل الحسابات بايدينا».
-- AlAsmaPro V2-35 Q1 asks whether Gmail sign-in on the store is wanted (options: add to store · not now; no
-  recommendation, it is Ziad's product call). This task exists only because Ziad mentioned Gmail sign-in; it is not a
-  decision to build it.
+- AlAsmaPro V2-35 asked whether Gmail sign-in on the store was wanted (options: add to store · not now; no
+  recommendation, it was Ziad's product call); his words of 17:50 above settled it. This task exists only because Ziad
+  mentioned Gmail sign-in; it is not a decision to build it.
 - The store ↔ AlAsma.Admin link itself is backend-to-backend (AlAsmaPro V2-32 … V2-34) and needs no screen.
 
 ## How
 
-Not planned: waits on AlAsmaPro V2-35 Q1 and on AlAsmaPro V2-35.
+Not planned (dropped).
 
 From code (7cd1cf5):
 
@@ -36,32 +42,31 @@ From code (7cd1cf5):
 - No Google or OAuth package in `package.json`; feature keys `auth-login` and `auth-register` are `live`
   (`src/shared/config/features.ts:84-85`) and no key exists for Google sign-in.
 
-If AlAsmaPro V2-35 Q1 is yes, grooming adds: the button on both screens behind a new feature key (`soon` until the
-pair is Done), the callback route, and the states below, all from the contract that AlAsmaPro V2-35 defines.
+Had the answer been yes, grooming would have added: the button on both screens behind a new feature key (`soon`
+until the pair is Done), the callback route, and the states below, all from the contract that AlAsmaPro V2-35 would
+have defined.
 
 ### Screens and API
 
-| Screen / route   | Component(s)                 | Endpoint (METHOD path)                                         | Fields shown (from the response) | States                                |
-| ---------------- | ---------------------------- | -------------------------------------------------------------- | -------------------------------- | ------------------------------------- |
-| Login · `/login` | `login-form.tsx`, `AuthCard` | Google sign-in: no route, Q1 (AlAsmaPro V2-35 not planned yet) | —                                | redirecting; error; soon: new key, Q1 |
+| Screen / route   | Component(s)                 | Endpoint (METHOD path)                             | Fields shown (from the response) | States                            |
+| ---------------- | ---------------------------- | -------------------------------------------------- | -------------------------------- | --------------------------------- |
+| Login · `/login` | `login-form.tsx`, `AuthCard` | Google sign-in: no route (AlAsmaPro V2-35 Dropped) | —                                | redirecting; error; soon: new key |
 
-| Screen / route         | Component(s)                    | Endpoint (METHOD path)                                         | Fields shown (from the response) | States                                                                   |
-| ---------------------- | ------------------------------- | -------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
-| Register · `/register` | `register-form.tsx`, `AuthCard` | Google sign-in: no route, Q1 (AlAsmaPro V2-35 not planned yet) | —                                | redirecting; error; account already exists with that email: Q1; soon: Q1 |
+| Screen / route         | Component(s)                    | Endpoint (METHOD path)                             | Fields shown (from the response) | States                                                           |
+| ---------------------- | ------------------------------- | -------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| Register · `/register` | `register-form.tsx`, `AuthCard` | Google sign-in: no route (AlAsmaPro V2-35 Dropped) | —                                | redirecting; error; account already exists with that email; soon |
 
 ## Acceptance Criteria
 
-None until AlAsmaPro V2-35 Q1 is answered and AlAsmaPro V2-35 is planned.
+None (dropped).
 
 ## Blockers
 
-- Waits on AlAsmaPro V2-35 Q1 (Gmail sign-in on the store: wanted?), unanswered (Ziad).
-- AlAsmaPro V2-35 is Blocked on that question and has no contract; nothing is in the synced `openapi.json`.
+None (dropped).
 
 ## Open Questions
 
-- Q1: The contract from AlAsmaPro V2-35 (route, callback, what happens when the Google email already has a store
-  account). (only if AlAsmaPro V2-35 Q1 is yes) -> Answer: unanswered (Ziad)
+None (dropped).
 
 ## Bugs
 
