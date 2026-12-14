@@ -247,16 +247,12 @@ test.describe('without the API', () => {
       onlyDesktopProject(testInfo);
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      // Only the team picks are still "soon": kept inert and labelled, with no link.
-      const gate = page.locator('main [data-feature="home-team-picks"]');
-      await expect(gate).toHaveCount(1);
-      await expect(gate).toHaveAttribute('inert', '');
-      await expect(gate.locator('[data-soon-badge]')).toHaveText(messages.site.soon);
-      await expect(gate.locator('a')).toHaveCount(0);
-      // The book of the month and the editor's pick are live (features.ts): with no API there is no book or pick, so
-      // neither section is drawn, and nothing is left behind as a dimmed frame.
-      for (const feature of ['home-book-of-month', 'home-editor-pick']) {
-        await expect(page.locator(`main [data-feature="${feature}"]`)).toHaveCount(0);
+      for (const feature of ['home-book-of-month', 'home-editor-pick', 'home-team-picks']) {
+        const gate = page.locator(`main [data-feature="${feature}"]`);
+        await expect(gate).toHaveCount(1);
+        await expect(gate).toHaveAttribute('inert', '');
+        await expect(gate.locator('[data-soon-badge]')).toHaveText(messages.site.soon);
+        await expect(gate.locator('a')).toHaveCount(0);
       }
       await expect(page.getByText(messages.home.showcase.eventTitle)).toHaveCount(0);
       // "most popular" is live (Task 95): the band exists only with books, so an API that is up shows it with items and an API that is
