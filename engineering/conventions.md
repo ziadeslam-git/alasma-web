@@ -2,7 +2,7 @@
 
 The working rules of this repo, gathered from `AGENTS.md`, `CLAUDE.md` and the lint configs. They bind every change;
 if this file and `AGENTS.md` / `CLAUDE.md` ever differ, those two win. Agent rules for tasks and docs are in
-[`../.claude/rules/`](../.claude/rules/).
+[`claude-skills/rules/`](claude-skills/rules/).
 
 ## Dependencies
 

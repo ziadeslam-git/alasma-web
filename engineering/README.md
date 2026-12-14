@@ -21,12 +21,14 @@ A new Claude Code session reads, in order, and stops when it has what the task n
    `design/`.
 5. [`BRD.md`](BRD.md), [`TRD.md`](TRD.md), [`ERD.md`](ERD.md) for the decision, rule or data the task relies on.
 6. [`testing.md`](testing.md) before writing or running tests.
+7. [`claude-skills/README.md`](claude-skills/README.md) for the rules and skills Claude Code follows.
 
 ## Documentation
 
 ### [`BRD.md`](BRD.md)
 
-Business requirements: users, journeys, pages, business rules, V1 scope, product decisions.
+Business requirements: users, journeys, pages, business rules, V1 scope, product decisions, where Notion and code
+differ.
 
 - Product
 - Users
@@ -43,10 +45,13 @@ Business requirements: users, journeys, pages, business rules, V1 scope, product
   - Hidden (not planned)
 - Decisions
 - Open questions
+- Notion vs code
+- Sources
 
 ### [`TRD.md`](TRD.md)
 
-Technical requirements: stack, rendering, data fetching, auth, API contract workflow, gating, CI, deployment, technical decisions.
+Technical requirements: stack, rendering, data fetching, auth, API contract workflow, gating, CI, non-functional
+requirements, deployment, technical decisions.
 
 - Stack
 - Rendering and route groups
@@ -59,13 +64,16 @@ Technical requirements: stack, rendering, data fetching, auth, API contract work
 - SEO
 - Security
 - Quality gates and CI
+- Non-functional requirements
 - Deployment
 - Decisions
+- Sources
 
 ### [`ERD.md`](ERD.md)
 
 Client-side data model: the contract DTOs the UI consumes, their relations and the fields each page uses.
 
+- Conventions
 - Diagram
 - Catalog
   - Book
@@ -87,7 +95,8 @@ Client-side data model: the contract DTOs the UI consumes, their relations and t
 
 ### [`architecture.md`](architecture.md)
 
-Folders, layers (`app → modules → shared`), module anatomy, data flow from page to API.
+Folders, layers (`app → modules → shared`), module anatomy, the 48 modules and their API areas, request pipeline,
+data flow from page to API.
 
 - File structure
 - Where to look
@@ -96,6 +105,8 @@ Folders, layers (`app → modules → shared`), module anatomy, data flow from p
   - `src/app`
   - `src/modules/<feature>`
   - `src/shared`
+- Modules
+- Request pipeline
 - Data flow
   - Public page (server, cached)
   - Private page (browser)
@@ -130,15 +141,16 @@ Every code rule and the Definition of done.
 
 ### [`testing.md`](testing.md)
 
-Commands, suites (unit, contract, MSW, e2e, real API) and how to write tests.
+Commands, suites (unit, contract, MSW, e2e, real API), failure handling and how to write tests.
 
 - Commands
 - Test suites
-  - Unit and component (`src/**/*.test.{ts,tsx}`, 288 files)
+  - Unit and component (`src/**/*.test.{ts,tsx}`, 290 files)
   - Contract (`src/test/contract/`)
   - MSW (`src/mocks/`)
   - End-to-end (`e2e/*.spec.ts`, 100 files)
   - Real API (`E2E_REAL_API=1`, owner only)
+- Failure handling
 - Writing new tests
 
 ### [`tasks/README.md`](tasks/README.md)
@@ -152,6 +164,15 @@ Task index, status flow, readiness gate, plan → groom → implement loop, bugs
 - Bugs
 - Files
 
+### [`claude-skills/README.md`](claude-skills/README.md)
+
+What each rule, skill and template is, when to use it, how Claude Code loads them, how to add one.
+
+- How Claude Code loads them
+- Rules
+- Skills
+- How to add a skill
+
 ## Tasks
 
 ### [`tasks/README.md`](tasks/README.md)
@@ -164,29 +185,37 @@ The global index and algorithm. Folders:
   والطلب والحساب)
 - [`tasks/v1/week-f3-admin-launch/`](tasks/v1/week-f3-admin-launch/README.md): Week F3 · Admin and launch readiness
   (لوحة الإدارة وجاهزية الإطلاق)
-- [`tasks/v1/closing/`](tasks/v1/closing/README.md): what is still open before V1 is closed
+- [`tasks/v1/closing/`](tasks/v1/closing/README.md): V1 closing in four phases, exit criteria and
+  [what still blocks V1](tasks/v1/closing/README.md#what-still-blocks-v1)
+  - [`phase-1-immediate-fixes/`](tasks/v1/closing/phase-1-immediate-fixes/README.md)
+  - [`phase-2-api-gaps/`](tasks/v1/closing/phase-2-api-gaps/README.md)
+  - [`phase-3-team-and-publisher-staff/`](tasks/v1/closing/phase-3-team-and-publisher-staff/README.md)
+  - [`phase-4-launch-readiness/`](tasks/v1/closing/phase-4-launch-readiness/README.md)
 - [`tasks/v2/`](tasks/v2/README.md): everything deferred from V1
 
-## Claude setup (`.claude/`)
+## Claude setup ([`claude-skills/`](claude-skills/README.md))
 
-### Rules (`.claude/rules/`)
+Rules and skills live in `engineering/claude-skills/`. Claude Code finds the skills through one-line stubs in
+`.claude/skills/<name>/SKILL.md` that point here; `CLAUDE.md` names the rules.
 
-- [`no-assumptions.md`](../.claude/rules/no-assumptions.md): every unknown is an open question, never a guess
-- [`task-workflow.md`](../.claude/rules/task-workflow.md): status flow, readiness gate, plan → groom → implement
-- [`docs-stay-current.md`](../.claude/rules/docs-stay-current.md): update BRD, TRD, ERD, architecture and the week
+### Rules ([`claude-skills/rules/`](claude-skills/rules/))
+
+- [`no-assumptions.md`](claude-skills/rules/no-assumptions.md): every unknown is an open question, never a guess
+- [`task-workflow.md`](claude-skills/rules/task-workflow.md): status flow, readiness gate, plan → groom → implement
+- [`docs-stay-current.md`](claude-skills/rules/docs-stay-current.md): update BRD, TRD, ERD, architecture and the week
   README when work changes them
-- [`bugs-trace-to-tasks.md`](../.claude/rules/bugs-trace-to-tasks.md): every bug is a line in its task's `## Bugs`
-- [`repo-safety.md`](../.claude/rules/repo-safety.md): no agent Git writes, no installs, read-only folders
+- [`bugs-trace-to-tasks.md`](claude-skills/rules/bugs-trace-to-tasks.md): every bug is a line in its task's `## Bugs`
+- [`repo-safety.md`](claude-skills/rules/repo-safety.md): no agent Git writes, no installs, read-only folders
 
-### Skills (`.claude/skills/`)
+### Skills ([`claude-skills/skills/`](claude-skills/skills/))
 
-- [`/plan-task`](../.claude/skills/plan-task/SKILL.md): one request → one task file
-  ([template](../.claude/skills/plan-task/templates/task.template.md))
-- [`/groom-task`](../.claude/skills/groom-task/SKILL.md): check a stale task against code, contract, frames, BRD,
-  TRD ([template](../.claude/skills/groom-task/templates/groom-report.template.md))
-- [`/implement-task`](../.claude/skills/implement-task/SKILL.md): build a Ready task bottom-up, run the gates,
-  convert the file ([template](../.claude/skills/implement-task/templates/implemented-task.template.md))
-- [`/debug-task`](../.claude/skills/debug-task/SKILL.md): reproduce, root cause, fix, record in `## Bugs`
-  ([template](../.claude/skills/debug-task/templates/bug-entry.template.md))
-- [`/create-skill`](../.claude/skills/create-skill/SKILL.md): create or change a skill
-  ([template](../.claude/skills/create-skill/templates/SKILL.template.md))
+- [`/plan-task`](claude-skills/skills/plan-task/SKILL.md): one request → one task file
+  ([template](claude-skills/skills/plan-task/templates/task.template.md))
+- [`/groom-task`](claude-skills/skills/groom-task/SKILL.md): check a stale task against code, contract, frames, BRD,
+  TRD ([template](claude-skills/skills/groom-task/templates/groom-report.template.md))
+- [`/implement-task`](claude-skills/skills/implement-task/SKILL.md): build a Ready task bottom-up, run the gates,
+  convert the file ([template](claude-skills/skills/implement-task/templates/implemented-task.template.md))
+- [`/debug-task`](claude-skills/skills/debug-task/SKILL.md): reproduce, root cause, fix, record in `## Bugs`
+  ([template](claude-skills/skills/debug-task/templates/bug-entry.template.md))
+- [`/create-skill`](claude-skills/skills/create-skill/SKILL.md): create or change a skill, with its stub in
+  `.claude/skills/` ([template](claude-skills/skills/create-skill/templates/SKILL.template.md))

@@ -3,7 +3,7 @@
 How the web app is built and why. Every decision lives in the table at the end, with its status. Binding rule text
 stays in `AGENTS.md` and `CLAUDE.md`; this file records the requirement, where the code enforces it and the decision
 behind it. Sources: Notion Frontend Architecture, API Integration, Overview & Decisions and the week pages, checked
-against the code at commit `3410f14`.
+against the code at commit `3410f14`; contract, cache tags and the cart badge refreshed at `a693eae`.
 
 ## Stack
 
@@ -57,7 +57,7 @@ data is loaded through each module's `api/` and `hooks/`, admin forms through `s
 - The schema paths already start with `/api/v1`; the base URL is the origin.
 - Cache tags: `books`, `books:featured`, `books:new-arrivals`, `books:best-sellers`, `books:discounted`, `categories`,
   `authors`, `authors:options`, `publishers`, `sitemap`, `reviews`, `bundles`, `events`, `packages`, `pages`,
-  `banners`, `quotes` (`src/shared/lib/revalidation/storefront-tags.ts`). Feature flags: tag `feature-flags`, 60 s.
+  `banners`, `quotes`, `highlights` (`src/shared/lib/revalidation/storefront-tags.ts`). Feature flags: tag `feature-flags`, 60 s.
 - Successful non-GET write → the browser client's `storefrontRefresh` middleware (`src/modules/auth/api/storefront-refresh.ts`)
   posts `{ resource }` to `POST /revalidate` (`src/app/revalidate/route.ts`) with the caller's bearer;
   the route asks `GET /me`, requires a staff role, and expires the tags of the written resource at once. A new tag
@@ -104,8 +104,9 @@ The frontend has no database. Its data model is the backend contract (see [ERD.m
 - A new backend error `code` gets its Arabic text in `ar.json` → `apiErrors`.
 - `src/test/contract/` feeds the backend's real samples (`src/test/fixtures/api-samples/`, read-only) through the
   real code and checks each sample against its response schema in `openapi.json`.
-- Contract state at `3410f14`: 215 paths, 340 schemas. `ratingDistribution` (star breakdown) is not in the committed
-  copy; `AdminOrderCountsDto` (`/admin/orders/counts`) is, but no code uses it yet.
+- Contract state at `a693eae`: 221 paths, 348 schemas. `ratingDistribution`, `discountEndsAt`, `HighlightsDto`,
+  `BookQuoteDto`, the dashboard month figures and `expectedDeliveryDate` are in the committed copy and used (see
+  [ERD.md](ERD.md)). `AdminOrderCountsDto` (`/admin/orders/counts`) is in the copy, but no code uses it yet.
 
 ## Feature gating
 
@@ -159,6 +160,23 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 `lint` (ESLint `--max-warnings 0` + `scripts/check-use-client.mjs`), `lint:css`, `format:check`, `test`, `build`. Job
 `e2e` (needs `verify`): Playwright Chromium, uploads the report on failure. See [testing.md](testing.md).
 
+## Non-functional requirements
+
+| ID (SRS §5)    | Requirement                                                 | How the web app meets it                                                                                                                |
+| -------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-UX-01      | Responsive, mobile first                                    | Breakpoints literal `760px` / `1000px` (FE-ADR-9); e2e runs every spec at 360, 768 and 1280 (`playwright.config.ts`)                    |
+| NFR-UX-02      | Arabic and English, RTL and LTR                             | Arabic RTL only in V1; English is out of V1 (FE-ADR-5, B11 in [BRD.md](BRD.md))                                                         |
+| NFR-UX-03      | Colours and type through design tokens, no literals         | `src/styles/tokens*.css`; ESLint blocks hex literals in code, Stylelint blocks hex in CSS Modules                                       |
+| NFR-UX-04      | Basic accessibility and contrast                            | `vitest-axe` in component tests and `@axe-core/playwright` in e2e ([testing.md](testing.md)); touch targets 44px where the frame allows |
+| NFR-UX-05      | Light loading screen that respects `prefers-reduced-motion` | `src/shared/layout/splash-overlay/` does not show under reduced motion; no route-level `loading.tsx` on detail routes (D-ISR)           |
+| NFR-SEO-01     | Metadata per page, sitemap, clean URLs                      | `generateMetadata`, dynamic sitemap from `GET /sitemap`, `robots.ts`, Arabic slugs through `routes.ts` (see SEO above)                  |
+| NFR-SEO-02     | JSON-LD for books                                           | `src/shared/seo/json-ld.tsx`: Book/Product, plus Organization, WebSite, BreadcrumbList, Person, Event                                   |
+| NFR-SEC-02     | HTTPS, security headers                                     | `security-headers.ts`: HSTS, `X-Frame-Options: DENY`, `nosniff`, Permissions-Policy, CSP Report-Only (D-CSP)                            |
+| NFR-SEC-05     | Customers see only their own data                           | Enforced by the API; the UI hides by `/me` for display only and refetches `/me` on 403                                                  |
+| NFR-PRF-01     | Pagination on every list                                    | Public page size ≤ 48 (FR-SRC-04, clamped in `catalog-href.ts`), admin ≤ 100                                                            |
+| Images         | Light pages                                                 | `next/image` from Cloudinary, AVIF then WebP (`next.config.ts`); self-hosted woff2 fonts (D-FONTS)                                      |
+| Response times | NFR-PRF-05 (targets set when measured)                      | Not measured in this repo                                                                                                               |
+
 ## Deployment
 
 - Frontend on Vercel (trial, no Pro), API (.NET 10 + SQL Server) on MonsterASP.NET, images on Cloudinary.
@@ -200,5 +218,14 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 | D-REVAL    | Admin writes expire storefront tags through `POST /revalidate` (caller's bearer, staff role)                                    | Accepted                                      |
 | D-ADMIN    | Dashboard data: backend cache 60 s + manual refresh, no polling                                                                 | Accepted                                      |
 | D-PRINT    | Invoice, receipt, label and reports: fetch with bearer, open as Blob URL                                                        | Accepted                                      |
-| D-CART     | MiniCart badge shows the number of lines (CartDto had no count; `itemsCount` now exists, unused)                                | Accepted (review in V1 Closing F-A5)          |
+| D-CART     | MiniCart and the header badge show the number of books (sum of line quantities); `CartDto.itemsCount`/`totalQuantity` unused    | Accepted (review in V1 Closing F-A5)          |
 | D-HOST     | Frontend on Vercel, API on MonsterASP.NET                                                                                       | Accepted                                      |
+
+## Sources
+
+- Notion: Frontend Overview & Decisions, Frontend Architecture & Folder Structure & Coding Standards, API Integration,
+  the Week F1–F3 pages, V1 Closing Plan, SRS (§5 NFR, FR-SRC-04). Content transferred, no links.
+- Repo: `package.json`, `next.config.ts`, `src/shared/config/*`, `src/shared/lib/api/*`,
+  `src/shared/lib/revalidation/storefront-tags.ts`, `src/modules/auth/session/*`, `playwright.config.ts`,
+  `.github/workflows/ci.yml`, [`docs/deployment.md`](../docs/deployment.md),
+  [`docs/real-api-runbook.md`](../docs/real-api-runbook.md).

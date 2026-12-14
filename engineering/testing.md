@@ -16,7 +16,7 @@ pnpm api:check                  # committed schema.d.ts matches openapi.json
 
 ## Test suites
 
-### Unit and component (`src/**/*.test.{ts,tsx}`, 288 files)
+### Unit and component (`src/**/*.test.{ts,tsx}`, 290 files)
 
 - Vitest, `jsdom`, `testTimeout` 15000 (`vitest.config.mts`). Files sit next to the code they test.
 - `src/test/setup.ts`: jest-dom matchers, `vitest-axe` matchers, `asyncUtilTimeout` 5000, dialog polyfill and DOM
@@ -58,6 +58,16 @@ pnpm api:check                  # committed schema.d.ts matches openapi.json
 - Real-API specs use the 3101 `next dev` server (the 3100 build would prerender `/` before the spec's API exists).
 - Specs that sign in (`real-cart-checkout`, `real-orders-edit`) fail, not skip, when `E2E_CUSTOMER_EMAIL` or
   `E2E_CUSTOMER_PASSWORD` is missing; `real-catalog` needs no credentials. Runbook: `docs/real-api-runbook.md`.
+
+## Failure handling
+
+- A skipped test is not a pass. Report passed, failed and skipped counts separately; real-API specs skip unless
+  `E2E_REAL_API=1`.
+- No failure is called «flaky» without a baseline: rerun the same spec on the base commit (`git archive` into a
+  temporary folder) and compare (week F2 rule, 2026-11-22).
+- A red CI run on `main` is a bug on the task that owns the failing spec, with status Open until the fix PR merges
+  (example: [T013](tasks/v1/closing/phase-2-api-gaps/T013-book-of-the-month.md#bugs), tracked by
+  [T042](tasks/v1/closing/phase-4-launch-readiness/T042-ci-green-on-main.md)).
 
 ## Writing new tests
 

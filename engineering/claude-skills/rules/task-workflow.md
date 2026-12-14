@@ -1,7 +1,7 @@
 # Task workflow
 
 - Order: `/plan-task` → `/groom-task` (when the task is stale) → `/implement-task`; errors go through `/debug-task`.
-- One task = one problem = one file under `engineering/tasks/` (week folders in `v1/`, open V1 work in `v1/closing/`, deferred work in `v2/`).
+- One task = one problem = one file under `engineering/tasks/` (week folders in `v1/`, open V1 work in the phase folders of `v1/closing/`, deferred work in `v2/`).
 - Week tasks keep their Notion IDs (`F2-12b`, `F3-10`); never renumber them.
 - A new task gets the next repo-wide number: highest `TXXX` under `engineering/tasks/` + 1; file `TXXX-short-english-slug.md`.
 - Status values: To Do, Ready, In Progress, Done, Blocked, Cancelled.

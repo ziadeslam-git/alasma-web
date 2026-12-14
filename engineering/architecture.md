@@ -132,7 +132,7 @@ src/modules/<feature>/
 - Storefront: `catalog`, `authors`, `home`, `search`, `offers`, `events`, `pages`, `reviews`, `publishing`,
   `newsletter`, `books-seo`, `seo-site`.
 - Customer: `auth`, `auth-screens`, `account`, `addresses`, `cart`, `checkout`, `orders`, `wishlist`.
-- Dashboard: 27 `admin-*` modules; `admin-shell` holds the gate, sidebar, permission checks and global search.
+- Dashboard: 28 `admin-*` modules; `admin-shell` holds the gate, sidebar, permission checks and global search.
 
 ### `src/shared`
 
@@ -142,6 +142,60 @@ src/modules/<feature>/
   `lib/api/admin` (`createAdminClient` with `X-Correlation-Id`, `row-version`, multipart, file download).
 - `ui`: primitives and `ui/admin`. `layout`: shells. `config/features.ts`: every gated feature is `live`, `soon` or
   `hidden`.
+
+## Modules
+
+48 folders in `src/modules/` (12 storefront, 8 customer, 28 dashboard). API areas are the `/api/v1/` paths each
+module calls (read from its `api/` files at `a693eae`).
+
+| Module                                                                             | API areas (`/api/v1/…`)                                                                                                       |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`                                                                          | `books`, `books/{slug}`, `books/best-sellers`, `categories`, `publishers`, `authors/options`                                  |
+| `authors`                                                                          | `authors`, `authors/{slug}`, `books`                                                                                          |
+| `home`                                                                             | `banners`, `books/featured`, `books/new-arrivals`, `books/best-sellers`, `categories`, `events`, `highlights`, `quotes/today` |
+| `search`                                                                           | `search/suggest`                                                                                                              |
+| `offers`                                                                           | `books`, `bundles`                                                                                                            |
+| `events`, `pages`, `reviews`                                                       | `events`, `pages/{key}`, `books/{id}` and `books/{slug}` reviews                                                              |
+| `publishing`                                                                       | `packages`, `manuscript-types`, `package-requests`                                                                            |
+| `newsletter`                                                                       | `newsletter/subscribe`, `newsletter/unsubscribe`                                                                              |
+| `seo-site`, `books-seo`                                                            | `sitemap`; `books-seo` builds metadata and JSON-LD from catalog data                                                          |
+| `auth`, `auth-screens`                                                             | `auth/*` (login, register, refresh, logout, confirm, reset), `me`                                                             |
+| `account`, `addresses`                                                             | `me`, `me/email`, `me/addresses`, `shipping/zones`                                                                            |
+| `cart`, `checkout`                                                                 | `cart`, `cart/items`, `coupons/validate`, `checkout/preview`, `orders`, `payment-methods`                                     |
+| `orders`, `wishlist`                                                               | `orders`, `orders/{id}`, `shipping/zones`, `wishlist`, `wishlist/ids`                                                         |
+| `admin-shell`                                                                      | `admin/search`; gate, sidebar, permission checks                                                                              |
+| `admin-dashboard`                                                                  | `admin/dashboard`, `admin/orders`, `admin/books`                                                                              |
+| `admin-books`, `admin-stock`, `admin-taxonomy`                                     | `admin/books`, `admin/authors`, `admin/categories`, `admin/publishers`, `admin/book-requests`                                 |
+| `admin-book-requests`                                                              | `admin/book-requests`                                                                                                         |
+| `admin-orders`, `admin-payments`                                                   | `admin/orders`, `admin/payments`, `shipping/zones`                                                                            |
+| `admin-alerts`, `admin-reservations`                                               | `admin/alerts`, `admin/reservations`                                                                                          |
+| `admin-pricing`, `admin-bundles`                                                   | `admin/coupons`, `admin/bundles`, `admin/books`, `categories`                                                                 |
+| `admin-shipping`, `admin-settings`                                                 | `admin/shipping`, `admin/settings`, `payment-methods`                                                                         |
+| `admin-banners`, `admin-highlights`, `admin-quotes`, `admin-events`, `admin-pages` | `admin/banners`, `admin/highlights`, `admin/quotes`, `admin/events`, `admin/pages`                                            |
+| `admin-reviews`, `admin-newsletter`                                                | `admin/reviews`, `admin/subscribers`                                                                                          |
+| `admin-packages`, `admin-package-requests`                                         | `admin/packages`, `admin/package-sections`, `admin/manuscript-types`, `admin/package-requests`                                |
+| `admin-users`, `admin-permissions`                                                 | `admin/users`, `admin/staff`, `admin/publisher-staff`, `admin/publishers`, `admin/roles`, `admin/permissions`                 |
+| `admin-audit-log`, `admin-reports`                                                 | `admin/audit-logs`, `admin/notifications-log`, `admin/users`, `admin/reports`                                                 |
+| `admin-dev`                                                                        | `dev/feature-flags`                                                                                                           |
+
+Data shapes: [ERD.md](ERD.md).
+
+## Request pipeline
+
+What a request to the Next server passes through, in order:
+
+1. `src/proxy.ts` (matcher `/books/:slug`, `/authors/:slug`, `/categories/:slug`, `/events/:slug`, `/pages/:key`): a
+   malformed segment is rewritten to `/invalid-segment` with status 404, `cache-control: no-store` and
+   `x-robots-tag: noindex`; anything else goes on.
+2. `next.config.ts` `headers()`: `buildSecurityHeaders()` on `/:path*` (nosniff, Referrer-Policy, `X-Frame-Options:
+DENY`, Permissions-Policy, COOP, CSP Report-Only, HSTS in production).
+3. `next.config.ts` `rewrites()`: `/api/v1/:path*` → `API_ORIGIN` (`src/shared/config/api-rewrites.ts`; development
+   always, production only when `API_ORIGIN` is set). The browser's API calls stop here and go to the API.
+4. The route group layout: `(site)` → `SiteShell`; `(account)` → `force-dynamic`, noindex, `RequireAuth`; `(admin)` →
+   `force-dynamic`, noindex, `AdminGate`; `(dev)` pages call `notFound()` in production.
+5. The page: ISR fetches through `createServerClient` with `revalidate` and tags, or client components through
+   `getApiClient()` (see Data flow).
+6. Errors: `notFound()` → `not-found.tsx`; a thrown error → `error.tsx`, then `global-error.tsx`.
 
 ## Data flow
 

@@ -94,6 +94,7 @@ Imported once by `src/styles/globals.css`, in this order: `tokens.css`, `tokens-
 | Actions    | `Button` (variants `primary`, `outline`, `ghost`, `soft`; sizes `sm`, `md`, `lg`; icons, loading), `ButtonLink`, `RetryButton` |
 | Forms      | `Field` (label, hint, error context), `Input`, `Select`, `Textarea`                                                            |
 | Feedback   | `Toast` (`ToastProvider`), `Skeleton`, `Spinner`, `UploadOverlay`, `EmptyState`                                                |
+| Time       | `Countdown` (the `.cd` boxes of `Offers.dc.html`: time left to `discountEndsAt`, browser only, gone when time is up)           |
 | Overlays   | `Modal`, `Drawer`, both on one `OverlayDialog` (native `<dialog>`, shared scroll lock)                                         |
 | Navigation | `Breadcrumbs`, `Pagination`                                                                                                    |
 | Media      | `Icon` (65 icons generated from `design/site.css` by `scripts/extract-icons.mjs`), `SafeImage`, `BookCover`                    |

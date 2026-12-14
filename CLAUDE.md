@@ -29,9 +29,9 @@ This rule wins over every other frontend rule and over any agent's own taste. Ow
 ## Engineering system (task files and skills)
 
 - Start of every session: read `engineering/README.md` first, then only the task file and docs the work needs.
-- Rules in `.claude/rules/`: no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
+- Rules in `engineering/claude-skills/rules/`: no-assumptions, task-workflow, docs-stay-current, bugs-trace-to-tasks, repo-safety.
   They add to this file and `AGENTS.md` and never relax them.
-- Skills in `.claude/skills/`:
+- Skills in `engineering/claude-skills/skills/` (Claude Code finds them through the stubs in `.claude/skills/`):
   - `/plan-task`: turn one request into one task file `TXXX`; asks instead of assuming; no code.
   - `/groom-task TXXX`: check a stale task against the code, contract, frames, BRD, TRD and earlier tasks; ask;
     rewrite it.

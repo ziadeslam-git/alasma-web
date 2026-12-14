@@ -2,11 +2,25 @@
 
 The web app has no database. The database and its schema are owned by the backend repo (AlAsmaPro, its own
 `engineering/ERD.md`). This file is the model the frontend **consumes**: the DTOs of the committed contract
-`src/shared/lib/api/openapi.json` (215 paths, 340 schemas at commit `3410f14`), how they relate, and which fields
+`src/shared/lib/api/openapi.json` (221 paths, 348 schemas at commit `a693eae`), how they relate, and which fields
 and pages really use them. Types come only from `schema.d.ts` (`components['schemas'][...]`), never by hand.
 
 "Fields used" lists the fields the consuming module's non-test code reads, found by searching that module for each
 property of the DTO. "Not used" fields exist in the contract and are not read anywhere in that module.
+
+## Conventions
+
+- Types: `components['schemas']['XDto']`, aliased inside the module (its `types.ts` where it has one); request paths
+  typed by `paths`. Never a hand-written shape (FE-ADR-4).
+- Money: numbers from the API, shown through `src/shared/lib/format` in Egyptian pounds with Latin digits; the UI
+  never computes a price, discount, shipping or total.
+- Times: ISO strings from the API, shown through `formatDate` and the other helpers in `src/shared/lib/format`.
+- Ids: `int` for most entities; orders are addressed by `id` in routes and shown by `orderNumber`; slugs for public
+  pages (Arabic, encoded by `routes.ts`); static pages by `key`.
+- Enums: string unions from the contract (`OrderStatus`, `PaymentStatus`, `BookStockStatus`…); their Arabic labels
+  live in `ar.json`.
+- Concurrency: admin edits echo `rowVersion`; 409/412 opens the ConflictDialog.
+- Lists: `PagedResultOf<T>`; see [Dashboard read models](#dashboard-read-models) for page sizes.
 
 ## Diagram
 
@@ -64,6 +78,10 @@ Standalone (no relation the UI follows): `EVENT`, `BANNER`, `STATIC_PAGE`, `SUBS
 - Fields used (`catalog`, `home`): `id`, `slug`, `title`, `authors`, `coverImageUrl`, `price`, `finalPrice`,
   `discountPercent`, `stockStatus`, `isFeatured`, `isNew`, `isOwn`; details add `description`, `isbn`, `language`,
   `pageCount`, `publishYear`, `coverType`, `publisher`, `categories`, `ratingAverage`, `ratingCount`.
+- `discountEndsAt` (`BookCardDto`, `BookDetailsDto`): read by `catalog` (card «until» line, book page countdown) and
+  `offers` (countdown to the earliest end); set through `ChangeBookPriceRequest` in `admin-books`.
+- `BookQuoteDto` (`GET /books/{slug}/quotes`, `catalog/api/get-book-quotes.ts`): `text`, `speaker`, `pageNumber`,
+  shown by `book-quotes.tsx` on `/books/[slug]`.
 - Not used on the book page: `images` (read only by `admin-books`).
 - `BookAuthorDto`: `name`, `role` (`Author`, `Translator`, `Editor`, `Illustrator`), `pageSlug` (author page
   link), `shortBio`, `displayOrder`. `BookCategoryDto`: `id`, `slug`, `name`, `isPrimary`.
@@ -98,9 +116,11 @@ Standalone (no relation the UI follows): `EVENT`, `BANNER`, `STATIC_PAGE`, `SUBS
 
 ### Review
 
-- DTOs: `PublicReviewDto`, `CreateReviewRequest`, `AdminReviewDto`, `AdminReviewCountsDto`.
+- DTOs: `BookReviewsDto` (paged list + `ratingDistribution`), `RatingCountDto`, `PublicReviewDto`,
+  `CreateReviewRequest`, `AdminReviewDto`, `AdminReviewCountsDto`.
 - Fields used (`reviews`): `title`, `comment`, `rating`, `displayName`, `createdAt`.
-- `ReviewStatus` `Pending` | `Approved` | `Rejected` (admin moderation). No per-star counts in the committed contract.
+- `ReviewStatus` `Pending` | `Approved` | `Rejected` (admin moderation). `ratingDistribution` feeds the star bars
+  (`reviews/components/rating-bars.tsx`, flag `review-distribution` live).
 - Pages: `/books/[slug]`; admin `/admin/reviews`.
 
 ### Bundle
@@ -159,7 +179,8 @@ Standalone (no relation the UI follows): `EVENT`, `BANNER`, `STATIC_PAGE`, `SUBS
 - Order item fields used: `type`, `bookId`, `bundleId`, `title`, `quantity`, `lineTotal`, `components`
   (not `unitPrice`, `finalUnitPrice`, `discountPercent`, `isbn`).
 - Payment fields used: `id`, `amount`, `status`, `submittedAt`, `rejectionReason` (not `method`). Shipment:
-  `carrierName`, `trackingNumber`, `shippedAt`, `deliveredAt`.
+  `carrierName`, `trackingNumber`, `shippedAt`, `deliveredAt`, `expectedDeliveryDate` (shown in `orders`, set by
+  `admin-orders` through `ShipOrderRequest` / `UpdateShipmentRequest`).
 - Enums: `OrderStatus` `PendingPayment` | `PaymentReview` | `Confirmed` | `Preparing` | `Shipped` | `Delivered` |
   `Cancelled`. The status line (`admin-orders/lib/status-steps.ts`): transfer orders go `PendingPayment` →
   `PaymentReview` → `Confirmed` → `Preparing` → `Shipped` → `Delivered`; cash on delivery skips the payment steps;
@@ -191,6 +212,11 @@ number }`. Payment proof form: `screenshot`, `senderPhone`, `transactionReferenc
 
 `EventKind` is `Event` | `News` in the contract.
 
+Highlights: `HighlightsDto` (`GET /highlights`, tag `highlights`) holds `bookOfTheMonth` and `editorsPick`, each a
+`HighlightDto` (`book`, `title`, `text`) or null. `home` shows the owner's book of the month, else the first best
+seller, and shows the editor's pick only when one exists. Admin: `AdminHighlightsDto`, `HighlightRequest` (`bookId`,
+`title`, `text`), module `admin-highlights`, page `/admin/highlights`.
+
 ## Dashboard read models
 
 Admin screens read their own DTOs through `createAdminClient`:
@@ -198,6 +224,7 @@ Admin screens read their own DTOs through `createAdminClient`:
 | Entity              | DTOs                                                                                                                | Module                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | Dashboard           | `DashboardSummaryDto`, `DashboardPeriodDto`, `SalesChartPointDto`, `TopBookDto`, `OrdersByStatusDto`                | `admin-dashboard`                  |
+| Highlights          | `AdminHighlightsDto`, `HighlightRequest`                                                                            | `admin-highlights`                 |
 | Order alert         | `OrderAlertDto` (`Open` / `Resolved`)                                                                               | `admin-alerts`, `admin-orders`     |
 | Stock movement      | `StockMovementDto` (`type`, `quantity`, `stockAfter`, `reason`, `orderId`)                                          | `admin-stock`                      |
 | Coupon              | `CouponAdminListItemDto`, `CouponAdminDetailsDto`, `CouponUsageDto`                                                 | `admin-pricing`                    |
@@ -215,10 +242,18 @@ Paged lists use `PagedResultOf<T>` (`items`, `page`, `pageSize`, `totalCount`, `
 `hasPreviousPage`). Storefront pages ask for at most 48 (`MAX_API_PAGE_SIZE`); admin tables offer 10, 25, 50, 100
 (`PAGE_SIZE_OPTIONS`).
 
+Dashboard month figures (`DashboardSummaryDto`): `booksSold`, `newCustomers`, `previousMonthRevenueRealized`,
+`revenueByPaymentMethod` (`PaymentMethodRevenue[]`, null allowed), `monthlySalesGoal` (saved through
+`PUT /admin/dashboard/sales-goal`) are read by `admin-dashboard`. `pendingBookRequests` is not read; `openAlerts`
+(the older list) is still read by `admin-dashboard` and `admin-orders`.
+
 ## Contract gaps
 
-- Not in the committed `openapi.json`: `ratingDistribution` (star breakdown), notify-me, stores (where to find),
-  abandoned carts, public discount end date.
-- In the contract, not used yet: `AdminOrderCountsDto` (`/admin/orders/counts`), `CartDto.itemsCount`,
+- Not in the committed `openapi.json`: notify-me, stores (where to find), abandoned carts, team picks (home section),
+  a public bundle `id`.
+- Added at `a693eae` and now used: `ratingDistribution`, `discountEndsAt`, `HighlightsDto`, `BookQuoteDto`, the
+  dashboard month figures, `expectedDeliveryDate`.
+- In the contract, not used yet: `AdminOrderCountsDto` (`/admin/orders/counts`), `CartDto.itemsCount` and
+  `totalQuantity`, `DashboardSummaryDto.pendingBookRequests`,
   `AuthorDetailsDto.socialLinks`, `EventListItemDto.endsAt`, `TodayQuoteDto.pageNumber`, `BundleDto.endsAt`.
 - `GET /settings/public` (`PublicStoreSettings`) and `POST /reservations` are in the contract and not called.

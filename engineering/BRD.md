@@ -3,7 +3,7 @@
 What the store must let each user do, seen from the web app. The API (AlAsmaPro) owns the business logic and
 the money; this app shows what the API returns and enforces nothing that the API does not also enforce. Sources: the
 Notion pages Overview & Decisions, Routes & Pages Map, Open Questions & Conflicts and V1 Closing Plan, checked
-against `src/` and `src/shared/config/features.ts` at commit `3410f14`.
+against `src/` and `src/shared/config/features.ts` at commit `3410f14`; V1 scope refreshed at `a693eae`.
 
 ## Product
 
@@ -96,6 +96,7 @@ always), `/reset-password`, `/confirm-email`, `/confirm-email-change`, `/newslet
 | `/admin/discounts`, `/admin/coupons`, `/admin/bundles`                           | `Books.EditPrice`, `Coupons.Manage`, `Bundles.Manage`           |
 | `/admin/shipping/zones`, `/admin/settings`, `/admin/pages`                       | `Shipping.Manage`, `Settings.Manage`, `Pages.Manage`            |
 | `/admin/banners`, `/admin/quotes`, `/admin/events`                               | `Content.Manage` + their Marketing flags                        |
+| `/admin/highlights` (book of the month, editor's pick)                           | `Content.Manage`                                                |
 | `/admin/reviews`, `/admin/reservations`, `/admin/newsletter`                     | `Reviews.Moderate`, `Reservations.Manage`, `Subscribers.View`   |
 | `/admin/packages`, `/admin/publishing-requests`                                  | `Packages.Manage`, `PackageRequests.Manage`                     |
 | `/admin/users`, `/admin/team`, `/admin/team/[id]`, `/admin/team/publishers`      | `Users.View` (`/admin/team/[id]`: a single admin's permissions) |
@@ -133,15 +134,18 @@ Catalog (search, basic filters and sorts incl. `bestseller` and `oldest`, langua
 wishlist, authors, categories, library, best sellers and book of the month, offers and bundles listing, events, quote
 of the day, newsletter, static pages, publishing packages and manuscript request, auth incl. resend confirmation and
 email change, cart, checkout, orders, payment proof, invoice and receipt, profile, the whole dashboard listed above.
+Added at `a693eae`: review star breakdown, the owner's book of the month and editor's pick (`/admin/highlights`),
+the discount countdown on offers and the book page, book quotes on the book page, the expected delivery date on an
+order, and the dashboard month figures and sales goal.
 
 ### Soon (dimmed, inert, «قريباً»)
 
-E-book format and per-format prices, sample PDF, report error, short link, review star breakdown, review helpful vote,
+E-book format and per-format prices, sample PDF, report error, short link, review helpful vote,
 review sort, notify-me, compare, wishlist clear-all and add-available, English switch, popular and top-rated sort,
-cover-type and rating filters, facet counts, search tabs for authors and events, home banners, editor pick, team picks,
+cover-type and rating filters, facet counts, search tabs for authors and events, home banners, team picks,
 events/news tabs, event book link, event registration, best-sellers period tabs, online payment, public coupons, save
-for later, offers countdown, bundle add-to-cart, authors search, profile extra fields, reading preferences, account
-delete, orders stats cards, where-to-find.
+for later, bundle add-to-cart, authors search, profile extra fields (birth date and language), reading preferences,
+account delete, orders stats cards, where-to-find.
 
 ### Hidden (not planned)
 
@@ -184,5 +188,26 @@ both delivered and the real-API e2e passed on Ziad's machine.
 - B-34 وB-35 مش موجودين في جدول البنود: محتاج توضيح Ziad.
 - إزالة `openAlerts` القديم من ملخص الداشبورد (هيكسر أي عميل بيقراه): قرار Ziad.
 - الإيصال اللي كان بينزل صورة شخص: السبب لسه ما اتأكدش، محتاج تجربة من Ziad.
-- محتاج باك: شاشة الشحن، السلات المتروكة، أين تجد الكتب، إرسال حملات النشرة، تاريخ انتهاء الخصم في الـ API العام
-  (عداد العروض)، أرقام الداشبورد الإضافية، اختيار المحرر، توزيع النجوم.
+- محتاج باك: شاشة الشحن، السلات المتروكة، أين تجد الكتب، إرسال حملات النشرة، اختيارات الفريق. (تاريخ انتهاء الخصم،
+  أرقام الداشبورد، اختيار المحرر وتوزيع النجوم اتسلّموا في `a693eae`.)
+- لوجو الإيميل PNG: الباك مستني `/brand/logo-alasma-email.png` ومش موجود في `public/brand` (T041).
+
+## Notion vs code
+
+- B19 «صندوق طرق الدفع يفضل قريباً» (2026-12-09) vs code at `a693eae`: the dashboard payment box shows the real
+  `revenueByPaymentMethod` values (T012). Needs Ziad's confirmation.
+- B13 «كتاب الشهر = أول كتاب في الأكثر مبيعاً» vs code: the owner's pick from `GET /highlights` comes first; the best
+  seller is the fallback only (T013).
+- `features.ts` comments that no longer match the code: `home-book-of-month` says "the best seller";
+  `offers-countdown` is `soon` but nothing reads it (the countdown renders whenever `discountEndsAt` is set);
+  `profile-extra-fields` says first/last name, but it gates only birth date and language now.
+- The Notion Overview proposed TanStack Query and React Hook Form + Zod; the code uses neither ([TRD.md](TRD.md#stack)).
+- The Notion Design → Code page says "rebuild, do not copy HTML"; `CLAUDE.md` says frames are code to port (D-FRAMES).
+
+## Sources
+
+- Notion: Frontend Overview & Decisions, Routes & Pages Map, Open Questions & Conflicts, SRS (FR and NFR), V1 Closing
+  Plan (incl. «📌 لسه مفتوح», FE-9, «⚠️ غلطات حصلت», Ziad's admin notes). Content transferred, no links.
+- Code: `src/shared/config/features.ts`, `src/shared/config/admin-permissions.ts`,
+  `src/modules/admin-shell/nav/nav-config.ts`, `src/app/**`, the module files named above.
+- Tasks: [`tasks/v1/closing/README.md`](tasks/v1/closing/README.md) for what still blocks V1.
