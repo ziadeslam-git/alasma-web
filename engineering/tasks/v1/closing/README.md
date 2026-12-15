@@ -1,6 +1,6 @@
 # V1 closing · alasma-web
 
-Status: In Progress · 32/42 Done (2 Cancelled)
+Status: In Progress · 38/42 Done (2 Cancelled)
 
 V1 is not closed. This folder holds every frontend task of the shared Notion plan "V1 Closing Plan – Frontend +
 Backend" (created 2026-12-09, last read 2026-12-14), split into four phases the same way as the AlAsmaPro closing
@@ -10,8 +10,8 @@ folder. Re-checked against the code at a693eae (merged into this branch as 05e5e
 
 | Phase                                                                            | Plan source                                                             | Tasks | Done | Status      |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----- | ---- | ----------- |
-| [Phase 1 · Immediate fixes](phase-1-immediate-fixes/README.md)                   | Section 2, المرحلة A (F-A1 to F-A7), frontend only                      | 7     | 3    | In Progress |
-| [Phase 2 · API gaps](phase-2-api-gaps/README.md)                                 | Section 3, المرحلة B, backend Tasks 1 to 5, B-04a/b, B-06, FE-5 to FE-9 | 15    | 12   | In Progress |
+| [Phase 1 · Immediate fixes](phase-1-immediate-fixes/README.md)                   | Section 2, المرحلة A (F-A1 to F-A7), frontend only                      | 7     | 5    | In Progress |
+| [Phase 2 · API gaps](phase-2-api-gaps/README.md)                                 | Section 3, المرحلة B, backend Tasks 1 to 5, B-04a/b, B-06, FE-5 to FE-9 | 15    | 14   | In Progress |
 | [Phase 3 · Team and publisher staff](phase-3-team-and-publisher-staff/README.md) | 2026-12-11 plan (FE-1 to FE-6), Ziad's admin notes 12-13 and 12-14      | 14    | 13   | In Progress |
 | [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 4    | In Progress |
 
@@ -33,13 +33,11 @@ From the plan's sync rules (section 1), launch phase (section 4) and order (sect
 
 ## What still blocks V1
 
-| Blocker                                                         | Task                                                            | Owner          |
-| --------------------------------------------------------------- | --------------------------------------------------------------- | -------------- |
-| Domain not bought                                               | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md)    | Ziad           |
-| Public bundle has no id                                         | [T002](phase-1-immediate-fixes/T002-bundle-add-to-cart-live.md) | Ziad / backend |
-| Email logo file missing                                         | [T041](phase-2-api-gaps/T041-email-logo-asset.md)               | Ziad (asset)   |
-| Ready frontend work not started: T001, T004, T015, T016, T018   | phase READMEs                                                   | frontend       |
-| Backend: deploy (BE-7), C-3, full Integration run, CI on master | AlAsmaPro T006, T007                                            | backend, Ziad  |
+| Blocker                                                         | Task                                                         | Owner         |
+| --------------------------------------------------------------- | ------------------------------------------------------------ | ------------- |
+| Domain not bought                                               | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md) | Ziad          |
+| Email logo file missing                                         | [T041](phase-2-api-gaps/T041-email-logo-asset.md)            | Ziad (asset)  |
+| Backend: deploy (BE-7), C-3, full Integration run, CI on master | AlAsmaPro T006, T007                                         | backend, Ziad |
 
 ## Cross-repo pairs (AlAsmaPro closing tasks)
 
@@ -52,7 +50,6 @@ From the plan's sync rules (section 1), launch phase (section 4) and order (sect
 - AlAsmaPro T016 and T019 (per-admin permissions, book requests) back T018; T017 (publisher staff role) backs T024
   and T025; T019 and T020 back T026 and T027.
 - AlAsmaPro T022 (bestseller and oldest sort) backs T028.
-- T002 needs a public bundle id that no backend task covers yet.
 
 ## Files
 
