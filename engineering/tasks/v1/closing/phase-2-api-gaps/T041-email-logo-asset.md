@@ -1,6 +1,6 @@
 # T041 · لوجو الإيميل `public/brand/logo-alasma-email.png`
 
-Status: To Do Depends on: —
+Status: In Progress Depends on: —
 
 ## What
 
@@ -18,9 +18,15 @@ image until the PNG exists.
 
 ## How
 
-1. Get the PNG from Ziad; the backend names a `.png`, so the existing SVGs do not match the path.
+1. Make the PNG from the existing cream SVG (the backend names a `.png`).
 2. Add it as `public/brand/logo-alasma-email.png`; no code change.
 3. Open the file at the deployed site and send one real email (AlAsmaPro T006 hosting checks).
+
+## Implemented
+
+2026-12-15: `public/brand/logo-alasma-email.png` (400 x 322, transparent, cream) made from the site logo
+`public/brand/logo-alasma-cream.svg`, because email clients do not draw SVG and the email header is dark green
+(`EmailTheme.Primary`). The logo is in the repo; no file from Ziad was needed.
 
 ## Acceptance Criteria
 
@@ -29,11 +35,11 @@ image until the PNG exists.
 
 ## Blockers
 
-None in code; the asset is Ziad's.
+None.
 
 ## Open Questions
 
-- Q1: Which logo file (size, background) should the email use? -> Answer: unanswered (Ziad)
+- Q1: Which logo file? -> Answer: the cream site logo on a transparent background (the header is dark green).
 
 ## Bugs
 
