@@ -90,29 +90,12 @@ export async function exportAuditLogs(
   return { blob: result.data, fileName: filenameFromContentDisposition(header) ?? fallbackName };
 }
 
-const STAFF_ROLES = ['SuperAdmin', 'Admin', 'Developer'] as const;
-const STAFF_PAGE_SIZE = 100;
-
-// The staff accounts of the "who" filter: GET /admin/users once per staff role (Users.View). An account without that
-// permission (or a failed call) simply gets no list, and the page hides the filter.
+// The staff accounts of the "who" filter: GET /admin/staff/options (Audit.View), one call, already sorted by name. A
+// failed call simply gets no list, and the page hides the filter.
 export async function listStaffOptions(): Promise<StaffOption[]> {
-  const api = getAdminApiClient();
-  const answers = await Promise.allSettled(
-    STAFF_ROLES.map((role) =>
-      api.GET('/api/v1/admin/users', {
-        ...noStore,
-        params: { query: { page: 1, pageSize: STAFF_PAGE_SIZE, role } },
-      }),
-    ),
-  );
-  const byId = new Map<number, StaffOption>();
+  const result = await getAdminApiClient().GET('/api/v1/admin/staff/options', noStore);
 
-  for (const answer of answers) {
-    if (answer.status !== 'fulfilled') continue;
+  if (!result.data) throw new Error('Missing staff options');
 
-    for (const item of answer.value.data?.items ?? [])
-      byId.set(item.id, { id: item.id, name: item.name });
-  }
-
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  return result.data.items.map(({ id, name }) => ({ id, name }));
 }

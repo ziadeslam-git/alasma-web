@@ -99,8 +99,8 @@ async function signIn(page: Page, permissions = ['Audit.View']) {
 }
 
 async function serveApi(page: Page, calls: string[], audit: unknown[] = AUDIT, emails = EMAILS) {
-  await page.route('**/api/v1/admin/users**', (route) =>
-    route.fulfill({ json: paged([{ id: 7, name: 'موظف المراجعة' }]) }),
+  await page.route('**/api/v1/admin/staff/options', (route) =>
+    route.fulfill({ json: { items: [{ id: 7, name: 'موظف المراجعة', role: 'SuperAdmin' }] } }),
   );
   await page.route('**/api/v1/admin/audit-logs**', (route) => {
     const url = new URL(route.request().url());

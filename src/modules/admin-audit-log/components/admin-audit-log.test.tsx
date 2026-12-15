@@ -120,13 +120,9 @@ beforeEach(() => {
   mocks.replace.mockReset();
   mocks.search = '';
   server.use(
-    http.get(`${BASE}/users`, ({ request }) => {
-      const role = new URL(request.url).searchParams.get('role');
-
-      return HttpResponse.json(
-        page(role === 'SuperAdmin' ? [{ id: 7, name: 'موظف المراجعة', role }] : []),
-      );
-    }),
+    http.get(`${BASE}/staff/options`, () =>
+      HttpResponse.json({ items: [{ id: 7, name: 'موظف المراجعة', role: 'SuperAdmin' }] }),
+    ),
   );
 });
 
@@ -245,7 +241,7 @@ describe('AdminAuditLogPage: the audit log', () => {
   });
 
   it('hides the staff filter when the staff cannot be listed', async () => {
-    server.use(http.get(`${BASE}/users`, () => new HttpResponse(null, { status: 403 })));
+    server.use(http.get(`${BASE}/staff/options`, () => new HttpResponse(null, { status: 403 })));
     serveAudit([audit()]);
     renderPage();
     await screen.findByText('المالك');
