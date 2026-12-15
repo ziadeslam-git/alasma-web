@@ -1,35 +1,39 @@
-# T016 · كروت الطلبات من /admin/orders/counts (F-B5)
+# T016 · كروت الطلبات من /admin/orders/counts
 
-Status: Ready Depends on: —
+Status: Done Depends on: —
 
-## What
+## Required
 
-From the plan, المرحلة B, row B-5 ← F-B5: `/admin/orders/counts` يتربط. Why: الكروت لسه من نداءات القايمة. How: الفرونت
-بس لو الـ endpoint موجود. Location: admin-orders/hooks. Validation: unit.
+From the plan, المرحلة B, row B-5 ← F-B5: connect `/admin/orders/counts`; the four cards were filled by four list
+calls. Acceptance in the plan: "One call fills the cards."
 
-## Why
+## Implemented
 
-Four list calls fill four cards.
+Done 2026-12-14. The cards now read `GET /api/v1/admin/orders/counts` (`byStatus`, `total`), in two calls instead of
+four.
 
-## How
+- Call 1, with today's period (`from`, `to`): `total` fills «طلبات اليوم».
+- Call 2, no filter: `byStatus` fills «بانتظار مراجعة الدفع», «قيد التجهيز», «في الطريق» (all orders, as before).
+- A failing call leaves a dash on its own cards only; the list is unaffected.
 
-Already in place: `/admin/orders/counts` is in `src/shared/lib/api/openapi.json`. At a693eae
-`src/modules/admin-orders/hooks/use-order-kpis.ts` still reads "four counts from the list endpoint" (Preparing,
-PaymentReview, Shipped, ...).
+## Where
 
-Steps: one call to `/admin/orders/counts` with the same date filter; map its counts to the cards; unit tests.
+- `src/modules/admin-orders/api/admin-orders-api.ts` — `getAdminOrderCounts`
+- `src/modules/admin-orders/hooks/use-order-kpis.ts`
+- Tests: `admin-orders-page.test.tsx`, `e2e/admin-orders.spec.ts`
 
-## Acceptance Criteria
+## Acceptance
 
-- [ ] One call fills the cards.
+- [x] The cards are filled from `/admin/orders/counts` — evidence: `admin-orders-page.test.tsx`
+- [ ] One call fills the cards — not possible: today's total needs a period and the three status cards count every
+      order, and the endpoint takes one period per call. Two calls keep the meaning of every card.
+- [x] Gates: format, typecheck, lint, lint:css, api:check, 2393 unit tests, build; e2e `admin-orders` 15 passed
 
-## Blockers
+## Notes
 
-None.
-
-## Open Questions
-
-None.
+- Decided: two calls rather than one (the safest reading; changing the status cards to "today only" would change what
+  they mean). Open for Ziad if he wants that instead.
+- Deviations from the frame: none.
 
 ## Bugs
 

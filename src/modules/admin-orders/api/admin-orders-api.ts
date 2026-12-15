@@ -3,6 +3,7 @@ import type { components, paths } from '@/shared/lib/api';
 
 export type AdminOrderListItem = components['schemas']['AdminOrderListItemDto'];
 export type AdminOrderList = components['schemas']['PagedResultOfAdminOrderListItemDto'];
+export type AdminOrderCounts = components['schemas']['AdminOrderCountsDto'];
 export type AdminOrderStatus = components['schemas']['OrderStatus'];
 export type AdminPaymentMethod = components['schemas']['PaymentMethod'];
 export type AdminOrdersQuery = NonNullable<
@@ -22,14 +23,19 @@ export async function listAdminOrders(query: AdminOrdersQuery): Promise<AdminOrd
   return result.data;
 }
 
-// How many orders match a status and/or a period: one request for one row, only totalCount is read. It backs the
-// four summary cards, so no number is computed in the browser.
-export async function countAdminOrders(
-  filter: Pick<AdminOrdersQuery, 'from' | 'status' | 'to'>,
-): Promise<number> {
-  const list = await listAdminOrders({ ...filter, page: 1, pageSize: 1 });
+// GET /api/v1/admin/orders/counts: the total and the number per status for a period. It backs the four summary cards,
+// so no number is computed in the browser.
+export async function getAdminOrderCounts(
+  query: Pick<AdminOrdersQuery, 'from' | 'to'> = {},
+): Promise<AdminOrderCounts> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/orders/counts', {
+    cache: 'no-store',
+    params: { query },
+  });
 
-  return list.totalCount;
+  if (!result.data) throw new Error('Missing admin order counts');
+
+  return result.data;
 }
 
 // The public zone list feeds the zone filter. It is not an admin endpoint, so it needs no permission.

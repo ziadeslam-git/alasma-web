@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 12/15 Done
+Status: In Progress · 14/15 Done
 
 ## Goal
 
@@ -23,7 +23,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | Backend delivery                                                                  | Frontend                                                                                                                                                              |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Task 1: `Quote.pageNumber`, `Banner.buttonText`, `Event.kind`, `Review.title`     | `admin-quotes/quote-form.tsx`, `admin-banners`, `home-banners.tsx`, `admin-events`, `events`, `reviews-list.tsx`                                                      |
-| Task 2: audit details, `q`, export, `/admin/staff/options`, notifications-log `q` | `admin-audit-log/api/audit-api.ts` (T014; staff options still open in T015)                                                                                           |
+| Task 2: audit details, `q`, export, `/admin/staff/options`, notifications-log `q` | `admin-audit-log/api/audit-api.ts` (T014)                                                                                                                             |
 | Task 3: package-request counts, bulk status, reply                                | `admin-package-requests/api/requests-api.ts`                                                                                                                          |
 | Task 4: users export and message                                                  | `admin-users/api/users-api.ts`, `message-dialog.tsx`                                                                                                                  |
 | Task 5: reviews bulk, `averageRating`, `subscribedCount`                          | `admin-reviews/api/reviews-api.ts`, T007                                                                                                                              |
@@ -46,8 +46,8 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- | ------ |
 | [T007](T007-average-rating-and-subscriber-cards.md)   | كارت متوسط التقييم وكارت المشتركين في النشرة (F-B1 · F-B2)                             | —          | Done   |
 | [T014](T014-audit-details-modal.md)                   | نافذة تفاصيل سجل التدقيق (F-B3)                                                        | —          | Done   |
-| [T015](T015-audit-user-filter.md)                     | فلتر المستخدم في سجل التدقيق (F-B4)                                                    | —          | Ready  |
-| [T016](T016-orders-counts.md)                         | كروت الطلبات من /admin/orders/counts (F-B5)                                            | —          | Ready  |
+| [T015](T015-audit-user-filter.md)                     | فلتر المستخدم في سجل التدقيق (F-B4)                                                    | —          | Done   |
+| [T016](T016-orders-counts.md)                         | كروت الطلبات من /admin/orders/counts (F-B5)                                            | —          | Done   |
 | [T021](T021-confirm-email-change-page.md)             | صفحة تأكيد تغيير الإيميل (F-B6 · FE-8)                                                 | —          | Done   |
 | [T028](T028-sort-and-language-filter.md)              | ترتيب الأكثر مبيعاً والأقدم وفلتر اللغة (FE-5)                                         | —          | Done   |
 | [T019](T019-quote-and-banners-placement.md)           | مكان اقتباس اليوم والبانرات في الرئيسية (FE-6 · FE-7)                                  | —          | Done   |
@@ -64,8 +64,8 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 
 - [x] B-1/B-2 → F-B1/F-B2: average rating and newsletter subscribers cards — evidence: T007
 - [x] B-3 → F-B3: audit details dialog — evidence: T014
-- [ ] B-4 → F-B4: staff filter from `/admin/staff/options` — T015 Ready (still calls `/admin/users` per role)
-- [ ] B-5 → F-B5: order cards from `/admin/orders/counts` — T016 Ready (still four list calls)
+- [x] B-4 → F-B4: staff filter from `/admin/staff/options` — T015
+- [x] B-5 → F-B5: order cards from `/admin/orders/counts` — T016 (two calls, see its Notes)
 - [x] B-6 → F-B6: `/confirm-email-change` and `email-change` live — evidence: T021
 - [x] FE-5: best seller and oldest sort, language filter — evidence: T028
 - [x] FE-6/FE-7: quote of the day live; banners hidden until a design exists — T019
