@@ -17,8 +17,17 @@ vi.mock('@/modules/catalog', () => ({
   ),
 }));
 
+vi.mock('@/modules/cart', () => ({
+  AddToCartButton: ({ bundleId, children }: { bundleId: number; children: React.ReactNode }) => (
+    <button data-bundle-id={bundleId} type="button">
+      {children}
+    </button>
+  ),
+}));
+
 const text = messages.offers;
 const bundle = (overrides: Partial<Bundle> = {}): Bundle => ({
+  id: 5,
   slug: 'bundle-1',
   title: 'Bundle One',
   imageUrl: null,
@@ -56,7 +65,7 @@ describe('OffersView', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('keeps the add-bundle button dimmed and inert (the public bundle has no id)', () => {
+  it('adds the bundle by its id through a live button', () => {
     render(
       <OffersView
         bundles={{ status: 'ok', items: [bundle()] }}
@@ -64,8 +73,11 @@ describe('OffersView', () => {
       />,
     );
 
-    expect(document.querySelector('[data-feature="bundle-add-to-cart"]')).toHaveAttribute('inert');
-    expect(screen.getByText(text.addBundle)).toBeInTheDocument();
+    expect(document.querySelector('[data-feature="bundle-add-to-cart"]')).toBeNull();
+    expect(screen.getByRole('button', { name: text.addBundle })).toHaveAttribute(
+      'data-bundle-id',
+      '5',
+    );
   });
 
   it('hides the saving when there is none and marks an unavailable bundle', () => {

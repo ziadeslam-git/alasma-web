@@ -50,7 +50,7 @@ export const features = {
   'public-coupons-list': 'soon', // Public coupons listing in offers.
   'save-for-later': 'soon', // Save-for-later action in the cart design.
   'offers-countdown': 'soon', // Offers countdown design element.
-  'bundle-add-to-cart': 'soon', // Add-bundle button: the public bundle has no id, so POST /cart/items cannot name it.
+  'bundle-add-to-cart': 'live', // Add-bundle button: POST /cart/items with the public bundle id (T002).
   'offers-bundles': 'live', // Offers page, header link and bundles: GET /bundles (Task 95).
   'cart-page': 'live', // Cart entry points in the header and mobile app bar.
   'email-change': 'live', // Change email: POST /me/email, confirmed on /confirm-email-change.

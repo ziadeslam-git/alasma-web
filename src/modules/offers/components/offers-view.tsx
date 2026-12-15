@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import messages from '@/i18n/messages/ar.json';
+import { AddToCartButton } from '@/modules/cart';
 import { BookGrid } from '@/modules/catalog';
 import { Countdown } from '@/shared/ui/countdown';
 import { routes } from '@/shared/config/routes';
@@ -51,9 +52,13 @@ function BundleCard({ bundle }: { bundle: Bundle }) {
             <span className={styles.unavailable}>{text.outOfStock}</span>
           ) : (
             <FeatureGate badge="inline" feature="bundle-add-to-cart" label={messages.site.soon}>
-              <button className={styles.addButton} disabled type="button">
+              <AddToCartButton
+                bundleId={bundle.id}
+                className={styles.addButton}
+                title={bundle.title}
+              >
                 {text.addBundle}
-              </button>
+              </AddToCartButton>
             </FeatureGate>
           )}
         </span>

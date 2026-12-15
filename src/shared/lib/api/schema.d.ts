@@ -3733,9 +3733,9 @@ export interface components {
     schemas: {
         AddCartItemRequest: {
             /** Format: int32 */
-            bookId: null | number;
+            bookId?: null | number;
             /** Format: int32 */
-            bundleId: null | number;
+            bundleId?: null | number;
             /** Format: int32 */
             quantity: number;
         };
@@ -4527,6 +4527,8 @@ export interface components {
             description: null | string;
             /** Format: date-time */
             endsAt: null | string;
+            /** Format: int32 */
+            id: number;
             imageUrl: null | string;
             /** Format: double */
             price: number;

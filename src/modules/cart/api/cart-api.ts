@@ -17,6 +17,13 @@ export async function addBook(bookId: number, quantity = 1): Promise<void> {
   });
 }
 
+// A bundle is added by its id (the public BundleDto has it); the API prices it and checks every book's stock.
+export async function addBundle(bundleId: number, quantity = 1): Promise<void> {
+  await getApiClient().POST('/api/v1/cart/items', {
+    body: { bookId: null, bundleId, quantity },
+  });
+}
+
 export async function updateQuantity(itemId: number, quantity: number): Promise<void> {
   await getApiClient().PUT('/api/v1/cart/items/{itemId}', {
     params: { path: { itemId } },

@@ -23,8 +23,6 @@
           }
         },
         "required": [
-          "bookId",
-          "bundleId",
           "quantity"
         ],
         "type": "object"
@@ -3100,6 +3098,10 @@
               "string"
             ]
           },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
           "imageUrl": {
             "type": [
               "null",
@@ -3133,6 +3135,7 @@
           }
         },
         "required": [
+          "id",
           "slug",
           "title",
           "imageUrl",

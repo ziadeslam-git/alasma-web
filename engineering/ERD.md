@@ -126,9 +126,9 @@ Standalone (no relation the UI follows): `EVENT`, `BANNER`, `STATIC_PAGE`, `SUBS
 ### Bundle
 
 - DTOs: `BundleDto`, `BundleBookDto`, `BundleAdminListItemDto`, `BundleAdminDetailsDto`.
-- Fields used (`offers`): `slug`, `title`, `description`, `price`, `booksTotal`, `saving`, `books` (→ `book`).
+- Fields used (`offers`): `id`, `slug`, `title`, `description`, `price`, `booksTotal`, `saving`, `books` (→ `book`).
 - Not used: `imageUrl`, `savingPercent`, `startsAt`, `endsAt`, `stockStatus`, `BundleBookDto.quantity`. The public
-  bundle has no `id`, so `bundle-add-to-cart` stays `soon`.
+  bundle has an `id`, which `POST /cart/items` takes (`bundleId`): `bundle-add-to-cart` is `live` (T002).
 - Pages: `/offers`, the bundle box on `/books/[slug]`; admin `/admin/bundles`.
 
 ## Customer

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/modules/auth';
 import { UnconfirmedEmailBanner } from '@/modules/account';
@@ -10,18 +10,24 @@ import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { formatNumber } from '@/shared/lib/format';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast';
-import { addBook } from '../api/cart-api';
+import { addBook, addBundle } from '../api/cart-api';
 import { notifyCartChanged } from '../cart-events';
 
 export function AddToCartButton({
   bookId,
+  bundleId,
+  children,
   title,
   className,
   showText = false,
   quantity = 1,
   buyNow = false,
 }: {
-  bookId: number;
+  /** Exactly one of bookId and bundleId names what is added. */
+  bookId?: number;
+  bundleId?: number;
+  /** Visible content that replaces the bag icon (the bundle button shows its text). */
+  children?: ReactNode;
   title: string;
   className?: string;
   showText?: boolean;
@@ -44,7 +50,9 @@ export function AddToCartButton({
     setPending(true);
     setEmailUnconfirmed(false);
     try {
-      await addBook(bookId, quantity);
+      if (bundleId !== undefined) await addBundle(bundleId, quantity);
+      else if (bookId !== undefined) await addBook(bookId, quantity);
+      else return;
       notifyCartChanged();
       if (buyNow) {
         router.push(routes.checkout);
@@ -72,13 +80,17 @@ export function AddToCartButton({
   return (
     <>
       <button
-        aria-label={buyNow ? undefined : messages.catalog.addToCart.replace('{title}', title)}
+        aria-label={
+          buyNow || children ? undefined : messages.catalog.addToCart.replace('{title}', title)
+        }
         className={className}
         disabled={status === 'loading' || isPending}
         onClick={() => void add()}
         type="button"
       >
-        {buyNow ? (
+        {children ? (
+          children
+        ) : buyNow ? (
           <span>{messages.catalog.detail.actions.buyNow}</span>
         ) : (
           <>

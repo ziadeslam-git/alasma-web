@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { AddToCartButton } from '@/modules/cart';
 import { bookRoute } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { BOOK_COVER_SIZES_THUMB, BookCover } from '@/shared/ui/book-cover';
@@ -50,10 +51,10 @@ export function BoughtTogether({ bundle }: { bundle: Bundle }) {
               <span className={styles.label}>{text.outOfStock}</span>
             ) : (
               <FeatureGate badge="inline" feature="bundle-add-to-cart" label={messages.site.soon}>
-                <button className={styles.add} disabled type="button">
+                <AddToCartButton bundleId={bundle.id} className={styles.add} title={bundle.title}>
                   <Icon name="bag" size="sm" />
                   <span>{text.addBundle}</span>
-                </button>
+                </AddToCartButton>
               </FeatureGate>
             )}
           </div>

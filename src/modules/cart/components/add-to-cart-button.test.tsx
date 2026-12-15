@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   show: vi.fn(),
   add: vi.fn(),
+  addBundle: vi.fn(),
 }));
 vi.mock('@/modules/auth', () => ({ useAuth: () => ({ status: mocks.status }) }));
 vi.mock('next/navigation', () => ({
@@ -18,7 +19,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.push }),
 }));
 vi.mock('@/shared/ui/toast', () => ({ useToast: () => ({ show: mocks.show }) }));
-vi.mock('../api/cart-api', () => ({ addBook: mocks.add }));
+vi.mock('../api/cart-api', () => ({ addBook: mocks.add, addBundle: mocks.addBundle }));
 
 describe('AddToCartButton', () => {
   beforeEach(() => {
@@ -46,6 +47,18 @@ describe('AddToCartButton', () => {
     );
     expect(changed).toHaveBeenCalledOnce();
     window.removeEventListener(CART_CHANGED_EVENT, changed);
+  });
+  it('adds a bundle by its id with the visible text as the button name', async () => {
+    mocks.status = 'authenticated';
+    mocks.addBundle.mockResolvedValue(undefined);
+    render(
+      <AddToCartButton bundleId={5} title="Bundle">
+        {messages.offers.addBundle}
+      </AddToCartButton>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: messages.offers.addBundle }));
+    await waitFor(() => expect(mocks.addBundle).toHaveBeenCalledWith(5, 1));
+    expect(mocks.add).not.toHaveBeenCalled();
   });
   it('buy now adds the chosen quantity and opens checkout', async () => {
     mocks.status = 'authenticated';

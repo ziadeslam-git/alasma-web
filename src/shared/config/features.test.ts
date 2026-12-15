@@ -15,6 +15,7 @@ const expectedLiveKeys = [
   'home-editor-pick',
   'home-book-of-month',
   'home-most-popular',
+  'bundle-add-to-cart',
   'offers-bundles',
   'cart-page',
   'email-change',
