@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { formatDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
@@ -80,7 +81,11 @@ export function ReservationEditDialog({
             onChange={(event) => setQuantity(event.target.value)}
           />
         </Field>
-        <Field error={errors.days} hint={copy.editDialog.daysHint} label={copy.fields.days}>
+        <Field
+          error={errors.days}
+          hint={`${copy.editDialog.currentExpiry.replace('{date}', formatDate(reservation.expiresAt))} ${copy.editDialog.daysHint}`}
+          label={copy.fields.days}
+        >
           <Input
             inputMode="numeric"
             value={days}

@@ -171,3 +171,19 @@ test('the page does not scroll sideways at 390px', async ({ page }) => {
 
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('on a phone the subscriber cards can be selected for the bulk delete', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, ['Subscribers.View', 'Users.Manage']);
+  await serveApi(page, []);
+  await page.goto('/admin/newsletter');
+
+  const boxes = page.getByRole('checkbox', { name: copy.selectRow });
+
+  await expect(boxes.first()).toBeVisible();
+  await boxes.first().check();
+  await boxes.nth(1).check();
+  await expect(
+    page.getByRole('button', { name: copy.bulkDelete.replace('{count}', '2') }),
+  ).toBeVisible();
+});

@@ -148,6 +148,10 @@ describe('AdminReservationsPage', () => {
     const dialog = await screen.findByRole('dialog');
     const quantity = within(dialog).getByLabelText(copy.fields.quantity);
 
+    // The saved period is shown: the current expiry date (the API stores no day count).
+    expect(
+      within(dialog).getByText(new RegExp(copy.editDialog.currentExpiry.split('{date}')[0]!)),
+    ).toBeInTheDocument();
     await user.clear(quantity);
     await user.type(quantity, '3');
     await user.type(within(dialog).getByLabelText(copy.fields.days), '10');

@@ -12,6 +12,8 @@ export type DataTableColumn<Row> = {
   isActions?: boolean;
   // A narrow checkbox column: 44px on a desktop, not drawn in the phone card (the frame hides it there).
   isSelection?: boolean;
+  // Draw the selection cell in the phone card too, for a table whose rows can really be selected (a bulk action exists).
+  isSelectionInCard?: boolean;
   // The cell that carries the row link (one per table).
   isPrimary?: boolean;
   priority?: ColumnPriority;

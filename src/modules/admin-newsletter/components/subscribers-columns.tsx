@@ -51,6 +51,7 @@ export function buildSubscriberColumns(
           ),
           id: 'select',
           isSelection: true,
+          isSelectionInCard: true,
         },
       ]
     : [];

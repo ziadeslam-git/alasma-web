@@ -62,6 +62,23 @@ describe('DataTable states', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('draws the selection cell in the phone card only when the column asks for it', () => {
+    const select = (isSelectionInCard: boolean): DataTableColumn<Row> => ({
+      cell: () => <input aria-label="pick" type="checkbox" />,
+      header: 'Pick',
+      id: 'pick',
+      isSelection: true,
+      isSelectionInCard,
+    });
+    const { container, rerender } = render(table({ columns: [select(false), ...COLUMNS] }));
+
+    expect(container.querySelector('td[class*="selectionInCard"]')).toBeNull();
+
+    rerender(table({ columns: [select(true), ...COLUMNS] }));
+
+    expect(container.querySelector('td[class*="selectionInCard"]')).toBeInTheDocument();
+  });
+
   it('loading: skeleton with the requested number of rows, no data rows', async () => {
     const { container } = render(table({ isLoading: true, skeletonRows: 4 }));
 

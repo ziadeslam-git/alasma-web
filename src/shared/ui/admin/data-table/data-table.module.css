@@ -140,8 +140,13 @@
 
   /* low-priority columns are not drawn in the card; the primary cell, the high ones and the actions stay */
   .low,
-  .selection {
+  .selection:not(.selectionInCard) {
     display: none;
+  }
+
+  /* the 44px of the desktop column would squeeze the card row */
+  .selectionInCard {
+    inline-size: auto;
   }
 
   .actionsCell {

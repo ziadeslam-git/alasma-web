@@ -36,6 +36,7 @@ function columnClass(column: DataTableColumn<unknown>): string {
     column.priority === 'low' && !column.isActions ? styles.low : '',
     column.isActions ? styles.actionsCell : '',
     column.isSelection ? styles.selection : '',
+    column.isSelection && column.isSelectionInCard ? styles.selectionInCard : '',
   ]
     .filter(Boolean)
     .join(' ');

@@ -224,6 +224,17 @@
 }
 
 @media (width <= 760px) {
+  /* a 44px touch target around the 18px box */
+  .checkbox {
+    position: relative;
+  }
+
+  .checkbox::before {
+    position: absolute;
+    inset: -13px;
+    content: '';
+  }
+
   .title {
     font-size: 26px;
     line-height: 1.35;
