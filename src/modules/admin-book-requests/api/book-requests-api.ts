@@ -46,11 +46,15 @@ export async function getBookRequest(id: number): Promise<BookRequestDetails> {
   return result.data;
 }
 
-// POST /api/v1/admin/book-requests/{id}/approve: runs the real book operation with the stored changes. A failure
+// POST /api/v1/admin/book-requests/{id}/approve: runs the real book operation with the stored changes, or with the
+// owner's edited copy of them (`changes`, the same JSON shape). A failure
 // (stale rowVersion, a rule, a bad payload) leaves the request pending.
-export async function approveBookRequest(id: number): Promise<void> {
+export async function approveBookRequest(
+  id: number,
+  changes?: Record<string, unknown>,
+): Promise<void> {
   await getAdminApiClient().POST('/api/v1/admin/book-requests/{id}/approve', {
-    body: {},
+    body: changes ? { changes } : {},
     params: { path: { id } },
   });
 }

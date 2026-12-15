@@ -3,6 +3,7 @@ import Link from 'next/link';
 import messages from '@/i18n/messages/ar.json';
 
 import styles from './nav-bars.module.css';
+import { NavBadge } from './nav-badge';
 import type { NavEntry } from './use-admin-nav';
 
 const text = messages.admin.nav;
@@ -22,6 +23,7 @@ export function TopNav({ entries }: { entries: readonly NavEntry[] }) {
             key={entry.id}
           >
             {entry.label}
+            {entry.badge > 0 ? <NavBadge count={entry.badge} /> : null}
           </Link>
         ) : (
           <span

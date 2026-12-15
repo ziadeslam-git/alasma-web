@@ -61,6 +61,7 @@ const SUMMARY = {
   month: { orders: 120, revenueExpected: 8000, revenueRealized: 45000 },
   newPackageRequests: 4,
   openAlertsCount: 2,
+  pendingBookRequests: 5,
   pendingPaymentReviews: 3,
   booksSold: 61,
   monthlySalesGoal: 90000,
@@ -285,6 +286,31 @@ describe('admin dashboard', () => {
     expect(within(actions).queryByText(copy.actions.openAlertsCount)).toBeNull();
     expect(within(actions).queryByText(copy.actions.lowStockBooks)).toBeNull();
     expect(within(actions).queryByText(copy.actions.newPackageRequests)).toBeNull();
+  });
+
+  it('shows the pending book requests to the owner and links to the review page', async () => {
+    mocks.permissions = ['Dashboard.View', 'Roles.Manage'];
+    serve();
+    render(<DashboardPage />);
+
+    const actions = await screen.findByRole('region', { name: copy.actionsTitle });
+    const card = await within(actions).findByText(copy.actions.pendingBookRequests);
+
+    expect(card.closest('a')).toHaveAttribute('href', '/admin/book-requests');
+    expect(within(actions).getByText('5')).toBeInTheDocument();
+  });
+
+  it('hides the book requests card when the API sends no count', async () => {
+    mocks.permissions = ['Dashboard.View', 'Roles.Manage', 'Payments.Review'];
+    serve({ summary: { ...SUMMARY, pendingBookRequests: null } });
+    render(<DashboardPage />);
+
+    const actions = await screen.findByRole('region', { name: copy.actionsTitle });
+
+    expect(
+      await within(actions).findByText(copy.actions.pendingPaymentReviews),
+    ).toBeInTheDocument();
+    expect(within(actions).queryByText(copy.actions.pendingBookRequests)).toBeNull();
   });
 
   it('hides the alerts card when the API sends no count', async () => {

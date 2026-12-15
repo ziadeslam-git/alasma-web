@@ -1,6 +1,6 @@
 # Phase 3 · فريق العمل وموظفو دور النشر (Team and publisher staff)
 
-Status: In Progress · 13/14 Done
+Status: Done · 14/14 Done
 
 ## Goal
 
@@ -37,7 +37,7 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 | ID                                                   | Task                                              | Depends on | Status |
 | ---------------------------------------------------- | ------------------------------------------------- | ---------- | ------ |
 | [T024](T024-team-page-admins-tab.md)                 | صفحة «فريق العمل» · تبويب الأدمن (FE-1)           | —          | Done   |
-| [T018](T018-admin-permissions-and-request-review.md) | صفحة أدمن واحد وصفحة مراجعة الطلبات (FE-2 · FE-5) | —          | Ready  |
+| [T018](T018-admin-permissions-and-request-review.md) | صفحة أدمن واحد وصفحة مراجعة الطلبات (FE-2 · FE-5) | —          | Done   |
 | [T025](T025-publisher-staff-tab.md)                  | تبويب موظفي دور النشر (FE-3)                      | —          | Done   |
 | [T026](T026-publisher-staff-board.md)                | لوحة موظف دار النشر المحدودة (FE-4 · تاسك 4)      | —          | Done   |
 | [T027](T027-staff-activity.md)                       | جدول نشاط الموظف (FE-6)                           | —          | Done   |
@@ -54,11 +54,10 @@ FE-1 to FE-6 here; the backend BE-1 to BE-6 are AlAsmaPro T016 to T021.
 ## Phase acceptance
 
 - [x] FE-1: team page, admins tab (list, add, disable, remove admin) — evidence: T024
-- [ ] FE-2: one admin's permissions with role / override switches and history — built (T018); still open in T018:
-      edit before approve and the pending counter in the sidebar and dashboard
+- [x] FE-2: one admin's permissions with role / override switches and history — evidence: T018
 - [x] FE-3: publisher staff tab (add, choose publishers, disable) — evidence: T025
 - [x] FE-4: limited staff board, saves sent for review, «طلباتي» — evidence: T026
-- [ ] FE-5: request review page with edit-then-approve and the counter badge — T018 Ready
+- [x] FE-5: request review page with edit-then-approve and the counter badge — evidence: T018
 - [x] FE-6: staff activity table — evidence: T027 (no unit test for the drawer)
 - [x] Admin notes tasks 1 to 3 — evidence: T029, T030, T031
 - [x] Author social links shown in the store author page — T008 Done

@@ -16,7 +16,10 @@ const session = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/modules/auth', () => ({ useAuth: () => session }));
+vi.mock('@/modules/auth', () => ({
+  getAdminApiClient: () => ({ GET: () => Promise.resolve({ data: { pending: 4 } }) }),
+  useAuth: () => session,
+}));
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin/menu' }));
 
 const shell = messages.admin.shell;

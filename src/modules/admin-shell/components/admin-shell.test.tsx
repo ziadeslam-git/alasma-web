@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/ar.json';
 import { ADMIN_FLAGS, ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { server } from '@/mocks/server';
 import { ToastProvider } from '@/shared/ui/toast';
 
 import { AdminShell } from './admin-shell';
@@ -83,6 +85,44 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin',
     );
+  });
+
+  it('shows the pending book requests beside the books pill to the owner only', async () => {
+    let asked = 0;
+
+    server.use(
+      http.get('*/api/v1/admin/book-requests/counts', () => {
+        asked += 1;
+
+        return HttpResponse.json({ approved: 0, pending: 6, rejected: 0 });
+      }),
+    );
+    renderShell(['SuperAdmin'], allPermissions);
+
+    const books = within(topNav()).getByRole('link', { name: new RegExp(nav.groups.books) });
+
+    expect(
+      await within(books).findByText(nav.pendingBadge.replace('{count}', '6')),
+    ).toBeInTheDocument();
+    expect(within(topNav()).getByRole('link', { name: nav.groups.orders }).textContent).toBe(
+      nav.groups.orders,
+    );
+    expect(asked).toBeGreaterThan(0);
+  });
+
+  it('does not ask for the pending count without Roles.Manage', () => {
+    let asked = 0;
+
+    server.use(
+      http.get('*/api/v1/admin/book-requests/counts', () => {
+        asked += 1;
+
+        return HttpResponse.json({ approved: 0, pending: 6, rejected: 0 });
+      }),
+    );
+    renderShell(['Admin'], [ADMIN_PERMISSIONS.booksEdit]);
+
+    expect(asked).toBe(0);
   });
 
   it('draws a group as a live link as soon as one of its pages is built', () => {

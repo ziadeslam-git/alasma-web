@@ -35,6 +35,7 @@ const copy = messages.admin.bookRequestsPage;
 const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found', 'validation'];
 
 type Target = { id: number; title: string };
+type ApproveTarget = Target & { changes?: Record<string, unknown> };
 
 function Kpi({ label, value }: { label: string; value: number | null }) {
   return (
@@ -60,7 +61,7 @@ function BookRequestsList() {
   // Publisher staff see only their own requests, and cannot decide them.
   const canDecide = useCan(ADMIN_PERMISSIONS.rolesManage);
   const [viewId, setViewId] = useState<number | null>(null);
-  const [approving, setApproving] = useState<Target | null>(null);
+  const [approving, setApproving] = useState<ApproveTarget | null>(null);
   const [rejecting, setRejecting] = useState<Target | null>(null);
   const [detailsReload, setDetailsReload] = useState(0);
   const [counts, setCounts] = useState<BookRequestCounts | null>(null);
@@ -92,7 +93,7 @@ function BookRequestsList() {
     if (!approving) return;
 
     try {
-      await approveBookRequest(approving.id);
+      await approveBookRequest(approving.id, approving.changes);
     } catch (cause) {
       const mapped = mapApiError(cause);
 
@@ -180,7 +181,7 @@ function BookRequestsList() {
           reloadCount={detailsReload}
           requestId={viewId}
           canDecide={canDecide}
-          onApprove={(id, title) => setApproving({ id, title })}
+          onApprove={(id, title, changes) => setApproving({ changes, id, title })}
           onClose={() => setViewId(null)}
           onReject={(id, title) => setRejecting({ id, title })}
         />

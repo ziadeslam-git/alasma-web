@@ -152,10 +152,12 @@ describe('AdminBookRequestsPage', () => {
 
   it('approves after a confirmation and says so', async () => {
     let approved = 0;
+    let sent: unknown;
 
     serve();
     server.use(
-      http.post(`${BASE}/41/approve`, () => {
+      http.post(`${BASE}/41/approve`, async ({ request }) => {
+        sent = await request.json();
         approved += 1;
 
         return HttpResponse.json(PRICE);
@@ -171,7 +173,65 @@ describe('AdminBookRequestsPage', () => {
     );
 
     await waitFor(() => expect(approved).toBe(1));
+    expect(sent).toEqual({});
     expect(await screen.findByText(copy.approved)).toBeInTheDocument();
+  });
+
+  it('approves the values the owner edited, keeping the rest of the stored body', async () => {
+    let sent: unknown;
+
+    serve();
+    server.use(
+      http.post(`${BASE}/41/approve`, async ({ request }) => {
+        sent = await request.json();
+
+        return HttpResponse.json(PRICE);
+      }),
+    );
+    renderPage();
+
+    const drawer = await openPrice();
+
+    await userEvent.click(
+      await within(drawer).findByRole('button', { name: copy.details.editBefore }),
+    );
+
+    const price = within(drawer).getByLabelText(
+      copy.details.editField.replace('{field}', copy.fields.price),
+    );
+
+    await userEvent.clear(price);
+    await userEvent.type(price, '99');
+    await userEvent.click(within(drawer).getByRole('button', { name: copy.approve }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: copy.approve }),
+    );
+
+    await waitFor(() =>
+      expect(sent).toEqual({ changes: { discountPercent: 0, price: 99, rowVersion: 'AAA' } }),
+    );
+  });
+
+  it('does not approve while a number field is not a number', async () => {
+    serve();
+    renderPage();
+
+    const drawer = await openPrice();
+
+    await userEvent.click(
+      await within(drawer).findByRole('button', { name: copy.details.editBefore }),
+    );
+
+    const price = within(drawer).getByLabelText(
+      copy.details.editField.replace('{field}', copy.fields.price),
+    );
+
+    await userEvent.clear(price);
+    await userEvent.type(price, 'abc');
+    await userEvent.click(within(drawer).getByRole('button', { name: copy.approve }));
+
+    expect(await within(drawer).findByRole('alert')).toHaveTextContent(copy.details.invalidNumber);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('closes and explains a request that was already decided', async () => {

@@ -19,6 +19,10 @@ async function signInAs(page: Page, roles: string[], permissions: string[]) {
       },
     }),
   );
+  // The nav asks for the pending book requests when the user has Roles.Manage.
+  await page.route('**/api/v1/admin/book-requests/counts', (route) =>
+    route.fulfill({ json: { approved: 0, pending: 3, rejected: 0 } }),
+  );
   await page.route('**/api/v1/me', (route) =>
     route.fulfill({
       json: {

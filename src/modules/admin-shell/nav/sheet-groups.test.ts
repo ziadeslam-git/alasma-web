@@ -11,6 +11,7 @@ import type { NavEntry } from './use-admin-nav';
 
 const entriesFor = (permissions: string[], roles: string[]): NavEntry[] =>
   filterNav({ features: [], permissions, roles }).map((group) => ({
+    badge: 0,
     href: null,
     icon: 'grid',
     id: group.id,

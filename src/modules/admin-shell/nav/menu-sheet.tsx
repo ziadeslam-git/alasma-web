@@ -12,9 +12,13 @@ import { Icon } from '@/shared/ui/icon';
 import { OverlayDialog } from '@/shared/ui/overlay/overlay-dialog';
 
 import styles from './menu-sheet.module.css';
+import { NavBadge } from './nav-badge';
 import { ADMIN_MENU_ROUTE } from './nav-config';
 import { buildSheetEntries } from './sheet-groups';
 import type { NavEntry } from './use-admin-nav';
+
+const badgeOf = (entries: readonly NavEntry[], id: NavEntry['id']) =>
+  entries.find((entry) => entry.id === id)?.badge ?? 0;
 
 const shell = messages.admin.shell;
 const nav = messages.admin.nav;
@@ -91,6 +95,9 @@ export function MenuSheet({ entries, isOpen, onLogout, onOpenChange, roleLabel }
               <summary className={styles.summary}>
                 <Icon name={entry.icon} />
                 {entry.label}
+                {badgeOf(entries, entry.id) > 0 ? (
+                  <NavBadge count={badgeOf(entries, entry.id)} />
+                ) : null}
                 <span className={styles.chevron}>
                   <Icon name="chev-d" size="sm" />
                 </span>

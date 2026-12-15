@@ -158,3 +158,23 @@ test('the page does not scroll sideways at 390px', async ({ page }) => {
 
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('approves the values the owner edited and sends the whole body', async ({ page }) => {
+  const calls: string[] = [];
+
+  await signIn(page);
+  await serveApi(page, calls);
+  await page.goto('/admin/book-requests');
+  await page.getByRole('button', { name: `${copy.view}: رحلة الحروف` }).click();
+
+  const drawer = page.getByRole('dialog');
+
+  await drawer.getByRole('button', { name: copy.details.editBefore }).click();
+  await drawer.getByLabel(copy.details.editField.replace('{field}', copy.fields.price)).fill('99');
+  await drawer.getByRole('button', { name: copy.approve }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: copy.approve }).click();
+
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]).toContain('"price":99');
+  expect(calls[0]).toContain('"rowVersion":"AAA"');
+});

@@ -8,6 +8,7 @@ import { Icon } from '@/shared/ui/icon';
 
 import { RAIL_GROUP_IDS } from './nav-config';
 import styles from './nav-bars.module.css';
+import { NavBadge } from './nav-badge';
 import type { NavEntry } from './use-admin-nav';
 
 const nav = messages.admin.nav;
@@ -38,6 +39,7 @@ export function Rail({
             key={entry.id}
           >
             <Icon name={entry.icon} />
+            {entry.badge > 0 ? <NavBadge count={entry.badge} /> : null}
           </Link>
         ) : (
           <span

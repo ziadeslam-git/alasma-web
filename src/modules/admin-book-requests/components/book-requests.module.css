@@ -421,6 +421,12 @@ a.subLink:hover {
   font-size: 12px;
 }
 
+.error {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 13px;
+}
+
 .moveButtons {
   display: flex;
   flex-wrap: wrap;

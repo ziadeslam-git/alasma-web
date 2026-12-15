@@ -40,6 +40,11 @@ const ACTIONS: readonly ActionConfig[] = [
     permission: ADMIN_PERMISSIONS.paymentsReview,
   },
   {
+    key: 'pendingBookRequests',
+    path: `${routes.admin}/book-requests`,
+    permission: ADMIN_PERMISSIONS.rolesManage,
+  },
+  {
     flag: ADMIN_FLAGS.ordersAlerts,
     key: 'openAlertsCount',
     path: `${routes.admin}/alerts`,

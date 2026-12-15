@@ -9,6 +9,7 @@ import { routes } from '@/shared/config/routes';
 import type { IconName } from '@/shared/icons/icon-registry';
 
 import { BUILT_ADMIN_ROUTES, NAV_GROUPS, type NavGroupId } from './nav-config';
+import { usePendingBookRequests } from './use-pending-book-requests';
 import { filterNav, type VisibleNavGroup, type VisibleNavItem } from './nav-filter';
 
 const text = messages.admin.nav;
@@ -21,6 +22,8 @@ export const isLinkable = ({ item, isLocked }: VisibleNavItem) =>
   !isLocked && BUILT_ADMIN_ROUTES.has(item.href);
 
 export type NavEntry = {
+  // A count shown beside the label (the book requests waiting for the owner); 0 = none, nothing is drawn.
+  badge: number;
   id: NavGroupId;
   label: string;
   icon: IconName;
@@ -30,11 +33,12 @@ export type NavEntry = {
   items: VisibleNavItem[];
 };
 
-function toEntry(group: VisibleNavGroup, pathname: string): NavEntry {
+function toEntry(group: VisibleNavGroup, pathname: string, pendingRequests: number): NavEntry {
   const icon = NAV_GROUPS.find((entry) => entry.id === group.id)?.icon ?? 'grid';
   const target = group.items.find(isLinkable);
 
   return {
+    badge: group.id === 'books' ? pendingRequests : 0,
     href: target?.item.href ?? null,
     icon,
     id: group.id,
@@ -51,6 +55,7 @@ function toEntry(group: VisibleNavGroup, pathname: string): NavEntry {
 export function useAdminNav(): NavEntry[] {
   const { user } = useAuth();
   const pathname = usePathname() ?? '';
+  const pendingRequests = usePendingBookRequests(user?.permissions, pathname);
 
   return useMemo(() => {
     if (!user) {
@@ -63,6 +68,6 @@ export function useAdminNav(): NavEntry[] {
       roles: user.roles,
     });
 
-    return groups.map((group) => toEntry(group, pathname));
-  }, [pathname, user]);
+    return groups.map((group) => toEntry(group, pathname, pendingRequests));
+  }, [pathname, pendingRequests, user]);
 }

@@ -10,14 +10,16 @@ import { Drawer } from '@/shared/ui/drawer';
 
 import { useBookRequest } from '../hooks/use-book-request';
 import { buildChangeRows } from '../lib/change-rows';
+import { buildEditedChanges, initialDraft, type ChangesDraft } from '../lib/edited-changes';
 import styles from './book-requests.module.css';
+import { ChangesTable } from './changes-table';
 import { BookRequestStatusChip } from './status-chip';
 
 const copy = messages.admin.bookRequestsPage;
 
 export type BookRequestDrawerProps = {
   canDecide: boolean;
-  onApprove: (id: number, title: string) => void;
+  onApprove: (id: number, title: string, changes?: Record<string, unknown>) => void;
   onClose: () => void;
   onReject: (id: number, title: string) => void;
   reloadCount: number;
@@ -44,9 +46,33 @@ export function BookRequestDrawer({
   requestId,
 }: BookRequestDrawerProps) {
   const [retryCount, setRetryCount] = useState(0);
+  // null = not editing. While set, the owner changes the requested values before approving.
+  const [draft, setDraft] = useState<ChangesDraft | null>(null);
+  const [invalidKeys, setInvalidKeys] = useState<string[]>([]);
   const { data, error, isLoading } = useBookRequest(requestId, reloadCount + retryCount);
   const request = data?.request;
   const rows = data ? buildChangeRows(data.changes, data.book) : [];
+
+  function stopEditing() {
+    setDraft(null);
+    setInvalidKeys([]);
+  }
+
+  // The owner's typed values go with the approval only when something really changed (POST .../approve `changes`).
+  function approve() {
+    if (!request) return;
+
+    const edited = draft === null ? null : buildEditedChanges(data?.changes, draft);
+
+    if (edited?.kind === 'invalid') {
+      setInvalidKeys(edited.keys);
+
+      return;
+    }
+
+    setInvalidKeys([]);
+    onApprove(request.id, request.title, edited?.kind === 'edited' ? edited.changes : undefined);
+  }
 
   return (
     <Drawer
@@ -100,26 +126,14 @@ export function BookRequestDrawer({
             {rows.length === 0 ? (
               <p className={styles.panelNote}>{copy.details.noChanges}</p>
             ) : (
-              <table className={styles.changes}>
-                <thead>
-                  <tr>
-                    <th scope="col">{copy.details.field}</th>
-                    {request.kind === 'Create' ? null : <th scope="col">{copy.details.now}</th>}
-                    <th scope="col">{copy.details.requested}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.key}>
-                      <th scope="row">{row.label}</th>
-                      {request.kind === 'Create' ? null : <td>{row.current ?? '—'}</td>}
-                      <td className={row.current !== row.value ? styles.changed : undefined}>
-                        {row.value}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ChangesTable
+                changes={data.changes}
+                draft={draft}
+                invalidKeys={invalidKeys}
+                kind={request.kind}
+                rows={rows}
+                onDraftChange={(key, text) => setDraft((now) => ({ ...now, [key]: text }))}
+              />
             )}
           </section>
           {request.reason ? (
@@ -133,10 +147,28 @@ export function BookRequestDrawer({
           {canDecide && request.status === 'Pending' ? (
             <section aria-label={copy.details.decide} className={styles.moves}>
               <p className={styles.hint}>
-                {request.kind === 'Create' ? copy.details.createNote : copy.details.applyNote}
+                {draft !== null
+                  ? copy.details.editedNote
+                  : request.kind === 'Create'
+                    ? copy.details.createNote
+                    : copy.details.applyNote}
               </p>
+              {invalidKeys.length > 0 ? (
+                <p className={styles.error} role="alert">
+                  {copy.details.invalidNumber}
+                </p>
+              ) : null}
               <div className={styles.moveButtons}>
-                <Button onClick={() => onApprove(request.id, request.title)}>{copy.approve}</Button>
+                <Button onClick={approve}>{copy.approve}</Button>
+                {draft === null ? (
+                  <Button variant="outline" onClick={() => setDraft(initialDraft(data.changes))}>
+                    {copy.details.editBefore}
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={stopEditing}>
+                    {copy.details.cancelEdit}
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => onReject(request.id, request.title)}>
                   {copy.reject}
                 </Button>
