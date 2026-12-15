@@ -4,9 +4,8 @@ export const AUTHOR_NETWORKS = [
   'instagram',
   'tiktok',
   'snapchat',
-  'x',
+  'whatsapp',
   'youtube',
-  'website',
 ] as const;
 
 export type AuthorNetwork = (typeof AUTHOR_NETWORKS)[number];

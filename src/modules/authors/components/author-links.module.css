@@ -60,14 +60,11 @@
   color: var(--brand-on-light);
 }
 
-.x {
-  background: var(--brand-x);
+.whatsapp {
+  background: var(--brand-whatsapp);
+  color: var(--brand-on-light);
 }
 
 .youtube {
   background: var(--brand-youtube);
-}
-
-.website {
-  background: var(--primary);
 }

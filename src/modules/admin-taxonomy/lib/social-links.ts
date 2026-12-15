@@ -7,9 +7,8 @@ export const SOCIAL_NETWORKS = [
   'instagram',
   'tiktok',
   'snapchat',
-  'x',
+  'whatsapp',
   'youtube',
-  'website',
 ] as const;
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];

@@ -21,6 +21,25 @@ describe('author social links', () => {
     expect(toSocialJson('', toSocialValues('[1]'))).toBeNull();
   });
 
+  it('has a box for WhatsApp and none for X or the personal website, and keeps their stored values', () => {
+    const previous = JSON.stringify({ website: 'https://a.test', x: 'https://x.com/a' });
+    const values = { ...toSocialValues(previous), whatsapp: 'https://wa.me/201000000000' };
+
+    expect(Object.keys(values)).toEqual([
+      'facebook',
+      'instagram',
+      'tiktok',
+      'snapchat',
+      'whatsapp',
+      'youtube',
+    ]);
+    expect(JSON.parse(toSocialJson(previous, values) ?? '')).toEqual({
+      website: 'https://a.test',
+      whatsapp: 'https://wa.me/201000000000',
+      x: 'https://x.com/a',
+    });
+  });
+
   it('accepts only web addresses', () => {
     expect(webLink()('https://www.facebook.com/x/?locale=ar_AR')).toBeNull();
     expect(webLink()('facebook')).not.toBeNull();

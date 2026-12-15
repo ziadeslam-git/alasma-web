@@ -14,9 +14,8 @@
       "instagram": "انستجرام",
       "tiktok": "تيك توك",
       "snapchat": "سناب شات",
-      "x": "إكس",
-      "youtube": "يوتيوب",
-      "website": "الموقع الشخصي"
+      "whatsapp": "واتساب",
+      "youtube": "يوتيوب"
     },
     "emptyTitle": "لا يوجد مؤلفون حالياً",
     "emptyDescription": "ستظهر قائمة المؤلفين هنا.",
@@ -2831,9 +2830,8 @@
           "instagram": "إنستجرام",
           "tiktok": "تيك توك",
           "snapchat": "سناب شات",
-          "x": "إكس (تويتر)",
-          "youtube": "يوتيوب",
-          "website": "موقع شخصي"
+          "whatsapp": "واتساب",
+          "youtube": "يوتيوب"
         },
         "linkInvalid": "اكتب الرابط كامل، يبدأ بـ https://",
         "photo": "الصورة",
