@@ -1,12 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
-import { routes } from '@/shared/config/routes';
 import { mapApiError } from '@/shared/lib/api/admin';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -75,17 +73,23 @@ function useAuthor(id: number) {
 }
 
 function CreateAuthor() {
-  const router = useRouter();
   const { show } = useToast();
+  // A new key mounts a fresh form: every field, the picked photo and the unsaved-changes state start empty again.
+  const [formKey, setFormKey] = useState(0);
 
   return (
     <section className={styles.page}>
       <TaxonomySubNav current="authorPage" />
       <AuthorForm
+        key={formKey}
         onPhotoChanged={() => undefined}
-        onSaved={(author) => {
-          show(copy.created, { closeLabel: messages.admin.toastClose, kind: 'success' });
-          router.replace(`${routes.admin}/authors/${author.id}`);
+        onSaved={() => {
+          show(copy.authors.createdNext, {
+            closeLabel: messages.admin.toastClose,
+            kind: 'success',
+          });
+          setFormKey((count) => count + 1);
+          window.scrollTo({ top: 0 });
         }}
       />
     </section>

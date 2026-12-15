@@ -27,6 +27,13 @@ social site.
 
 Showing the links in the store is T008.
 
+## Change 2026-12-15 (owner decision)
+
+After a successful create the form empties and stays on `/admin/authors/new` with the toast «تم حفظ المؤلف…», instead of
+opening the edit page with the old values still in the fields (`author-form-pages.tsx`: the form is remounted with a
+new key, so the fields, the picked photo and the unsaved-changes state all reset). Editing an existing author is
+unchanged. Test: `admin-taxonomy.test.tsx`.
+
 ## Bugs
 
 None recorded.

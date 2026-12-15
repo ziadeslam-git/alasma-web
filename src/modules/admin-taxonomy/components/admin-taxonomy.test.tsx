@@ -172,7 +172,7 @@ describe('authors list', () => {
 });
 
 describe('author form', () => {
-  it('creates with a trimmed JSON body and goes to the edit page', async () => {
+  it('creates with a trimmed JSON body, says so and empties the form', async () => {
     const user = userEvent.setup();
     const bodies: Record<string, unknown>[] = [];
 
@@ -187,7 +187,11 @@ describe('author form', () => {
     await user.type(screen.getByLabelText(startsWith(copy.authors.name)), '  ليلى  ');
     await user.click(screen.getAllByRole('button', { name: copy.save })[0] as HTMLElement);
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/admin/authors/9'));
+    expect(await screen.findByText(copy.authors.createdNext)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByLabelText(startsWith(copy.authors.name))).toHaveValue(''),
+    );
+    expect(mocks.replace).not.toHaveBeenCalled();
     expect(bodies[0]).toMatchObject({
       hasPage: true,
       isHouseAuthor: true,
