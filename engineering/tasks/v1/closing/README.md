@@ -36,7 +36,6 @@ From the plan's sync rules (section 1), launch phase (section 4) and order (sect
 | Blocker                                                         | Task                                                         | Owner         |
 | --------------------------------------------------------------- | ------------------------------------------------------------ | ------------- |
 | Domain not bought                                               | [T009](phase-4-launch-readiness/T009-domain-and-site-url.md) | Ziad          |
-| Email logo file missing                                         | [T041](phase-2-api-gaps/T041-email-logo-asset.md)            | Ziad (asset)  |
 | Backend: deploy (BE-7), C-3, full Integration run, CI on master | AlAsmaPro T006, T007                                         | backend, Ziad |
 
 ## Cross-repo pairs (AlAsmaPro closing tasks)

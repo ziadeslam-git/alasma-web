@@ -12,12 +12,12 @@ The task whose turn it is ([reading route](../claude-skills/rules/reading-route.
 In Progress or Ready, whose Waits on is empty. Blocked and To Do rows are not started; each says what it waits
 on. Update this table whenever a task changes status (re-checked against the code at 5ed68f8, 2026-12-14).
 
-Order set by the owner's closing plan, 2026-12-14: T041 (the logo from Ziad) and the domain last.
+Order set by the owner's closing plan, 2026-12-14: T041 (deploy check only) and the domain last.
 
-| Order | Task                                                                            | Phase                | Status  | Waits on                     |
-| ----- | ------------------------------------------------------------------------------- | -------------------- | ------- | ---------------------------- |
-| —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)       | 2 · API gaps         | To Do   | The owner picks the PNG      |
-| —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md) | 4 · Launch readiness | Blocked | The domain is not bought yet |
+| Order | Task                                                                            | Phase                | Status      | Waits on                     |
+| ----- | ------------------------------------------------------------------------------- | -------------------- | ----------- | ---------------------------- |
+| —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)       | 2 · API gaps         | In Progress | Deploy check by Ziad         |
+| —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md) | 4 · Launch readiness | Blocked     | The domain is not bought yet |
 
 Week F3 still has F3-39 (deploy) open: it waits on the domain.
 
