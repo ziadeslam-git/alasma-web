@@ -11,7 +11,6 @@ export type AdminBundlesQuery = NonNullable<
   paths['/api/v1/admin/bundles']['get']['parameters']['query']
 >;
 export type AdminBookListItem = components['schemas']['BookAdminListItemDto'];
-export type AdminBookList = components['schemas']['PagedResultOfBookAdminListItemDto'];
 
 // The exact names of the contract enums. The API reads them case-sensitively.
 export const BUNDLE_STATUS_FILTERS = [
@@ -89,19 +88,4 @@ export async function setAdminBundleStatus(
 // DELETE /api/v1/admin/bundles/{id}: a soft delete (204).
 export async function deleteAdminBundle(id: number): Promise<void> {
   await getAdminApiClient().DELETE('/api/v1/admin/bundles/{id}', { params: { path: { id } } });
-}
-
-export const BOOK_OPTIONS_LIMIT = 100;
-
-// GET /api/v1/admin/books: the books of the form's select. One page of the published books (the central page limit is
-// 100): there is no options endpoint, so a shop with more books than that needs one (BACKEND REQUEST).
-export async function listBookOptions(): Promise<AdminBookList> {
-  const result = await getAdminApiClient().GET('/api/v1/admin/books', {
-    cache: 'no-store',
-    params: { query: { page: 1, pageSize: BOOK_OPTIONS_LIMIT, status: 'Published' } },
-  });
-
-  if (!result.data) throw new Error('Missing book list');
-
-  return result.data;
 }

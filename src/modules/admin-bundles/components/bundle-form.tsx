@@ -3,19 +3,19 @@
 import { useMemo, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { BookOptionPicker } from '@/modules/admin-books';
 import { mapApiError } from '@/shared/lib/api/admin';
 import { FormBanner, maxLength, required, useAdminForm, type Rule } from '@/shared/ui/admin/form';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
-import { Input, Select } from '@/shared/ui/input';
+import { Input } from '@/shared/ui/input';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { SaveIcon } from '@/shared/ui/progress/spinner';
 
 import {
   createAdminBundle,
   getAdminBundle,
-  listBookOptions,
   updateAdminBundle,
   type AdminBundle,
   type AdminBundleDetails,
@@ -40,46 +40,22 @@ type Items = BundleFormValues['items'];
 
 type BookSelectProps = { items: Items; onChange: (items: Items) => void };
 
-// The frame's «الكتب» control: one select that adds a book, then the chosen books with their quantity.
+// The frame's «الكتب» control: a search over every book that adds one to the list, then the chosen books with their
+// quantity. A book already in the list is not added twice.
 function BookSelect({ items, onChange }: BookSelectProps) {
-  const options = useLoad(listBookOptions);
-  const chosen = new Set(items.map((item) => item.bookId));
-  const available = (options.data?.items ?? []).filter((book) => !chosen.has(book.id));
+  function add(bookId: string, title: string) {
+    const id = Number(bookId);
 
-  function add(bookId: number) {
-    const book = options.data?.items.find((candidate) => candidate.id === bookId);
+    if (!bookId || items.some((item) => item.bookId === id)) return;
 
-    if (!book) return;
-
-    onChange([...items, { bookId, quantity: '1', title: book.title }]);
-  }
-
-  if (options.error) {
-    return (
-      <p className={styles.error} role="alert">
-        {copy.booksFailed}
-      </p>
-    );
+    onChange([...items, { bookId: id, quantity: '1', title }]);
   }
 
   return (
     <div>
-      {options.data ? (
-        <Select
-          aria-label={fieldsCopy.books}
-          value=""
-          onChange={(event) => add(Number(event.target.value))}
-        >
-          <option value="">{copy.addBooks}</option>
-          {available.map((book) => (
-            <option key={book.id} value={book.id}>
-              {book.title}
-            </option>
-          ))}
-        </Select>
-      ) : (
-        <Skeleton shape="block" size="md" />
-      )}
+      <Field label={fieldsCopy.books}>
+        <BookOptionPicker emptyLabel={copy.addBooks} value="" onChange={add} />
+      </Field>
       {items.length > 0 ? (
         <ul className={styles.chosen}>
           {items.map((item) => (
@@ -225,7 +201,6 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
           </Field>
         )}
         <div className={styles.full}>
-          <p className={styles.fieldLabel}>{fieldsCopy.books}</p>
           <BookSelect items={values.items} onChange={(items) => setValue('items', items)} />
           {errors.items ? (
             <p className={styles.error} role="alert">

@@ -85,7 +85,9 @@ async function signIn(page: Page) {
 }
 
 async function serveApi(page: Page, posts: string[]) {
-  await page.route('**/api/v1/admin/books**', (route) => route.fulfill({ json: paged([BOOK]) }));
+  await page.route('**/api/v1/admin/books/options**', (route) =>
+    route.fulfill({ json: paged([{ id: 9, title: BOOK.title }]) }),
+  );
   await page.route('**/api/v1/admin/bundles**', (route) => {
     if (route.request().method() === 'POST') {
       posts.push(route.request().postData() ?? '');

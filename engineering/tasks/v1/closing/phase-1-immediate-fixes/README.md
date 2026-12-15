@@ -1,6 +1,6 @@
 # Phase 1 · تصحيحات فورية (Immediate fixes)
 
-Status: In Progress · 3/7 Done (1 Cancelled)
+Status: In Progress · 6/7 Done (1 Cancelled)
 
 ## Goal
 
@@ -25,21 +25,20 @@ phase.
 
 | ID                                                          | Task                                                                       | Depends on | Status    |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------- | ---------- | --------- |
-| [T001](T001-offers-form-book-picker.md)                     | فورم العروض يستخدم BookOptionPicker (F-A1)                                 | —          | Ready     |
-| [T002](T002-bundle-add-to-cart-live.md)                     | قلب bundle-add-to-cart لـ live (F-A2)                                      | —          | Blocked   |
+| [T001](T001-offers-form-book-picker.md)                     | فورم العروض يستخدم BookOptionPicker (F-A1)                                 | —          | Done      |
+| [T002](T002-bundle-add-to-cart-live.md)                     | قلب bundle-add-to-cart لـ live (F-A2)                                      | —          | Done      |
 | [T003](T003-home-and-event-flags.md)                        | مراجعة فلاجات الرئيسية والفعاليات (F-A3)                                   | —          | Done      |
-| [T004](T004-reservation-edit-and-subscriber-bulk-delete.md) | تعديل الحجز يعرض المدة الحالية، وحذف المشتركين الجماعي على الموبايل (F-A4) | —          | Ready     |
+| [T004](T004-reservation-edit-and-subscriber-bulk-delete.md) | تعديل الحجز يعرض المدة الحالية، وحذف المشتركين الجماعي على الموبايل (F-A4) | —          | Done      |
 | [T005](T005-confirm-schema-fields-wiring.md)                | تأكيد books[] وitemsCount وsuggestions (F-A5)                              | —          | Done      |
 | [T006](T006-house-edition-badge.md)                         | شارة «إصدار الدار» على كتب الدار (F-A6)                                    | —          | Done      |
 | [T020](T020-notion-f2-f3-sync.md)                           | تحديث صفحات Week F2 وF3 في Notion (F-A7)                                   | —          | Cancelled |
 
 ## Phase acceptance
 
-- [ ] F-A1: any published book can be picked in the bundle form — T001 Ready (`bundle-form.tsx` still loads the
-      first 100 books at a693eae)
-- [ ] F-A2: `bundle-add-to-cart` live — T002 Blocked: the public `BundleDto` has no `id` (no backend task yet)
+- [x] F-A1: any book can be picked in the bundle form — T001
+- [x] F-A2: `bundle-add-to-cart` live — evidence: T002
 - [x] F-A3: home and event flags wired where a public endpoint exists — evidence: T003
-- [ ] F-A4: reservation edit shows the current period; subscriber bulk delete on mobile — T004 Ready
+- [x] F-A4: reservation edit shows the current period; subscriber bulk delete on mobile — T004
 - [x] F-A5: `books[]`, `paymentStatus`, `itemsCount` and `suggestions` wired or recorded as not wanted — T005
 - [x] F-A6: the house medal on `isOwn` books — evidence: T006
 - [x] F-A7: cancelled; the Notion week pages are archived — T020

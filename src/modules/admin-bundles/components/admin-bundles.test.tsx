@@ -108,26 +108,6 @@ function page(items: unknown[]) {
   };
 }
 
-function book() {
-  return {
-    coverImageUrl: null,
-    createdAt: '2026-10-01T10:00:00Z',
-    discountPercent: 0,
-    id: 9,
-    internalCode: 'B-9',
-    isDeleted: false,
-    isFeatured: false,
-    isNew: false,
-    isbn: null,
-    lowStockThreshold: 3,
-    price: 150,
-    slug: 'b9',
-    status: 'Published',
-    stockQuantity: 10,
-    title: 'ظلال الحكاية',
-  };
-}
-
 function renderPage() {
   return render(
     <ToastProvider label="toasts">
@@ -147,7 +127,11 @@ beforeEach(() => {
   mocks.permissions = ['Bundles.Manage'];
   mocks.replace.mockReset();
   mocks.search = '';
-  server.use(http.get(`${BASE}/admin/books`, () => HttpResponse.json(page([book()]))));
+  server.use(
+    http.get(`${BASE}/admin/books/options`, () =>
+      HttpResponse.json(page([{ id: 9, title: 'ظلال الحكاية' }])),
+    ),
+  );
 });
 
 describe('bundle multipart body', () => {
@@ -256,6 +240,41 @@ describe('BundlesPage', () => {
     await waitFor(() => expect(posted).not.toBeNull());
     expect((posted as unknown as FormData).get('title')).toBe('عرض جديد');
     expect((posted as unknown as FormData).get('items')).toBe('[{"bookId":9,"quantity":1}]');
+  });
+
+  it('finds a book outside the first results by searching, and adds it once', async () => {
+    const user = userEvent.setup();
+    const searches: string[] = [];
+
+    useList([]);
+    server.use(
+      http.get(`${BASE}/admin/books/options`, ({ request }) => {
+        const q = new URL(request.url).searchParams.get('q') ?? '';
+
+        searches.push(q);
+
+        return HttpResponse.json(
+          page(
+            q === 'نادر' ? [{ id: 777, title: 'كتاب نادر' }] : [{ id: 9, title: 'ظلال الحكاية' }],
+          ),
+        );
+      }),
+    );
+    renderPage();
+    await screen.findByText(copy.empty);
+
+    await user.type(await screen.findByLabelText(messages.admin.bookPicker.search), 'نادر');
+    await waitFor(() => expect(searches).toContain('نادر'));
+    const select = await screen.findByLabelText(copy.fields.books);
+
+    await waitFor(() =>
+      expect(within(select).getByRole('option', { name: 'كتاب نادر' })).toBeVisible(),
+    );
+    await user.selectOptions(select, 'كتاب نادر');
+    await user.selectOptions(select, 'كتاب نادر');
+
+    expect(screen.getAllByText('كتاب نادر').length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(new RegExp(`${copy.quantity} كتاب نادر`))).toHaveLength(1);
   });
 
   it('asks for at least one book', async () => {

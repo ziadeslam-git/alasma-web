@@ -100,11 +100,6 @@
   grid-column: 1 / -1;
 }
 
-.fieldLabel {
-  margin: 0 0 8px;
-  font: 600 13px/1.4 var(--font-sans);
-}
-
 .error {
   margin: 8px 0 0;
   color: var(--danger-ink);

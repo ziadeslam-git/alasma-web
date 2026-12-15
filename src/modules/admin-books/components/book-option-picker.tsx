@@ -13,7 +13,8 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 export type BookOptionPickerProps = {
   value: string;
-  onChange: (bookId: string) => void;
+  // The second argument is the title of the chosen book (empty for the empty choice).
+  onChange: (bookId: string, title: string) => void;
   // Text of the empty choice; leave it out when the first book should be chosen at once.
   emptyLabel?: string;
   // A book the form already holds (editing) that may not be in the current results.
@@ -61,7 +62,8 @@ export function BookOptionPicker({
         });
         setBooks(items);
         setFailed(false);
-        if (selectFirst && !value && !emptyLabel && items[0]) onChange(String(items[0].id));
+        if (selectFirst && !value && !emptyLabel && items[0])
+          onChange(String(items[0].id), items[0].title);
       })
       .catch(() => isActive && setFailed(true));
 
@@ -92,7 +94,12 @@ export function BookOptionPicker({
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
-      <Select value={value} onChange={(event) => onChange(event.target.value)}>
+      <Select
+        value={value}
+        onChange={(event) =>
+          onChange(event.target.value, known.get(Number(event.target.value)) ?? '')
+        }
+      >
         {emptyLabel ? <option value="">{emptyLabel}</option> : null}
         {value && !isListed && chosenTitle ? <option value={value}>{chosenTitle}</option> : null}
         {books.map((book) => (
