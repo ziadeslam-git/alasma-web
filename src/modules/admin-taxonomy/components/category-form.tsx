@@ -26,7 +26,7 @@ type CategoryValues = { isActive: boolean; name: string; parentId: string };
 export type CategoryFormProps = {
   categories: readonly AdminCategory[];
   onCancel: () => void;
-  onSaved: () => void;
+  onSaved: (parentId: number | null) => void;
   editing?: AdminCategory;
 };
 
@@ -45,6 +45,8 @@ export function CategoryForm({ categories, editing, onCancel, onSaved }: Categor
     () => parentOptions(categories, editing?.id ?? null),
     [categories, editing],
   );
+  const isLocked =
+    editing !== undefined && categories.some((category) => category.parentId === editing.id);
   const form = useAdminForm<CategoryValues>({
     initialValues,
     onSubmit: async (values) => {
@@ -60,7 +62,7 @@ export function CategoryForm({ categories, editing, onCancel, onSaved }: Categor
         await createAdminCategory({ ...body, displayOrder: nextOrder(categories, body.parentId) });
       }
 
-      onSaved();
+      onSaved(body.parentId);
     },
     schema: { name: [required<string>(), maxLength(NAME_MAX)] },
   });
@@ -80,6 +82,7 @@ export function CategoryForm({ categories, editing, onCancel, onSaved }: Categor
         </Field>
         <Field error={errors.parentId} label={categoriesCopy.parent}>
           <Select
+            disabled={isLocked}
             value={values.parentId}
             onChange={(event) => setValue('parentId', event.target.value)}
           >
@@ -90,6 +93,7 @@ export function CategoryForm({ categories, editing, onCancel, onSaved }: Categor
               </option>
             ))}
           </Select>
+          {isLocked ? <small className={styles.hint}>{categoriesCopy.parentLocked}</small> : null}
         </Field>
         <label className={styles.trow}>
           <b>{categoriesCopy.isActive}</b>

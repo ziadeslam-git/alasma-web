@@ -288,6 +288,35 @@ button.iconButton:hover:not(:disabled) {
   cursor: not-allowed;
 }
 
+/* The collapse button of a parent row: a 44px target (design rule), the chevron turns toward the inline end when closed. */
+.treeToggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.treeToggle:hover {
+  background: var(--pg);
+}
+
+.treeToggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.treeToggle[aria-expanded='false'] svg {
+  transform: rotate(90deg);
+}
+
 .indent {
   display: inline-block;
 }

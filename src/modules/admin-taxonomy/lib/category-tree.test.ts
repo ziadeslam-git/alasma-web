@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AdminCategory } from '../api/categories-api';
-import { buildCategoryRows, nextOrder, parentOptions, reorderBody } from './category-tree';
+import {
+  buildCategoryRows,
+  nextOrder,
+  parentOptions,
+  reorderBody,
+  visibleCategoryRows,
+} from './category-tree';
 
 function category(id: number, parentId: number | null, displayOrder: number): AdminCategory {
   return {
@@ -55,10 +61,26 @@ describe('category tree', () => {
     expect(reorderBody(roots, 99, 1)).toBeNull();
   });
 
-  it('offers every category as parent for a new one, and never itself or its descendants', () => {
-    expect(parentOptions(TREE, null)).toHaveLength(5);
-    expect(parentOptions(TREE, 1).map((item) => item.id)).toEqual([2]);
-    expect(parentOptions(TREE, 3).map((item) => item.id)).toEqual([1, 2, 4]);
+  it('offers only root categories as parent, none for a category that has children', () => {
+    expect(parentOptions(TREE, null).map((item) => item.id)).toEqual([1, 2]);
+    expect(parentOptions(TREE, 1)).toEqual([]);
+    expect(parentOptions(TREE, 2).map((item) => item.id)).toEqual([1]);
+    // 4 is a child of 1 and has no children: it may move to another root and keeps showing its own parent.
+    expect(parentOptions(TREE, 4).map((item) => item.id)).toEqual([1, 2]);
+  });
+
+  it('counts the children of every row and shows only the rows whose parents are open', () => {
+    const rows = buildCategoryRows(TREE);
+
+    expect(rows.map((row) => row.childCount)).toEqual([0, 2, 1, 0, 0]);
+    expect(visibleCategoryRows(rows, new Set()).map((row) => row.category.id)).toEqual([2, 1]);
+    expect(visibleCategoryRows(rows, new Set([1])).map((row) => row.category.id)).toEqual([
+      2, 1, 3, 4,
+    ]);
+    // 5 hides while 3 is closed even though 1 is open.
+    expect(visibleCategoryRows(rows, new Set([1, 3])).map((row) => row.category.id)).toEqual([
+      2, 1, 3, 5, 4,
+    ]);
   });
 
   it('puts a new category after the highest order under its parent', () => {

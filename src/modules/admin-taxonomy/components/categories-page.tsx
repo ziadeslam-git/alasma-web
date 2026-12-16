@@ -19,7 +19,12 @@ import {
 import { useDeleteFlow } from '../hooks/use-delete-flow';
 import { useLoad } from '../hooks/use-load';
 import { useOperation } from '../hooks/use-operation';
-import { buildCategoryRows, reorderBody, type CategoryRow } from '../lib/category-tree';
+import {
+  buildCategoryRows,
+  reorderBody,
+  visibleCategoryRows,
+  type CategoryRow,
+} from '../lib/category-tree';
 import { CategoryForm } from './category-form';
 import { DeleteConfirm } from './delete-confirm';
 import styles from './taxonomy.module.css';
@@ -38,7 +43,20 @@ function CategoriesList({ subNav }: ListProps) {
   const [formKey, setFormKey] = useState(0);
   const flow = useDeleteFlow<AdminCategory>(deleteAdminCategory, list.reload);
   const categories = useMemo(() => list.data ?? [], [list.data]);
-  const rows = useMemo(() => buildCategoryRows(categories), [categories]);
+  const allRows = useMemo(() => buildCategoryRows(categories), [categories]);
+  // Parents start collapsed: the list of 20+ sub-categories stays short until the owner opens a parent.
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(() => new Set());
+  const rows = useMemo(() => visibleCategoryRows(allRows, expanded), [allRows, expanded]);
+
+  function toggle(id: number) {
+    setExpanded((current) => {
+      const next = new Set(current);
+
+      if (!next.delete(id)) next.add(id);
+
+      return next;
+    });
+  }
 
   async function shift(row: CategoryRow, step: -1 | 1) {
     const body = reorderBody(row.siblings, row.category.id, step);
@@ -61,8 +79,22 @@ function CategoriesList({ subNav }: ListProps) {
     {
       cell: (row) => (
         <div className={styles.cellBook} style={{ paddingInlineStart: row.depth * INDENT_PX }}>
+          {row.childCount > 0 ? (
+            <button
+              aria-expanded={expanded.has(row.category.id)}
+              aria-label={`${expanded.has(row.category.id) ? categoriesCopy.collapse : categoriesCopy.expand} ${row.category.name}`}
+              className={styles.treeToggle}
+              onClick={() => toggle(row.category.id)}
+              type="button"
+            >
+              <Icon name="down" size="sm" />
+            </button>
+          ) : null}
           <div>
-            <b>{row.category.name}</b>
+            <b>
+              {row.category.name}
+              {row.childCount > 0 ? ` (${formatNumber(row.childCount)})` : ''}
+            </b>
           </div>
         </div>
       ),
@@ -188,8 +220,10 @@ function CategoriesList({ subNav }: ListProps) {
           categories={categories}
           editing={editing ?? undefined}
           onCancel={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(parentId) => {
             show(copy.saved, { closeLabel: messages.admin.toastClose, kind: 'success' });
+            // The saved category stays in view: its parent opens.
+            if (parentId !== null) setExpanded((current) => new Set(current).add(parentId));
             setEditing(null);
             setFormKey((key) => key + 1);
             list.reload();

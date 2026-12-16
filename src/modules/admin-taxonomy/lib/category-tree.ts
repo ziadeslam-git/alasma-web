@@ -1,6 +1,12 @@
 import type { AdminCategory } from '../api/categories-api';
 
-export type CategoryRow = { category: AdminCategory; depth: number; siblings: AdminCategory[] };
+export type CategoryRow = {
+  category: AdminCategory;
+  // How many categories sit directly under this one (counted from the list, not trusted from a stale field).
+  childCount: number;
+  depth: number;
+  siblings: AdminCategory[];
+};
 
 function byOrder(a: AdminCategory, b: AdminCategory): number {
   return a.displayOrder - b.displayOrder || a.id - b.id;
@@ -24,7 +30,7 @@ export function buildCategoryRows(categories: readonly AdminCategory[]): Categor
     const siblings = [...(children.get(parentId) ?? [])].sort(byOrder);
 
     for (const category of siblings) {
-      rows.push({ category, depth, siblings });
+      rows.push({ category, childCount: children.get(category.id)?.length ?? 0, depth, siblings });
       visit(category.id, depth + 1);
     }
   }
@@ -67,31 +73,40 @@ export function nextOrder(categories: readonly AdminCategory[], parentId: number
   return orders.length === 0 ? 0 : Math.max(...orders) + 1;
 }
 
-// A category can not become a child of itself or of one of its own descendants (the API answers 422
-// categories_parent_cycle; the select simply does not offer them).
+// Parents are collapsed by default: a row shows only when every ancestor is in `expanded`.
+export function visibleCategoryRows(
+  rows: readonly CategoryRow[],
+  expanded: ReadonlySet<number>,
+): CategoryRow[] {
+  const shown = new Set<number>();
+  const result: CategoryRow[] = [];
+
+  for (const row of rows) {
+    const parentId = row.category.parentId ?? null;
+    const isVisible = parentId === null || (shown.has(parentId) && expanded.has(parentId));
+
+    if (!isVisible) continue;
+
+    shown.add(row.category.id);
+    result.push(row);
+  }
+
+  return result;
+}
+
+// The tree has two levels: only a root category can be a parent, a category that has children cannot get a parent,
+// and a category is never its own parent. The category's current parent stays in the list so the box shows it.
 export function parentOptions(
   categories: readonly AdminCategory[],
   editingId: number | null,
 ): AdminCategory[] {
-  if (editingId === null) return [...categories];
+  const editing = categories.find((category) => category.id === editingId);
 
-  const blocked = new Set<number>([editingId]);
-  let isGrowing = true;
+  if (editing && categories.some((category) => category.parentId === editing.id)) return [];
 
-  while (isGrowing) {
-    isGrowing = false;
-
-    for (const category of categories) {
-      if (
-        category.parentId !== null &&
-        blocked.has(category.parentId) &&
-        !blocked.has(category.id)
-      ) {
-        blocked.add(category.id);
-        isGrowing = true;
-      }
-    }
-  }
-
-  return categories.filter((category) => !blocked.has(category.id));
+  return categories.filter(
+    (category) =>
+      category.id !== editingId &&
+      (category.parentId === null || category.id === editing?.parentId),
+  );
 }

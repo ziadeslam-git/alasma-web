@@ -59,6 +59,17 @@ Status: Done Depends on: F3-4, F3-6, F3-7 Track: 🟣 D · الكتالوج
 
 **النتيجة (2026-11-29):** اتنفذت. المؤلفون (قايمة + نموذج + صورة + ربط/فك حساب)، الأقسام (شجرة + ترتيب بالأسهم + نموذج جانبي)، الناشرون (قايمة + نموذج جانبي). 22 اختبار وحدة + 12 e2e جداد، الحزمة كلها خضرا، الصور week3/task17. نواقص للباك: عدد الحساب المربوط في القايمة، رابط القسم (slug) للتعديل، فلتر المحذوفين.
 
+## Change 2026-12-16 (owner decisions, backend T035)
+
+- Categories page: parent rows have a 44px chevron button (`aria-expanded`, focus-visible), collapsed by default, with
+  the child count in the name, e.g. «روايات (8)». Saving a child opens its parent. Collapse is admin only.
+- The parent box lists only root categories; a category that has children gets the box locked with a hint. The tree is
+  two levels. API 422 `categories_parent_not_root` and `categories_has_children_cannot_nest` have Arabic texts in
+  `apiErrors.adminCodes`.
+- Not done: the brief asked for "search auto-expands the parent of a match", but this page has no search box, so there
+  is nothing to wire. Ask if a search is wanted.
+- Tests: `category-tree.test.ts`, `admin-taxonomy.test.tsx`, `e2e/admin-taxonomy.spec.ts`.
+
 ## Bugs
 
 - 2026-12-07 · صفحة المؤلفين بتقول «مفيش نتائج» → cause: غالباً اللقطة اتاخدت قبل ما أول مؤلف يتضاف (القايمة فاضية، مش بحث) → fix: F3-43 خلّى نص الحالة الفاضية «مفيش بيانات لسه» بدل «مفيش نتائج» (`src/modules/admin-taxonomy/components/authors-page.tsx`) · status: Fixed

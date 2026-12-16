@@ -141,6 +141,27 @@ test.describe('authors', () => {
 });
 
 test.describe('categories', () => {
+  test('starts collapsed and opens a parent with its button', async ({ page }) => {
+    await signIn(page, PERMS);
+    await page.route('**/api/v1/admin/categories', (route) =>
+      route.fulfill({
+        json: [
+          category(1, null, 0, 'روايات'),
+          category(2, null, 1, 'شعر'),
+          category(3, 1, 0, 'تاريخية'),
+        ],
+      }),
+    );
+    await page.goto('/admin/categories');
+
+    const toggle = page.getByRole('button', { name: `${copy.categories.expand} روايات` }).first();
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('تاريخية')).toHaveCount(0);
+    await toggle.click();
+    await expect(page.getByText('تاريخية').first()).toBeVisible();
+  });
+
   test('moves a category down with the full sibling list', async ({ page }) => {
     await signIn(page, PERMS);
 

@@ -272,7 +272,7 @@ describe('categories', () => {
       }),
     );
     renderWithToasts(<CategoriesPage subNav={null} />);
-    await screen.findAllByText('روايات');
+    await screen.findAllByText(/روايات/);
     await user.type(screen.getByLabelText(startsWith(copy.categories.name)), 'خيال');
     await user.selectOptions(screen.getByLabelText(copy.categories.parent), '1');
     await user.click(screen.getByRole('button', { name: copy.save }));
@@ -298,18 +298,64 @@ describe('categories', () => {
     ).toBeInTheDocument();
   });
 
-  it('does not offer the category itself or its children as parent', async () => {
+  it('shows the API reason when the parent is not a root category', async () => {
+    const user = userEvent.setup();
+
+    serveTree();
+    server.use(
+      http.put(`${BASE}/admin/categories/2`, () => problem(422, 'categories_parent_not_root')),
+    );
+    renderWithToasts(<CategoriesPage subNav={null} />);
+    await user.click(await screen.findByRole('button', { name: `${copy.edit} شعر` }));
+    await user.click(screen.getByRole('button', { name: copy.save }));
+
+    expect(
+      await screen.findByText(messages.apiErrors.adminCodes.categories_parent_not_root),
+    ).toBeInTheDocument();
+  });
+
+  it('locks the parent box of a category that has children', async () => {
     const user = userEvent.setup();
 
     serveTree();
     renderWithToasts(<CategoriesPage subNav={null} />);
     await user.click(await screen.findByRole('button', { name: `${copy.edit} روايات` }));
 
+    expect(screen.getByLabelText(copy.categories.parent)).toBeDisabled();
+    expect(screen.getByText(copy.categories.parentLocked)).toBeInTheDocument();
+  });
+
+  it('offers only root categories as parent', async () => {
+    const user = userEvent.setup();
+
+    serveTree();
+    renderWithToasts(<CategoriesPage subNav={null} />);
+    await user.click(await screen.findByRole('button', { name: `${copy.edit} شعر` }));
+
     const parent = screen.getByLabelText(copy.categories.parent);
 
-    expect(within(parent).queryByRole('option', { name: 'روايات' })).not.toBeInTheDocument();
+    expect(within(parent).getByRole('option', { name: 'روايات' })).toBeInTheDocument();
     expect(within(parent).queryByRole('option', { name: 'تاريخية' })).not.toBeInTheDocument();
-    expect(within(parent).getByRole('option', { name: 'شعر' })).toBeInTheDocument();
+  });
+
+  it('starts collapsed, shows the child count and opens a parent with its button', async () => {
+    const user = userEvent.setup();
+
+    serveTree();
+    renderWithToasts(<CategoriesPage subNav={null} />);
+
+    const toggle = await screen.findByRole('button', { name: `${copy.categories.expand} روايات` });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getAllByText('روايات (1)').length).toBeGreaterThan(0);
+    expect(screen.queryByText('تاريخية')).not.toBeInTheDocument();
+
+    await user.click(toggle);
+
+    expect(screen.getAllByText('تاريخية').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: `${copy.categories.collapse} روايات` }),
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('shows the reason when a category with children deleted', async () => {
