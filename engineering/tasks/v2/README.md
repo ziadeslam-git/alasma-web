@@ -36,7 +36,7 @@ Nothing joins V1 without Ziad's decision (V1 Closing Plan §5).
 | [V2-15](V2-15-sample-pdf.md)                             | Sample PDF on the book page                    | AlAsmaPro V2-15        | AlAsmaPro V2-15        | To Do   | 2       |
 | [V2-17](V2-17-notify-me-and-cart-reminder.md)            | «أبلغني» and abandoned-cart reminder           | AlAsmaPro V2-17        | AlAsmaPro V2-17        | To Do   | 4       |
 | [V2-18](V2-18-excel-reports.md)                          | Excel reports                                  | AlAsmaPro V2-18        | AlAsmaPro V2-18        | To Do   | 3       |
-| [V2-19](V2-19-online-payment.md)                         | Online payment (Visa/Fawry)                    | AlAsmaPro V2-19        | AlAsmaPro V2-19        | To Do   | 4       |
+| [V2-19](V2-19-online-payment.md)                         | Online payment (Visa/Fawry)                    | AlAsmaPro V2-19        | AlAsmaPro V2-19        | Parked  | 4       |
 | [V2-21](V2-21-review-rejection-reason.md)                | Review rejection reason                        | AlAsmaPro V2-21        | AlAsmaPro V2-21        | To Do   | 2       |
 | [V2-22](V2-22-outside-authors-pages.md)                  | Outside authors' pages                         | AlAsmaPro V2-22        | AlAsmaPro V2-22        | To Do   | 3       |
 | [V2-23](V2-23-per-admin-permissions-custom-roles.md)     | Per-admin permissions and custom roles         | AlAsmaPro V2-23        | AlAsmaPro V2-23        | To Do   | 3       |
@@ -67,7 +67,7 @@ Nothing joins V1 without Ziad's decision (V1 Closing Plan §5).
 | [V2-F18](V2-F18-admin-abandoned-carts.md)                | Admin abandoned carts                          | —                      | —                      | To Do   | 1       |
 | [V2-F19](V2-F19-admin-bulk-selection.md)                 | Admin bulk selection                           | —                      | —                      | To Do   | 5       |
 | [V2-F20](V2-F20-admin-books-and-stock-gaps.md)           | Admin books and stock data gaps                | —                      | —                      | To Do   | 3       |
-| [V2-F21](V2-F21-admin-alerts-search-and-type.md)         | Admin alerts search and type filter            | —                      | —                      | Ready   | 1       |
+| [V2-F21](V2-F21-admin-alerts-search-and-type.md)         | Admin alerts search and type filter            | —                      | —                      | Done    | 1       |
 | [V2-F22](V2-F22-admin-orders-inert-controls-and-bell.md) | Admin orders inert controls and bell           | —                      | —                      | To Do   | 2       |
 | [V2-F23](V2-F23-customer-message-and-export.md)          | Customer message and export                    | —                      | —                      | Done    | 1       |
 | [V2-F24](V2-F24-pre-order.md)                            | Pre-order for out-of-stock books               | —                      | —                      | To Do   | 3       |
@@ -83,6 +83,11 @@ Nothing joins V1 without Ziad's decision (V1 Closing Plan §5).
 | [V2-F34](V2-F34-admin-edit-customer.md)                  | Admin edits a customer account                 | —                      | —                      | To Do   | 1       |
 | [V2-F35](V2-F35-google-sign-in.md)                       | Google (Gmail) sign-in, only if D9 says yes    | AlAsmaPro V2-35        | AlAsmaPro V2-35        | Blocked | 2       |
 | [V2-F36](V2-F36-admin-shipping-screen-and-campaigns.md)  | Admin shipping screen and newsletter campaigns | AlAsmaPro V2-36, V2-37 | AlAsmaPro V2-36, V2-37 | To Do   | 0       |
+
+## Parked by the owner
+
+- [V2-19](V2-19-online-payment.md) (and so [V2-24](V2-24-packages-online-payment.md)): parked on 2026-12-16 until a
+  payment gateway contract exists. No gateway has been chosen, so there is no API to wire yet.
 
 ## Screens and API
 

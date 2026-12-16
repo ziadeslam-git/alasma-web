@@ -22,7 +22,7 @@ import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast';
 
-import { resolveAlert, type AlertStatus, type OrderAlert } from '../api/alerts-api';
+import { resolveAlert, type AlertStatus, type AlertType, type OrderAlert } from '../api/alerts-api';
 import { useAlerts } from '../hooks/use-alerts';
 import styles from './alerts.module.css';
 import { AlertsSubNav } from './alerts-sub-nav';
@@ -30,6 +30,9 @@ import { AlertsSubNav } from './alerts-sub-nav';
 const copy = messages.admin.alertsPage;
 const PAGE_SIZE = 10;
 const STATUS_KEY = 'status';
+const TYPE_KEY = 'type';
+const SEARCH_KEY = 'q';
+const MAX_SEARCH = 100;
 const DEFAULT_STATUS: AlertStatus = 'Open';
 const typeLabels: Record<string, string> = copy.types;
 const statusLabels: Record<string, string> = copy.status;
@@ -44,7 +47,26 @@ const MESSAGE_KINDS: ReadonlySet<string> = new Set([
   'validation',
 ]);
 
+const ALERT_TYPES: readonly AlertType[] = [
+  'PaymentMismatch',
+  'SuspiciousOrder',
+  'CustomerIssue',
+  'Other',
+];
+
 const FILTERS: readonly FilterDef[] = [
+  {
+    key: SEARCH_KEY,
+    label: copy.search,
+    placeholder: copy.search,
+    type: 'text',
+  },
+  {
+    key: TYPE_KEY,
+    label: copy.typeFilter,
+    options: ALERT_TYPES.map((type) => ({ label: copy.types[type], value: type })),
+    type: 'select',
+  },
   {
     key: STATUS_KEY,
     label: copy.filterStatus,
@@ -65,10 +87,18 @@ function AlertsBody() {
   const canResolve = useCan(ADMIN_PERMISSIONS.alertsResolve);
   const table = useTableUrlState(FILTERS, PAGE_SIZE);
   const status = readStatus(table.state.values[STATUS_KEY]);
+  const search = table.state.values[SEARCH_KEY]?.slice(0, MAX_SEARCH);
+  const type = ALERT_TYPES.find((item) => item === table.state.values[TYPE_KEY]);
+  const isFiltered = search !== undefined || type !== undefined;
   const [reloadKey, setReloadKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [target, setTarget] = useState<OrderAlert | null>(null);
-  const alerts = useAlerts(status, table.state.page, table.state.pageSize, reloadKey);
+  const alerts = useAlerts(
+    { q: search, status, type },
+    table.state.page,
+    table.state.pageSize,
+    reloadKey,
+  );
   const reload = () => setReloadKey((count) => count + 1);
 
   async function confirmResolve(note: string) {
@@ -172,27 +202,14 @@ function AlertsBody() {
           <FilterBar
             filters={FILTERS}
             onChange={table.setFilters}
-            values={{ [STATUS_KEY]: status }}
+            values={{ ...table.state.values, [STATUS_KEY]: status }}
           />
-          {/* The frame's search and type filter: the endpoint has only status, so they stay inert (backend request). */}
-          <label className={styles.soonField}>
-            <span className={styles.srOnly}>{copy.search}</span>
-            <input aria-label={copy.search} disabled placeholder={copy.search} type="search" />
-            <span className={styles.soonTag}>{copy.soon}</span>
-          </label>
-          <label className={styles.soonField}>
-            <span className={styles.srOnly}>{copy.typeFilter}</span>
-            <select aria-label={copy.typeFilter} disabled>
-              <option>{copy.typeFilter}</option>
-            </select>
-            <span className={styles.soonTag}>{copy.soon}</span>
-          </label>
         </div>
         <DataTable
           columns={columns}
           getRowKey={(row) => String(row.id)}
           isError={alerts.error !== null}
-          isFiltered={false}
+          isFiltered={isFiltered}
           isLoading={alerts.isLoading}
           onRetry={alerts.retry}
           rows={data?.items ?? []}

@@ -100,7 +100,9 @@ describe('AdminAlertsPage', () => {
     renderPage();
 
     expect(await screen.findByText(OPEN_ALERT.message)).toBeInTheDocument();
-    expect(screen.getByText(copy.types.PaymentMismatch)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('table')).getByText(copy.types.PaymentMismatch),
+    ).toBeInTheDocument();
     expect(screen.getByText('ORD-1042')).toBeInTheDocument();
     expect(screen.getByText('منى السيد')).toBeInTheDocument();
     expect(requested).toBe('Open');
@@ -127,6 +129,45 @@ describe('AdminAlertsPage', () => {
       screen.getByText(copy.resolutionNote.replace('{note}', 'تم التواصل مع العميل')),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: copy.resolve })).not.toBeInTheDocument();
+  });
+
+  it('sends the search text and the type from the URL and shows the no-results state', async () => {
+    mocks.search = 'q=1042&type=CustomerIssue';
+    const seen: Record<string, string | null> = {};
+    server.use(
+      http.get(`${BASE}/admin/alerts`, ({ request }) => {
+        const url = new URL(request.url);
+
+        seen.q = url.searchParams.get('q');
+        seen.type = url.searchParams.get('type');
+        seen.status = url.searchParams.get('status');
+
+        return HttpResponse.json(page([]));
+      }),
+    );
+    renderPage();
+
+    await waitFor(() => expect(seen.q).toBe('1042'));
+    expect(seen).toEqual({ q: '1042', status: 'Open', type: 'CustomerIssue' });
+    expect(screen.getByRole('searchbox', { name: copy.search })).toHaveValue('1042');
+    expect(screen.getByRole('combobox', { name: copy.typeFilter })).toHaveValue('CustomerIssue');
+    expect(screen.queryByText(copy.soon)).not.toBeInTheDocument();
+  });
+
+  it('ignores an unknown type in the URL', async () => {
+    mocks.search = 'type=Bogus';
+    let type: string | null = 'unset';
+    server.use(
+      http.get(`${BASE}/admin/alerts`, ({ request }) => {
+        type = new URL(request.url).searchParams.get('type');
+
+        return HttpResponse.json(page([OPEN_ALERT]));
+      }),
+    );
+    renderPage();
+
+    expect(await screen.findByText(OPEN_ALERT.message)).toBeInTheDocument();
+    expect(type).toBeNull();
   });
 
   it('requires a note, sends it with PATCH and reloads the list', async () => {

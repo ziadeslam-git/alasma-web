@@ -6,16 +6,18 @@ export type AlertList = components['schemas']['PagedResultOfOrderAlertDto'];
 export type AlertStatus = components['schemas']['OrderAlertStatus'];
 export type AlertType = components['schemas']['OrderAlertType'];
 
-// GET /api/v1/admin/alerts?status=Open|Resolved&page&pageSize. The API pages and orders the list; nothing is sorted,
-// counted or filtered here.
+// GET /api/v1/admin/alerts?status=Open|Resolved&type&q&page&pageSize. The API pages, orders and filters the list;
+// nothing is sorted, counted or filtered here.
+export type AlertFilters = { q?: string; status: AlertStatus; type?: AlertType };
+
 export async function listAlerts(
-  status: AlertStatus,
+  filters: AlertFilters,
   page: number,
   pageSize: number,
 ): Promise<AlertList> {
   const result = await getAdminApiClient().GET('/api/v1/admin/alerts', {
     cache: 'no-store',
-    params: { query: { page, pageSize, status } },
+    params: { query: { page, pageSize, ...filters } },
   });
 
   if (!result.data) throw new Error('Missing alert list');

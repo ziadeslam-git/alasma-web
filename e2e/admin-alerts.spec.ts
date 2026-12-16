@@ -107,3 +107,34 @@ test('the page does not scroll sideways at 390px', async ({ page }) => {
 
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the search box and the type filter reach the API and stay in the URL', async ({ page }) => {
+  const urls: string[] = [];
+
+  await signIn(page);
+  await page.route('**/api/v1/admin/alerts**', (route) => {
+    urls.push(route.request().url());
+
+    return route.fulfill({
+      json: {
+        hasNextPage: false,
+        hasPreviousPage: false,
+        items: [ALERT],
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+        totalPages: 1,
+      },
+    });
+  });
+  await page.goto('/admin/alerts');
+  await page.getByRole('combobox', { name: copy.typeFilter }).selectOption('PaymentMismatch');
+  await expect(page).toHaveURL(/type=PaymentMismatch/);
+  await page.getByRole('searchbox', { name: copy.search }).fill('1042');
+
+  await expect(page).toHaveURL(/q=1042/);
+  await expect(page).toHaveURL(/type=PaymentMismatch/);
+  await expect
+    .poll(() => urls.some((url) => url.includes('q=1042') && url.includes('type=PaymentMismatch')))
+    .toBe(true);
+});

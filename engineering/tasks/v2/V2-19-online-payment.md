@@ -1,6 +1,6 @@
 # V2-19 · دفع إلكتروني (Visa/Fawry عبر IPaymentProvider)
 
-Status: To Do Depends on: AlAsmaPro V2-19
+Status: Parked Depends on: AlAsmaPro V2-19
 Pair: AlAsmaPro V2-19
 
 ## What
@@ -59,6 +59,8 @@ From code (c225f6b):
 - [ ] The UI computes no amount: totals still come from `/checkout/preview` and the order (BRD business rules).
 
 ## Blockers
+
+- Parked by Ziad (2026-12-16): no gateway contract yet (Visa or Fawry not chosen). Resume when the backend has the provider and the contract.
 
 - AlAsmaPro V2-19 not built: no online value in `PaymentMethod`.
 
