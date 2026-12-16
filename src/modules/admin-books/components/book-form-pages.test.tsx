@@ -131,7 +131,7 @@ describe('AdminBookCreatePage', () => {
     serveOptions();
   });
 
-  it('sends the multipart body, then opens the edit page of the new book', async () => {
+  it('sends the multipart body, says so and empties the form', async () => {
     let body: FormData | null = null;
 
     server.use(
@@ -145,7 +145,11 @@ describe('AdminBookCreatePage', () => {
     await fillCreateForm();
     await userEvent.click(saveButton());
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/admin/books/12'));
+    expect(await screen.findByText(copy.createdNext)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByLabelText(startsWith(copy.fields.title))).toHaveValue(''),
+    );
+    expect(mocks.replace).not.toHaveBeenCalled();
 
     const sent = body as unknown as FormData;
 

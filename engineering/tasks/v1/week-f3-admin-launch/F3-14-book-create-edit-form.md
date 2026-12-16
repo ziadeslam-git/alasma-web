@@ -67,6 +67,17 @@ Status: Done Depends on: F3-6, F3-7, F3-13 Track: 🟣 D · الكتالوج
 **14b (2026-11-29):** ✅ الغلاف اتنقل من الفريم بالظبط: صندوق منقّط واحد هو نقطة الضغط والسحب («+»، «ارفع صورة الغلاف»، «JPG أو PNG · تُحفظ على Cloudinary»)، من غير ليبل أو أزرار إضافية، وفرق البكسل 0% على 1280. بالصندوق نفسه معاينة الملف المختار (أو الغلاف المخزّن) ورسالة «اضغط أو اسحب للاستبدال». فحص النوع والحجم من منطق الـ uploader المشترك، والملف بيتبعت مع الحفظ مش رفع فوري. لونا الفريم (#bccbc7 و#fafcfb) مالهماش token فمكتوبين rgb بنفس القيمة. سكرينات الحالات: خطأ ISBN 409، كود داخلي 409، 400 على الحقول، ConflictDialog، غلاف مختار ونوع مرفوض، كلها على 390 و1280 (الشكل نفس نمط الحقل والحوار المشتركين). الأرقام: 584 e2e passed (430 متخطّاة). الصور في `/mnt/project-files/week3/task14/`. انحراف 4 في النتيجة أعلاه اتلغى.
 إصلاح: لا شيء خارج المهمة.
 
+## Change 2026-12-16 (owner decisions)
+
+- ISBN: the form accepts 9 to 14 characters (digits, a final X allowed, spaces and hyphens ignored), no longer only 10
+  or 13 (`book-schema.ts`, test `book-schema.test.ts`). **Backend request:** `BookDetailsRequestValidator.cs` still
+  accepts only `\d{13}` or `\d{9}[\dX]`, so a 9, 11, 12 or 14 digit ISBN passes the form and the API answers 400 on the
+  `isbn` field until the validator and its message are relaxed to 9 to 14.
+- Labels: «الكود الداخلي» is now «رقم الإيداع» and «الوصف» is «نبذة الكتاب» (book form, book requests, the books search
+  placeholder, the two error texts).
+- After a successful create the form empties and stays on `/admin/books/new` (new key remounts it, so the picked cover
+  and the unsaved-changes state reset too); same as the author form (T032). Editing is unchanged.
+
 ## Bugs
 
 - 2026-12-07 · قوايم الناشر والمؤلف فاضية في فورم الكتاب على قاعدة جديدة → cause: القوايم كانت من `GET /publishers` و`/authors/options` العامة، ودول بيرجعوا بس اللي ليهم كتاب منشور → fix: F3-42 خلّاها من `/admin/publishers` و`/admin/authors` بكل الصفحات مع رجوع للعامة عند 403 (`src/modules/admin-books/api/admin-book-form-api.ts`) · status: Fixed

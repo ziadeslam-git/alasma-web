@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
@@ -85,6 +85,8 @@ function CreateBook() {
   const router = useRouter();
   const { show } = useToast();
   const isStaffMember = useIsBookStaff();
+  // A new key mounts a fresh form after a save: fields, the picked cover and the unsaved-changes state start empty.
+  const [formKey, setFormKey] = useState(0);
 
   async function sendForReview(form: FormData) {
     await submitNewBook(form);
@@ -98,13 +100,15 @@ function CreateBook() {
       <WithOptions>
         {(options) => (
           <BookForm
+            key={formKey}
             mode="create"
             send={isStaffMember ? sendForReview : undefined}
             options={options}
             onReload={() => undefined}
-            onSaved={(book) => {
-              show(copy.created, { closeLabel: messages.admin.toastClose, kind: 'success' });
-              router.replace(`${routes.admin}/books/${book.id}`);
+            onSaved={() => {
+              show(copy.createdNext, { closeLabel: messages.admin.toastClose, kind: 'success' });
+              setFormKey((count) => count + 1);
+              window.scrollTo({ top: 0 });
             }}
           />
         )}

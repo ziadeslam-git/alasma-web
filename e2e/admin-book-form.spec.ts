@@ -99,21 +99,21 @@ async function fillCreate(page: Page) {
 }
 
 test.describe('admin book form', () => {
-  test('creates a book, then lands on its edit page', async ({ page }) => {
+  test('creates a book, says so and empties the form', async ({ page }) => {
     await signIn(page, ['Books.Edit', 'Books.Create']);
-    await page.route('**/api/v1/admin/books/5', (route) => route.fulfill({ json: details() }));
     await page.route('**/api/v1/admin/books', (route) =>
       route.fulfill({ json: details(), status: 201 }),
     );
     await page.goto('/admin/books/new');
     await fillCreate(page);
+    await page.getByLabel(startsWith(copy.fields.isbn)).fill('123456789012');
     await page.getByRole('button', { name: copy.save }).first().click();
 
-    await expect(page).toHaveURL(/\/admin\/books\/5$/);
-    await expect(page.getByLabel(startsWith(copy.fields.internalCode))).toHaveValue('AS-0142');
-    // Without Books.EditPrice the price card is not drawn; stock is the server's number: a read-only box, no stock buttons.
-    await expect(page.getByLabel(startsWith(copy.fields.price))).toHaveCount(0);
-    await expect(page.getByLabel(startsWith(copy.fields.quantity))).toHaveAttribute('readonly', '');
+    await expect(page.getByText(copy.createdNext)).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/books\/new$/);
+    await expect(page.getByLabel(startsWith(copy.fields.title))).toHaveValue('');
+    await expect(page.getByLabel(startsWith(copy.fields.internalCode))).toHaveValue('');
+    await expect(page.getByLabel(startsWith(copy.fields.isbn))).toHaveValue('');
   });
 
   test('shows a taken ISBN under its own box and keeps the page', async ({ page }) => {

@@ -15,7 +15,8 @@ export const BOOK_LIMITS = {
   yearMin: 1000,
 } as const;
 
-const ISBN_PATTERN = /^(?:\d[\d\s-]{8,}[\dXx]?)$/;
+// 9 to 14 characters once spaces and hyphens are removed: digits, with a final X allowed (owner decision 2026-12-16).
+const ISBN_COMPACT = /^\d{8,13}[\dXx]$/;
 const PRINTABLE_ASCII = /^[\x20-\x7E]+$/;
 
 // A box that may stay empty; when filled it must be a whole number inside [min, max].
@@ -49,7 +50,7 @@ const isbn: Rule<string> = (value) => {
 
   if (digits === '') return null;
 
-  return ISBN_PATTERN.test(value) && [10, 13].includes(digits.length) ? null : bookCopy.isbnInvalid;
+  return ISBN_COMPACT.test(digits) ? null : bookCopy.isbnInvalid;
 };
 
 const asciiCode: Rule<string> = (value) =>

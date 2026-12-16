@@ -255,4 +255,5 @@ Dashboard month figures (`DashboardSummaryDto`): `booksSold`, `newCustomers`, `p
 - In the contract, not used yet: `AdminOrderCountsDto` (`/admin/orders/counts`), `CartDto.itemsCount` and
   `totalQuantity`, `DashboardSummaryDto.pendingBookRequests`,
   `AuthorDetailsDto.socialLinks`, `EventListItemDto.endsAt`, `TodayQuoteDto.pageNumber`, `BundleDto.endsAt`.
+- Backend request (2026-12-16): the book validator accepts only a 10 or 13 character ISBN; the owner wants 9 to 14.
 - `GET /settings/public` (`PublicStoreSettings`) and `POST /reservations` are in the contract and not called.
