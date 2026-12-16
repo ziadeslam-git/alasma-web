@@ -70,6 +70,12 @@ Status: Done Depends on: F3-4, F3-6, F3-7 Track: 🟣 D · الكتالوج
   is nothing to wire. Ask if a search is wanted.
 - Tests: `category-tree.test.ts`, `admin-taxonomy.test.tsx`, `e2e/admin-taxonomy.spec.ts`.
 
+## Change 2026-12-16 (tree look, owner request)
+
+Open children get a soft green band and a tree line: the parent's chevron sits in a ring, a line runs down from it with
+an elbow into each child's name (`taxonomy.module.css`, desktop; the phone card keeps the band and drops the line).
+`DataTable` got an optional `getRowClassName` prop for this.
+
 ## Bugs
 
 - 2026-12-07 · صفحة المؤلفين بتقول «مفيش نتائج» → cause: غالباً اللقطة اتاخدت قبل ما أول مؤلف يتضاف (القايمة فاضية، مش بحث) → fix: F3-43 خلّى نص الحالة الفاضية «مفيش بيانات لسه» بدل «مفيش نتائج» (`src/modules/admin-taxonomy/components/authors-page.tsx`) · status: Fixed

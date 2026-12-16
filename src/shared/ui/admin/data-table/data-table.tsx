@@ -19,6 +19,8 @@ export type DataTableProps<Row> = {
   empty?: { title: string; description: string };
   getRowHref?: (row: Row) => string;
   getRowKey: (row: Row) => string;
+  // An extra class for one row (a tinted or connected row); the table itself knows nothing about it.
+  getRowClassName?: (row: Row) => string | undefined;
   isError?: boolean;
   isFiltered?: boolean;
   isLoading?: boolean;
@@ -88,6 +90,7 @@ export function DataTable<Row>({
   columns,
   empty,
   getRowHref,
+  getRowClassName,
   getRowKey,
   isError = false,
   isFiltered = false,
@@ -151,7 +154,10 @@ export function DataTable<Row>({
                 </tr>
               ))
             : rows.map((row) => (
-                <tr key={getRowKey(row)} className={styles.row}>
+                <tr
+                  key={getRowKey(row)}
+                  className={[styles.row, getRowClassName?.(row)].filter(Boolean).join(' ')}
+                >
                   {columns.map((column) => (
                     <td
                       key={column.id}

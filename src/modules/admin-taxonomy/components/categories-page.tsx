@@ -31,7 +31,8 @@ import styles from './taxonomy.module.css';
 
 const copy = messages.admin.taxonomy;
 const categoriesCopy = copy.categories;
-const INDENT_PX = 22;
+// A child starts after the tree line and its elbow (taxonomy.module.css .treeChild).
+const INDENT_PX = 44;
 
 type ListProps = { subNav: ReactNode };
 
@@ -206,6 +207,17 @@ function CategoriesList({ subNav }: ListProps) {
           />
           <DataTable
             columns={columns}
+            getRowClassName={(row) => {
+              if (row.depth > 0) {
+                const isLast = row.siblings.at(-1)?.id === row.category.id;
+
+                return `${styles.treeChild} ${isLast ? styles.treeLast : ''}`;
+              }
+
+              return expanded.has(row.category.id) && row.childCount > 0
+                ? styles.treeParentOpen
+                : undefined;
+            }}
             getRowKey={(row) => String(row.category.id)}
             isError={list.error !== null}
             isFiltered={false}

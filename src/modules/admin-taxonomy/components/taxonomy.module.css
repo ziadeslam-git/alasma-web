@@ -288,8 +288,10 @@ button.iconButton:hover:not(:disabled) {
   cursor: not-allowed;
 }
 
-/* The collapse button of a parent row: a 44px target (design rule), the chevron turns toward the inline end when closed. */
+/* The collapse button of a parent row: a 44px target (design rule) around a 32px ring; the chevron turns toward the
+   inline end when closed. The ring is the start of the tree line that runs down to the children. */
 .treeToggle {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -304,17 +306,84 @@ button.iconButton:hover:not(:disabled) {
   cursor: pointer;
 }
 
-.treeToggle:hover {
-  background: var(--pg);
+.treeToggle::before {
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--green-300);
+  border-radius: 50%;
+  content: '';
+}
+
+.treeToggle[aria-expanded='true']::before {
+  border-color: var(--success-ink);
+  background: var(--success-soft);
+}
+
+.treeToggle:hover::before {
+  border-color: var(--success-ink);
 }
 
 .treeToggle:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.treeToggle svg {
+  position: relative;
 }
 
 .treeToggle[aria-expanded='false'] svg {
   transform: rotate(90deg);
+}
+
+/* Open children: a soft green band, and a line from the parent's ring down the start side with an elbow into each
+   child's name. The line sits 36px from the cell edge (14px cell padding + half of the 44px toggle).
+   `tbody` raises the specificity above the phone card background of the shared table. */
+tbody .treeChild {
+  background: color-mix(in srgb, var(--success-soft) 55%, var(--surface));
+}
+
+.treeChild td:first-child,
+.treeParentOpen td:first-child {
+  position: relative;
+}
+
+.treeParentOpen td:first-child::after {
+  position: absolute;
+  inset-block: calc(50% + 16px) -1px;
+  inset-inline-start: 35px;
+  inline-size: 2px;
+  background: var(--success-ink);
+  content: '';
+}
+
+.treeChild td:first-child::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 35px;
+  inline-size: 16px;
+  block-size: 50%;
+  border-block-end: 2px solid var(--success-ink);
+  border-inline-start: 2px solid var(--success-ink);
+  border-end-start-radius: 10px;
+  content: '';
+}
+
+.treeChild:not(.treeLast) td:first-child::after {
+  position: absolute;
+  inset-block: 50% -1px;
+  inset-inline-start: 35px;
+  inline-size: 2px;
+  background: var(--success-ink);
+  content: '';
+}
+
+@media (width <= 760px) {
+  .treeChild td:first-child::before,
+  .treeChild td:first-child::after,
+  .treeParentOpen td:first-child::after {
+    display: none;
+  }
 }
 
 .indent {
