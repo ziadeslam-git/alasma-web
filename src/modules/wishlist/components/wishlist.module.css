@@ -116,6 +116,48 @@
   outline-offset: 2px;
 }
 
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--success-soft) 70%, var(--surface));
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.summaryReasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  list-style: none;
+}
+
+.summaryActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .browse {
   display: flex;
   flex-wrap: wrap;

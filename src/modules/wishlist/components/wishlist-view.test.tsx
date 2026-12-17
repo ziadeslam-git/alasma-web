@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   show: vi.fn(),
   list: vi.fn(),
   remove: vi.fn(),
+  clear: vi.fn(),
+  addAvailable: vi.fn(),
+  notify: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -30,7 +33,10 @@ vi.mock('@/modules/catalog', () => ({
     </article>
   ),
 }));
+vi.mock('@/modules/cart', () => ({ notifyCartChanged: mocks.notify }));
 vi.mock('../api/wishlist-api', () => ({
+  clearWishlist: mocks.clear,
+  addAvailableToCart: mocks.addAvailable,
   getWishlist: mocks.list,
   addToWishlist: vi.fn(),
   removeFromWishlist: mocks.remove,
@@ -172,5 +178,87 @@ describe('WishlistView', () => {
 
     expect(screen.getByRole('heading', { name: 'Book 1' })).toBeInTheDocument();
     expect(mocks.list).not.toHaveBeenCalled();
+  });
+
+  it('asks first, then clears the whole list with one request and empties the page', async () => {
+    mocks.list.mockResolvedValue(pageOf([book(1), book(2)]));
+    mocks.clear.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(<WishlistView />);
+    await user.click(await screen.findByRole('button', { name: messages.wishlist.clearAll }));
+
+    const dialog = screen.getByRole('alertdialog');
+    expect(mocks.clear).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: messages.wishlist.clearConfirm }));
+
+    await waitFor(() => expect(mocks.clear).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(messages.wishlist.emptyTitle)).toBeInTheDocument();
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
+
+  it('does not clear when the dialog is cancelled', async () => {
+    mocks.list.mockResolvedValue(pageOf([book(1)]));
+    const user = userEvent.setup();
+    render(<WishlistView />);
+    await user.click(await screen.findByRole('button', { name: messages.wishlist.clearAll }));
+    await user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: messages.wishlist.cancel,
+      }),
+    );
+
+    expect(mocks.clear).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Book 1' })).toBeInTheDocument();
+  });
+
+  it('adds what can be bought in one request and says what was added and why the rest was skipped', async () => {
+    mocks.list.mockResolvedValue(pageOf([book(1), book(2), book(3)]));
+    mocks.addAvailable.mockResolvedValue({
+      added: 1,
+      skipped: 2,
+      skippedItems: [
+        { bookId: 2, reason: 'out_of_stock' },
+        { bookId: 3, reason: 'already_in_cart' },
+      ],
+    });
+    const user = userEvent.setup();
+    render(<WishlistView />);
+    await user.click(await screen.findByRole('button', { name: messages.wishlist.addAvailable }));
+
+    const summary = await screen.findByRole('status');
+    expect(summary).toHaveTextContent(
+      messages.wishlist.addSummary.replace('{added}', '1').replace('{skipped}', '2'),
+    );
+    expect(summary).toHaveTextContent(
+      messages.wishlist.reasons.out_of_stock.replace('{count}', '1'),
+    );
+    expect(summary).toHaveTextContent(
+      messages.wishlist.reasons.already_in_cart.replace('{count}', '1'),
+    );
+    expect(mocks.addAvailable).toHaveBeenCalledTimes(1);
+    expect(mocks.notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the confirm-email banner, and the Arabic reason for a busy cart', async () => {
+    mocks.list.mockResolvedValue(pageOf([book(1)]));
+    mocks.addAvailable.mockRejectedValueOnce(
+      new ApiError({ kind: 'problem', status: 403, code: 'email_not_confirmed' }),
+    );
+    const user = userEvent.setup();
+    render(<WishlistView />);
+    await user.click(await screen.findByRole('button', { name: messages.wishlist.addAvailable }));
+    expect(await screen.findByText('unconfirmed')).toBeInTheDocument();
+
+    mocks.addAvailable.mockRejectedValueOnce(
+      new ApiError({ kind: 'problem', status: 409, code: 'cart_busy' }),
+    );
+    await user.click(screen.getByRole('button', { name: messages.wishlist.addAvailable }));
+    await waitFor(() =>
+      expect(mocks.show).toHaveBeenCalledWith(
+        messages.apiErrors.codes.cart_busy,
+        expect.objectContaining({ kind: 'error' }),
+      ),
+    );
+    expect(mocks.notify).not.toHaveBeenCalled();
   });
 });

@@ -12002,6 +12002,46 @@
           "addedAt"
         ],
         "type": "object"
+      },
+      "WishlistSkippedItem": {
+        "properties": {
+          "bookId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "WishlistToCartResult": {
+        "properties": {
+          "added": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skipped": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedItems": {
+            "items": {
+              "$ref": "#/components/schemas/WishlistSkippedItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "skipped",
+          "skippedItems"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -36135,6 +36175,43 @@
       }
     },
     "/api/v1/wishlist": {
+      "delete": {
+        "description": "204 whether the wishlist had books or was already empty.",
+        "operationId": "clearWishlist",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Wishlist"
+        ]
+      },
       "get": {
         "description": "The current user\u0027s saved books, newest first, as book cards plus addedAt. A deleted or unpublished book is not listed. pageSize defaults to 48 and is at most 48.",
         "operationId": "getWishlist",
@@ -36188,6 +36265,62 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Wishlist"
+        ]
+      }
+    },
+    "/api/v1/wishlist/add-available-to-cart": {
+      "post": {
+        "description": "Adds every saved book that can be bought now and is not in the cart yet (quantity 1) in one transaction. 200 { added, skipped, skippedItems: [{ bookId, reason }] } with reason out_of_stock, unavailable or already_in_cart. The wishlist is not changed. Needs a confirmed email like every cart write; 409 cart_busy when the cart is being changed by another request.",
+        "operationId": "addAvailableWishlistToCart",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistToCartResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "429": {
             "content": {

@@ -1,4 +1,9 @@
-import { addToWishlist, getWishlistIds, removeFromWishlist } from '../api/wishlist-api';
+import {
+  addToWishlist,
+  clearWishlist,
+  getWishlistIds,
+  removeFromWishlist,
+} from '../api/wishlist-api';
 
 // The ids of the signed-in customer's saved books, shared by every heart on the page. Public book cards are cached
 // and anonymous, so the hearts are painted from GET /wishlist/ids. Memory only: nothing is written to web storage.
@@ -90,4 +95,12 @@ export async function setWishlisted(bookId: number, wanted: boolean): Promise<vo
       publish({ ...state, pending: withId(state.pending, bookId, false) });
     }
   }
+}
+
+// Clears the whole list in one request; every heart empties once the API has answered.
+export async function clearWishlisted(): Promise<void> {
+  const mine = generation;
+  await clearWishlist();
+  if (mine === generation)
+    publish({ ...state, status: 'ready', ids: new Set(), pending: new Set() });
 }

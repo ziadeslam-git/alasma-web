@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { BookCard } from '@/modules/catalog';
+import { notifyCartChanged } from '@/modules/cart';
 import { routes } from '@/shared/config/routes';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { formatNumber } from '@/shared/lib/format';
@@ -13,16 +14,32 @@ import { Button, ButtonLink } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Pagination } from '@/shared/ui/pagination';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { FeatureGate } from '@/shared/ui/soon';
+import { Modal } from '@/shared/ui/modal';
 import { useToast } from '@/shared/ui/toast';
 
-import { getWishlist, type WishlistPage } from '../api/wishlist-api';
-import { setWishlisted } from '../state/wishlist-store';
+import {
+  addAvailableToCart,
+  getWishlist,
+  type WishlistPage,
+  type WishlistToCartResult,
+} from '../api/wishlist-api';
+import { clearWishlisted, setWishlisted } from '../state/wishlist-store';
 import { WishlistRemoveButton } from './wishlist-remove-button';
 import styles from './wishlist.module.css';
 
 const wishlistHref = (page: number) =>
   page > 1 ? `${routes.accountWishlist}?page=${page}` : routes.accountWishlist;
+
+// «Out of stock: 2», one line per reason the API gave for the skipped books.
+function summaryReasons(summary: WishlistToCartResult): string[] {
+  const reasons = messages.wishlist.reasons;
+  const counts = new Map<string, number>();
+  for (const item of summary.skippedItems)
+    counts.set(item.reason, (counts.get(item.reason) ?? 0) + 1);
+  return (Object.keys(reasons) as (keyof typeof reasons)[])
+    .filter((reason) => counts.has(reason))
+    .map((reason) => reasons[reason].replace('{count}', formatNumber(counts.get(reason) ?? 0)));
+}
 
 // `fixture` renders a ready list without the API (dev preview and tests only).
 export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: WishlistPage }) {
@@ -34,6 +51,10 @@ export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: W
   const [error, setError] = useState<ApiError | null>(null);
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
   const [reloadKey, setReloadKey] = useState(0);
+  const [isConfirmingClear, setConfirmingClear] = useState(false);
+  const [isBulkBusy, setBulkBusy] = useState(false);
+  const [summary, setSummary] = useState<WishlistToCartResult | null>(null);
+  const [isEmailUnconfirmed, setEmailUnconfirmed] = useState(false);
 
   useEffect(() => {
     if (fixture) return;
@@ -89,6 +110,48 @@ export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: W
     [data, page, reload, removed, router, show, text.close, text.removeError],
   );
 
+  // One request for the whole list, after the customer said yes in the dialog: never one request per book.
+  const clearAll = useCallback(async () => {
+    setConfirmingClear(false);
+    setBulkBusy(true);
+    setSummary(null);
+    try {
+      await clearWishlisted();
+      setData((current) =>
+        current ? { ...current, items: [], totalCount: 0, hasNextPage: false } : current,
+      );
+      show(text.cleared, { kind: 'success', closeLabel: text.close });
+    } catch (cause) {
+      show(cause instanceof ApiError ? getApiErrorMessage(cause) : text.clearError, {
+        kind: 'error',
+        closeLabel: text.close,
+      });
+    } finally {
+      setBulkBusy(false);
+    }
+  }, [show, text.cleared, text.clearError, text.close]);
+
+  // One request: the API adds what can be bought and answers with the counts and the reason for each skipped book.
+  const addAvailable = useCallback(async () => {
+    setBulkBusy(true);
+    setSummary(null);
+    setEmailUnconfirmed(false);
+    try {
+      setSummary(await addAvailableToCart());
+      notifyCartChanged();
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403 && cause.code === 'email_not_confirmed')
+        setEmailUnconfirmed(true);
+      else
+        show(cause instanceof ApiError ? getApiErrorMessage(cause) : text.addError, {
+          kind: 'error',
+          closeLabel: text.close,
+        });
+    } finally {
+      setBulkBusy(false);
+    }
+  }, [show, text.addError, text.close]);
+
   const visible = data ? data.items.filter((item) => !removed.has(item.id)) : [];
   const totalPages = data ? Math.ceil(data.totalCount / Math.max(data.pageSize, 1)) : 0;
   const count = data ? Math.max(data.totalCount - removed.size, 0) : 0;
@@ -104,21 +167,57 @@ export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: W
         </div>
         {data && visible.length > 0 ? (
           <div className={styles.headActions}>
-            <FeatureGate feature="wishlist-clear" label={messages.site.soon}>
-              <Button disabled leadingIcon="trash" variant="outline">
-                {text.clearAll}
-              </Button>
-            </FeatureGate>
-            <FeatureGate feature="wishlist-add-available" label={messages.site.soon}>
-              <Button disabled leadingIcon="cart">
-                {text.addAvailable}
-              </Button>
-            </FeatureGate>
+            <Button
+              disabled={isBulkBusy}
+              leadingIcon="trash"
+              onClick={() => setConfirmingClear(true)}
+              variant="outline"
+            >
+              {text.clearAll}
+            </Button>
+            <Button disabled={isBulkBusy} leadingIcon="cart" onClick={() => void addAvailable()}>
+              {text.addAvailable}
+            </Button>
           </div>
         ) : null}
       </header>
 
-      {error?.code === 'email_not_confirmed' ? <UnconfirmedEmailBanner /> : null}
+      {error?.code === 'email_not_confirmed' || isEmailUnconfirmed ? (
+        <UnconfirmedEmailBanner />
+      ) : null}
+
+      {summary ? (
+        <div className={styles.summary} role="status">
+          <div>
+            <p className={styles.summaryTitle}>
+              {summary.added > 0
+                ? text.addSummary
+                    .replace('{added}', formatNumber(summary.added))
+                    .replace('{skipped}', formatNumber(summary.skipped))
+                : text.addNone}
+            </p>
+            {summaryReasons(summary).length > 0 ? (
+              <ul className={styles.summaryReasons}>
+                {summaryReasons(summary).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className={styles.summaryActions}>
+            <ButtonLink href={routes.cart} size="sm" variant="outline">
+              {text.viewCart}
+            </ButtonLink>
+            <Button
+              label={text.dismissSummary}
+              leadingIcon="x"
+              onClick={() => setSummary(null)}
+              size="sm"
+              variant="ghost"
+            />
+          </div>
+        </div>
+      ) : null}
 
       {isLoading ? (
         <Skeleton shape="card" />
@@ -178,6 +277,23 @@ export function WishlistView({ page = 1, fixture }: { page?: number; fixture?: W
           title={text.emptyTitle}
         />
       ) : null}
+      <Modal
+        closeLabel={text.close}
+        description={text.clearConfirmText}
+        onOpenChange={setConfirmingClear}
+        open={isConfirmingClear}
+        role="alertdialog"
+        title={text.clearConfirmTitle}
+      >
+        <div className={styles.confirmActions}>
+          <Button data-autofocus onClick={() => void clearAll()}>
+            {text.clearConfirm}
+          </Button>
+          <Button onClick={() => setConfirmingClear(false)} variant="outline">
+            {text.cancel}
+          </Button>
+        </div>
+      </Modal>
     </section>
   );
 }

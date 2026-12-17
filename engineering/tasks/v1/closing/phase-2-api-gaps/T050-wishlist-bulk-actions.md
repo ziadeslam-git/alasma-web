@@ -1,6 +1,6 @@
 # T050 · تفريغ المفضلة وأضف المتاح إلى السلة
 
-Status: Blocked Depends on: AlAsmaPro bulk endpoints (to be requested)
+Status: Done Depends on: AlAsmaPro T040 (the two bulk endpoints)
 
 ## Required
 
@@ -43,9 +43,37 @@ the backend commit is pushed.
   confirm dialog for the clear, toast with «أضيف N وتخطّينا M», `notifyCartChanged()` after the add, hearts store reset
   after the clear, tests and screenshots at 390 and 1280.
 
-## Open Questions
+## Implemented
 
-- Should the clear also be limited to the current page? (assumed: no, the whole list)
+- `pnpm api:sync` + `api:types` against AlAsmaPro T040: `DELETE /api/v1/wishlist` (204) and
+  `POST /api/v1/wishlist/add-available-to-cart` (`WishlistToCartResult`).
+- `wishlist-api.ts`: `clearWishlist`, `addAvailableToCart`; `wishlist-store.ts`: `clearWishlisted` empties every heart after
+  the answer. No per-book loop anywhere.
+- `wishlist-view.tsx`: «تفريغ المفضلة» opens an alert dialog first («هل تريد تفريغ المفضلة؟»), then one request, the page shows
+  the empty state and a toast. «أضف المتاح إلى السلة» sends one request, shows a summary («أُضيف N وتخطّينا M» with one line
+  per reason: نفد المخزون، غير متاح للشراء، موجود في السلة) with a link to the cart, and calls `notifyCartChanged()` so the
+  header count refreshes. `403 email_not_confirmed` shows the confirm-email banner; `409 cart_busy` and the other codes show
+  their Arabic text (`apiErrors.codes.cart_busy` added). Both buttons wait while a request runs.
+- Flags `wishlist-clear` and `wishlist-add-available` are now `live`.
+- Tests: `wishlist-view.test.tsx` (+4: confirm then clear, cancel, add summary with reasons, unconfirmed email and busy cart).
+
+## Where
+
+- `src/modules/wishlist/api/wishlist-api.ts`, `state/wishlist-store.ts`, `components/wishlist-view.tsx`, `wishlist.module.css`
+- `src/shared/config/features.ts`, `features.test.ts`
+
+## Acceptance
+
+- [x] Clear asks first, then clears with one request — evidence: `asks first, then clears the whole list…`, `does not clear when the dialog is cancelled`.
+- [x] Add-available sends one request and shows added, skipped and the reasons; the cart count refreshes — evidence: `adds what can be bought in one request…`.
+- [x] Unconfirmed email and a busy cart are handled in Arabic — evidence: `shows the confirm-email banner, and the Arabic reason for a busy cart`.
+- [x] Flags flipped only now that both work end to end; screenshots at 390 and 1280 (dialog, summary).
+
+## Notes
+
+- Decided: the skip reasons come from `skippedItems` (counted per reason), the summary stays until dismissed.
+- The wishlist itself is not changed by the add (the API's rule); the books stay saved.
+- Ziad's real-API e2e for both actions: not run.
 
 ## Bugs
 

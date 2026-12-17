@@ -2,6 +2,8 @@
 
 Status: To Do Depends on: —
 
+> 2026-12-17: moved to V1 closing and delivered, see [T050](../v1/closing/phase-2-api-gaps/T050-wishlist-bulk-actions.md).
+
 ## What
 
 The clear-all and add-available-to-cart actions on the wishlist page (flags `wishlist-clear`,

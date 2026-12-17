@@ -3755,6 +3755,24 @@ export interface paths {
         get: operations["getWishlist"];
         put?: never;
         post?: never;
+        /** @description 204 whether the wishlist had books or was already empty. */
+        delete: operations["clearWishlist"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/add-available-to-cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Adds every saved book that can be bought now and is not in the cart yet (quantity 1) in one transaction. 200 { added, skipped, skippedItems: [{ bookId, reason }] } with reason out_of_stock, unavailable or already_in_cart. The wishlist is not changed. Needs a confirmed email like every cart write; 409 cart_busy when the cart is being changed by another request. */
+        post: operations["addAvailableWishlistToCart"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6975,6 +6993,18 @@ export interface components {
             slug: string;
             stockStatus: components["schemas"]["BookStockStatus"];
             title: string;
+        };
+        WishlistSkippedItem: {
+            /** Format: int32 */
+            bookId: number;
+            reason: string;
+        };
+        WishlistToCartResult: {
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            skipped: number;
+            skippedItems: components["schemas"]["WishlistSkippedItem"][];
         };
     };
     responses: never;
@@ -25234,6 +25264,89 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    clearWishlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    addAvailableWishlistToCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistToCartResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
