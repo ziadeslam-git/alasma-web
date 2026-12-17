@@ -46,3 +46,8 @@ on the soft green band, and the same group opened when a child is chosen.
 ## Bugs
 
 None recorded.
+
+## Update (2026-12-17)
+
+The connector line now shows for every group with children, always (not only the open one), so the structure is visible
+with «كل الأقسام» selected; the green band still marks only the group holding the selection (`filter-radio-list.tsx`).
