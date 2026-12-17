@@ -11,8 +11,13 @@ export type FilterOptionProps = {
   label: string;
   name?: string;
   onChange: () => void;
+  // The connector of an open category group: `parent` starts the line under its radio, `child` joins the line with an
+  // elbow, `last` is the elbow that ends it.
+  tree?: 'parent' | 'child' | 'last';
   value?: string;
 };
+
+const treeClasses = { child: styles.treeChild, last: styles.treeLast, parent: styles.treeParent };
 
 // One radio or checkbox with its label. Checked state always comes from the props (the URL).
 export function FilterOption({
@@ -22,12 +27,13 @@ export function FilterOption({
   label,
   name,
   onChange,
+  tree,
   value,
 }: FilterOptionProps) {
   const depthClass = depthClasses[Math.min(depth, depthClasses.length - 1)] ?? '';
 
   return (
-    <label className={`${styles.option} ${depthClass}`}>
+    <label className={`${styles.option} ${depthClass} ${tree ? treeClasses[tree] : ''}`}>
       <input
         checked={checked}
         className={`${styles.control} ${kind === 'radio' ? styles.radio : styles.checkbox}`}

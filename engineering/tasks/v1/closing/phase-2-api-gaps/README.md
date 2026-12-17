@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 21/23 Done
+Status: In Progress · 22/24 Done
 
 ## Goal
 
@@ -67,6 +67,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T049](T049-wishlist-grid-card-size.md)               | حجم كارت المفضلة وكتبي                                                                 | —                        | Done        |
 | [T050](T050-wishlist-bulk-actions.md)                 | تفريغ المفضلة وأضف المتاح للسلة                                                        | AlAsmaPro bulk endpoints | Blocked     |
 | [T051](T051-category-filter-tree-lines.md)            | خط الشجرة في فلتر أقسام المتجر                                                         | T035                     | Done        |
+| [T052](T052-account-menu-redesign.md)                 | إعادة تصميم قايمة الحساب                                                               | T045                     | Done        |
 
 ## Phase acceptance
 

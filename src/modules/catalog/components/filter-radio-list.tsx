@@ -37,6 +37,13 @@ export function FilterRadioList({
   const visible = needle
     ? options.filter((option) => option === selected || option.label.toLowerCase().includes(needle))
     : options;
+  // Each top-level category with the categories under it; the group that holds the choice is the open one.
+  const groups = visible.reduce<SelectOption[][]>((all, option) => {
+    const last = all[all.length - 1];
+    if (last && (option.depth ?? 0) > 0) last.push(option);
+    else all.push([option]);
+    return all;
+  }, []);
 
   return (
     <div className={styles.wrapper}>
@@ -68,18 +75,43 @@ export function FilterRadioList({
             onChange={() => undefined}
           />
         ) : null}
-        {visible.map((option) => (
-          <FilterOption
-            checked={option === selected}
-            depth={option.depth ?? 0}
-            key={`${option.value}-${option.label}`}
-            kind="radio"
-            label={option.label}
-            name={name}
-            onChange={() => onChange(option.value)}
-            value={option.value}
-          />
-        ))}
+        {groups.map((group) => {
+          const isOpen = group.length > 1 && group.includes(selected as SelectOption);
+          // Only the direct children join the line; deeper levels are just indented under theirs.
+          const lastChildIndex = group.findLastIndex((option) => option.depth === 1);
+
+          return (
+            <div
+              className={styles.group}
+              data-open={isOpen || undefined}
+              key={`${group[0]?.value}-${group[0]?.label}`}
+            >
+              {group.map((option, index) => (
+                <FilterOption
+                  checked={option === selected}
+                  depth={option.depth ?? 0}
+                  key={`${option.value}-${option.label}`}
+                  kind="radio"
+                  label={option.label}
+                  name={name}
+                  onChange={() => onChange(option.value)}
+                  tree={
+                    isOpen
+                      ? index === 0
+                        ? 'parent'
+                        : option.depth === 1
+                          ? index === lastChildIndex
+                            ? 'last'
+                            : 'child'
+                          : undefined
+                      : undefined
+                  }
+                  value={option.value}
+                />
+              ))}
+            </div>
+          );
+        })}
         {search && needle && visible.every((option) => option === selected) ? (
           <p className={styles.none}>{search.noMatchLabel}</p>
         ) : null}

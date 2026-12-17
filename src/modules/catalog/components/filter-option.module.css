@@ -2,7 +2,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-block-size: 36px;
+  position: relative;
+  min-block-size: 44px;
   padding-block: var(--space-1);
   color: var(--ink-muted);
   cursor: pointer;
@@ -24,12 +25,50 @@
   padding-inline-start: 0;
 }
 
+/* A child sits one elbow in from its parent. */
 .depth1 {
-  padding-inline-start: var(--space-4);
+  padding-inline-start: var(--space-8);
 }
 
 .depth2 {
-  padding-inline-start: var(--space-8);
+  padding-inline-start: calc(var(--space-8) + var(--space-6));
+}
+
+/* Open category group (the language of the admin categories tree, T035): a line runs from the parent's radio (its centre is
+   10px from the row's start edge) down the start side, with an elbow into each child. Only the open group draws it. */
+.treeParent::after,
+.treeChild::before,
+.treeChild::after,
+.treeLast::before {
+  position: absolute;
+  inset-inline-start: 9px;
+  inline-size: 2px;
+  background: var(--success-ink);
+  content: '';
+}
+
+.treeParent::after {
+  inset-block: calc(50% + 12px) -1px;
+}
+
+/* The elbow: from the line to the child's radio. */
+.treeChild::before,
+.treeLast::before {
+  inset-block: 0 50%;
+  inline-size: calc(var(--space-8) - 9px - var(--space-2));
+  background: transparent;
+  border-block-end: 2px solid var(--success-ink);
+  border-inline-start: 2px solid var(--success-ink);
+  border-end-start-radius: 10px;
+}
+
+/* The line goes on past every child but the last. */
+.treeChild::after {
+  inset-block: calc(50% - 10px) -1px;
+}
+
+.treeLast::after {
+  display: none;
 }
 
 .label {

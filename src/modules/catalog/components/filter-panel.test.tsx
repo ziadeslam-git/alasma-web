@@ -58,6 +58,27 @@ describe('FilterPanel sidebar', () => {
     expect(sidebar().getByRole('radio', { name: text.groups.categoryAll })).toBeChecked();
   });
 
+  it('opens the group of the chosen category: the parent or one of its children, and no other', () => {
+    const open = () =>
+      sidebar().getByRole('radio', { name: testText.fiction }).closest('[data-open]');
+    const { rerender } = mount(makeParams({ category: 'mystery' }));
+
+    expect(open()).not.toBeNull();
+    expect(open()).toContainElement(sidebar().getByRole('radio', { name: testText.mystery }));
+
+    rerender(
+      <FilterPanel
+        basePath="/books"
+        options={testFilterOptions}
+        params={makeParams({ category: 'novels' })}
+      />,
+    );
+    expect(open()).not.toBeNull();
+
+    rerender(<FilterPanel basePath="/books" options={testFilterOptions} params={makeParams()} />);
+    expect(open()).toBeNull();
+  });
+
   it('shows a value that is not in the list, checked, instead of an empty selection', () => {
     mount(makeParams({ author: 'someone-else' }));
 

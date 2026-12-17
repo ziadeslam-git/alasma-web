@@ -19,6 +19,17 @@
   scrollbar-width: thin;
 }
 
+/* A category and its children. The padding is always there, so opening a group moves nothing; the open one gets the soft
+   green band of the admin categories tree. */
+.group {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.group[data-open] {
+  background: color-mix(in srgb, var(--success-soft) 55%, var(--surface));
+}
+
 .none {
   margin: 0;
   padding-block: var(--space-2);
