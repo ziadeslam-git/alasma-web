@@ -16,7 +16,7 @@ export const features = {
   'wishlist-heart': 'live', // Wishlist heart on cards and the book page, the header/app-bar link and /account/wishlist: GET/PUT/DELETE /wishlist (Task 91).
   'stock-alerts': 'live', // «أبلغني» on out-of-stock books: POST/DELETE /books/{id}/stock-alert, GET /stock-alerts/ids (T044).
   'compare-books': 'soon', // Compare action in catalog and product designs.
-  'wishlist-clear': 'soon', // Clear-all action on the wishlist page: the API has no bulk delete.
+  'wishlist-clear': 'soon', // Clear-all action on the wishlist page: the API has no bulk delete (T050).
   'wishlist-add-available': 'soon', // Add-available-to-cart action on the wishlist page: no bulk endpoint.
   'quick-view': 'hidden', // Quick-view modal action on book cards (not planned).
 

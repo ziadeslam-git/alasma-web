@@ -1,4 +1,4 @@
-/* My books: the layout of the wishlist page (owner decision, 2026-12-17): heading and a 3-column card grid (2 columns under 1000px). */
+/* My books: the layout of the wishlist page (owner decision, 2026-12-17): heading and a card grid with the catalog's columns (4, 3 under 1000px, 2 under 760px). */
 .page {
   display: grid;
   gap: var(--space-6);
@@ -50,8 +50,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -138,9 +139,17 @@
   font-size: 14px;
 }
 
+/* The same steps as the catalog grid (book-grid.module.css), so a card keeps the catalog card's size whatever the count. */
 @media (width <= 1000px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
+  }
+}
+
+@media (width <= 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 }
