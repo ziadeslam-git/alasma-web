@@ -249,7 +249,8 @@ Dashboard month figures (`DashboardSummaryDto`): `booksSold`, `newCustomers`, `p
 ## Contract gaps
 
 - Not in the committed `openapi.json`: stores (where to find), abandoned carts, team picks (home section), a public
-  bundle `id`, the per-book notify-me count for `/admin/stock`.
+  bundle `id`.
+- Added at the T039 sync (2026-12-17) and used: `openStockAlertsCount` on `BookAdminListItemDto` (T047).
 - Added at `c023ee3` (2026-12-17) and used: `GET /stock-alerts/ids`, `POST`/`DELETE /books/{bookId}/stock-alert` (T044),
   `GET /me/books` with `MyBookDto` (T045), `POST /cart-reminders/unsubscribe` (T046).
 - Added at `a693eae` and now used: `ratingDistribution`, `discountEndsAt`, `HighlightsDto`, `BookQuoteDto`, the

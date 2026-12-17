@@ -33,8 +33,7 @@ export type StockColumnHandlers = {
   selectedId: number | null;
 };
 
-// The columns of design/AdmStock.dc.html. Not drawn because the contract has no data for them: the level bar and the
-// "أبلغني" counts (the cell shows the neutral dash). The line under the title is the internal code (no author field).
+// The columns of design/AdmStock.dc.html. Not drawn because the contract has no data for it: the level bar. The line under the title is the internal code (no author field).
 export function buildStockColumns(handlers: StockColumnHandlers): DataTableColumn<StockBook>[] {
   return [
     {
@@ -81,7 +80,15 @@ export function buildStockColumns(handlers: StockColumnHandlers): DataTableColum
       id: 'status',
     },
     {
-      cell: () => <span className={`${styles.chip} ${styles.chipGray}`}>—</span>,
+      // The customers waiting for the book (openStockAlertsCount); none keeps the neutral dash.
+      cell: (book) =>
+        book.openStockAlertsCount > 0 ? (
+          <span className={`${styles.chip} ${styles.chipIn}`}>
+            {copy.waiting.replace('{count}', formatNumber(book.openStockAlertsCount))}
+          </span>
+        ) : (
+          <span className={`${styles.chip} ${styles.chipGray}`}>—</span>
+        ),
       header: copy.columns.notify,
       id: 'notify',
       priority: 'low',

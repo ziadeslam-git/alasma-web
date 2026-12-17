@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 17/18 Done
+Status: In Progress · 18/19 Done
 
 ## Goal
 
@@ -62,6 +62,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T044](T044-notify-me-button.md)                      | زرار «أبلغني» للكتاب اللي مخزنه صفر                                                    | AlAsmaPro      | Done        |
 | [T045](T045-my-books-page.md)                         | صفحة «كتبي» (الكتب المشتراة)                                                           | AlAsmaPro      | Done        |
 | [T046](T046-cart-reminder-unsubscribe-page.md)        | صفحة إيقاف تذكيرات السلة                                                               | AlAsmaPro T036 | Done        |
+| [T047](T047-stock-notify-me-count.md)                 | عدد طلبات «أبلغني» في المخزون                                                          | AlAsmaPro T039 | Done        |
 
 ## Phase acceptance
 

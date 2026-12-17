@@ -59,6 +59,7 @@ function listItem(id: number, over: Json = {}): Json {
     isNew: false,
     isbn: null,
     lowStockThreshold: 5,
+    openStockAlertsCount: 0,
     price: 100,
     slug: `book-${id}`,
     status: 'Published',
@@ -285,7 +286,7 @@ test.describe('stock page', () => {
         json: paged([
           listItem(1),
           listItem(2, { stockQuantity: 3 }),
-          listItem(3, { stockQuantity: 0 }),
+          listItem(3, { openStockAlertsCount: 12, stockQuantity: 0 }),
         ]),
       });
     });
@@ -310,6 +311,8 @@ test.describe('stock page', () => {
     await expect(page.getByText('كتاب 2').first()).toBeVisible();
     await expect(page.locator('[data-tone=low]')).toHaveCount(1);
     await expect(page.locator('[data-tone=out]')).toHaveCount(1);
+    // the «أبلغني» column shows the API's open request count, and a dash when there is none
+    await expect(page.getByText(stock.waiting.replace('{count}', '12'))).toHaveCount(1);
     // the low-stock card is the API's own total
     await expect(page.getByText('9', { exact: true }).first()).toBeVisible();
 

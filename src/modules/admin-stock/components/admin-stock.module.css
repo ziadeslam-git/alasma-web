@@ -181,6 +181,11 @@
   color: var(--danger-ink);
 }
 
+.chipIn {
+  background: var(--g-t);
+  color: var(--g);
+}
+
 .chipGray {
   background: var(--admin-row-line);
   color: var(--ink-muted);

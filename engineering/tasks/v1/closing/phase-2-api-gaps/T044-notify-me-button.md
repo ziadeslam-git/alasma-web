@@ -60,7 +60,7 @@ backend's; the frontend needs nothing except `/checkout` staying reachable from 
       the done state and can be cancelled.
 - [ ] A signed-out customer is sent to sign in and comes back to the same book.
 - [ ] The owner's switch hides the action everywhere when off.
-- [ ] `/admin/stock` shows the count per book.
+- [x] `/admin/stock` shows the count per book — done in [T047](T047-stock-notify-me-count.md) once AlAsmaPro T039 added `openStockAlertsCount`.
 - [ ] Matches the frame at 390 and 1280, deviations named; gates green.
 
 ## Blockers
