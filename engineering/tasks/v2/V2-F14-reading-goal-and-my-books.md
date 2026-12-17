@@ -4,6 +4,8 @@ Status: To Do Depends on: —
 
 ## What
 
+> 2026-12-17: «كتبي» moved to V1 closing, see [T045](../v1/closing/phase-2-api-gaps/T045-my-books-page.md) (decision 013). The reading-goal card stays here.
+
 The reading-goal card in the account sidebar (flag `reading-goal`) and the «كتبي» library of bought books (flag
 `my-books`).
 

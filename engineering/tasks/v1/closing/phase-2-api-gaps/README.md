@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 14/15 Done
+Status: In Progress · 14/17 Done
 
 ## Goal
 
@@ -59,6 +59,8 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T040](T040-expected-delivery-date.md)                | تاريخ التسليم المتوقع (FE-9)                                                           | —          | Done        |
 | [T041](T041-email-logo-asset.md)                      | لوجو الإيميل `public/brand/logo-alasma-email.png`                                      | —          | In Progress |
 | [T043](T043-alerts-count-and-payment-method-error.md) | عداد التنبيهات ورسالة طرق الدفع                                                        | AlAsmaPro  | Done        |
+| [T044](T044-notify-me-button.md)                      | زرار «أبلغني» للكتاب اللي مخزنه صفر                                                    | AlAsmaPro  | Blocked     |
+| [T045](T045-my-books-page.md)                         | صفحة «كتبي» (الكتب المشتراة)                                                           | AlAsmaPro  | Blocked     |
 
 ## Phase acceptance
 

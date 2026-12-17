@@ -5,6 +5,8 @@ Pair: AlAsmaPro V2-17
 
 ## What
 
+> 2026-12-17: the notify-me button and the cart reminder moved to V1 closing, see [T044](../v1/closing/phase-2-api-gaps/T044-notify-me-button.md) (decision 013; backend T036/T037, flags `Marketing.CartReminders` and `Catalog.StockAlerts`). This file keeps the backend pairing.
+
 From Notion "Version 2" (ميزات منتجية مؤجّلة): «أبلغني» عند توفّر الكتاب وتذكير السلة المتروكة (إن لم تتبنّ في V1).
 Frontend side: the notify-me action on an out-of-stock book (card and book page), and the notify-me counts in the
 admin stock page.

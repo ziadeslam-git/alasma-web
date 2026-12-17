@@ -5,3 +5,4 @@
 - السبب: قرار Ziad؛ السبب غير مسجل.
 - البدائل المرفوضة: عرضهم «قريباً» في V1 (مفتاحي `my-books` و`reading-goal` = `hidden`).
 - الأثر: التفاصيل في [V2-F14](../tasks/v2/V2-F14-reading-goal-and-my-books.md).
+- تحديث 2026-12-17: «كتبي» اتنقلت للتنفيذ بالقرار [013](013-notify-me-cart-reminder-my-books-join-v1.md) (T045).
