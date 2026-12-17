@@ -59,8 +59,12 @@ describe('account overview', () => {
       'href',
       '/account/wishlist',
     );
-    // My books, notifications and the reading goal have no API: they are V2 and not shown at all (Task 41).
-    expect(screen.queryByText(messages.account.myBooks)).toBeNull();
+    expect(screen.getByRole('link', { name: messages.account.myBooks })).toHaveAttribute(
+      'href',
+      '/account/my-books',
+    );
+    // Notifications and the reading goal have no API: they are V2 and not shown at all (Task 41).
+    expect(screen.queryByText(messages.account.notifications)).toBeNull();
     expect(screen.queryByText(messages.account.notifications)).toBeNull();
     expect(screen.queryByText(messages.account.readingGoal)).toBeNull();
     expect(screen.queryByText(messages.site.soon)).toBeNull();

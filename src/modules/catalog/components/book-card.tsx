@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { AddToCartButton } from '@/modules/cart';
+import { NotifyMeButton } from '@/modules/stock-alerts';
 import { WishlistHeart } from '@/modules/wishlist';
 import { bookRoute } from '@/shared/config/routes';
 import { formatDate, formatDiscountBadge, formatMoney, formatNumber } from '@/shared/lib/format';
 import { BookCover } from '@/shared/ui/book-cover';
-import { Icon } from '@/shared/ui/icon';
 import { FeatureGate } from '@/shared/ui/soon';
 
 import type { BookCardItem } from '../types';
@@ -103,16 +103,11 @@ export function BookCard({
             <span />
           </FeatureGate>
           {isOutOfStock ? (
-            <FeatureGate feature="reservations-notify-me" label={soonLabel} whenSoon="hide">
-              <button
-                className={`${styles.actionButton} ${styles.notifyButton}`}
-                disabled
-                type="button"
-              >
-                <Icon name="bell" size="sm" />
-                <span>{text.notifyMe}</span>
-              </button>
-            </FeatureGate>
+            <NotifyMeButton
+              bookId={book.id}
+              className={`${styles.actionButton} ${styles.notifyButton}`}
+              title={book.title}
+            />
           ) : (
             <AddToCartButton bookId={book.id} className={styles.actionButton} title={book.title} />
           )}

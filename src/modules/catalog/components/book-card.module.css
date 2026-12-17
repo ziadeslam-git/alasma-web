@@ -251,6 +251,12 @@
   padding-inline: var(--space-4);
 }
 
+/* The request is registered: the button stays a pill but turns solid, so it reads as done. */
+.notifyButton[aria-pressed='true'] {
+  background: var(--green-700);
+  color: var(--cream-200);
+}
+
 .body {
   display: grid;
   gap: var(--space-1);

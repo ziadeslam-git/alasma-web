@@ -400,6 +400,13 @@
   background: var(--primary-hover);
 }
 
+/* «أبلغني» after the request: the outlined look of the secondary action, so it reads as done, not as a new action. */
+.primaryAction[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: none;
+}
+
 .secondaryAction {
   min-inline-size: 130px;
   border-color: var(--primary);

@@ -23,6 +23,7 @@ export const BACKEND_FEATURE_FLAGS = [
   'Catalog.Bundles',
   'Catalog.Reservations',
   'Catalog.Reviews',
+  'Catalog.StockAlerts',
   'Catalog.Wishlist',
   'Cms.StaticPages',
   'Marketing.Banners',
@@ -48,8 +49,9 @@ export const BACKEND_TO_FRONTEND_FEATURE_KEYS: Readonly<
   Record<BackendFeatureFlag, readonly FeatureKey[]>
 > = {
   'Catalog.Bundles': ['offers-bundles'],
-  'Catalog.Reservations': ['reservations-notify-me'],
+  'Catalog.Reservations': [],
   'Catalog.Reviews': ['reviews-section', 'review-helpful'],
+  'Catalog.StockAlerts': ['stock-alerts'],
   'Catalog.Wishlist': ['wishlist-heart'],
   'Cms.StaticPages': ['static-pages'],
   'Marketing.Banners': ['home-banners'],

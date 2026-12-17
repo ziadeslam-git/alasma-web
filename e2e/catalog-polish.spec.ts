@@ -118,15 +118,20 @@ test.describe('dev previews', () => {
       expect(rows.some((row) => row.hasDirOnCell)).toBe(false);
     });
 
-    test(`B out of stock keeps the label and hides the notify-me action (${width}px)`, async ({
+    test(`B out of stock keeps the label and shows the notify-me action (${width}px)`, async ({
       page,
     }, testInfo) => {
       onlyDesktopProject(testInfo);
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/dev/book?state=out-of-stock');
       await expect(page.getByText(messages.catalog.detail.stock.outOfStock)).toBeVisible();
-      await expect(page.locator('[data-feature="reservations-notify-me"]')).toHaveCount(0);
-      await expect(page.getByText(messages.catalog.detail.actions.notifyMe)).toHaveCount(0);
+      await expect(
+        page
+          .getByRole('button', {
+            name: new RegExp(messages.stockAlerts.requestLabel.split('{title}')[0] ?? ''),
+          })
+          .first(),
+      ).toBeVisible();
     });
 
     test(`B the store hides the unfinished filter rows and the facet note (${width}px)`, async ({

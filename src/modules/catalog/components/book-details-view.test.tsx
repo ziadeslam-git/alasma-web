@@ -18,6 +18,14 @@ vi.mock('@/modules/wishlist', () => ({
   ),
 }));
 
+vi.mock('@/modules/stock-alerts', () => ({
+  NotifyMeButton: ({ className }: { className?: string }) => (
+    <button className={className} type="button">
+      {messages.stockAlerts.notifyMe}
+    </button>
+  ),
+}));
+
 vi.mock('@/modules/cart', () => ({
   AddToCartButton: ({ title }: { title: string }) => <button type="button" aria-label={title} />,
 }));
@@ -319,12 +327,9 @@ describe('BookDetailsView', () => {
     expect(container.querySelectorAll('td[dir]')).toHaveLength(0);
   });
 
-  it('keeps the out-of-stock label and hides the notify-me action (Task 76)', () => {
-    const { container } = render(
-      <BookDetailsView book={{ ...sampleBook, stockStatus: 'OutOfStock' }} />,
-    );
+  it('keeps the out-of-stock label and shows the notify-me action (T044)', () => {
+    render(<BookDetailsView book={{ ...sampleBook, stockStatus: 'OutOfStock' }} />);
     expect(screen.getByText(messages.catalog.detail.stock.outOfStock)).toBeInTheDocument();
-    expect(container.querySelector('[data-feature="reservations-notify-me"]')).toBeNull();
-    expect(screen.queryByText(messages.catalog.detail.actions.notifyMe)).toBeNull();
+    expect(screen.getByRole('button', { name: messages.stockAlerts.notifyMe })).toBeInTheDocument();
   });
 });

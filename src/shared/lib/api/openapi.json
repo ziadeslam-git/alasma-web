@@ -3362,6 +3362,20 @@
         ],
         "type": "object"
       },
+      "CartReminderUnsubscribeRequest": {
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
       "CartWarningDto": {
         "properties": {
           "availableQuantity": {
@@ -5631,6 +5645,50 @@
         ],
         "type": "object"
       },
+      "MyBookDto": {
+        "properties": {
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bookId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "coverImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastPurchasedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "totalQuantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookId",
+          "slug",
+          "title",
+          "coverImageUrl",
+          "authors",
+          "totalQuantity",
+          "lastPurchasedAt"
+        ],
+        "type": "object"
+      },
       "MyPackageRequestDto": {
         "properties": {
           "authorName": {
@@ -7778,6 +7836,45 @@
           "items": {
             "items": {
               "$ref": "#/components/schemas/EventListItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalPages": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object"
+      },
+      "PagedResultOfMyBookDto": {
+        "properties": {
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyBookDto"
             },
             "type": "array"
           },
@@ -10370,6 +10467,21 @@
           "key",
           "title",
           "body"
+        ],
+        "type": "object"
+      },
+      "StockAlertIdsDto": {
+        "properties": {
+          "bookIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bookIds"
         ],
         "type": "object"
       },
@@ -31476,6 +31588,144 @@
         ]
       }
     },
+    "/api/v1/books/{bookId}/stock-alert": {
+      "delete": {
+        "description": "204. 404 stock_alert_book_not_found when the customer has no open request for the book.",
+        "operationId": "cancelStockAlert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "post": {
+        "description": "201 with Location. 404 stock_alert_book_not_found for a book that is missing, deleted or unpublished. 409 stock_alert_exists when the request is already open. 422 stock_alert_book_in_stock when the book is available now.",
+        "operationId": "requestStockAlert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/v1/books/{id}/reviews": {
       "post": {
         "description": "201 with the review in Pending state (it is public only after a moderator approves it). 404 review_book_not_found for a book that is missing or unpublished. 409 review_already_exists for a second review of the same book.",
@@ -32069,6 +32319,60 @@
             "Bearer": []
           }
         ],
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/api/v1/cart-reminders/unsubscribe": {
+      "post": {
+        "description": "Body { token } (the token of the link in the reminder email). 204 for every token of a good shape, real or not; a token of a wrong shape is 400. Anonymous. Uses the general rate limit.",
+        "operationId": "unsubscribeFromCartReminders",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartReminderUnsubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
         "tags": [
           "Cart"
         ]
@@ -33838,6 +34142,92 @@
         ],
         "tags": [
           "Addresses"
+        ]
+      }
+    },
+    "/api/v1/me/books": {
+      "get": {
+        "description": "The books the caller bought: every book of their Delivered orders whose payment is Approved, summed over the orders (a bundle counts through its books), most recently bought first. pageSize is 1 to 48 (default 20). The page has items, page, pageSize, totalCount, totalPages, hasPreviousPage and hasNextPage. A deleted book is not listed.",
+        "operationId": "listMyBooks",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMyBookDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Me"
         ]
       }
     },
@@ -35688,6 +36078,52 @@
             "description": "Too Many Requests"
           }
         },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/v1/stock-alerts/ids": {
+      "get": {
+        "description": "The ids of the books the customer asked to be told about (open requests only), so the frontend can show the state of the button on cached public pages.",
+        "operationId": "getStockAlertIds",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAlertIdsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
         "tags": [
           "Catalog"
         ]

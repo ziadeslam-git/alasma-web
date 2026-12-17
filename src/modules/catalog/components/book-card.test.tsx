@@ -19,6 +19,14 @@ vi.mock('@/modules/wishlist', () => ({
   ),
 }));
 
+vi.mock('@/modules/stock-alerts', () => ({
+  NotifyMeButton: ({ className }: { className?: string }) => (
+    <button className={className} type="button">
+      {messages.stockAlerts.notifyMe}
+    </button>
+  ),
+}));
+
 vi.mock('@/modules/cart', () => ({
   AddToCartButton: ({ title }: { title: string }) => <button type="button" aria-label={title} />,
 }));
@@ -105,9 +113,8 @@ describe('BookCard', () => {
     expect(container.querySelector('article')?.className).toContain('outOfStock');
     expect(container.querySelector('[data-feature="cart-page"]')).toBeNull();
 
-    // Task 76: the notify-me action is hidden (not dimmed with a badge) until its feature is live
-    expect(container.querySelector('[data-feature="reservations-notify-me"]')).toBeNull();
-    expect(screen.queryByText(text.notifyMe)).toBeNull();
+    // T044: an out-of-stock card carries the notify-me button instead of the add-to-cart one.
+    expect(screen.getByRole('button', { name: messages.stockAlerts.notifyMe })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 

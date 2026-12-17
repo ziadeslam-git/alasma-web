@@ -26,6 +26,8 @@ const moduleNames = [
   'books-seo',
   'seo-site',
   'wishlist',
+  'stock-alerts',
+  'my-books',
   'reviews',
   'newsletter',
   'offers',

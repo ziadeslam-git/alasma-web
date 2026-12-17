@@ -30,7 +30,7 @@ describe('visitor feature flags (T7)', () => {
     // Unbuilt features opened by the backend stay 'soon' regardless of the backend:
     expect(resolved['reviews-section']).toBe('live');
     expect(resolved['review-sort']).toBe('soon');
-    expect(resolved['reservations-notify-me']).toBe('soon');
+    expect(resolved['stock-alerts']).toBe('live');
     expect(resolved['home-banners']).toBe('soon');
     expect(resolved['publish-packages']).toBe('live');
     expect(resolved['manuscript-request']).toBe('live');

@@ -32,6 +32,14 @@ vi.mock('@/modules/wishlist', () => ({
   ),
 }));
 
+vi.mock('@/modules/stock-alerts', () => ({
+  NotifyMeButton: ({ className }: { className?: string }) => (
+    <button className={className} type="button">
+      {messages.stockAlerts.notifyMe}
+    </button>
+  ),
+}));
+
 vi.mock('@/modules/cart', () => ({
   AddToCartButton: ({ title }: { title: string }) => <button type="button" aria-label={title} />,
 }));

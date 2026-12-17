@@ -73,11 +73,9 @@ export function AccountNav({ footer }: { footer?: ReactNode }) {
     { href: routes.account, icon: 'dash', label: text.overview, isExact: true },
     {
       feature: 'my-books',
-      href: '#my-books',
+      href: routes.accountMyBooks,
       icon: 'book-open',
-      isPlaceholder: true,
       label: text.myBooks,
-      whenSoon: 'badge',
     },
     {
       href: routes.accountWishlist,

@@ -2,6 +2,7 @@
   "Catalog.Bundles",
   "Catalog.Reservations",
   "Catalog.Reviews",
+  "Catalog.StockAlerts",
   "Catalog.Wishlist",
   "Cms.StaticPages",
   "Marketing.Banners",

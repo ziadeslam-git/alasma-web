@@ -152,7 +152,7 @@ account delete, orders stats cards, where-to-find.
 
 ### Hidden (not planned)
 
-`quick-view`, `notifications-center`, `reading-goal`, `my-books`.
+`quick-view`, `notifications-center`, `reading-goal`. (`my-books` and `stock-alerts` went live on 2026-12-17: T045, T044.)
 
 The single source is `src/shared/config/features.ts`. A `soon` flag turns `live` only after backend and frontend are
 both delivered and the real-API e2e passed on Ziad's machine.

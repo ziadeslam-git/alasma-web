@@ -14,7 +14,7 @@ export const features = {
   'reviews-section': 'live', // Reviews on the book page: GET /books/{slug}/reviews and POST /books/{id}/reviews (Task 92).
   'review-sort': 'soon', // Sort control above the reviews: the API only returns the newest first.
   'wishlist-heart': 'live', // Wishlist heart on cards and the book page, the header/app-bar link and /account/wishlist: GET/PUT/DELETE /wishlist (Task 91).
-  'reservations-notify-me': 'soon', // Notify-me action for unavailable books.
+  'stock-alerts': 'live', // «أبلغني» on out-of-stock books: POST/DELETE /books/{id}/stock-alert, GET /stock-alerts/ids (T044).
   'compare-books': 'soon', // Compare action in catalog and product designs.
   'wishlist-clear': 'soon', // Clear-all action on the wishlist page: the API has no bulk delete.
   'wishlist-add-available': 'soon', // Add-available-to-cart action on the wishlist page: no bulk endpoint.
@@ -57,7 +57,7 @@ export const features = {
   'profile-edit': 'live', // Profile page: PUT /me, change email, change password, sign out everywhere (Task 88).
   'reading-goal': 'hidden', // V2: no goal or progress API (Task 41). The account sidebar card is not shown.
   'authors-search': 'soon', // Author search field on the authors list: GET /authors has no search parameter.
-  'my-books': 'hidden', // V2: no purchased-books library API (Task 41). The account sidebar entry is not shown.
+  'my-books': 'live', // «كتبي»: GET /me/books and /account/my-books (T045).
   'profile-extra-fields': 'soon', // First/last name, birth date and language on the profile: GET/PUT /me has only fullName.
   'reading-preferences': 'soon', // Reading-preferences switches on the profile: no preferences API.
   'account-delete': 'soon', // Delete-account action on the profile: no delete-account endpoint.

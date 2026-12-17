@@ -17,6 +17,7 @@ export const routes = {
   accountAddresses: '/account/addresses',
   accountOrders: '/account/orders',
   accountWishlist: '/account/wishlist',
+  accountMyBooks: '/account/my-books',
   checkout: '/checkout',
   publish: '/publish',
   bestsellers: '/bestsellers',

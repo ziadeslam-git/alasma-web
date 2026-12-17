@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { NotifyMeButton } from '@/modules/stock-alerts';
 import { WishlistHeart } from '@/modules/wishlist';
 import { isLive, type FeatureKey } from '@/shared/config/features';
 import { authorRoute, categoryRoute, routes } from '@/shared/config/routes';
@@ -271,7 +272,7 @@ export function BookDetailsView({
               </span>
             ) : isLowStock ? (
               <span className={`${styles.stockStatus} ${styles.stockLow}`}>
-                {/* no bell here: it is the notify-me icon (reservations-notify-me, hidden while soon), and a bell beside
+                {/* no bell here: it is the notify-me icon (stock-alerts), and a bell beside
                     "order now" read as a notification control that does nothing (Task 84) */}
                 <span>{text.stock.lowStock}</span>
               </span>
@@ -298,16 +299,11 @@ export function BookDetailsView({
 
           <div className={styles.actionsRow}>
             {isOutOfStock ? (
-              <FeatureGate feature="reservations-notify-me" label={soonLabel} whenSoon="hide">
-                <button
-                  className={`${styles.optionBtn} ${styles.primaryAction}`}
-                  disabled
-                  type="button"
-                >
-                  <Icon name="bell" size="sm" />
-                  <span>{text.actions.notifyMe}</span>
-                </button>
-              </FeatureGate>
+              <NotifyMeButton
+                bookId={book.id}
+                className={`${styles.optionBtn} ${styles.primaryAction}`}
+                title={book.title}
+              />
             ) : (
               <PurchaseControls bookId={book.id} title={book.title} />
             )}

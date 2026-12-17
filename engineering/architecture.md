@@ -131,7 +131,7 @@ src/modules/<feature>/
 
 - Storefront: `catalog`, `authors`, `home`, `search`, `offers`, `events`, `pages`, `reviews`, `publishing`,
   `newsletter`, `books-seo`, `seo-site`.
-- Customer: `auth`, `auth-screens`, `account`, `addresses`, `cart`, `checkout`, `orders`, `wishlist`.
+- Customer: `auth`, `auth-screens`, `account`, `addresses`, `cart`, `checkout`, `orders`, `wishlist`, `stock-alerts`, `my-books`.
 - Dashboard: 28 `admin-*` modules; `admin-shell` holds the gate, sidebar, permission checks and global search.
 
 ### `src/shared`
@@ -161,8 +161,9 @@ module calls (read from its `api/` files at `a693eae`).
 | `seo-site`, `books-seo`                                                            | `sitemap`; `books-seo` builds metadata and JSON-LD from catalog data                                                          |
 | `auth`, `auth-screens`                                                             | `auth/*` (login, register, refresh, logout, confirm, reset), `me`                                                             |
 | `account`, `addresses`                                                             | `me`, `me/email`, `me/addresses`, `shipping/zones`                                                                            |
-| `cart`, `checkout`                                                                 | `cart`, `cart/items`, `coupons/validate`, `checkout/preview`, `orders`, `payment-methods`                                     |
+| `cart`, `checkout`                                                                 | `cart-reminders/unsubscribe`, `cart`, `cart/items`, `coupons/validate`, `checkout/preview`, `orders`, `payment-methods`       |
 | `orders`, `wishlist`                                                               | `orders`, `orders/{id}`, `shipping/zones`, `wishlist`, `wishlist/ids`                                                         |
+| `stock-alerts`, `my-books`                                                         | `books/{bookId}/stock-alert`, `stock-alerts/ids`, `me/books`                                                                  |
 | `admin-shell`                                                                      | `admin/search`; gate, sidebar, permission checks                                                                              |
 | `admin-dashboard`                                                                  | `admin/dashboard`, `admin/orders`, `admin/books`                                                                              |
 | `admin-books`, `admin-stock`, `admin-taxonomy`                                     | `admin/books`, `admin/authors`, `admin/categories`, `admin/publishers`, `admin/book-requests`                                 |

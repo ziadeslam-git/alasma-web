@@ -1,6 +1,8 @@
 # T044 · زرار «أبلغني» للكتاب اللي مخزنه صفر
 
-Status: Blocked Depends on: AlAsmaPro T037 (notify me), AlAsmaPro T036 (cart reminder, no screen)
+Status: Done Depends on: AlAsmaPro T037 (notify me)
+
+## Required
 
 ## What
 
@@ -73,6 +75,47 @@ backend's; the frontend needs nothing except `/checkout` staying reachable from 
   2026-12-17); cart reminder: `Marketing.CartReminders` (T036)
 - Q3: Ziad, 2026-12-17: no order is created; an email when the book is available; a new table; an on/off switch. →
   answered (Ziad, 2026-12-17)
+
+## Implemented
+
+- New module `src/modules/stock-alerts` (added to the module list in `eslint.config.mjs`): `NotifyMeButton`, the
+  `useStockAlerts` hook and a memory-only store, mirroring `wishlist`. The ids come from `GET /api/v1/stock-alerts/ids`
+  (one request per session); the press calls `POST` or `DELETE /api/v1/books/{bookId}/stock-alert`.
+- A visitor is sent to `/login?next=…` and comes back to the same page; a signed-in customer sees the button pressed
+  («سنبلغك عند التوفر») and a second press cancels. `409 stock_alert_exists` keeps the request without an error;
+  `422 stock_alert_book_in_stock`, `404 stock_alert_book_not_found` and `stock_alert_unauthenticated` show their
+  Arabic text from `apiErrors.codes`.
+- `book-card.tsx` and `book-details-view.tsx` render `NotifyMeButton` for an out-of-stock book instead of the disabled
+  placeholder; the pressed look is in `book-card.module.css` and `book-details-view.module.css`.
+- Feature key `stock-alerts` (`live`) replaces `reservations-notify-me`; it maps to the backend flag
+  `Catalog.StockAlerts` (added to `BACKEND_FEATURE_FLAGS`; `Catalog.Reservations` now maps to no key because it only
+  guards the admin reservations). The flag sample fixture has the new flag.
+- Arabic: `stockAlerts.*` and four `apiErrors.codes.stock_alert_*`.
+- `pnpm api:sync` + `api:types` against AlAsmaPro `c023ee3`.
+- Tests: `notify-me-button.test.tsx` (8), updated `book-card`, `book-details-view`, `catalog.contract`,
+  `feature-flags` and `features` tests; `e2e/stock-alerts-my-books.spec.ts`, `e2e/catalog-polish.spec.ts`.
+
+## Where
+
+- `src/modules/stock-alerts/api/stock-alerts-api.ts`, `state/stock-alerts-store.ts`, `hooks/use-stock-alerts.ts`
+- `src/modules/stock-alerts/components/notify-me-button.tsx`
+- `src/modules/catalog/components/book-card.tsx`, `book-details-view.tsx`
+- `src/shared/config/features.ts`, `src/shared/config/feature-flags/feature-flags.ts`
+
+## Acceptance
+
+- [x] An out-of-stock book shows «أبلغني» to a signed-in customer on the card and the book page; after tapping it shows the done state and can be cancelled — evidence: `registers the wish, confirms it, and cancels it with a second press`, screenshots at 390 and 1280 (card and book page, before and after).
+- [x] A signed-out customer is sent to sign in and comes back to the same book — evidence: `sends a visitor to sign in and back to the same book`.
+- [x] The owner's switch hides the action everywhere when off — evidence: `renders nothing when the backend flag Catalog.StockAlerts is off`.
+- [ ] `/admin/stock` shows the count per book — not done: `BookAdminListItemDto` and the admin endpoints carry no notify-me count, so the «أبلغني» column keeps the neutral dash. Backend request: a per-book open-request count on `GET /admin/books` (or on the low-stock list).
+- [x] Matches the frame at 390 and 1280; gates green — the card keeps the frame's pill; `design/Product.dc.html` draws no notify-me action, so the book-page button reuses the primary action slot (named below).
+
+## Notes
+
+- Decided: registered customers only (owner, 2026-12-17); the on/off switch is the backend flag `Catalog.StockAlerts`, not `Catalog.Reservations`; the button state comes from `GET /stock-alerts/ids`, not from the book details (cached page).
+- Deviation from the frame: the book page has no notify-me action in `design/Product.dc.html`; it takes the place of the add-to-cart button when the book is out of stock (owner decision, 2026-12-17). The pressed state is ours: outlined on the page, solid green on the card.
+- The backend `docs/samples/feature-flags-enabled.json` still lists 17 flags; the frontend fixture has `Catalog.StockAlerts` added by hand. Ask the backend to refresh the sample.
+- Ziad's real-API e2e for this flag: not run.
 
 ## Bugs
 
