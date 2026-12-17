@@ -58,7 +58,7 @@
 
 .quote {
   display: block;
-  max-inline-size: 14ch;
+  max-inline-size: 18ch;
   margin: 0;
   color: var(--on-brand);
   font-family: var(--font-display);
@@ -85,7 +85,12 @@
   display: grid;
   place-items: center;
   padding: var(--space-12) var(--space-8);
-  background: var(--surface);
+  background: var(--bg);
+}
+
+/* The phone brand band: hidden on a desktop, where the brand panel is beside the form. */
+.phoneBrand {
+  display: none;
 }
 
 @keyframes float {
@@ -111,16 +116,43 @@
 @media (width <= 1000px) {
   .split {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .brand {
     display: none;
+  }
+
+  /* The brand panel becomes a slim green band with the logo, so the form page still says whose it is. */
+  .phoneBrand {
+    position: relative;
+    display: grid;
+    min-block-size: calc(var(--space-20) + var(--space-8));
+    place-items: center;
+    overflow: hidden;
+    background: var(--surface-brand);
+  }
+
+  .phoneLogo {
+    position: relative;
+    inline-size: auto;
+    block-size: calc(var(--space-10) + var(--space-2));
+    filter: brightness(0) invert(1);
+  }
+
+  .phoneFeather {
+    inset-block-end: -60%;
+    inset-inline-end: -8%;
+    inline-size: 52%;
+    color: var(--surface);
+    opacity: 0.08;
+    transform: scaleX(-1) rotate(-6deg);
   }
 }
 
 @media (width <= 760px) {
   .formPanel {
     place-items: start center;
-    padding: var(--space-6) var(--space-4) calc(var(--space-8) + var(--space-1));
+    padding: var(--space-5) var(--space-4) calc(var(--space-8) + var(--space-1));
   }
 }

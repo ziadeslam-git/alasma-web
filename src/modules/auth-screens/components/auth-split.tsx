@@ -30,6 +30,18 @@ export function AuthSplit({ children }: { children: ReactNode }) {
         </div>
         <span className={styles.copyright}>{text.brandCopyright}</span>
       </aside>
+      <header className={styles.phoneBrand}>
+        <span aria-hidden="true" className={`${styles.feather} ${styles.phoneFeather}`} />
+        <Image
+          alt={messages.site.brand}
+          className={styles.phoneLogo}
+          height={136}
+          priority
+          src="/logo-alasma.svg"
+          unoptimized
+          width={168}
+        />
+      </header>
       <main className={styles.formPanel} id="main-content">
         {children}
       </main>

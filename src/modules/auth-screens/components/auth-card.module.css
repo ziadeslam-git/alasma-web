@@ -1,7 +1,18 @@
-/* The form column of the split screen: at most 420px wide, no card chrome (design .au__f). */
+/* The form column of the split screen: at most 420px of form on a white card over the cream panel (Ziad, 2026-12-17:
+   the bare form on white looked poor). */
 .card {
   inline-size: 100%;
-  max-inline-size: calc(var(--space-20) * 5 + var(--space-5));
+  max-inline-size: calc(var(--space-20) * 5 + var(--space-5) + var(--space-16));
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+@media (width <= 760px) {
+  .card {
+    padding: var(--space-6) var(--space-5);
+  }
 }
 
 /* A signed-in visitor on /login: the form renders nothing while the redirect runs, so the column is not shown either */

@@ -47,7 +47,7 @@ export function BookCard({
     styles.card,
     isOutOfStock ? styles.outOfStock : '',
     removeSlot ? styles.hasRemove : '',
-    isTile || removeSlot ? styles.tile : '',
+    isTile ? styles.tile : '',
   ]
     .filter(Boolean)
     .join(' ');
