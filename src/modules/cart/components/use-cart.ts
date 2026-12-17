@@ -44,8 +44,14 @@ export function useCart() {
       if (version === requestVersion.current)
         setState({ userId, cart, error: null, isLoading: false });
     } catch (error) {
+      // A failed refresh keeps the cart that is already on screen: only a cart that never loaded shows the error.
       if (version === requestVersion.current)
-        setState({ userId, cart: null, error, isLoading: false });
+        setState((current) => ({
+          userId,
+          cart: current?.userId === userId ? current.cart : null,
+          error,
+          isLoading: false,
+        }));
     }
   }, [userId]);
   useEffect(() => {
@@ -73,11 +79,16 @@ export function useCart() {
     };
   }, [refresh, userId]);
   const current = userId !== undefined && state?.userId === userId ? state : null;
+  const cart = current?.cart ?? null;
   return {
-    cart: current?.cart ?? null,
+    cart,
+    // The loading state is only for a cart that has not arrived yet. A refresh after a change (isRefreshing) keeps the
+    // current cart rendered, so the page and the drawer never flash back to a skeleton.
     isLoading:
-      status === 'loading' || (userId !== undefined && (current === null || current.isLoading)),
-    error: current?.error ?? null,
+      status === 'loading' ||
+      (userId !== undefined && (current === null || (current.isLoading && cart === null))),
+    isRefreshing: current?.isLoading === true && cart !== null,
+    error: cart ? null : (current?.error ?? null),
     refresh,
   };
 }

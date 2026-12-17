@@ -275,6 +275,14 @@
   line-height: 1.4;
 }
 
+.pendingValue {
+  opacity: 0.5;
+}
+
+.item[aria-busy='true'] {
+  opacity: 0.85;
+}
+
 .summaryRow {
   display: flex;
   align-items: center;

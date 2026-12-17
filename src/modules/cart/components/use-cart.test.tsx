@@ -41,4 +41,23 @@ describe('useCart', () => {
 
     await waitFor(() => expect(getCart.mock.calls.length).toBe(calls + 1));
   });
+
+  it('keeps the cart on screen while it refreshes and after a refresh fails', async () => {
+    const { result } = renderHook(() => useCart());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    let reject: (reason: unknown) => void = () => undefined;
+    getCart.mockImplementationOnce(() => new Promise((_, no) => (reject = no)));
+
+    act(() => notifyCartChanged());
+
+    await waitFor(() => expect(result.current.isRefreshing).toBe(true));
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.cart).toBe(emptyCart);
+
+    await act(async () => reject(new Error('offline')));
+
+    await waitFor(() => expect(result.current.isRefreshing).toBe(false));
+    expect(result.current.cart).toBe(emptyCart);
+    expect(result.current.error).toBeNull();
+  });
 });

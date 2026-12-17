@@ -244,3 +244,66 @@ it('says a Library coupon covers only the own books, with the eligible amount of
     validate.mockRestore();
   }
 });
+
+const line = (itemId: number, quantity: number) => ({
+  itemId,
+  kind: 'Book' as const,
+  productId: itemId,
+  slug: `book-${itemId}`,
+  title: `Book ${itemId}`,
+  coverImageUrl: null,
+  quantity,
+  listUnitPrice: 10,
+  unitPrice: 10,
+  lineTotal: quantity * 10,
+  discountPercent: 0,
+  warnings: [],
+});
+const twoLines = {
+  subtotal: 30,
+  itemsCount: 2,
+  totalQuantity: 3,
+  items: [line(1, 1), line(2, 2)],
+};
+
+it('shows the new quantity at once, marks only that line and the totals as pending, and keeps the cart on screen', async () => {
+  let finish: () => void = () => undefined;
+  vi.spyOn(cartApi, 'updateQuantity').mockImplementationOnce(
+    () => new Promise<void>((resolve) => (finish = resolve)),
+  );
+  const { container } = render(<CartView cart={twoLines} />);
+  const [plus] = screen.getAllByRole('button', { name: messages.cart.increaseQuantity });
+  const rowOne = screen.getByRole('heading', { name: 'Book 1' }).closest('li');
+
+  fireEvent.click(plus as HTMLElement);
+
+  await waitFor(() => expect(within(rowOne as HTMLElement).getByText('2')).toBeVisible());
+  expect(rowOne).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('heading', { name: 'Book 2' }).closest('li')).not.toHaveAttribute(
+    'aria-busy',
+  );
+  expect(plus).toBeDisabled();
+  expect(container.querySelector('aside')).toHaveAttribute('aria-busy', 'true');
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  // the other line stays usable
+  expect(screen.getAllByRole('button', { name: messages.cart.increaseQuantity })[1]).toBeEnabled();
+  finish();
+});
+
+it('rolls the quantity back and shows the Arabic reason when the API refuses', async () => {
+  vi.spyOn(cartApi, 'updateQuantity').mockRejectedValueOnce(
+    new ApiError({ kind: 'problem', status: 409, code: 'stock_insufficient' }),
+  );
+  render(<CartView cart={twoLines} />);
+  const rowOne = screen.getByRole('heading', { name: 'Book 1' }).closest('li') as HTMLElement;
+
+  fireEvent.click(screen.getAllByRole('button', { name: messages.cart.increaseQuantity })[0]!);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    getApiErrorMessage(new ApiError({ kind: 'problem', status: 409, code: 'stock_insufficient' })),
+  );
+  expect(within(rowOne).queryByText('2')).not.toBeInTheDocument();
+  expect(within(rowOne).getByText('1')).toBeVisible();
+  expect(rowOne).not.toHaveAttribute('aria-busy');
+  expect(screen.getAllByRole('button', { name: messages.cart.increaseQuantity })[0]).toBeEnabled();
+});

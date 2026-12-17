@@ -8,7 +8,7 @@ import { useCart } from './use-cart';
 import styles from './cart-view.module.css';
 
 export function CartPageClient() {
-  const { cart, isLoading, error } = useCart();
+  const { cart, isLoading, isRefreshing, error } = useCart();
   if (isLoading)
     return (
       <div className={styles.container} aria-label={messages.cart.loading} role="status">
@@ -31,5 +31,5 @@ export function CartPageClient() {
         )}
       </div>
     );
-  return <CartView cart={cart} />;
+  return <CartView cart={cart} isRefreshing={isRefreshing} />;
 }

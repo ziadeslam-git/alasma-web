@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
@@ -19,7 +19,28 @@ import { clearCart, removeItem, updateQuantity, validateCoupon } from '../api/ca
 import { notifyCartChanged } from '../cart-events';
 import styles from './cart-view.module.css';
 
-export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: boolean }) {
+type RowState = {
+  // Lines whose request is in flight, the quantity shown at once for a line while it is in flight or its cart is on the
+  // way (the API's own number replaces it when the cart arrives), and the cart that was on screen when a line's request
+  // finished: a line waits for the refreshed cart for as long as that same cart is still shown.
+  pending: number[];
+  quantities: Record<number, number>;
+  settledOn: Record<number, Cart>;
+};
+
+function without(quantities: Record<number, number>, id: number) {
+  return Object.fromEntries(Object.entries(quantities).filter(([key]) => Number(key) !== id));
+}
+
+export function CartView({
+  cart,
+  isRefreshing = false,
+  readOnly = false,
+}: {
+  cart: Cart;
+  isRefreshing?: boolean;
+  readOnly?: boolean;
+}) {
   const text = messages.cart;
   const [isPending, setPending] = useState(false);
   const [isConfirming, setConfirming] = useState(false);
@@ -29,8 +50,49 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
   const couponErrorId = useId();
   const [error, setError] = useState('');
   const [isEmailUnconfirmed, setEmailUnconfirmed] = useState(false);
+  const [rows, setRows] = useState<RowState>({ pending: [], quantities: {}, settledOn: {} });
+  const cartRef = useRef(cart);
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+  const isAwaiting = (id: number) => isRefreshing && rows.settledOn[id] === cart;
+  const isLineBusy = (id: number) => rows.pending.includes(id) || isAwaiting(id);
+  const hasRowPending = rows.pending.length > 0;
+  // The totals are the API's: until the new ones arrive the old ones stay, marked as pending.
+  const isTotalsPending = hasRowPending || cart.items.some((item) => isAwaiting(item.itemId));
+  // One line at a time: its own buttons are disabled while its request runs, so its results cannot arrive out of order.
+  async function changeLine(itemId: number, action: () => Promise<void>, quantity?: number) {
+    if (readOnly || rows.pending.includes(itemId)) return;
+    setError('');
+    setEmailUnconfirmed(false);
+    setRows((current) => ({
+      ...current,
+      pending: [...current.pending, itemId],
+      quantities:
+        quantity === undefined ? current.quantities : { ...current.quantities, [itemId]: quantity },
+    }));
+    try {
+      await action();
+      setRows((current) => ({
+        ...current,
+        pending: current.pending.filter((id) => id !== itemId),
+        settledOn: { ...current.settledOn, [itemId]: cartRef.current },
+      }));
+      notifyCartChanged();
+    } catch (cause) {
+      // Roll back: the number goes back to the API's own, with the Arabic reason.
+      setRows((current) => ({
+        ...current,
+        pending: current.pending.filter((id) => id !== itemId),
+        quantities: without(current.quantities, itemId),
+      }));
+      if (cause instanceof ApiError && cause.status === 403 && cause.code === 'email_not_confirmed')
+        setEmailUnconfirmed(true);
+      setError(cause instanceof ApiError ? getApiErrorMessage(cause) : text.error);
+    }
+  }
   async function run(action: () => Promise<void>) {
-    if (isPending || readOnly) return;
+    if (isPending || hasRowPending || readOnly) return;
     setPending(true);
     setError('');
     setEmailUnconfirmed(false);
@@ -46,7 +108,7 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
     }
   }
   async function applyCoupon() {
-    if (isPending || readOnly) return;
+    if (isPending || hasRowPending || readOnly) return;
     setPending(true);
     setCouponError('');
     setEmailUnconfirmed(false);
@@ -108,109 +170,140 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
         <div className={styles.layout}>
           <div>
             <ul className={styles.items}>
-              {cart.items.map((item) => (
-                <li className={styles.item} key={item.itemId}>
-                  <BookCover
-                    as="div"
-                    className={styles.cover}
-                    imageUrl={item.coverImageUrl}
-                    sizes={BOOK_COVER_SIZES_THUMB}
-                    title={item.title}
-                    variantKey={item.slug}
-                  />
-                  <div className={styles.itemBody}>
-                    <div className={styles.itemTop}>
-                      <div className={styles.itemTitle}>
-                        <h2>{item.title}</h2>
-                        {item.warnings.map((warning) => (
-                          <span className={styles.tag} key={warning.code}>
-                            {warning.code === 'out_of_stock'
-                              ? text.outOfStock
-                              : warning.code === 'insufficient_stock'
-                                ? text.limited
-                                : text.unavailable}
-                          </span>
-                        ))}
+              {cart.items.map((item) => {
+                const isLinePending = isLineBusy(item.itemId);
+                const quantity = isLinePending
+                  ? (rows.quantities[item.itemId] ?? item.quantity)
+                  : item.quantity;
+
+                return (
+                  <li
+                    aria-busy={isLinePending || undefined}
+                    className={styles.item}
+                    key={item.itemId}
+                  >
+                    <BookCover
+                      as="div"
+                      className={styles.cover}
+                      imageUrl={item.coverImageUrl}
+                      sizes={BOOK_COVER_SIZES_THUMB}
+                      title={item.title}
+                      variantKey={item.slug}
+                    />
+                    <div className={styles.itemBody}>
+                      <div className={styles.itemTop}>
+                        <div className={styles.itemTitle}>
+                          <h2>{item.title}</h2>
+                          {item.warnings.map((warning) => (
+                            <span className={styles.tag} key={warning.code}>
+                              {warning.code === 'out_of_stock'
+                                ? text.outOfStock
+                                : warning.code === 'insufficient_stock'
+                                  ? text.limited
+                                  : text.unavailable}
+                            </span>
+                          ))}
+                        </div>
+                        <p
+                          className={`${styles.lineTotal} ${isLinePending ? styles.pendingValue : ''}`}
+                          aria-live="polite"
+                        >
+                          {formatMoney(item.lineTotal)}
+                        </p>
                       </div>
-                      <p className={styles.lineTotal} aria-live="polite">
-                        {formatMoney(item.lineTotal)}
+                      <p className={styles.unitPrice}>
+                        {item.discountPercent > 0 ? <s>{formatMoney(item.listUnitPrice)}</s> : null}
+                        <span>{formatMoney(item.unitPrice)}</span>
+                        {item.warnings.map((warning) =>
+                          warning.code === 'insufficient_stock' &&
+                          warning.availableQuantity !== null ? (
+                            <span key={warning.code}>
+                              {text.available.replace(
+                                '{count}',
+                                formatNumber(warning.availableQuantity),
+                              )}
+                            </span>
+                          ) : null,
+                        )}
                       </p>
-                    </div>
-                    <p className={styles.unitPrice}>
-                      {item.discountPercent > 0 ? <s>{formatMoney(item.listUnitPrice)}</s> : null}
-                      <span>{formatMoney(item.unitPrice)}</span>
-                      {item.warnings.map((warning) =>
-                        warning.code === 'insufficient_stock' &&
-                        warning.availableQuantity !== null ? (
-                          <span key={warning.code}>
-                            {text.available.replace(
-                              '{count}',
-                              formatNumber(warning.availableQuantity),
-                            )}
-                          </span>
-                        ) : null,
-                      )}
-                    </p>
-                    <div className={styles.itemFoot}>
-                      <div className={styles.links}>
-                        <button
-                          className={styles.linkButton}
-                          disabled={readOnly || isPending}
-                          onClick={() => void run(() => removeItem(item.itemId))}
-                          type="button"
-                        >
-                          <Icon name="trash" size="sm" />
-                          {text.remove}
-                        </button>
-                        <FeatureGate feature="save-for-later" label={messages.site.soon}>
-                          <button className={styles.linkButton} type="button">
-                            <Icon name="bookmark" size="sm" />
-                            {text.saveForLater}
+                      <div className={styles.itemFoot}>
+                        <div className={styles.links}>
+                          <button
+                            className={styles.linkButton}
+                            disabled={readOnly || isPending || rows.pending.includes(item.itemId)}
+                            onClick={() =>
+                              void changeLine(item.itemId, () => removeItem(item.itemId))
+                            }
+                            type="button"
+                          >
+                            <Icon name="trash" size="sm" />
+                            {text.remove}
                           </button>
-                        </FeatureGate>
-                      </div>
-                      <div className={styles.stepper}>
-                        <button
-                          aria-label={messages.cart.increaseQuantity}
-                          disabled={readOnly || isPending}
-                          onClick={() =>
-                            void run(() => updateQuantity(item.itemId, item.quantity + 1))
-                          }
-                          type="button"
-                        >
-                          <Icon name="plus" size="sm" />
-                        </button>
-                        <span>{formatNumber(item.quantity)}</span>
-                        <button
-                          aria-label={messages.cart.decreaseQuantity}
-                          disabled={readOnly || isPending || item.quantity <= 1}
-                          onClick={() =>
-                            void run(() => updateQuantity(item.itemId, item.quantity - 1))
-                          }
-                          type="button"
-                        >
-                          <Icon name="minus" size="sm" />
-                        </button>
+                          <FeatureGate feature="save-for-later" label={messages.site.soon}>
+                            <button className={styles.linkButton} type="button">
+                              <Icon name="bookmark" size="sm" />
+                              {text.saveForLater}
+                            </button>
+                          </FeatureGate>
+                        </div>
+                        <div className={styles.stepper}>
+                          <button
+                            aria-label={messages.cart.increaseQuantity}
+                            disabled={readOnly || isPending || rows.pending.includes(item.itemId)}
+                            onClick={() =>
+                              void changeLine(
+                                item.itemId,
+                                () => updateQuantity(item.itemId, quantity + 1),
+                                quantity + 1,
+                              )
+                            }
+                            type="button"
+                          >
+                            <Icon name="plus" size="sm" />
+                          </button>
+                          <span>{formatNumber(quantity)}</span>
+                          <button
+                            aria-label={messages.cart.decreaseQuantity}
+                            disabled={
+                              readOnly ||
+                              isPending ||
+                              rows.pending.includes(item.itemId) ||
+                              quantity <= 1
+                            }
+                            onClick={() =>
+                              void changeLine(
+                                item.itemId,
+                                () => updateQuantity(item.itemId, quantity - 1),
+                                quantity - 1,
+                              )
+                            }
+                            type="button"
+                          >
+                            <Icon name="minus" size="sm" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
             <button
               className={styles.clear}
-              disabled={readOnly || isPending}
+              disabled={readOnly || isPending || hasRowPending}
               onClick={() => setConfirming(true)}
               type="button"
             >
               {text.clear}
             </button>
           </div>
-          <aside className={styles.summary}>
+          <aside aria-busy={isTotalsPending || undefined} className={styles.summary}>
             <h2>{messages.checkout.summaryTitle}</h2>
             <div className={styles.summaryRow} aria-live="polite">
               <span>{text.subtotal}</span>
-              <b>{formatMoney(cart.subtotal)}</b>
+              <b className={isTotalsPending ? styles.pendingValue : undefined}>
+                {formatMoney(cart.subtotal)}
+              </b>
             </div>
             {couponResult ? (
               <div className={styles.summaryRow}>
@@ -233,7 +326,7 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
               </label>
               <button
                 className={styles.couponButton}
-                disabled={readOnly || isPending || !coupon.trim()}
+                disabled={readOnly || isPending || hasRowPending || !coupon.trim()}
                 onClick={() => void applyCoupon()}
                 type="button"
               >
@@ -260,7 +353,9 @@ export function CartView({ cart, readOnly = false }: { cart: Cart; readOnly?: bo
             </div>
             <div className={styles.total}>
               <span>{text.total}</span>
-              <b>{formatMoney(totalAmount)}</b>
+              <b className={isTotalsPending ? styles.pendingValue : undefined}>
+                {formatMoney(totalAmount)}
+              </b>
             </div>
             <p className={styles.shippingNote}>{text.shippingAtCheckout}</p>
             <ButtonLink
