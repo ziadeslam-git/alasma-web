@@ -310,8 +310,3 @@
   color: var(--surface);
   font: 700 15px/1 var(--font-sans);
 }
-
-.accountMenu {
-  display: grid;
-  gap: var(--space-3);
-}

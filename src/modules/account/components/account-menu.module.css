@@ -1,0 +1,124 @@
+/* The account menu opened from the avatar: a small card under it on a desktop, a bottom sheet on a phone. */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  z-index: 60;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  inline-size: 300px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.whoAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--green-300), var(--green-600));
+  color: var(--surface);
+  font: 700 18px/1 var(--font-sans);
+}
+
+.whoText {
+  display: grid;
+  min-inline-size: 0;
+  font-family: var(--font-sans);
+}
+
+.whoText b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.whoText small {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 15px/1.4 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+.item svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.item:hover {
+  background: color-mix(in srgb, var(--green-100) 55%, var(--surface));
+}
+
+.item[aria-current='page'] {
+  background: color-mix(in srgb, var(--success-soft) 70%, var(--surface));
+  font-weight: 700;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.divider {
+  margin: var(--space-1) var(--space-3);
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.logout,
+.logout svg {
+  color: var(--danger-ink);
+}
+
+.logout:hover {
+  background: var(--danger-soft);
+}
