@@ -58,6 +58,13 @@ export const EMPTY_BOOK_VALUES: BookFormValues = {
   translatorId: '',
 };
 
+// The API stores an ISBN without dashes or spaces (the API now normalizes it), so the form sends it that way and the duplicate check
+// compares like with like.
+function compactIsbn(value: string): string | null {
+  const digits = value.replace(/[\s-]/g, '');
+  return digits === '' ? null : digits;
+}
+
 const text = (value: number | string | null | undefined) =>
   value === null || value === undefined ? '' : String(value);
 
@@ -158,7 +165,7 @@ export function buildBookFormData({
     coverType: values.coverType,
     description: values.description,
     internalCode: values.internalCode.trim(),
-    isbn: values.isbn.trim() === '' ? null : values.isbn.trim(),
+    isbn: compactIsbn(values.isbn),
     language: values.language,
     lowStockThreshold: optionalNumber(values.lowStockThreshold),
     pageCount: optionalNumber(values.pageCount),

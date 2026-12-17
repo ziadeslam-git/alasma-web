@@ -17,3 +17,4 @@ One file per owner decision: `NNN-slug.md`. The next number is the highest + 1. 
 | [011](011-house-library-and-coupon-scope.md)           | مكتبة الأسمى ونطاق الكوبون                   | 2026-12-07                      |
 | [012](012-api-first-and-one-task.md)                   | لو فيه API نبني، ومهمة واحدة وبعدها توقف     | 2026-12-09                      |
 | [013](013-notify-me-cart-reminder-my-books-join-v1.md) | «أبلغني» وتذكير السلة و«كتبي» داخلين التنفيذ | 2026-12-17                      |
+| [014](014-account-avatar-hidden-on-phone.md)           | أفاتار الحساب مخفي في هيدر الموبايل          | 2026-12-17                      |

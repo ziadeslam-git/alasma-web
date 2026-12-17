@@ -167,6 +167,19 @@ describe('buildBookFormData', () => {
   });
 });
 
+describe('isbn on submit', () => {
+  it('strips dashes and spaces so the API gets the digits only', () => {
+    const form = buildBookFormData({
+      cover: null,
+      mode: 'edit',
+      rowVersion: 'AAAAAAAAB9E=',
+      values: { ...toFormValues(details), isbn: ' 978-0-00 00000-02 ' },
+    });
+
+    expect(form.get('isbn')).toBe('9780000000002');
+  });
+});
+
 describe('changedKeys', () => {
   it('lists only the boxes whose value differs', () => {
     const server = toFormValues(details);

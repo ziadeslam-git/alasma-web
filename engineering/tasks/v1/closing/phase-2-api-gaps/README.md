@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 24/25 Done
+Status: In Progress · 25/28 Done
 
 ## Goal
 
@@ -69,6 +69,9 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T051](T051-category-filter-tree-lines.md)            | خط الشجرة في فلتر أقسام المتجر                                                         | T035                     | Done        |
 | [T052](T052-account-menu-redesign.md)                 | إعادة تصميم قايمة الحساب                                                               | T045                     | Done        |
 | [T053](T053-wishlist-card-and-login-polish.md)        | كارت المفضلة بالغلاف الكامل وتحسين صفحات الدخول                                        | T049                     | Done        |
+| [T054](T054-admin-book-isbn-strip.md)                 | تنضيف الـISBN قبل الحفظ في نموذج الكتاب                                                | —                        | Done        |
+| [T055](T055-sort-popular.md)                          | تشغيل ترتيب «الأكثر رواجاً»                                                            | —                        | Ready       |
+| [T056](T056-news-page-banners.md)                     | البانرات داخل صفحة الأخبار                                                             | موافقة Ziad على التصميم  | Blocked     |
 
 ## Phase acceptance
 
