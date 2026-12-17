@@ -1859,6 +1859,10 @@
             "format": "int32",
             "type": "integer"
           },
+          "openStockAlertsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
           "price": {
             "format": "double",
             "type": "number"
@@ -1892,7 +1896,8 @@
           "isNew",
           "isDeleted",
           "coverImageUrl",
-          "createdAt"
+          "createdAt",
+          "openStockAlertsCount"
         ],
         "type": "object"
       },

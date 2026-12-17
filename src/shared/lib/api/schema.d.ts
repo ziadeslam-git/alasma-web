@@ -4274,6 +4274,8 @@ export interface components {
             isbn: null | string;
             /** Format: int32 */
             lowStockThreshold: number;
+            /** Format: int32 */
+            openStockAlertsCount: number;
             /** Format: double */
             price: number;
             slug: string;
