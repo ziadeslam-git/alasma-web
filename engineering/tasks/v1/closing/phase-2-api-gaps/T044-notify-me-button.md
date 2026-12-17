@@ -43,6 +43,15 @@ link straight to `/checkout`. Not a subscription: it goes to signed-in customers
 behind the backend flag `Marketing.CartReminders`; the settings page shows the field only while that flag is on. The email and its link are the
 backend's; the frontend needs nothing except `/checkout` staying reachable from an email link. Admin list: V2-F18.
 
+### Backend contract update (AlAsmaPro T037, relayed 2026-12-17)
+
+- The button's state does NOT come from the book details: the book page is cached. The client reads
+  `GET /api/v1/stock-alerts/ids` (the signed-in customer's subscribed book ids) and marks a book «already asked» when its
+  id is in the list. This replaces point (b) above.
+- The email is sent by a backend job after the stock change is committed; the frontend does nothing for it.
+- Backend T036, T037 and T038 code is done; their full integration run is in progress. `openapi.json` will update with
+  their git block, then `pnpm api:sync` and `pnpm api:types`. No code until then.
+
 ## Acceptance Criteria
 
 - [ ] An out-of-stock book shows «أبلغني» to a signed-in customer on the card and the book page; after tapping it shows
