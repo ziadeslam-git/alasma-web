@@ -37,7 +37,7 @@ export function FilterRadioList({
   const visible = needle
     ? options.filter((option) => option === selected || option.label.toLowerCase().includes(needle))
     : options;
-  // Each top-level category with the categories under it; the group that holds the choice is the open one.
+  // Each top-level category with the categories under it; the group that holds the choice is the open one (green band); every group with children shows its line.
   const groups = visible.reduce<SelectOption[][]>((all, option) => {
     const last = all[all.length - 1];
     if (last && (option.depth ?? 0) > 0) last.push(option);
@@ -96,7 +96,7 @@ export function FilterRadioList({
                   name={name}
                   onChange={() => onChange(option.value)}
                   tree={
-                    isOpen
+                    group.length > 1
                       ? index === 0
                         ? 'parent'
                         : option.depth === 1
