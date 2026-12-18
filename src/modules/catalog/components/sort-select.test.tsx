@@ -28,10 +28,11 @@ describe('SortSelect', () => {
     expect(screen.getByRole('option', { name: text.priceAsc, selected: true })).toBeInTheDocument();
   });
 
-  it('offers the four supported sorts as enabled options', () => {
+  it('offers the supported sorts as enabled options, «الأكثر رواجاً» being the API best-seller order', () => {
     render(<SortSelect basePath="/books" params={makeParams()} />);
 
     for (const [value, label] of [
+      ['bestseller', text.popular],
       ['newest', text.newest],
       ['price_asc', text.priceAsc],
       ['price_desc', text.priceDesc],
@@ -46,9 +47,8 @@ describe('SortSelect', () => {
   it('shows the unsupported sorts of the design disabled with the soon text', () => {
     render(<SortSelect basePath="/books" params={makeParams()} />);
 
-    for (const label of [text.popular, text.topRated]) {
-      expect(screen.getByRole('option', { name: `${label} (${soon})` })).toBeDisabled();
-    }
+    expect(screen.getByRole('option', { name: `${text.topRated} (${soon})` })).toBeDisabled();
+    expect(screen.queryByRole('option', { name: `${text.popular} (${soon})` })).toBeNull();
   });
 
   it('navigates through the URL helpers and resets the page', async () => {
@@ -83,7 +83,7 @@ describe('SortSelect', () => {
   it('does not navigate for a disabled option', async () => {
     render(<SortSelect basePath="/books" params={makeParams()} />);
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), `${text.popular} (${soon})`);
+    await userEvent.selectOptions(screen.getByRole('combobox'), `${text.topRated} (${soon})`);
 
     expect(nav.replace).not.toHaveBeenCalled();
   });

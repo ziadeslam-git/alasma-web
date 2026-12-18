@@ -26,7 +26,7 @@ export function SoonSection() {
           </Soon>
         </div>
         <div className={styles.card}>
-          <Soon feature="sort-popular" label={text.badge}>
+          <Soon feature="sort-top-rated" label={text.badge}>
             <select
               aria-label={text.sortLabel}
               className={styles.soonSelect}

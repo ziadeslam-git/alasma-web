@@ -23,10 +23,10 @@ const text = messages.catalog.filters.sort;
 // disabled and followed by the "soon" text (a native option cannot hold the Soon badge, and a disabled option keeps the
 // select fully keyboard and screen reader accessible).
 const choices: readonly SortChoice[] = [
-  { value: 'popular', label: text.popular, feature: 'sort-popular' },
+  // «الأكثر رواجاً»: the API's own best-seller order, so the UI ranks nothing itself.
+  { value: 'bestseller', label: text.popular, feature: 'sort-popular' },
   { value: 'newest', label: text.newest },
   { value: 'oldest', label: text.oldest },
-  { value: 'bestseller', label: text.bestSelling },
   { value: 'price_asc', label: text.priceAsc },
   { value: 'price_desc', label: text.priceDesc },
   { value: 'top_rated', label: text.topRated, feature: 'sort-top-rated' },
