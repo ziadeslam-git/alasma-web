@@ -150,7 +150,7 @@ describe('SiteHeader', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('lists the mobile menu in the frame order, with "where to find" inert (Task 58)', async () => {
+  it('lists the mobile menu in the frame order, with "where to find" linked (T057)', async () => {
     const user = userEvent.setup();
     render(<SiteHeader />);
     await user.click(screen.getByRole('button', { name: messages.site.header.menu }));
@@ -173,14 +173,13 @@ describe('SiteHeader', () => {
       messages.site.header.quote,
       messages.site.header.publishPackages,
       messages.site.header.categories,
+      messages.site.header.whereToFind,
       messages.site.footer.about,
       messages.site.footer.shippingPolicies,
     ]);
-    const soon = nav.querySelector('[data-feature="where-to-find"]');
-    expect(soon).toHaveAttribute('inert');
-    expect(soon).toHaveTextContent(messages.site.header.whereToFind);
-    expect(soon).toHaveTextContent(messages.site.soon);
-    expect(soon?.querySelector('a')).toBeNull();
+    expect(
+      within(nav).getByRole('link', { name: messages.site.header.whereToFind }),
+    ).toHaveAttribute('href', '/where-to-find');
   });
 
   it('has no accessibility violations', async () => {

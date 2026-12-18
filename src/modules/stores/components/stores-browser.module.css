@@ -1,0 +1,164 @@
+/* design/Where.dc.html: .sec-h, .wh (list and map), .pt (a point), .map. The map is a real Leaflet map instead of the
+   frame's striped placeholder. */
+.wrap {
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-8) var(--space-16);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-block-end: 24px;
+}
+
+.title {
+  margin: 0;
+  font: 700 40px/1.4 var(--font-sans);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.select {
+  block-size: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.card[data-selected='true'] {
+  border-color: var(--g);
+}
+
+.pinIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 12px;
+  background: var(--g-t);
+  color: var(--g);
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-inline-size: 160px;
+}
+
+.info small {
+  color: var(--ink-muted);
+}
+
+.ltr {
+  direction: ltr;
+  text-align: end;
+}
+
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--g);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.map {
+  position: sticky;
+  inset-block-start: 92px;
+  min-block-size: 520px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--soft);
+}
+
+.mapNote {
+  padding: 24px;
+  color: var(--ink-muted);
+}
+
+@media (width <= 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map {
+    position: static;
+    min-block-size: 300px;
+  }
+}
+
+@media (width <= 760px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .select {
+    inline-size: 100%;
+  }
+}

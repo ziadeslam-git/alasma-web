@@ -32,6 +32,7 @@ const moduleNames = [
   'newsletter',
   'offers',
   'events',
+  'stores',
 ];
 
 const moduleZones = moduleNames.map((name) => ({

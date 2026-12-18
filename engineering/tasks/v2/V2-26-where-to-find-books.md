@@ -1,9 +1,9 @@
 # V2-26 · أين تجد كتبنا (نقاط البيع، FR-CMS-03)
 
-Status: To Do Depends on: AlAsmaPro V2-26
+Status: Done (built as T057) Depends on: AlAsmaPro V2-26
 Pair: AlAsmaPro V2-26
 
-> 2026-12-17: Ziad asked to build it now; planned as [T057](../v1/closing/phase-2-api-gaps/T057-where-to-find-books.md) (blocked on the backend).
+> 2026-12-17: Ziad asked to build it now; planned as [T057](../v1/closing/phase-2-api-gaps/T057-where-to-find-books.md) (delivered 2026-12-18).
 
 ## What
 

@@ -32,6 +32,7 @@ const TAGS_BY_RESOURCE: Readonly<Record<string, readonly string[]>> = {
   packages: ['packages'],
   pages: ['pages', 'sitemap'],
   banners: ['banners'],
+  stores: ['stores'],
   quotes: ['quotes'],
   highlights: ['highlights'],
   'home-sections': ['home-sections'],

@@ -22,6 +22,7 @@ export const routes = {
   publish: '/publish',
   bestsellers: '/bestsellers',
   offers: '/offers',
+  whereToFind: '/where-to-find',
   events: '/events',
   library: '/library',
   admin: '/admin',

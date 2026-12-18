@@ -6,7 +6,7 @@ import messages from '@/i18n/messages/ar.json';
 import { routes, homeQuoteRoute, staticPageRoute } from '@/shared/config/routes';
 import { MobileNavMenu, MobileQuickTiles } from '@/shared/layout/mobile-nav';
 import { Icon } from '@/shared/ui/icon';
-import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
+import { FeatureLink } from '@/shared/ui/soon';
 
 import { HeaderLink } from './header-link';
 import { MenuLink } from './menu-link';
@@ -174,12 +174,12 @@ export function SiteHeader({
               icon="grid"
               label={text.header.categories}
             />
-            <FeatureGate badge="inline" feature="where-to-find" label={text.soon}>
-              <span className={styles.menuSoon}>
-                <Icon name="pin" size="sm" />
-                <span>{text.header.whereToFind}</span>
-              </span>
-            </FeatureGate>
+            <MenuLink
+              feature="where-to-find"
+              href={routes.whereToFind}
+              icon="pin"
+              label={text.header.whereToFind}
+            />
             <MenuLink
               feature="static-pages"
               href={staticPageRoute('about')}

@@ -40,6 +40,7 @@ const expectedLiveKeys = [
   'catalog-categories',
   'catalog-categories-index',
   'static-pages',
+  'where-to-find',
   'auth-login',
   'auth-register',
   'auth-password-reset',

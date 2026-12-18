@@ -1,0 +1,39 @@
+.map {
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: inherit;
+  border-radius: var(--radius-xl);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A drop-shaped pin in the brand green; the selected one is larger and darker. */
+.pin {
+  background: transparent;
+  border: 0;
+}
+
+.pin > span {
+  display: block;
+  inline-size: 28px;
+  block-size: 28px;
+  margin: 2px;
+  border: 3px solid var(--card);
+  border-radius: 50% 50% 50% 0;
+  background: var(--g);
+  box-shadow: var(--shadow-card);
+  transform: rotate(-45deg);
+}
+
+.pinOn > span {
+  background: var(--g-d);
+  transform: rotate(-45deg) scale(1.2);
+}

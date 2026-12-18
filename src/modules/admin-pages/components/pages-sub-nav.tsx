@@ -16,7 +16,7 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
   { href: `${routes.admin}/highlights`, key: 'highlights' },
   { href: `${routes.admin}/banners`, key: 'banners' },
   { href: `${routes.admin}/events`, key: 'events' },
-  { href: null, key: 'stores' },
+  { href: `${routes.admin}/stores`, key: 'stores' },
   { href: `${routes.admin}/pages`, key: 'policies' },
   { href: `${routes.admin}/newsletter`, key: 'newsletter' },
 ];
@@ -24,7 +24,7 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
 export function PagesSubNav({
   current = 'policies',
 }: {
-  current?: 'banners' | 'events' | 'home' | 'highlights' | 'newsletter' | 'policies';
+  current?: 'banners' | 'events' | 'home' | 'stores' | 'highlights' | 'newsletter' | 'policies';
 }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>

@@ -74,6 +74,7 @@ describe('POST /revalidate', () => {
         'packages',
         'pages',
         'quotes',
+        'stores',
         'reviews',
       ].flatMap((resource) => [...getStorefrontTags(resource)]),
     );

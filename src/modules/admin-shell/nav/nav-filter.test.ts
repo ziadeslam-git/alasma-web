@@ -20,8 +20,8 @@ const defaultAdmin: NavContext = {
 };
 
 describe('filterNav', () => {
-  it('has 33 items in the config: 32 for the owner plus the developer item', () => {
-    expect(NAV_ITEMS).toHaveLength(33);
+  it('has 34 items in the config: 33 for the owner plus the developer item', () => {
+    expect(NAV_ITEMS).toHaveLength(34);
   });
 
   it('shows the default Admin Orders and Payments only, not the dashboard', () => {
@@ -39,19 +39,19 @@ describe('filterNav', () => {
       roles: ['SuperAdmin'],
     });
 
-    expect(result).toHaveLength(32);
+    expect(result).toHaveLength(33);
     expect(result).not.toContain('/admin/dev');
     expect(result).toContain('/admin/permissions');
   });
 
-  it('shows a Developer all 33 items including the Developer item', () => {
+  it('shows a Developer all 34 items including the Developer item', () => {
     const result = hrefs({
       features: allFlagsOn,
       permissions: allPermissions,
       roles: ['Developer'],
     });
 
-    expect(result).toHaveLength(33);
+    expect(result).toHaveLength(34);
     expect(result).toContain('/admin/dev');
   });
 
@@ -71,6 +71,7 @@ describe('filterNav', () => {
     expect(result).toEqual([
       '/admin/quotes',
       '/admin/home-sections',
+      '/admin/stores',
       '/admin/banners',
       '/admin/highlights',
       '/admin/events',
@@ -114,6 +115,7 @@ describe('filterNav', () => {
     expect(result).toEqual([
       '/admin/quotes',
       '/admin/home-sections',
+      '/admin/stores',
       '/admin/highlights',
       '/admin/events',
     ]);
@@ -125,12 +127,14 @@ describe('filterNav', () => {
     expect(hrefs({ features, permissions: ['Content.Manage'], roles: ['SuperAdmin'] })).toEqual([
       '/admin/quotes',
       '/admin/home-sections',
+      '/admin/stores',
       '/admin/highlights',
       '/admin/events',
     ]);
     expect(hrefs({ features, permissions: ['Content.Manage'], roles: ['Admin'] })).toEqual([
       '/admin/quotes',
       '/admin/home-sections',
+      '/admin/stores',
       '/admin/highlights',
       '/admin/events',
     ]);
