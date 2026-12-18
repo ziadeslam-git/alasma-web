@@ -95,7 +95,7 @@ export function HighlightForm({ slot, saved, bookTitle }: HighlightFormProps) {
         </p>
       ) : null}
       <div className={styles.actions}>
-        <Button disabled={isBusy} type="submit">
+        <Button loading={isBusy} type="submit">
           {copy.save}
         </Button>
         {isStored ? (

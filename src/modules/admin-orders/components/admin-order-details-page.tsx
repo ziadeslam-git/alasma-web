@@ -75,12 +75,11 @@ function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string
   const [pendingShipment, setPendingShipment] = useState<ShipmentInput | null>(null);
   const allowed = useMemo(() => toAllowedActions(order?.allowedActions ?? []), [order]);
   const roleLabel = (user?.roles ?? []).map((role) => roleNames[role] ?? role).join(' / ');
-  const detailsHref = `/admin/orders/${id}`;
 
   if (state.isLoading) {
     return (
       <section aria-busy="true" className={styles.page}>
-        {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
+        {embedded ? null : <OrdersSubNav current="details" />}
         <div className={styles.state} role="status">
           <span className={styles.srOnly}>{copy.loading}</span>
           <Skeleton shape="block" size="lg" />
@@ -94,7 +93,7 @@ function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string
 
     return (
       <section className={styles.page}>
-        {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
+        {embedded ? null : <OrdersSubNav current="details" />}
         <div className={styles.state}>
           <EmptyState
             action={
@@ -205,8 +204,8 @@ function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string
   }
 
   return (
-    <section className={styles.page}>
-      {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
+    <section className={embedded ? `${styles.page} ${styles.embedded}` : styles.page}>
+      {embedded ? null : <OrdersSubNav current="details" />}
       <header className={listStyles.head}>
         <div>
           <h1 className={listStyles.title}>{copy.title.replace('{number}', order.orderNumber)}</h1>

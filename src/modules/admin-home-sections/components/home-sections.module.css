@@ -75,6 +75,7 @@
 }
 
 .iconButton {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: 34px;
@@ -102,7 +103,20 @@
 }
 
 .iconButton[aria-pressed='false'] {
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
+}
+
+/* A hidden section: the eye is crossed out with a slanted line. */
+.iconButton[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 7px;
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+  box-shadow: 0 0 0 2px var(--card);
+  transform: rotate(-45deg);
 }
 
 .error {

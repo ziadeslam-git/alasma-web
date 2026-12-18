@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 31/32 Done
+Status: In Progress · 32/34 Done
 
 ## Goal
 
@@ -76,6 +76,8 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T058](T058-admin-order-sheet.md)                     | تفاصيل الطلب كشاشة عايمة                                                               | —                        | Done        |
 | [T059](T059-home-sections-admin.md)                   | أقسام الرئيسية: ترتيب وإخفاء                                                           | V2-27 backend            | Done        |
 | [T060](T060-team-picks.md)                            | ترشيحات الفريق: اختيار الكتب من الأدمن وعرضها                                          | backend T045             | Done        |
+| [T061](T061-admin-ux-polish.md)                       | تحسينات UX في الأدمن: العين، اللودينج، شيت الطلب                                       | —                        | Done        |
+| [T062](T062-admin-view-order-page.md)                 | «عرض الأدمن» في شريط الطلبات (خطة)                                                     | قرار Ziad                | Blocked     |
 
 ## Phase acceptance
 

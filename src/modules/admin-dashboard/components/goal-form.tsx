@@ -53,7 +53,7 @@ export function GoalForm({ goal, onSaved }: GoalFormProps) {
           value={value}
         />
       </label>
-      <Button disabled={isSaving} size="sm" type="submit" variant="outline">
+      <Button loading={isSaving} size="sm" type="submit" variant="outline">
         {copy.save}
       </Button>
       {error ? (

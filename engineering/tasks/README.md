@@ -35,9 +35,9 @@ Week F3 still has F3-39 (deploy) open: it waits on the domain.
   (→ Week F3), F1-77 orders filter and add-address (Ready, not started in that week).
 - Week F2 (closed 2026-11-22): 29 Done; checkout, idempotency and the success page closed 2026-12-14 on the owner's test.
 - Week F3: 51 Done; F3-39 deploy (repo part done, the rest by the owner) is open.
-- V1 closing (re-checked against the code at 5ed68f8, 2026-12-14): 55 of 59 Done, 2 Cancelled, in four phases:
+- V1 closing (re-checked against the code at 5ed68f8, 2026-12-14): 56 of 61 Done, 2 Cancelled, in four phases:
   [Phase 1 · Immediate fixes](v1/closing/phase-1-immediate-fixes/README.md) 6/7,
-  [Phase 2 · API gaps](v1/closing/phase-2-api-gaps/README.md) 31/32,
+  [Phase 2 · API gaps](v1/closing/phase-2-api-gaps/README.md) 32/34,
   [Phase 3 · Team and publisher staff](v1/closing/phase-3-team-and-publisher-staff/README.md) 14/14,
   [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 4/6. V1 is not closed: the blockers
   are listed in [`v1/closing/README.md`](v1/closing/README.md#what-still-blocks-v1).

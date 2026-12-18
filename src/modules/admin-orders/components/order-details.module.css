@@ -583,3 +583,24 @@ button.receipt:focus-visible,
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* In the floating order sheet: one column, a tinted ground so the white panels stand out, and more air between them. */
+.embedded {
+  padding: var(--space-5);
+  border-radius: 20px;
+  background: var(--pg);
+}
+
+.embedded .two {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-block-start: var(--space-6);
+}
+
+.embedded .panel {
+  padding: var(--space-6);
+}
+
+.embedded .panelNext {
+  margin-block-start: var(--space-6);
+}

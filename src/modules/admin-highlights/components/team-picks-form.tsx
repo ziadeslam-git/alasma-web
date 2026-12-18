@@ -118,7 +118,7 @@ export function TeamPicksForm({ savedIds, titles }: TeamPicksFormProps) {
         </p>
       ) : null}
       <div className={styles.actions}>
-        <Button disabled={isBusy} onClick={() => void save()} type="button">
+        <Button loading={isBusy} onClick={() => void save()} type="button">
           {copy.save}
         </Button>
       </div>

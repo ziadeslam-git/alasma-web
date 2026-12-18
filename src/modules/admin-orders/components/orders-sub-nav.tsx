@@ -15,37 +15,32 @@ type SubNavItem = {
   key: SubNavKey;
 };
 
-// design/AdmOrders.dc.html .sub-t, in the frame's order. The list, the order page, the payment review and the printed reports exist today.
+// design/AdmOrders.dc.html .sub-t. The list, the payment review, shipping zones, reservations and the printed reports exist today.
 const ITEMS: readonly SubNavItem[] = [
   { href: `${routes.admin}/orders`, key: 'all' },
-  { href: null, key: 'details' },
   { href: null, key: 'adminView' },
   { href: `${routes.admin}/payments`, key: 'payments' },
-  { href: null, key: 'shipping' },
+  { href: `${routes.admin}/shipping/zones`, key: 'shipping' },
   { href: null, key: 'carts' },
   { href: `${routes.admin}/reservations`, key: 'reservations' },
   { href: `${routes.admin}/orders/prints`, key: 'prints' },
 ];
 
 type OrdersSubNavProps = {
-  // The pill marked as the current page. The list is "all"; an order page is "details".
+  // The pill marked as the current page. The list is "all"; an order page marks none ("details").
   current?: SubNavKey;
-  // "تفاصيل طلب" needs an order id, so it is a link only on the order page itself.
-  detailsHref?: string;
 };
 
-export function OrdersSubNav({ current = 'all', detailsHref }: OrdersSubNavProps) {
+export function OrdersSubNav({ current = 'all' }: OrdersSubNavProps) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>
       {ITEMS.map(({ href, key }) => {
-        const target = key === 'details' ? (detailsHref ?? null) : href;
-
-        return target ? (
+        return href ? (
           <Link
             key={key}
             aria-current={key === current ? 'page' : undefined}
             className={styles.subLink}
-            href={target}
+            href={href}
           >
             {copy.subNav[key]}
           </Link>

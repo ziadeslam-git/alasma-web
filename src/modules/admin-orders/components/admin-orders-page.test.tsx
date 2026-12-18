@@ -206,7 +206,7 @@ describe('AdminOrdersPage', () => {
       'aria-current',
       'page',
     );
-    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getAllByRole('link')).toHaveLength(5);
     expect(within(nav).getByRole('link', { name: copy.subNav.reservations })).toHaveAttribute(
       'href',
       '/admin/reservations',
@@ -215,12 +215,16 @@ describe('AdminOrdersPage', () => {
       'href',
       '/admin/orders/prints',
     );
+    expect(within(nav).getByRole('link', { name: copy.subNav.shipping })).toHaveAttribute(
+      'href',
+      '/admin/shipping/zones',
+    );
     expect(within(nav).getByRole('link', { name: copy.subNav.payments })).toHaveAttribute(
       'href',
       '/admin/payments',
     );
 
-    for (const key of ['details', 'adminView', 'shipping', 'carts'] as const) {
+    for (const key of ['adminView', 'carts'] as const) {
       expect(within(nav).getByText(copy.subNav[key])).toHaveAttribute('aria-disabled', 'true');
     }
   });

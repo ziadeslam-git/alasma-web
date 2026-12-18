@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -31,6 +32,12 @@ function OrdersList() {
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const openOrderId = searchParams.get(ORDER_PARAM);
+  // The sheet closes at once; the URL catches up in the background (the replace re-renders a slow admin route).
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const isSheetOpen = openOrderId !== null && openOrderId !== dismissedId;
+
+  // Once the URL has caught up (no order), forget the dismissal so the same order can be opened again.
+  if (openOrderId === null && dismissedId !== null) setDismissedId(null);
   const { data, error, isFiltered, isLoading, table } = orders;
   const rows = data?.items ?? [];
   // A 400 is the API refusing a filter: say so, and offer the way out. It is not a crash and not "no data".
@@ -124,13 +131,15 @@ function OrdersList() {
       <Modal
         closeLabel={copy.sheetClose}
         onOpenChange={(open) => {
-          if (!open) router.replace(closedOrderHref(search), { scroll: false });
+          if (open) return;
+          setDismissedId(openOrderId);
+          router.replace(closedOrderHref(search), { scroll: false });
         }}
-        open={openOrderId !== null}
+        open={isSheetOpen}
         size="lg"
         title={copy.sheetTitle}
       >
-        {openOrderId ? (
+        {isSheetOpen && openOrderId ? (
           <>
             <Link className={styles.fullPageLink} href={`/admin/orders/${openOrderId}`}>
               {copy.openFullPage}
