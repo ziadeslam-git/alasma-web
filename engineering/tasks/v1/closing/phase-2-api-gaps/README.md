@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 34/35 Done
+Status: In Progress · 34/36 Done
 
 ## Goal
 
@@ -79,6 +79,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T061](T061-admin-ux-polish.md)                       | تحسينات UX في الأدمن: العين، اللودينج، شيت الطلب                                       | —                        | Done        |
 | [T062](T062-admin-view-order-page.md)                 | «عرض الأدمن» يظهر للأدمن المحدود فقط                                                   | —                        | Done        |
 | [T064](T064-no-order-delete.md)                       | لا حذف للطلبات: «إلغاء الطلب» مكان «حذف»                                               | —                        | Done        |
+| [T065](T065-documents-screen.md)                      | شاشة مستندات الطلبات: جدول + عين + فاتورة/إيصال/بوليصة (خطة)                           | موافقة Ziad + PDF باك    | Blocked     |
 
 ## Phase acceptance
 
