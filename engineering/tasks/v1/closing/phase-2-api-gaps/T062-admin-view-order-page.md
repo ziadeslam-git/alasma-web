@@ -1,6 +1,6 @@
 # T062 · «عرض الأدمن» في شريط الطلبات
 
-Status: Blocked Depends on: Ziad's decision (below)
+Status: Done Depends on: —
 
 ## Required
 
@@ -30,6 +30,17 @@ Screenshot of the limited view (Orders.View only): `limited-1280.png` in the rep
    - C: a real list of "orders waiting for the owner" (orders where a reviewer raised an alert). This is a new screen and needs
      a backend list endpoint; plan it separately if wanted.
 2. If A: should the mobile menu line stay out too? (It is already out since T058.)
+
+## Implemented
+
+Ziad (2026-12-18): «عرض الأدمن» is drawn only for an admin with limited permissions. `OrdersSubNav` now draws the pill only when the user
+has neither `Orders.ChangeStatus` nor `Orders.Cancel`; the owner and full admins never see it. The pill opens the orders list (there is
+no separate screen). Tests: a view-only admin sees it, an admin with both permissions does not.
+
+## Open Questions (answered)
+
+→ Show the pill only to limited admins (Ziad, 2026-12-18).
+→ Open question left: what the pill should open (it opens the list for now, same as «كل الطلبات»).
 
 ## Bugs
 

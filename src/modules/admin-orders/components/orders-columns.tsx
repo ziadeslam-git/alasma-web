@@ -7,7 +7,7 @@ import { StatusPill } from '@/shared/ui/admin/status-pill';
 import type { AdminOrderListItem } from '../api/admin-orders-api';
 import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './admin-orders.module.css';
-import { OrderViewLink } from './order-view-link';
+import { OrderCancelLink, OrderViewLink } from './order-view-link';
 
 const copy = messages.admin.orders;
 
@@ -25,7 +25,7 @@ export function orderHref(order: Pick<AdminOrderListItem, 'orderId'>): string {
 }
 
 // The columns of design/AdmOrders.dc.html. Money comes from the API as sent. What the list endpoint has no data for
-// is drawn but inert: the selection boxes (no bulk action) and the edit and delete buttons (no screen yet). An order with
+// is drawn but inert: the selection boxes (no bulk action) and the edit button (no screen yet). An order with
 // no payment status gets the frame's dash. Nothing is invented.
 export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
   {
@@ -96,15 +96,7 @@ export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
         >
           <Icon name="settings" size="sm" />
         </button>
-        <button
-          aria-label={copy.deleteOrder}
-          className={styles.iconButton}
-          disabled
-          title={copy.soon}
-          type="button"
-        >
-          <Icon name="trash" size="sm" />
-        </button>
+        <OrderCancelLink orderId={order.orderId} />
       </>
     ),
     header: copy.columns.actions,

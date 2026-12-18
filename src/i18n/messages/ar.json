@@ -1144,7 +1144,7 @@
       "sheetClose": "إغلاق تفاصيل الطلب",
       "openFullPage": "فتح الصفحة كاملة",
       "editOrder": "تعديل",
-      "deleteOrder": "حذف",
+      "cancelOrder": "إلغاء الطلب",
       "invalidFilterTitle": "التصفية غير صالحة",
       "invalidFilterDescription": "في قيمة في التصفية الحالية مش مقبولة. عدّلها أو امسح التصفية وجرّب تاني.",
       "zonesError": "تعذّر تحميل المحافظات، فلتر المحافظة مش متاح دلوقتي."

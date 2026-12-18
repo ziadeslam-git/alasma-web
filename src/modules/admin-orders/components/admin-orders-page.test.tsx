@@ -161,7 +161,7 @@ describe('AdminOrdersPage', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('draws the frame columns: selection, payment status, and view / edit / delete in the row', async () => {
+  it('draws the frame columns: selection, payment status, and view / edit / cancel in the row', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
     render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
@@ -192,7 +192,25 @@ describe('AdminOrdersPage', () => {
       `/admin/orders?order=${ORDER.orderId}`,
     );
     expect(within(row).getByRole('button', { name: copy.editOrder })).toBeDisabled();
-    expect(within(row).getByRole('button', { name: copy.deleteOrder })).toBeDisabled();
+    // There is no delete: an admin who may cancel gets «إلغاء الطلب», which opens the sheet.
+    expect(within(row).queryByRole('button', { name: /حذف/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the cancel link in the row only to an admin who may cancel', async () => {
+    mocks.auth = {
+      status: 'authenticated',
+      user: { permissions: ['Orders.View', 'Orders.Cancel'] },
+    };
+    serve(() => HttpResponse.json(page([ORDER])));
+    render(<AdminOrdersPage />, { wrapper: Toasts });
+    await screen.findByRole('link', { name: '#AS-20418' });
+
+    const row = screen.getByRole('link', { name: '#AS-20418' }).closest('tr') as HTMLElement;
+
+    expect(within(row).getByRole('link', { name: copy.cancelOrder })).toHaveAttribute(
+      'href',
+      `/admin/orders?order=${ORDER.orderId}`,
+    );
   });
 
   it('draws the sub-navigation of the frame: the list is current, the screens not built are inert', async () => {
@@ -206,7 +224,7 @@ describe('AdminOrdersPage', () => {
       'aria-current',
       'page',
     );
-    expect(within(nav).getAllByRole('link')).toHaveLength(5);
+    expect(within(nav).getAllByRole('link')).toHaveLength(6);
     expect(within(nav).getByRole('link', { name: copy.subNav.reservations })).toHaveAttribute(
       'href',
       '/admin/reservations',
@@ -224,9 +242,23 @@ describe('AdminOrdersPage', () => {
       '/admin/payments',
     );
 
-    for (const key of ['adminView', 'carts'] as const) {
-      expect(within(nav).getByText(copy.subNav[key])).toHaveAttribute('aria-disabled', 'true');
-    }
+    expect(within(nav).getByText(copy.subNav.carts)).toHaveAttribute('aria-disabled', 'true');
+    // A view-only admin sees the "admin view" pill.
+    expect(within(nav).getByRole('link', { name: copy.subNav.adminView })).toBeInTheDocument();
+  });
+
+  it('hides the admin view pill from an admin who can change orders', async () => {
+    mocks.auth = {
+      status: 'authenticated',
+      user: { permissions: ['Orders.View', 'Orders.ChangeStatus', 'Orders.Cancel'] },
+    };
+    serve(() => HttpResponse.json(page([ORDER])));
+    render(<AdminOrdersPage />, { wrapper: Toasts });
+    await screen.findByRole('link', { name: '#AS-20418' });
+
+    const nav = screen.getByRole('navigation', { name: copy.subNavLabel });
+
+    expect(within(nav).queryByText(copy.subNav.adminView)).not.toBeInTheDocument();
   });
 
   it('downloads every matching order as a spreadsheet', async () => {
