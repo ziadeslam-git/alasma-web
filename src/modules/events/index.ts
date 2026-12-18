@@ -1,3 +1,4 @@
+export { getNewsBanners, type NewsBanner } from './api/banners-api';
 export {
   EVENT_SLUG_MAX_LENGTH,
   getEvent,

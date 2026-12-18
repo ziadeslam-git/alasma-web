@@ -9,8 +9,10 @@ import { Icon } from '@/shared/ui/icon';
 import { SafeImage } from '@/shared/ui/safe-image';
 import { FeatureGate } from '@/shared/ui/soon';
 
+import type { NewsBanner } from '../api/banners-api';
 import type { EventEntry } from '../api/events-api';
 import styles from './events.module.css';
+import { NewsBannerSlider } from './news-banner-slider';
 
 const copy = messages.events;
 const CARDS_PER_PAGE = 6;
@@ -109,10 +111,13 @@ const tabHref = (tab: EventsTab, page = 1) => {
 
 // "الأحداث والأخبار" (design/Events.dc.html). `events` is already narrowed to the tab.
 export function EventsView({
+  banners = [],
   events,
   page,
   tab = 'all',
 }: {
+  // The admin's banners; they are drawn under the tabs of the «أخبار» tab only.
+  banners?: readonly NewsBanner[];
   events: readonly EventEntry[];
   page: number;
   tab?: EventsTab;
@@ -143,6 +148,11 @@ export function EventsView({
           </nav>
         </FeatureGate>
       </div>
+      {tab === 'news' && banners.length > 0 ? (
+        <FeatureGate feature="news-banners" label={messages.site.soon} whenSoon="hide">
+          <NewsBannerSlider banners={banners} />
+        </FeatureGate>
+      ) : null}
       {events.length === 0 ? (
         <EmptyState description={copy.emptyDescription} icon="calendar" title={copy.emptyTitle} />
       ) : null}

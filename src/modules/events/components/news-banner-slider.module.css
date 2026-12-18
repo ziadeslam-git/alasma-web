@@ -1,0 +1,167 @@
+/* The T056 proposal: full width, radius 24px, 300px tall (230px on a phone), dark green overlay, dots at the inline
+   start, round arrows on the sides (hidden on a phone, where a swipe moves it). */
+.slider {
+  position: relative;
+  margin-block-end: var(--space-8);
+}
+
+.track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-radius: var(--radius-xl);
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-block-size: 300px;
+  overflow: hidden;
+  background: var(--green-950);
+  scroll-snap-align: start;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--space-8) var(--space-20) var(--space-12);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--green-950) 85%, transparent),
+    color-mix(in srgb, var(--green-950) 20%, transparent)
+  );
+  color: var(--card);
+}
+
+.headline {
+  max-inline-size: 28ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--green-950);
+  font: 600 14px/1 var(--font-sans);
+}
+
+.arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--green-950);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.arrowStart {
+  inset-inline-start: var(--space-4);
+}
+
+.arrowEnd {
+  inset-inline-end: var(--space-4);
+}
+
+.dots {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline-start: var(--space-20);
+  display: flex;
+  gap: 0;
+}
+
+/* A 44px target that draws a small dot. */
+.dot {
+  position: relative;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 50%;
+  inline-size: 10px;
+  block-size: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 50%, transparent);
+}
+
+.dot[aria-current='true']::after {
+  background: var(--card);
+}
+
+.button:focus-visible,
+.arrow:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (width <= 760px) {
+  .slide {
+    min-block-size: 230px;
+  }
+
+  .overlay {
+    padding: var(--space-5) var(--space-5) var(--space-12);
+  }
+
+  .headline {
+    font-size: 24px;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .dots {
+    inset-inline-start: var(--space-2);
+  }
+}

@@ -9,6 +9,8 @@ const expectedLiveKeys = [
   'stock-alerts',
   'wishlist-clear',
   'wishlist-add-available',
+  'sort-popular',
+  'news-banners',
   'home-quotes',
   'home-events',
   'catalog-library',

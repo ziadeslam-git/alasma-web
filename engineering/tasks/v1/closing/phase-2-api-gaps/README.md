@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 28/31 Done
+Status: In Progress · 30/31 Done
 
 ## Goal
 
@@ -70,8 +70,8 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T052](T052-account-menu-redesign.md)                 | إعادة تصميم قايمة الحساب                                                               | T045                     | Done        |
 | [T053](T053-wishlist-card-and-login-polish.md)        | كارت المفضلة بالغلاف الكامل وتحسين صفحات الدخول                                        | T049                     | Done        |
 | [T054](T054-admin-book-isbn-strip.md)                 | تنضيف الـISBN قبل الحفظ في نموذج الكتاب                                                | —                        | Done        |
-| [T055](T055-sort-popular.md)                          | تشغيل ترتيب «الأكثر رواجاً»                                                            | —                        | Ready       |
-| [T056](T056-news-page-banners.md)                     | البانرات داخل صفحة الأخبار                                                             | موافقة Ziad على التصميم  | Blocked     |
+| [T055](T055-sort-popular.md)                          | تشغيل ترتيب «الأكثر رواجاً»                                                            | —                        | Done        |
+| [T056](T056-news-page-banners.md)                     | البانرات داخل صفحة الأخبار                                                             | موافقة Ziad على التصميم  | Done        |
 | [T057](T057-where-to-find-books.md)                   | أين تجد كتبنا (نقاط البيع)                                                             | endpoints الباك          | Done        |
 | [T058](T058-admin-order-sheet.md)                     | تفاصيل الطلب كشاشة عايمة                                                               | —                        | Done        |
 | [T059](T059-home-sections-admin.md)                   | أقسام الرئيسية: ترتيب وإخفاء                                                           | V2-27 backend            | Done        |

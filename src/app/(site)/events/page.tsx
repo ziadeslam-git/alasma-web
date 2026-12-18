@@ -7,6 +7,7 @@ import {
   filterEvents,
   getEvents,
   getEventsPageCount,
+  getNewsBanners,
   toEventsTab,
 } from '@/modules/events';
 import { routes } from '@/shared/config/routes';
@@ -36,5 +37,8 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
     ? Math.min(Math.max(asked, 1), getEventsPageCount(shown))
     : 1;
 
-  return <EventsView events={shown} page={page} tab={tab} />;
+  // The banners are asked for only on the «أخبار» tab, where they are drawn.
+  const banners = tab === 'news' ? await getNewsBanners() : [];
+
+  return <EventsView banners={banners} events={shown} page={page} tab={tab} />;
 }

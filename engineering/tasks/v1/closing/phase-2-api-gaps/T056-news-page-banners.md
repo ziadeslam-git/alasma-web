@@ -1,6 +1,6 @@
 # T056 · البانرات داخل صفحة الأخبار
 
-Status: Blocked Depends on: Ziad's approval of the design
+Status: Done Depends on: Ziad's approval (given 2026-12-18)
 
 ## Required
 
@@ -23,7 +23,25 @@ Ziad (2026-12-17): the banners are shown inside the News page (`/events`, the «
 - Real data from `GET /banners`; the slider is keyboard and touch usable, pauses on hover and focus, respects reduced motion;
   44px targets; CSS Modules with tokens only; screenshots at 390 and 1280 with real data.
 
-## Open Questions
+## Implemented
+
+Ziad approved the proposal on 2026-12-18: no autoplay, the slider sits under the news tabs. He will judge the look on the live
+site and may change it.
+
+- `NewsBannerSlider` (client): a scroll-snap track, round arrows (hidden on a phone, swipe instead), dots with 44px targets,
+  the slide in view read from the scroll position, reduced motion respected, a button only when the banner has a safe link
+  and a button text. One banner shows no arrows or dots.
+- `getNewsBanners()` reads `GET /banners` (tag `banners`, 300s); any failure means no banners, never an error page.
+- `EventsView` draws it under the tabs on the `news` tab only, and the page asks for banners only on that tab.
+- Flag `news-banners` is `live` (backend flag `Marketing.Banners` maps to it too); `home-banners` stays `soon`.
+- Tests: slider behaviour, tab gating, the data function, the features list.
+
+## Deviations
+
+- The banner headline is the banner's `alt` (the API gives the title only as `alt`). The proposal's 3-column news grid
+  already exists on the page.
+
+## Open Questions (answered)
 
 - Autoplay on or off? (safest: off, manual with dots and arrows)
 - Does the banner replace the page header image or sit under the tabs? (proposal: under the tabs)

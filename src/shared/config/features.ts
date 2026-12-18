@@ -23,7 +23,7 @@ export const features = {
   // Account and discovery
   'notifications-center': 'hidden', // V2: no notifications API (Task 41). The header bell, the account entry and the page are not shown.
   'language-switch-en': 'soon', // English language switch in the header design.
-  'sort-popular': 'soon', // Popular sort option in the catalog design.
+  'sort-popular': 'live', // «الأكثر رواجاً» = GET /books?sort=bestseller (T055).
   'sort-top-rated': 'soon', // Top-rated sort option in the catalog design.
   'filter-cover-type': 'soon', // Cover-type filter in the catalog design.
   'filter-rating': 'soon', // Rating filter in the catalog design.
@@ -32,6 +32,7 @@ export const features = {
   'search-tab-events': 'soon', // Events tab in search results.
 
   // Home page sections (banners and the quote of the day have no frame yet)
+  'news-banners': 'live', // GET /banners under the tabs of the news page (T056, owner approved the proposal).
   'home-banners': 'soon', // Wired to GET /banners; hidden until the home has a design for it (owner decision).
   'home-quotes': 'live', // GET /quotes/today: the home section and its header link (owner decision).
   'home-events': 'live', // Events navigation link and the /events pages (Task 47).

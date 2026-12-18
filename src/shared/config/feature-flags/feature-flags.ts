@@ -54,7 +54,7 @@ export const BACKEND_TO_FRONTEND_FEATURE_KEYS: Readonly<
   'Catalog.StockAlerts': ['stock-alerts'],
   'Catalog.Wishlist': ['wishlist-heart'],
   'Cms.StaticPages': ['static-pages'],
-  'Marketing.Banners': ['home-banners'],
+  'Marketing.Banners': ['home-banners', 'news-banners'],
   'Marketing.Coupons': ['public-coupons-list'],
   'Marketing.Events': ['home-events', 'home-event-card', 'search-tab-events'],
   'Marketing.Newsletter': ['home-newsletter'],
