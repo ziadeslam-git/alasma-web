@@ -302,7 +302,12 @@ describe('HomeView banners and quote of the day', () => {
     render(<HomeView data={base} />);
 
     expect(screen.queryByRole('region', { name: messages.home.banners.label })).toBeNull();
-    expect(screen.queryByText(messages.home.quoteOfDay.heading)).toBeNull();
+    // The header link jumps to the quote section, so it stays and says there is no quote yet.
+    expect(screen.getByRole('heading', { name: messages.home.quoteOfDay.heading })).toHaveAttribute(
+      'id',
+      'home-quote-heading',
+    );
+    expect(screen.getByText(messages.home.quoteOfDay.empty)).toBeInTheDocument();
   });
 
   const renderLive = (data: HomeData) =>

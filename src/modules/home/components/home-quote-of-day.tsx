@@ -7,21 +7,24 @@ import { FeatureGate } from '@/shared/ui/soon';
 import type { HomeQuote } from '../types';
 import styles from './home-quote-of-day.module.css';
 
-// The quote of the Cairo day. Nothing is rendered when there is none or the API failed.
+// The quote of the Cairo day. The header link jumps to this section, so it is always drawn: with no quote (none set for
+// today, or the API failed) it says so, instead of leaving the link to reload the home page with nothing to land on.
 export function HomeQuoteOfDay({ quote }: { quote: HomeQuote | undefined }) {
-  if (!quote) return null;
-
   const text = messages.home.quoteOfDay;
-  const { link } = quote;
+  const link = quote?.link;
 
   return (
     <FeatureGate feature="home-quotes" label={messages.site.soon} whenSoon="hide">
       <section aria-labelledby={HOME_QUOTE_ANCHOR} className={styles.section}>
         <h2 id={HOME_QUOTE_ANCHOR}>{text.heading}</h2>
-        <figure className={styles.figure}>
-          <blockquote>{quote.text}</blockquote>
-          {quote.speaker ? <figcaption>{quote.speaker}</figcaption> : null}
-        </figure>
+        {quote ? (
+          <figure className={styles.figure}>
+            <blockquote>{quote.text}</blockquote>
+            {quote.speaker ? <figcaption>{quote.speaker}</figcaption> : null}
+          </figure>
+        ) : (
+          <p className={styles.empty}>{text.empty}</p>
+        )}
         {link ? (
           <Link
             className={styles.link}

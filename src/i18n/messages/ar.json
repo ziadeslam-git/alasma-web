@@ -1102,6 +1102,9 @@
       "selectAll": "تحديد الكل",
       "selectRow": "تحديد الطلب",
       "viewOrder": "عرض الطلب",
+      "sheetTitle": "تفاصيل الطلب",
+      "sheetClose": "إغلاق تفاصيل الطلب",
+      "openFullPage": "فتح الصفحة كاملة",
       "editOrder": "تعديل",
       "deleteOrder": "حذف",
       "invalidFilterTitle": "التصفية غير صالحة",
@@ -1749,8 +1752,6 @@
         "quotes": "الاقتباسات",
         "reviews": "المراجعات",
         "allOrders": "كل الطلبات",
-        "orderDetail": "تفاصيل طلب",
-        "adminView": "عرض الأدمن",
         "paymentReview": "مراجعة الدفع",
         "shipping": "الشحن",
         "abandonedCarts": "السلات المتروكة",
@@ -4347,6 +4348,7 @@
     },
     "quoteOfDay": {
       "heading": "اقتباس اليوم",
+      "empty": "لم يُنشر اقتباس اليوم بعد. عُد لاحقًا.",
       "bookLink": "اذهب إلى الكتاب",
       "authorLink": "تعرّف على المؤلف"
     },
