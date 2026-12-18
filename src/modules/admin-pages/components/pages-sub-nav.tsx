@@ -12,7 +12,7 @@ type SubNavKey = keyof typeof copy.subNav;
 // design/AdmPolicies.dc.html .sub-t, in the frame's order. The policies, banners, events and newsletter screens exist today: the other
 // pills are inert with the soon hint (no href), never a link to a page that does not exist.
 const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
-  { href: null, key: 'home' },
+  { href: `${routes.admin}/home-sections`, key: 'home' },
   { href: `${routes.admin}/highlights`, key: 'highlights' },
   { href: `${routes.admin}/banners`, key: 'banners' },
   { href: `${routes.admin}/events`, key: 'events' },
@@ -24,7 +24,7 @@ const ITEMS: readonly { href: string | null; key: SubNavKey }[] = [
 export function PagesSubNav({
   current = 'policies',
 }: {
-  current?: 'banners' | 'events' | 'highlights' | 'newsletter' | 'policies';
+  current?: 'banners' | 'events' | 'home' | 'highlights' | 'newsletter' | 'policies';
 }) {
   return (
     <nav aria-label={copy.subNavLabel} className={styles.subNav}>

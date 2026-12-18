@@ -14,6 +14,8 @@ export type HomeSectionResult<T> = {
 };
 
 export type HomeData = {
+  /** The visible sections in the admin's order (keys); undefined when the API did not answer. */
+  sections?: readonly string[];
   /** The banners of the «home» placement, in the order of the API. */
   banners: HomeSectionResult<HomeBanner>;
   /** The quote of the day (at most one item). */

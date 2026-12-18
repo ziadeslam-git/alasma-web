@@ -355,4 +355,15 @@ describe('HomeView banners and quote of the day', () => {
       '/books/b-1',
     );
   });
+
+  it('draws the sections in the admin order and leaves the hidden ones out', () => {
+    render(<HomeView data={{ ...base, sections: ['team_picks', 'new_arrivals'] }} />);
+
+    const picks = screen.getByRole('heading', { name: messages.home.teamPicks.heading });
+    const arrivals = screen.getByRole('heading', { name: messages.home.newArrivals.heading });
+
+    expect(picks.compareDocumentPosition(arrivals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: messages.home.quoteOfDay.heading })).toBeNull();
+    expect(screen.queryByRole('heading', { name: messages.home.categories.heading })).toBeNull();
+  });
 });

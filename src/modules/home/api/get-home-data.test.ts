@@ -61,6 +61,7 @@ describe('getHomeData', () => {
   beforeEach(() => {
     server.use(
       http.get(`${ORIGIN}/api/v1/banners`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/home-sections`, () => HttpResponse.json([])),
       http.get(`${ORIGIN}/api/v1/quotes/today`, () => new HttpResponse(null, { status: 204 })),
     );
   });
@@ -80,6 +81,7 @@ describe('getHomeData', () => {
       banners: 'banners',
       quote: 'quotes',
       highlights: 'highlights',
+      sections: 'home-sections',
     });
   });
 
@@ -96,6 +98,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      sections: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [sampleEvent], status: 'ok' },
       bestSellers: { items: [sampleBook], status: 'ok' },
@@ -120,6 +123,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      sections: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [], status: 'empty' },
       bestSellers: { items: [], status: 'empty' },
@@ -173,6 +177,7 @@ describe('getHomeData', () => {
     const data = await getHomeData({ origin: ORIGIN });
 
     expect(data).toEqual({
+      sections: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       featured: { items: [], status: 'error' },
       newArrivals: { items: [], status: 'error' },
@@ -203,5 +208,23 @@ describe('getHomeData', () => {
 
     expect(data.banners).toEqual({ items: [banner], status: 'ok' });
     expect(data.quote).toEqual({ items: [quote], status: 'ok' });
+  });
+
+  it('returns the visible section keys in the order of the API, and nothing when it fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    server.use(
+      http.get(`${ORIGIN}/api/v1/home-sections`, () =>
+        HttpResponse.json([
+          { key: 'best_sellers', sortOrder: 2 },
+          { key: 'banners', sortOrder: 1 },
+        ]),
+      ),
+    );
+
+    expect((await getHomeData({ origin: ORIGIN })).sections).toEqual(['banners', 'best_sellers']);
+
+    server.use(http.get(`${ORIGIN}/api/v1/home-sections`, () => HttpResponse.error()));
+
+    expect((await getHomeData({ origin: ORIGIN })).sections).toBeUndefined();
   });
 });

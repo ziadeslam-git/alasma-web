@@ -22,6 +22,7 @@ export const HOME_CACHE_TAGS = {
   banners: 'banners',
   quote: 'quotes',
   highlights: 'highlights',
+  sections: 'home-sections',
 } as const;
 
 export type GetHomeDataOptions = ServerClientOptions;
@@ -67,6 +68,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     quoteSettled,
     highlightsSettled,
     pastEventsSettled,
+    sectionsSettled,
   ] = await Promise.allSettled([
     client
       .GET('/api/v1/books/featured', {
@@ -123,6 +125,11 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
       })
       .then(throwIfError)
       .then((page) => page.items),
+    client
+      .GET('/api/v1/home-sections', {
+        ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.sections] }),
+      })
+      .then(throwIfError),
   ]);
 
   // Events and news share one endpoint: the hero card shows an event, the editorial block the latest news.
@@ -134,7 +141,14 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
   const events = toSectionResult(eventsSettled, 'events');
   const nextEvents = events.items.filter((item) => item.kind !== 'News').slice(0, 1);
 
+  // Without the answer the page keeps its old order, so a failure here is just "nothing configured".
+  const sections =
+    sectionsSettled.status === 'fulfilled'
+      ? [...sectionsSettled.value].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => item.key)
+      : undefined;
+
   return {
+    sections,
     featured: toSectionResult(featuredSettled, 'featured'),
     newArrivals: toSectionResult(newArrivalsSettled, 'newArrivals'),
     categories: toSectionResult(categoriesSettled, 'categories'),

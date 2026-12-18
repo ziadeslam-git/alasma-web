@@ -159,6 +159,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: p.pagesManage,
   },
   {
+    href: adminRoute('home-sections'),
+    labelKey: 'homeSections',
+    group: 'content',
+    permission: p.contentManage,
+  },
+  {
     href: adminRoute('banners'),
     labelKey: 'banners',
     group: 'content',
@@ -330,7 +336,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
   {
     id: 'content',
     items: [
-      { key: 'homeSections', page: 'pages', soon: true },
+      { key: 'homeSections', page: 'homeSections' },
       { key: 'highlights', page: 'highlights' },
       { key: 'banners', page: 'banners' },
       { key: 'events', page: 'events' },
@@ -389,6 +395,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('highlights'),
   adminRoute('events'),
   adminRoute('banners'),
+  adminRoute('home-sections'),
   adminRoute('newsletter'),
   adminRoute('users'),
   adminRoute('team'),

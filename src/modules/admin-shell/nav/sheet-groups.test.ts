@@ -82,11 +82,12 @@ describe('design pages that already have a screen', () => {
     ['authorPage', '/admin/authors/new'],
     ['paymentMethods', '/admin/settings?tab=Payment'],
     ['shipping', '/admin/shipping/zones'],
+    ['homeSections', '/admin/home-sections'],
   ])('links %s to %s', (key, href) => {
     expect(hrefOf(key)).toBe(href);
   });
 
-  it.each(['abandonedCarts', 'homeSections', 'whereToFind'])('keeps %s inert', (key) => {
+  it.each(['abandonedCarts', 'whereToFind'])('keeps %s inert', (key) => {
     expect(hrefOf(key)).toBeNull();
   });
 
