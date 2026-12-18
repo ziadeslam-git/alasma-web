@@ -3,6 +3,8 @@
 Status: To Do Depends on: AlAsmaPro V2-26
 Pair: AlAsmaPro V2-26
 
+> 2026-12-17: Ziad asked to build it now; planned as [T057](../v1/closing/phase-2-api-gaps/T057-where-to-find-books.md) (blocked on the backend).
+
 ## What
 
 Backend item: «أين تجد الكتب» (نقاط البيع، FR-CMS-03), deferred in Week 5 (قرار Ziad، 2026-11-06). Frontend side: the
