@@ -300,11 +300,9 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
     id: 'orders',
     items: [
       { key: 'allOrders', page: 'orders' },
-      // Both are one screen, opened from a row of the orders list (the limited view is the same screen with fewer rights).
-      { key: 'orderDetail', page: 'orders' },
-      { key: 'adminView', page: 'orders' },
+      // The order details open from the eye icon of a row (a floating sheet over the list), so they have no menu line.
       { key: 'paymentReview', page: 'payments' },
-      { key: 'shipping', page: 'shipping', soon: true },
+      { key: 'shipping', page: 'shipping' },
       { key: 'abandonedCarts', page: 'orders', soon: true },
       { key: 'reservations', page: 'reservations' },
       { key: 'printedReports', page: 'prints' },

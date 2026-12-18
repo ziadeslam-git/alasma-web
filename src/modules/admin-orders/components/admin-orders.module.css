@@ -270,3 +270,20 @@ a.iconButton:hover {
     block-size: 44px;
   }
 }
+
+/* The link above the order sheet that opens the same order as a full page. */
+.fullPageLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-end: var(--space-2);
+  color: var(--primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fullPageLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

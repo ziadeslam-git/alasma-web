@@ -49,7 +49,8 @@ const roleNames: Record<string, string> = messages.admin.roles;
 
 type Dialog = 'cancel' | TransitionAction | null;
 
-function OrderDetails({ id }: { id: string }) {
+// `embedded`: shown inside the floating sheet of the orders list, so the page's own sub-navigation is left out.
+function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string }) {
   const { user } = useAuth();
   const canChange = useCan(ADMIN_PERMISSIONS.ordersChangeStatus);
   const canCancel = useCan(ADMIN_PERMISSIONS.ordersCancel);
@@ -79,7 +80,7 @@ function OrderDetails({ id }: { id: string }) {
   if (state.isLoading) {
     return (
       <section aria-busy="true" className={styles.page}>
-        <OrdersSubNav current="details" detailsHref={detailsHref} />
+        {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
         <div className={styles.state} role="status">
           <span className={styles.srOnly}>{copy.loading}</span>
           <Skeleton shape="block" size="lg" />
@@ -93,7 +94,7 @@ function OrderDetails({ id }: { id: string }) {
 
     return (
       <section className={styles.page}>
-        <OrdersSubNav current="details" detailsHref={detailsHref} />
+        {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
         <div className={styles.state}>
           <EmptyState
             action={
@@ -205,7 +206,7 @@ function OrderDetails({ id }: { id: string }) {
 
   return (
     <section className={styles.page}>
-      <OrdersSubNav current="details" detailsHref={detailsHref} />
+      {embedded ? null : <OrdersSubNav current="details" detailsHref={detailsHref} />}
       <header className={listStyles.head}>
         <div>
           <h1 className={listStyles.title}>{copy.title.replace('{number}', order.orderNumber)}</h1>
@@ -365,10 +366,10 @@ function OrderDetails({ id }: { id: string }) {
 }
 
 // /admin/orders/{id}. The page and its request exist only after the permission check passes.
-export function AdminOrderDetailsPage({ id }: { id: string }) {
+export function AdminOrderDetailsPage({ embedded, id }: { embedded?: boolean; id: string }) {
   return (
     <RequirePermission permission={ADMIN_PERMISSIONS.ordersView}>
-      <OrderDetails id={id} />
+      <OrderDetails embedded={embedded} id={id} />
     </RequirePermission>
   );
 }

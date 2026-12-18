@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import messages from '@/i18n/messages/ar.json';
 import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
 import { Icon } from '@/shared/ui/icon';
@@ -9,6 +7,7 @@ import { StatusPill } from '@/shared/ui/admin/status-pill';
 import type { AdminOrderListItem } from '../api/admin-orders-api';
 import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './admin-orders.module.css';
+import { OrderViewLink } from './order-view-link';
 
 const copy = messages.admin.orders;
 
@@ -87,9 +86,7 @@ export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
   {
     cell: (order) => (
       <>
-        <Link aria-label={copy.viewOrder} className={styles.iconButton} href={orderHref(order)}>
-          <Icon name="eye" size="sm" />
-        </Link>
+        <OrderViewLink orderId={order.orderId} />
         <button
           aria-label={copy.editOrder}
           className={styles.iconButton}

@@ -95,7 +95,7 @@ test.describe('admin orders list', () => {
     await expect(page.getByRole('heading', { name: copy.title, level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: '#AS-20400' })).toHaveAttribute(
       'href',
-      /\/admin\/orders\/00000000-0000-0000-0000-000000000001$/,
+      /\/admin\/orders\?order=00000000-0000-0000-0000-000000000001$/,
     );
 
     const overflow = await page.evaluate(

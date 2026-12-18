@@ -144,13 +144,13 @@ beforeEach(() => {
 });
 
 describe('AdminOrdersPage', () => {
-  it('shows the rows with the backend values and links the row to its details', async () => {
+  it('shows the rows with the backend values and opens the order sheet from the row', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
     const { container } = render(<AdminOrdersPage />, { wrapper: Toasts });
 
     expect(await screen.findByRole('link', { name: '#AS-20418' })).toHaveAttribute(
       'href',
-      `/admin/orders/${ORDER.orderId}`,
+      `/admin/orders?order=${ORDER.orderId}`,
     );
     expect(screen.getByText('أحمد محمد')).toBeInTheDocument();
     const row = screen.getByRole('link', { name: '#AS-20418' }).closest('tr') as HTMLElement;
@@ -189,7 +189,7 @@ describe('AdminOrdersPage', () => {
     expect(within(row).getByText('—')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: copy.viewOrder })).toHaveAttribute(
       'href',
-      `/admin/orders/${ORDER.orderId}`,
+      `/admin/orders?order=${ORDER.orderId}`,
     );
     expect(within(row).getByRole('button', { name: copy.editOrder })).toBeDisabled();
     expect(within(row).getByRole('button', { name: copy.deleteOrder })).toBeDisabled();

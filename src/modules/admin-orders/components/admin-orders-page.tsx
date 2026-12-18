@@ -1,10 +1,14 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { DataTable, FilterBar, TablePagination } from '@/shared/ui/admin/data-table';
 import { Button } from '@/shared/ui/button';
+import { Modal } from '@/shared/ui/modal';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { ExportButton } from '@/shared/lib/export/export-button';
 
@@ -12,7 +16,9 @@ import { useAdminOrders } from '../hooks/use-admin-orders';
 import { exportOrders } from '../lib/export-orders';
 import { toAdminOrdersQuery } from '../lib/orders-filters';
 import styles from './admin-orders.module.css';
-import { ORDER_COLUMNS, orderHref } from './orders-columns';
+import { closedOrderHref, ORDER_PARAM, orderModalHref } from '../lib/order-modal';
+import { AdminOrderDetailsPage } from './admin-order-details-page';
+import { ORDER_COLUMNS } from './orders-columns';
 import { OrdersKpis } from './orders-kpis';
 import { OrdersSubNav } from './orders-sub-nav';
 
@@ -21,6 +27,10 @@ const tableCopy = messages.admin.table;
 
 function OrdersList() {
   const orders = useAdminOrders();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
+  const openOrderId = searchParams.get(ORDER_PARAM);
   const { data, error, isFiltered, isLoading, table } = orders;
   const rows = data?.items ?? [];
   // A 400 is the API refusing a filter: say so, and offer the way out. It is not a crash and not "no data".
@@ -85,7 +95,7 @@ function OrdersList() {
           <>
             <DataTable
               columns={ORDER_COLUMNS}
-              getRowHref={orderHref}
+              getRowHref={(order) => orderModalHref(search, order.orderId)}
               getRowKey={(order) => order.orderId}
               isError={hasOtherError}
               isFiltered={isFiltered}
@@ -111,6 +121,24 @@ function OrdersList() {
           </>
         )}
       </div>
+      <Modal
+        closeLabel={copy.sheetClose}
+        onOpenChange={(open) => {
+          if (!open) router.replace(closedOrderHref(search), { scroll: false });
+        }}
+        open={openOrderId !== null}
+        size="lg"
+        title={copy.sheetTitle}
+      >
+        {openOrderId ? (
+          <>
+            <Link className={styles.fullPageLink} href={`/admin/orders/${openOrderId}`}>
+              {copy.openFullPage}
+            </Link>
+            <AdminOrderDetailsPage embedded id={openOrderId} />
+          </>
+        ) : null}
+      </Modal>
     </section>
   );
 }

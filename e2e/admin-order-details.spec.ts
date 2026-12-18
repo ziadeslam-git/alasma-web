@@ -132,9 +132,18 @@ test.describe('admin order details', () => {
       }),
     );
     await page.goto('/admin/orders');
-    await page.locator(`a[href="/admin/orders/${ORDER_ID}"]`).first().click();
+    await page.locator(`a[href="/admin/orders?order=${ORDER_ID}"]`).first().click();
 
-    await expect(page).toHaveURL(new RegExp(`/admin/orders/${ORDER_ID}$`));
+    // The order opens as a floating sheet over the list: the list stays, the URL carries ?order=.
+    await expect(page).toHaveURL(new RegExp(`/admin/orders\\?order=${ORDER_ID}$`));
+    const sheet = page.getByRole('dialog');
+
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('heading', { level: 1 })).toContainText('AS-20418');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/admin\/orders$/);
+    await page.goto(`/admin/orders/${ORDER_ID}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AS-20418');
     await expect(page.getByText('ظلال الحكاية').first()).toBeVisible();
     await expect(page.getByText('أحمد محمد').first()).toBeVisible();
