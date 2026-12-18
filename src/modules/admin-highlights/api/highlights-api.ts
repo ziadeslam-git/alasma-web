@@ -24,6 +24,22 @@ export async function getHighlightTitles(): Promise<Partial<Record<HighlightSlot
   };
 }
 
+// The titles of the chosen team picks, by book id. The admin answer has ids only, and a book that is not published is
+// left out of the public answer, so a missing title is shown as its id.
+export async function getTeamPickTitles(): Promise<ReadonlyMap<number, string>> {
+  const { data } = await getAdminApiClient().GET('/api/v1/highlights', { cache: 'no-store' });
+
+  return new Map((data?.teamPicks ?? []).map((book) => [book.id, book.title]));
+}
+
+// PUT /api/v1/admin/highlights/team-picks: the books in order (at most 12, no repeats; an empty list clears them).
+// 422 when a book is not published, and nothing is saved.
+export async function saveTeamPicks(bookIds: readonly number[]): Promise<void> {
+  await getAdminApiClient().PUT('/api/v1/admin/highlights/team-picks', {
+    body: { bookIds: [...bookIds] },
+  });
+}
+
 // PUT .../{slot}. 422 highlight_book_unavailable for a book that is not published.
 export async function saveHighlight(slot: HighlightSlot, body: Highlight): Promise<void> {
   if (slot === 'editors-pick') {

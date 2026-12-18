@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 30/31 Done
+Status: In Progress · 31/32 Done
 
 ## Goal
 
@@ -75,6 +75,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T057](T057-where-to-find-books.md)                   | أين تجد كتبنا (نقاط البيع)                                                             | endpoints الباك          | Done        |
 | [T058](T058-admin-order-sheet.md)                     | تفاصيل الطلب كشاشة عايمة                                                               | —                        | Done        |
 | [T059](T059-home-sections-admin.md)                   | أقسام الرئيسية: ترتيب وإخفاء                                                           | V2-27 backend            | Done        |
+| [T060](T060-team-picks.md)                            | ترشيحات الفريق: اختيار الكتب من الأدمن وعرضها                                          | backend T045             | Done        |
 
 ## Phase acceptance
 

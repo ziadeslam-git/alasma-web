@@ -18,6 +18,7 @@ const expectedLiveKeys = [
   'home-event-card',
   'home-newsletter',
   'home-editor-pick',
+  'home-team-picks',
   'home-book-of-month',
   'home-most-popular',
   'bundle-add-to-cart',

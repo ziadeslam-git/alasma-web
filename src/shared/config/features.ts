@@ -43,7 +43,7 @@ export const features = {
   'event-register': 'soon', // Register action on the event card: the API has no registration endpoint.
   'home-newsletter': 'live', // Footer newsletter form: POST /newsletter/subscribe (Task 93).
   'home-editor-pick': 'live', // The owner's pick (GET /highlights); hidden when none is chosen.
-  'home-team-picks': 'soon', // Team picks on the home design.
+  'home-team-picks': 'live', // The owner's team picks (PUT /admin/highlights/team-picks), drawn on the home.
   'home-book-of-month': 'live', // The admin's pick (GET /highlights).
   'home-most-popular': 'live', // Most popular band on the home page, the header link and /bestsellers: GET /books/best-sellers (Task 95).
   'bestsellers-period': 'soon', // Week / month / all-time tabs on the best sellers page: the API has one 90-day ranking.

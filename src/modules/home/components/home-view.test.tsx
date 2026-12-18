@@ -163,10 +163,7 @@ describe('HomeView', () => {
     const { container } = render(<HomeView data={buildTestHomeData('ok')} />);
 
     const dimmed = Array.from(container.querySelectorAll('[data-feature]'));
-    expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual([
-      'event-register',
-      'home-team-picks',
-    ]);
+    expect(dimmed.map((node) => node.getAttribute('data-feature'))).toEqual(['event-register']);
     for (const node of dimmed) {
       expect(node).toHaveAttribute('inert');
       expect(node.querySelector('a')).toBeNull();
@@ -235,7 +232,10 @@ describe('HomeView', () => {
     const editorsPick = { book, title: 'Picked title', text: 'Picked text' };
     render(
       <HomeView
-        data={{ ...buildTestHomeData('ok'), highlights: { bookOfTheMonth: null, editorsPick } }}
+        data={{
+          ...buildTestHomeData('ok'),
+          highlights: { bookOfTheMonth: null, editorsPick, teamPicks: [] },
+        }}
       />,
     );
     expect(screen.getByRole('heading', { name: 'Picked title' })).toBeInTheDocument();
@@ -357,7 +357,9 @@ describe('HomeView banners and quote of the day', () => {
   });
 
   it('draws the sections in the admin order and leaves the hidden ones out', () => {
-    render(<HomeView data={{ ...base, sections: ['team_picks', 'new_arrivals'] }} />);
+    const highlights = { bookOfTheMonth: null, editorsPick: null, teamPicks: [...sampleBooks] };
+
+    render(<HomeView data={{ ...base, highlights, sections: ['team_picks', 'new_arrivals'] }} />);
 
     const picks = screen.getByRole('heading', { name: messages.home.teamPicks.heading });
     const arrivals = screen.getByRole('heading', { name: messages.home.newArrivals.heading });
@@ -365,5 +367,27 @@ describe('HomeView banners and quote of the day', () => {
     expect(picks.compareDocumentPosition(arrivals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole('heading', { name: messages.home.quoteOfDay.heading })).toBeNull();
     expect(screen.queryByRole('heading', { name: messages.home.categories.heading })).toBeNull();
+  });
+
+  it('draws the team picks as book links in the owner order, and nothing when none are chosen', () => {
+    const picks = [...sampleBooks].reverse();
+    const highlights = { bookOfTheMonth: null, editorsPick: null, teamPicks: picks };
+    const { rerender } = render(
+      <HomeView data={{ ...base, highlights, sections: ['team_picks'] }} />,
+    );
+
+    const section = screen
+      .getByRole('heading', { name: messages.home.teamPicks.heading })
+      .closest('section') as HTMLElement;
+
+    expect(
+      within(section)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(picks.map((book) => `/books/${book.slug}`));
+
+    rerender(<HomeView data={{ ...base, sections: ['team_picks'] }} />);
+
+    expect(screen.queryByRole('heading', { name: messages.home.teamPicks.heading })).toBeNull();
   });
 });

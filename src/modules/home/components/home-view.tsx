@@ -50,7 +50,7 @@ export function HomeView({ data }: HomeViewProps) {
     ),
     best_sellers: <HomeTrendingBand bestSellers={data.bestSellers.items} />,
     quote_of_day: <HomeQuoteOfDay quote={data.quote.items[0]} />,
-    team_picks: <HomeTeamPicks />,
+    team_picks: <HomeTeamPicks books={data.highlights?.teamPicks ?? []} />,
   };
 
   return (

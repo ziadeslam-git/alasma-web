@@ -16,7 +16,6 @@ import styles from './home-soon-sections.module.css';
 // The design highlights the middle slot of the five.
 const HIGHLIGHT_INDEX = 2;
 const TRENDING_SLOTS = 5;
-const TEAM_PICK_SLOTS = [1, 2, 3] as const;
 const TREND_ROW_ID = 'home-trending-row';
 
 type Editorial = { title: string; text: string; links: { href: string; label: string }[] };
@@ -173,16 +172,18 @@ export function HomeTrendingBand({
   );
 }
 
-export function HomeTeamPicks() {
-  const soonLabel = messages.site.soon;
+export function HomeTeamPicks({ books }: { books: readonly BookCardItem[] }) {
   const teamPicks = messages.home.teamPicks;
 
+  // The owner chooses these books in the admin; with none chosen the section is not drawn.
+  if (books.length === 0) return null;
+
   return (
-    <section
-      aria-labelledby="home-team-picks-heading"
-      className={`${styles.wrapSection} ${styles.picksSection}`}
-    >
-      <FeatureGate feature="home-team-picks" label={soonLabel}>
+    <FeatureGate feature="home-team-picks" label={messages.site.soon} whenSoon="hide">
+      <section
+        aria-labelledby="home-team-picks-heading"
+        className={`${styles.wrapSection} ${styles.picksSection}`}
+      >
         <div className={styles.sectionHeader}>
           <div>
             <h2 className={styles.sectionHeading} id="home-team-picks-heading">
@@ -192,27 +193,34 @@ export function HomeTeamPicks() {
           </div>
         </div>
         <div className={styles.picksGrid}>
-          {TEAM_PICK_SLOTS.map((slot) => (
-            <div className={styles.pickCard} key={slot}>
-              <BookCover
-                as="div"
-                className={styles.pickCover}
-                title={teamPicks.heading}
-                variantKey={`pick-${String(slot)}`}
-              />
-              <div className={styles.pickBody}>
-                <h3 className={styles.pickTitle}>{teamPicks.placeholderTitle}</h3>
-                <div className={styles.pickQuote}>
-                  <span aria-hidden="true" className={styles.pickAvatar}>
-                    <Icon name="feather" size="sm" />
-                  </span>
-                  <span>{teamPicks.placeholderQuote}</span>
+          {books.map((book) => {
+            const authors = book.authors.join(messages.catalog.authorSeparator);
+
+            return (
+              <Link className={styles.pickCard} href={bookRoute(book.slug)} key={book.id}>
+                <BookCover
+                  as="div"
+                  className={styles.pickCover}
+                  imageUrl={book.coverImageUrl}
+                  title={book.title}
+                  variantKey={book.slug}
+                />
+                <div className={styles.pickBody}>
+                  <h3 className={styles.pickTitle}>{book.title}</h3>
+                  {authors ? (
+                    <div className={styles.pickQuote}>
+                      <span aria-hidden="true" className={styles.pickAvatar}>
+                        <Icon name="feather" size="sm" />
+                      </span>
+                      <span>{authors}</span>
+                    </div>
+                  ) : null}
                 </div>
-              </div>
-            </div>
-          ))}
+              </Link>
+            );
+          })}
         </div>
-      </FeatureGate>
-    </section>
+      </section>
+    </FeatureGate>
   );
 }

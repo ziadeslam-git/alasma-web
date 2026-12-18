@@ -930,6 +930,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/highlights/team-picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Body { bookIds } (at most 12, no repeats) in the wanted order, for the home section of the team's picks. An empty list clears them. 422 highlight_book_unavailable when a book is missing or not published, and nothing is stored. */
+        put: operations["setAdminTeamPicks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/home-sections": {
         parameters: {
             query?: never;
@@ -3284,7 +3301,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The book of the month and the editor's pick: the book card, a title and a short text. Each is null when not chosen or its book is not published. */
+        /** @description The book of the month and the editor's pick: the book card, a title and a short text. Each is null when not chosen or its book is not published. teamPicks are the book cards the owner chose, in order (empty when none; a book that is not published is left out). */
         get: operations["getHighlights"];
         put?: never;
         post?: never;
@@ -3951,6 +3968,7 @@ export interface components {
         AdminHighlightsDto: {
             bookOfTheMonth: null | components["schemas"]["HighlightRequest"];
             editorsPick: null | components["schemas"]["HighlightRequest"];
+            teamPicks: number[];
         };
         AdminOrderCountsDto: {
             byStatus: {
@@ -5312,6 +5330,7 @@ export interface components {
         HighlightsDto: {
             bookOfTheMonth: null | components["schemas"]["HighlightDto"];
             editorsPick: null | components["schemas"]["HighlightDto"];
+            teamPicks: components["schemas"]["BookCardDto"][];
         };
         HomeSectionAdminDto: {
             isVisible: boolean;
@@ -6849,6 +6868,9 @@ export interface components {
         };
         /** @enum {string} */
         SwitchState: "Off" | "Partial" | "On";
+        TeamPicksRequest: {
+            bookIds: null | number[];
+        };
         TodayQuoteDto: {
             link: null | components["schemas"]["QuoteLinkDto"];
             /** Format: int32 */
@@ -12781,6 +12803,73 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setAdminTeamPicks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamPicksRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

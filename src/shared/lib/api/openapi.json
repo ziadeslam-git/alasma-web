@@ -173,11 +173,19 @@
                 "$ref": "#/components/schemas/HighlightRequest"
               }
             ]
+          },
+          "teamPicks": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
           }
         },
         "required": [
           "bookOfTheMonth",
-          "editorsPick"
+          "editorsPick",
+          "teamPicks"
         ],
         "type": "object"
       },
@@ -5409,11 +5417,18 @@
                 "$ref": "#/components/schemas/HighlightDto"
               }
             ]
+          },
+          "teamPicks": {
+            "items": {
+              "$ref": "#/components/schemas/BookCardDto"
+            },
+            "type": "array"
           }
         },
         "required": [
           "bookOfTheMonth",
-          "editorsPick"
+          "editorsPick",
+          "teamPicks"
         ],
         "type": "object"
       },
@@ -11045,6 +11060,24 @@
           "On"
         ],
         "type": "string"
+      },
+      "TeamPicksRequest": {
+        "properties": {
+          "bookIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "bookIds"
+        ],
+        "type": "object"
       },
       "TodayQuoteDto": {
         "properties": {
@@ -19817,6 +19850,85 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/HighlightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Highlights"
+        ]
+      }
+    },
+    "/api/v1/admin/highlights/team-picks": {
+      "put": {
+        "description": "Body { bookIds } (at most 12, no repeats) in the wanted order, for the home section of the team\u0027s picks. An empty list clears them. 422 highlight_book_unavailable when a book is missing or not published, and nothing is stored.",
+        "operationId": "setAdminTeamPicks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamPicksRequest"
               }
             }
           },
@@ -34391,7 +34503,7 @@
     },
     "/api/v1/highlights": {
       "get": {
-        "description": "The book of the month and the editor\u0027s pick: the book card, a title and a short text. Each is null when not chosen or its book is not published.",
+        "description": "The book of the month and the editor\u0027s pick: the book card, a title and a short text. Each is null when not chosen or its book is not published. teamPicks are the book cards the owner chose, in order (empty when none; a book that is not published is left out).",
         "operationId": "getHighlights",
         "responses": {
           "200": {
