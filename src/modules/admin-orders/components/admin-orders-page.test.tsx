@@ -224,7 +224,7 @@ describe('AdminOrdersPage', () => {
       'aria-current',
       'page',
     );
-    expect(within(nav).getAllByRole('link')).toHaveLength(6);
+    expect(within(nav).getAllByRole('link')).toHaveLength(7);
     expect(within(nav).getByRole('link', { name: copy.subNav.reservations })).toHaveAttribute(
       'href',
       '/admin/reservations',
@@ -242,7 +242,10 @@ describe('AdminOrdersPage', () => {
       '/admin/payments',
     );
 
-    expect(within(nav).getByText(copy.subNav.carts)).toHaveAttribute('aria-disabled', 'true');
+    expect(within(nav).getByRole('link', { name: copy.subNav.carts })).toHaveAttribute(
+      'href',
+      '/admin/carts',
+    );
     // A view-only admin sees the "admin view" pill.
     expect(within(nav).getByRole('link', { name: copy.subNav.adminView })).toBeInTheDocument();
   });

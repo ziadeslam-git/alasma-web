@@ -212,6 +212,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     flag: f.catalogReservations,
   },
   {
+    href: adminRoute('carts'),
+    labelKey: 'carts',
+    group: 'orders',
+    permission: p.cartsView,
+  },
+  {
     href: adminRoute('newsletter'),
     labelKey: 'newsletter',
     group: 'content',
@@ -315,7 +321,7 @@ export const SHEET_GROUPS: readonly SheetGroup[] = [
       // The order details open from the eye icon of a row (a floating sheet over the list), so they have no menu line.
       { key: 'paymentReview', page: 'payments' },
       { key: 'shipping', page: 'shipping' },
-      { key: 'abandonedCarts', page: 'orders', soon: true },
+      { key: 'abandonedCarts', page: 'carts' },
       { key: 'reservations', page: 'reservations' },
       { key: 'printedReports', page: 'prints' },
     ],
@@ -380,6 +386,7 @@ export const BUILT_ADMIN_ROUTES: ReadonlySet<string> = new Set([
   adminRoute('orders'),
   adminRoute('payments'),
   adminRoute('orders/prints'),
+  adminRoute('carts'),
   adminRoute('books'),
   adminRoute('stock'),
   adminRoute('categories'),

@@ -32,6 +32,7 @@ vi.mock('@/modules/wishlist', () => ({
   ),
 }));
 
+vi.mock('@/modules/home/components/home-recommended', () => ({ HomeRecommended: () => null }));
 vi.mock('@/modules/reservation-requests', () => ({
   ReserveNowButton: () => null,
 }));

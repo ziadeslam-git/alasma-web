@@ -15,10 +15,15 @@ type ApiClient = ReturnType<typeof createBrowserClient>;
 // (getUploadApiClient) uses this value; every other call keeps the default timeout.
 export const UPLOAD_TIMEOUT_MS = 180_000;
 
+// Sign-in, registration and the password and e-mail links: a slow connection gets 30 seconds instead of 15 (T069). The
+// request is never retried; the form tells the user to check the connection.
+export const AUTH_TIMEOUT_MS = 30_000;
+
 const EMAIL_NOT_CONFIRMED_CODE = 'email_not_confirmed';
 
 let client: ApiClient | null = null;
 let uploadClient: ApiClient | null = null;
+let authClient: ApiClient | null = null;
 let adminClient: AdminClient | null = null;
 let adminUploadClient: AdminClient | null = null;
 
@@ -92,4 +97,11 @@ export function getUploadApiClient(): ApiClient {
   return uploadClient;
 }
 
-export const getAuthApi = () => createAuthApi(getApiClient());
+// The same hooks with the longer auth timeout.
+export function getAuthTimeoutApiClient(): ApiClient {
+  authClient ??= createBrowserClient(hooks, { timeoutMs: AUTH_TIMEOUT_MS });
+
+  return authClient;
+}
+
+export const getAuthApi = () => createAuthApi(getAuthTimeoutApiClient());

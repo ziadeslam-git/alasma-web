@@ -12,6 +12,7 @@ export const ADMIN_PERMISSIONS = {
   booksManageStock: 'Books.ManageStock',
   booksSubmitRequests: 'BookRequests.Submit',
   bundlesManage: 'Bundles.Manage',
+  cartsView: 'Carts.View',
   categoriesManage: 'Categories.Manage',
   contentManage: 'Content.Manage',
   couponsManage: 'Coupons.Manage',

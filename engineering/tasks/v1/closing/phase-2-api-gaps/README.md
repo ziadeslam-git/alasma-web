@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 36/38 Done
+Status: In Progress · 40/42 Done
 
 ## Goal
 
@@ -82,6 +82,10 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T065](T065-documents-screen.md)                      | شاشة مستندات الطلبات: جدول + عين + فاتورة/إيصال/بوليصة (خطة)                           | PDF باك أولاً            | To Do       |
 | [T066](T066-reserve-now.md)                           | «احجز الآن» للكتاب النافد + طلبات الحجز في الأدمن                                      | AlAsmaPro T049           | Done        |
 | [T067](T067-home-stores-section.md)                   | قسم «أين تجد كتبنا» في الرئيسية                                                        | AlAsmaPro T050           | Done        |
+| [T068](T068-abandoned-carts.md)                       | شاشة السلات المتروكة                                                                   | AlAsmaPro T050           | Done        |
+| [T069](T069-login-timeout.md)                         | مهلة طلب تسجيل الدخول على النت البطيء                                                  | none                     | Done        |
+| [T070](T070-admin-notifications-bell.md)              | جرس إشعارات الأدمن                                                                     | AlAsmaPro T050           | Done        |
+| [T071](T071-home-recommendations.md)                  | «مقترحة لك» للعميل في الرئيسية                                                         | AlAsmaPro T050           | Done        |
 
 ## Phase acceptance
 

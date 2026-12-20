@@ -7,17 +7,18 @@ import { useEffect, useRef, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { useAuth } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
-import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { Button } from '@/shared/ui/button';
+import { ApiError } from '@/shared/lib/api';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
 import { useToast } from '@/shared/ui/toast';
 
+import { getAuthErrorMessage } from '../auth-error';
 import { focusFirstInvalid, mapFieldErrors } from '../field-errors';
 import { isSafeRedirectPath, validateLogin } from '../validation';
 import { placeholders } from '../placeholders';
 import styles from './form.module.css';
+import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
 
 const fieldOrder = ['email', 'password'] as const;
@@ -73,7 +74,7 @@ export function LoginForm() {
       router.replace(target);
     } catch (error) {
       if (error instanceof ApiError) {
-        setAlert(getApiErrorMessage(error));
+        setAlert(getAuthErrorMessage(error));
         setErrors(mapFieldErrors(error, fieldOrder));
       } else {
         setAlert(messages.apiErrors.generic);
@@ -129,15 +130,16 @@ export function LoginForm() {
           {text.forgotPassword}
         </Link>
       </div>
-      <Button
+      <SubmitButton
+        isSubmitting={isSubmitting}
         disabled={status === 'loading'}
         fullWidth
-        loading={isSubmitting}
-        onClick={() => void submit()}
+
+        onSubmit={() => void submit()}
         size="lg"
       >
         {text.login}
-      </Button>
+      </SubmitButton>
       <div className={styles.note}>
         <Icon name="shield" size="sm" />
         <span>{text.loginNote}</span>

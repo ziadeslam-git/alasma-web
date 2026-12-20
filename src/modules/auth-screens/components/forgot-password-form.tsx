@@ -4,19 +4,21 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { getApiClient } from '@/modules/auth';
+import { getAuthTimeoutApiClient } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
-import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { Button, ButtonLink } from '@/shared/ui/button';
+import { ApiError } from '@/shared/lib/api';
+import { ButtonLink } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
 import { Input } from '@/shared/ui/input';
 
+import { getAuthErrorMessage } from '../auth-error';
 import { focusFirstInvalid } from '../field-errors';
 import { validateForgotPassword } from '../validation';
 import { AuthMessage } from './auth-message';
 import { placeholders } from '../placeholders';
 import styles from './form.module.css';
+import { SubmitButton } from './submit-button';
 
 const fieldOrder = ['email'] as const;
 
@@ -58,11 +60,13 @@ export function ForgotPasswordForm() {
 
     try {
       // The API answers 202 whatever the address, so the success state below never tells whether it exists.
-      await getApiClient().POST('/api/v1/auth/forgot-password', { body: { email: email.trim() } });
+      await getAuthTimeoutApiClient().POST('/api/v1/auth/forgot-password', {
+        body: { email: email.trim() },
+      });
       setIsDone(true);
     } catch (error) {
       if (error instanceof ApiError) {
-        setAlert(getApiErrorMessage(error));
+        setAlert(getAuthErrorMessage(error));
 
         if (error.status === 429 && error.retryAfterSeconds && error.retryAfterSeconds > 0) {
           const seconds = Math.ceil(error.retryAfterSeconds);
@@ -115,15 +119,16 @@ export function ForgotPasswordForm() {
           value={email}
         />
       </Field>
-      <Button
+      <SubmitButton
+        isSubmitting={isSubmitting}
         disabled={waitSeconds > 0}
         fullWidth
-        loading={isSubmitting}
-        onClick={() => void submit()}
+
+        onSubmit={() => void submit()}
         size="lg"
       >
         {text.sendResetLink}
-      </Button>
+      </SubmitButton>
       <div className={styles.note}>
         <Icon name="mail" size="sm" />
         <span>{text.forgotNote}</span>

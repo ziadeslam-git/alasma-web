@@ -33,7 +33,6 @@ describe('buildSheetEntries', () => {
     expect(orders).toEqual([
       ['allOrders', '/admin/orders'],
       ['paymentReview', '/admin/payments'],
-      ['abandonedCarts', null],
       ['printedReports', '/admin/orders/prints'],
     ]);
   });
@@ -82,14 +81,11 @@ describe('design pages that already have a screen', () => {
     ['authorPage', '/admin/authors/new'],
     ['paymentMethods', '/admin/settings?tab=Payment'],
     ['shipping', '/admin/shipping/zones'],
+    ['abandonedCarts', '/admin/carts'],
     ['homeSections', '/admin/home-sections'],
     ['whereToFind', '/admin/stores'],
   ])('links %s to %s', (key, href) => {
     expect(hrefOf(key)).toBe(href);
-  });
-
-  it.each(['abandonedCarts'])('keeps %s inert', (key) => {
-    expect(hrefOf(key)).toBeNull();
   });
 
   it.each(['/admin/books/new', '/admin/authors/new'])('has a page.tsx for %s', (route) => {

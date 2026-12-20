@@ -79,6 +79,7 @@ const sampleEvent = {
 
 // The heart needs the session and the toasts, which belong to the wishlist module's own tests.
 vi.mock('@/modules/wishlist', () => ({ WishlistHeart: () => null }));
+vi.mock('./home-recommended', () => ({ HomeRecommended: () => null }));
 
 function buildTestHomeData(state: 'ok' | 'partial' | 'empty' | 'error'): HomeData {
   switch (state) {

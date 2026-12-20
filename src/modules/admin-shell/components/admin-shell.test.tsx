@@ -33,7 +33,12 @@ vi.mock('@/modules/auth', async () => {
   return {
     ...actual,
     getAuthApi: () => ({ me: vi.fn() }),
-    useAuth: () => ({ logout: mocks.logout, setUser: vi.fn(), user: mocks.user }),
+    useAuth: () => ({
+      logout: mocks.logout,
+      setUser: vi.fn(),
+      status: 'authenticated',
+      user: mocks.user,
+    }),
   };
 });
 
@@ -170,13 +175,13 @@ describe('AdminShell (the design frame)', () => {
     expect(mocks.logout).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the brand chip with the role and opens search and keeps alerts inert', () => {
+  it('shows the brand chip with the role and opens search and draws the bell', () => {
     renderShell(['SuperAdmin'], allPermissions);
 
     expect(screen.getByText(shell.chipName)).toBeInTheDocument();
     expect(screen.getAllByText(messages.admin.roles.SuperAdmin).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: shell.search })).toBeEnabled();
-    expect(screen.getByRole('button', { name: shell.alerts })).toBeDisabled();
+    expect(screen.getByRole('button', { name: messages.admin.notifications.button })).toBeEnabled();
   });
 
   it('draws the bottom bar and opens the sheet from "more"', async () => {
@@ -217,7 +222,9 @@ describe('AdminShell (the design frame)', () => {
       'href',
       '/admin/users',
     );
-    expect(within(sheet).getByText(nav.sheetItems.abandonedCarts).closest('a')).toBeNull();
+    expect(
+      within(sheet).getByRole('link', { name: nav.sheetItems.abandonedCarts }),
+    ).toHaveAttribute('href', '/admin/carts');
 
     await userEvent.click(within(sheet).getByRole('button', { name: shell.closeSheet }));
 

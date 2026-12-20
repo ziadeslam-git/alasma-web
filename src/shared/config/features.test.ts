@@ -20,6 +20,7 @@ const expectedLiveKeys = [
   'home-newsletter',
   'home-editor-pick',
   'home-team-picks',
+  'home-recommendations',
   'home-book-of-month',
   'home-most-popular',
   'bundle-add-to-cart',

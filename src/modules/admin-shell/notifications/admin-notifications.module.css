@@ -1,0 +1,125 @@
+/* The sheet drops from the top like the search sheet (design/AdmSearch.dc.html .ax); the badge is design/site.css .ibtn .dot. */
+dialog.dialog {
+  inline-size: min(480px, 100%);
+  max-inline-size: 100%;
+  max-block-size: min(80vh, 640px);
+  margin-block: 0 auto;
+  margin-inline: auto;
+}
+
+dialog.dialog::backdrop {
+  background: var(--admin-search-backdrop);
+  backdrop-filter: none;
+}
+
+dialog.dialog[data-state='open'] {
+  animation: drop 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+dialog.dialog[data-state='closing'] {
+  translate: 0 -112%;
+  transition: translate 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes drop {
+  from {
+    translate: 0 -112%;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(80vh, 640px);
+  padding: 16px 18px;
+  border-radius: 0 0 30px 30px;
+  background: var(--admin-sheet);
+  box-shadow: var(--admin-search-shadow);
+  color: var(--ink);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 10px;
+}
+
+.title {
+  margin: 0;
+  font: 700 18px/1.4 var(--font-sans);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.state {
+  margin: 0;
+  padding-block: 24px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.close:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.unread {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.itemTitle {
+  font-weight: 700;
+}
+
+.itemMeta,
+.itemTime {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  min-inline-size: 18px;
+  block-size: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--discount);
+  color: var(--on-discount);
+  font: 700 11px/1 var(--font-sans);
+}

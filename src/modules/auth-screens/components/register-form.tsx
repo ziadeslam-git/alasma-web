@@ -6,18 +6,20 @@ import { useRef, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { getAuthApi, ResendConfirmation } from '@/modules/auth';
 import { routes, staticPageRoute } from '@/shared/config/routes';
-import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { Button, ButtonLink } from '@/shared/ui/button';
+import { ApiError } from '@/shared/lib/api';
+import { ButtonLink } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Field } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
 import { FeatureGate, FeatureLink } from '@/shared/ui/soon';
 
+import { getAuthErrorMessage } from '../auth-error';
 import { focusFirstInvalid, mapFieldErrors } from '../field-errors';
 import { validateRegister } from '../validation';
 import { placeholders } from '../placeholders';
 import styles from './form.module.css';
 import { NewPasswordField } from './new-password-field';
+import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
 
 const fieldOrder = ['fullName', 'email', 'phone', 'password', 'confirmPassword', 'terms'] as const;
@@ -64,7 +66,7 @@ export function RegisterForm() {
       setIsDone(true);
     } catch (error) {
       if (error instanceof ApiError) {
-        setAlert(getApiErrorMessage(error));
+        setAlert(getAuthErrorMessage(error));
         setErrors(mapFieldErrors(error, fieldOrder));
       } else {
         setAlert(messages.apiErrors.generic);
@@ -172,9 +174,9 @@ export function RegisterForm() {
         {text.termsLink}
       </FeatureLink>
       {errors.terms ? <p role="alert">{errors.terms}</p> : null}
-      <Button fullWidth loading={isSubmitting} onClick={() => void submit()} size="lg">
+      <SubmitButton isSubmitting={isSubmitting} fullWidth onSubmit={() => void submit()} size="lg">
         {text.register}
-      </Button>
+      </SubmitButton>
       <p className={styles.switch}>
         {text.hasAccount}{' '}
         <Link className={styles.link} href={routes.login}>

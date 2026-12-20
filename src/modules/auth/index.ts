@@ -5,7 +5,7 @@ export {
   getUploadApiClient,
   UPLOAD_TIMEOUT_MS,
 } from './api/auth-client';
-export { getAuthApi } from './api/auth-client';
+export { getAuthApi, getAuthTimeoutApiClient } from './api/auth-client';
 export { AuthProvider } from './components/auth-provider';
 export { RequireAuth } from './components/require-auth';
 export { ResendConfirmation } from './components/resend-confirmation';

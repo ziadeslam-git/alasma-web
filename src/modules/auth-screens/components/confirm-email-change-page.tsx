@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { ensureFreshSession, getApiClient, useAuth } from '@/modules/auth';
+import { ensureFreshSession, getAuthTimeoutApiClient, useAuth } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
 import { ApiError } from '@/shared/lib/api';
 import { Button, ButtonLink } from '@/shared/ui/button';
@@ -33,7 +33,7 @@ export function ConfirmEmailChangeView() {
     setState('loading');
 
     try {
-      await getApiClient().POST('/api/v1/auth/confirm-email-change', { body });
+      await getAuthTimeoutApiClient().POST('/api/v1/auth/confirm-email-change', { body });
       setState('success');
     } catch (error) {
       const isNetwork =

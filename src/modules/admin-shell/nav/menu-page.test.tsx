@@ -47,10 +47,8 @@ describe('AdminMenuPage', () => {
       'href',
       '/admin/orders',
     );
-    const soon = within(orders).getByText(nav.sheetItems.abandonedCarts).closest('[data-soon]');
-    expect(soon).toHaveAttribute('aria-disabled', 'true');
-    expect(soon).toHaveTextContent(nav.soon);
-    expect(soon?.tagName).toBe('SPAN');
+    // Carts.View is a separate grant: without it the line is not drawn at all.
+    expect(within(orders).queryByText(nav.sheetItems.abandonedCarts)).toBeNull();
 
     expect(await axe(container)).toHaveNoViolations();
   });

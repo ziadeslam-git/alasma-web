@@ -10,6 +10,7 @@ import { HomeBooksShelf } from './home-books-shelf';
 import { HomeCategoriesSection } from './home-categories-section';
 import { HomeQuoteOfDay } from './home-quote-of-day';
 import { HomeShowcaseSection } from './home-showcase-section';
+import { HomeRecommended } from './home-recommended';
 import { HomeStores } from './home-stores-section';
 import { HomeEditorialSection, HomeTeamPicks, HomeTrendingBand } from './home-soon-sections';
 import { ManifestoHero } from './manifesto-hero';
@@ -58,6 +59,7 @@ export function HomeView({ data }: HomeViewProps) {
   return (
     <div className={styles.page}>
       <ManifestoHero />
+      <HomeRecommended />
       {resolveHomeSections(data.sections).map((key) => (
         <Fragment key={key}>{sections[key]}</Fragment>
       ))}

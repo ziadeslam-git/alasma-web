@@ -3,19 +3,21 @@
 import { useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
-import { getApiClient } from '@/modules/auth';
+import { getAuthTimeoutApiClient } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
-import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { Button, ButtonLink } from '@/shared/ui/button';
+import { ApiError } from '@/shared/lib/api';
+import { ButtonLink } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Skeleton } from '@/shared/ui/skeleton';
 
+import { getAuthErrorMessage } from '../auth-error';
 import { focusFirstInvalid, mapFieldErrors } from '../field-errors';
 import { useLinkParams } from '../use-link-params';
 import { validateResetPassword } from '../validation';
 import { AuthMessage } from './auth-message';
 import styles from './form.module.css';
 import { NewPasswordField } from './new-password-field';
+import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
 
 const fieldOrder = ['password', 'confirmPassword'] as const;
@@ -50,7 +52,7 @@ export function ResetPasswordForm() {
 
     try {
       // confirmPassword is checked here only; the API does not take it. The user is not signed in afterwards.
-      await getApiClient().POST('/api/v1/auth/reset-password', {
+      await getAuthTimeoutApiClient().POST('/api/v1/auth/reset-password', {
         body: { newPassword: values.password, token: link.token, userId: link.userId },
       });
       setIsDone(true);
@@ -59,7 +61,7 @@ export function ResetPasswordForm() {
         const fields = mapFieldErrors(error, ['newPassword', 'password']);
         const serverErrors = { password: fields.newPassword ?? fields.password };
 
-        setAlert(getApiErrorMessage(error));
+        setAlert(getAuthErrorMessage(error));
         setErrors(serverErrors);
         setIsNewLinkNeeded(error.code === invalidTokenCode || error.status === 400);
         focusFirstInvalid(formRef.current, fieldOrder, serverErrors);
@@ -133,9 +135,9 @@ export function ResetPasswordForm() {
           value={values.confirmPassword}
         />
       </Field>
-      <Button fullWidth loading={isSubmitting} onClick={() => void submit()}>
+      <SubmitButton isSubmitting={isSubmitting} fullWidth onSubmit={() => void submit()}>
         {text.resetPasswordButton}
-      </Button>
+      </SubmitButton>
       <ButtonLink href={routes.login} variant="ghost">
         {text.backToLogin}
       </ButtonLink>
