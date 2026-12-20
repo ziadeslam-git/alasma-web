@@ -1,6 +1,6 @@
 # Phase 2 · فجوات API (API gaps)
 
-Status: In Progress · 40/42 Done
+Status: In Progress · 41/42 Done
 
 ## Goal
 
@@ -79,7 +79,7 @@ breakdown). Frontend tasks here; the paired backend tasks live in AlAsmaPro.
 | [T061](T061-admin-ux-polish.md)                       | تحسينات UX في الأدمن: العين، اللودينج، شيت الطلب                                       | —                        | Done        |
 | [T062](T062-admin-view-order-page.md)                 | «عرض الأدمن» يظهر للأدمن المحدود فقط                                                   | —                        | Done        |
 | [T064](T064-no-order-delete.md)                       | لا حذف للطلبات: «إلغاء الطلب» مكان «حذف»                                               | —                        | Done        |
-| [T065](T065-documents-screen.md)                      | شاشة مستندات الطلبات: جدول + عين + فاتورة/إيصال/بوليصة (خطة)                           | PDF باك أولاً            | To Do       |
+| [T065](T065-documents-screen.md)                      | شاشة مستندات الطلبات: جدول + عين + فاتورة/إيصال/بوليصة (خطة)                           | AlAsmaPro T051           | Done        |
 | [T066](T066-reserve-now.md)                           | «احجز الآن» للكتاب النافد + طلبات الحجز في الأدمن                                      | AlAsmaPro T049           | Done        |
 | [T067](T067-home-stores-section.md)                   | قسم «أين تجد كتبنا» في الرئيسية                                                        | AlAsmaPro T050           | Done        |
 | [T068](T068-abandoned-carts.md)                       | شاشة السلات المتروكة                                                                   | AlAsmaPro T050           | Done        |

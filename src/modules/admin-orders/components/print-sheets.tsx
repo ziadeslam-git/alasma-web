@@ -8,7 +8,11 @@ import { Icon } from '@/shared/ui/icon';
 import { useToast } from '@/shared/ui/toast';
 
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
-import { openOrderDocument, printFailureMessage } from '../lib/print-actions';
+import {
+  downloadOrderDocument,
+  openOrderDocument,
+  printFailureMessage,
+} from '../lib/print-actions';
 import { getPrintableDocuments, type PrintableDocument } from '../lib/printable-documents';
 import printStyles from './admin-prints.module.css';
 import styles from './order-details.module.css';
@@ -17,7 +21,7 @@ const copy = messages.admin.prints;
 const methodLabels: Record<string, string> = messages.admin.orders.paymentMethods;
 const CASH_ON_DELIVERY = 'CashOnDelivery';
 
-type Props = { order: AdminOrderDetails };
+type Props = { isCompact?: boolean; order: AdminOrderDetails };
 
 function place(order: AdminOrderDetails): string {
   const { address } = order;
@@ -38,31 +42,43 @@ function Header({ number, title }: { number: string; title: string }) {
   );
 }
 
-function PrintButton({
-  busy,
-  disabled,
-  onClick,
-}: {
+type PrintButtonProps = {
   busy: boolean;
+  busyDownload: boolean;
   disabled: boolean;
-  onClick: () => void;
-}) {
+  onDownload: () => void;
+  onPrint: () => void;
+};
+
+// «طباعة» opens the browser's print dialog; «تنزيل PDF» saves the API's PDF file.
+function PrintButton({ busy, busyDownload, disabled, onDownload, onPrint }: PrintButtonProps) {
   return (
-    <button
-      className={`${styles.btn} ${styles.soft} ${styles.pill}`}
-      disabled={disabled}
-      onClick={onClick}
-      type="button"
-    >
-      <Icon name="list" size="sm" />
-      {busy ? copy.opening : copy.print}
-    </button>
+    <div className={printStyles.cardActions}>
+      <button
+        className={`${styles.btn} ${styles.soft} ${styles.pill}`}
+        disabled={disabled}
+        onClick={onPrint}
+        type="button"
+      >
+        <Icon name="list" size="sm" />
+        {busy ? copy.opening : copy.print}
+      </button>
+      <button
+        className={`${styles.btn} ${styles.soft} ${styles.pill}`}
+        disabled={disabled}
+        onClick={onDownload}
+        type="button"
+      >
+        <Icon name="down" size="sm" />
+        {busyDownload ? copy.downloading : copy.downloadPdf}
+      </button>
+    </div>
   );
 }
 
 // design/AdmPrints.dc.html: the three sheets of one order (invoice, payment receipt, shipping label), filled from the
 // order. Each sheet opens the API's own printable page (A4, RTL, QR) in a new tab; "print all" opens the three at once.
-export function PrintSheets({ order }: Props) {
+export function PrintSheets({ isCompact = false, order }: Props) {
   const { show } = useToast();
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const documents = getPrintableDocuments(order);
@@ -72,11 +88,12 @@ export function PrintSheets({ order }: Props) {
   const { pricing, shipment } = order;
   const pieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
-  async function open(entry: PrintableDocument, key: string) {
-    setBusyKey(key);
+  async function open(entry: PrintableDocument, key: string, isDownload = false) {
+    setBusyKey(isDownload ? `${key}:pdf` : key);
 
     try {
-      await openOrderDocument(entry, order.id);
+      if (isDownload) await downloadOrderDocument(entry, order.id, order.orderNumber);
+      else await openOrderDocument(entry, order.id);
     } catch (cause) {
       show(printFailureMessage(cause), { closeLabel: messages.admin.toastClose, kind: 'error' });
     } finally {
@@ -85,7 +102,7 @@ export function PrintSheets({ order }: Props) {
   }
 
   return (
-    <div className={printStyles.sheets}>
+    <div className={`${printStyles.sheets} ${isCompact ? printStyles.sheetsCompact : ''}`}>
       <div className={printStyles.print}>
         <Header number={number} title={copy.invoice.title} />
         <div>
@@ -119,8 +136,10 @@ export function PrintSheets({ order }: Props) {
         </div>
         <PrintButton
           busy={busyKey === 'invoice'}
+          busyDownload={busyKey === 'invoice:pdf'}
           disabled={busyKey !== null}
-          onClick={() => void open({ kind: 'invoice' }, 'invoice')}
+          onDownload={() => void open({ kind: 'invoice' }, 'invoice', true)}
+          onPrint={() => void open({ kind: 'invoice' }, 'invoice')}
         />
       </div>
       <div className={printStyles.print}>
@@ -149,8 +168,10 @@ export function PrintSheets({ order }: Props) {
         )}
         <PrintButton
           busy={busyKey === 'receipt'}
+          busyDownload={busyKey === 'receipt:pdf'}
           disabled={busyKey !== null || !receipt}
-          onClick={() => receipt && void open(receipt, 'receipt')}
+          onDownload={() => receipt && void open(receipt, 'receipt', true)}
+          onPrint={() => receipt && void open(receipt, 'receipt')}
         />
       </div>
       <div className={printStyles.print}>
@@ -184,8 +205,10 @@ export function PrintSheets({ order }: Props) {
         </div>
         <PrintButton
           busy={busyKey === 'label'}
+          busyDownload={busyKey === 'label:pdf'}
           disabled={busyKey !== null}
-          onClick={() => void open({ kind: 'shippingLabel' }, 'label')}
+          onDownload={() => void open({ kind: 'shippingLabel' }, 'label', true)}
+          onPrint={() => void open({ kind: 'shippingLabel' }, 'label')}
         />
       </div>
     </div>

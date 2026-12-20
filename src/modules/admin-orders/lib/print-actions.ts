@@ -1,12 +1,16 @@
 import messages from '@/i18n/messages/ar.json';
 import { ApiError } from '@/shared/lib/api';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { downloadBlob } from '@/shared/lib/api/admin';
 import { printDocument } from '@/shared/lib/print-document';
 
 import {
   getAdminOrderInvoiceHtml,
+  getAdminOrderInvoicePdf,
   getAdminOrderShippingLabelHtml,
+  getAdminOrderShippingLabelPdf,
   getAdminPaymentReceiptHtml,
+  getAdminPaymentReceiptPdf,
 } from '../api/admin-order-documents-api';
 import type { PrintableDocument } from './printable-documents';
 
@@ -25,6 +29,30 @@ function loaderOf(document: PrintableDocument, orderId: string): () => Promise<s
 // Fetches one printable page and opens the print dialog for it (the dialog also saves it as a PDF).
 export function openOrderDocument(document: PrintableDocument, orderId: string): Promise<void> {
   return printDocument(loaderOf(document, orderId));
+}
+
+function pdfLoaderOf(document: PrintableDocument, orderId: string): () => Promise<Blob> {
+  if (document.kind === 'invoice') return () => getAdminOrderInvoicePdf(orderId);
+  if (document.kind === 'shippingLabel') return () => getAdminOrderShippingLabelPdf(orderId);
+
+  return () => getAdminPaymentReceiptPdf(document.paymentId);
+}
+
+// The file name the browser saves: invoice-AS-1.pdf, receipt-AS-1-2.pdf (the second approved payment), shipping-label-AS-1.pdf.
+export function documentFileName(document: PrintableDocument, orderNumber: string): string {
+  if (document.kind === 'invoice') return `invoice-${orderNumber}.pdf`;
+  if (document.kind === 'shippingLabel') return `shipping-label-${orderNumber}.pdf`;
+
+  return `receipt-${orderNumber}-${document.position}.pdf`;
+}
+
+// Fetches one document as a PDF and saves it as a file.
+export async function downloadOrderDocument(
+  document: PrintableDocument,
+  orderId: string,
+  orderNumber: string,
+): Promise<void> {
+  downloadBlob(await pdfLoaderOf(document, orderId)(), documentFileName(document, orderNumber));
 }
 
 // The Arabic text for a failed print: a closed flag or the API's own error.

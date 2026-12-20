@@ -1,6 +1,6 @@
 # T065 · شاشة مستندات الطلبات: جدول، عين، فاتورة وإيصال وبوليصة بطباعة وPDF
 
-Status: To Do Depends on: AlAsmaPro T051 (PDF endpoints; backend first, Ziad 2026-12-18)
+Status: Done Depends on: AlAsmaPro T051 (PDF endpoints; delivered 2026-12-20)
 
 ## Required
 
@@ -42,6 +42,16 @@ All bearer-protected, no-store, same permissions as the HTML versions.
 2. Which orders does the table list? → All orders (Ziad, 2026-12-18). A document that is not available for an order is simply not drawn in its sheet.
 3. PDF timing? → Backend first, then this task, one at a time (Ziad, 2026-12-18).
 4. Row actions (Ziad, 2026-12-18): an eye that opens the printed-reports sheet of the order (the three documents), and next to it a print button. → To confirm when the task is groomed: the row print button prints all of that order's available documents (same as the old «طباعة الكل»).
+
+## Implemented
+
+- `/admin/orders/prints` is now a table of every order (number, customer, first book + «+ N», status, date) with the orders list filters and pagination (same `useAdminOrders` URL state). Row actions: an eye that opens the documents sheet (`?order=ID`) and a print button that opens every available document of that order.
+- The sheet shows the three cards of `PrintSheets` in one column; each card has «طباعة» (browser print) and «تنزيل PDF» (`GET .../invoice.pdf`, `.../payments/{id}/receipt.pdf`, `.../shipping-label.pdf`, saved as `invoice-AS-1.pdf`, `receipt-AS-1-2.pdf`, `shipping-label-AS-1.pdf`).
+- The one-order picker and `usePrintableOrders` are gone (the table replaces them).
+
+## Deviations
+
+- The two customer PDF endpoints (`/orders/{id}/invoice.pdf`, `/orders/{id}/payments/{paymentId}/receipt.pdf`) are not wired: the account has no document buttons today, so that is a separate task if wanted.
 
 ## Bugs
 

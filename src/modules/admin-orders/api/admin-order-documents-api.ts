@@ -40,3 +40,44 @@ export async function getAdminPaymentReceiptHtml(paymentId: string): Promise<str
 
   return requireHtml(result.data);
 }
+
+// The same three documents as real PDF files (A4/A6, RTL, with the QR), for the download buttons. Same rules and the
+// same 422 / 404 answers as the pages above. The bytes are read as a Blob behind the Bearer token.
+function requireBlob(blob: Blob | undefined): Blob {
+  if (!blob) throw new Error('Missing PDF document');
+
+  return blob;
+}
+
+// GET /api/v1/admin/orders/{id}/invoice.pdf
+export async function getAdminOrderInvoicePdf(orderId: string): Promise<Blob> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/orders/{id}/invoice.pdf', {
+    cache: 'no-store',
+    params: { path: { id: orderId } },
+    parseAs: 'blob',
+  });
+
+  return requireBlob(result.data as Blob | undefined);
+}
+
+// GET /api/v1/admin/orders/{id}/shipping-label.pdf
+export async function getAdminOrderShippingLabelPdf(orderId: string): Promise<Blob> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/orders/{id}/shipping-label.pdf', {
+    cache: 'no-store',
+    params: { path: { id: orderId } },
+    parseAs: 'blob',
+  });
+
+  return requireBlob(result.data as Blob | undefined);
+}
+
+// GET /api/v1/admin/payments/{id}/receipt.pdf
+export async function getAdminPaymentReceiptPdf(paymentId: string): Promise<Blob> {
+  const result = await getAdminApiClient().GET('/api/v1/admin/payments/{id}/receipt.pdf', {
+    cache: 'no-store',
+    params: { path: { id: paymentId } },
+    parseAs: 'blob',
+  });
+
+  return requireBlob(result.data as Blob | undefined);
+}
