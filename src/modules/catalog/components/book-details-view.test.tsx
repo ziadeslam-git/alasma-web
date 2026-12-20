@@ -18,6 +18,9 @@ vi.mock('@/modules/wishlist', () => ({
   ),
 }));
 
+vi.mock('@/modules/reservation-requests', () => ({
+  ReserveNowButton: () => null,
+}));
 vi.mock('@/modules/stock-alerts', () => ({
   NotifyMeButton: ({ className }: { className?: string }) => (
     <button className={className} type="button">

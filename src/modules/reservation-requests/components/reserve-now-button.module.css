@@ -1,0 +1,30 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: 13px;
+}
+
+.success {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}

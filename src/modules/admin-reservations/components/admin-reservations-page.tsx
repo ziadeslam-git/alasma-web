@@ -20,6 +20,7 @@ import {
 import { SEARCH_KEY, useReservations } from '../hooks/use-reservations';
 import { ReservationEditDialog } from './reservation-edit-dialog';
 import { BOOK_FIELD_ID, ReservationForm } from './reservation-form';
+import { ReservationRequestsPanel } from './reservation-requests-panel';
 import { buildReservationColumns } from './reservations-columns';
 import styles from './reservations.module.css';
 
@@ -142,6 +143,7 @@ function ReservationsList({ subNav }: { subNav: ReactNode }) {
           }}
         />
       </div>
+      <ReservationRequestsPanel />
       {editing ? (
         <ReservationEditDialog
           key={editing.id}

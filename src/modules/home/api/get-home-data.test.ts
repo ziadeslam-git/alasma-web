@@ -62,6 +62,7 @@ describe('getHomeData', () => {
     server.use(
       http.get(`${ORIGIN}/api/v1/banners`, () => HttpResponse.json([])),
       http.get(`${ORIGIN}/api/v1/home-sections`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/stores`, () => HttpResponse.json([])),
       http.get(`${ORIGIN}/api/v1/quotes/today`, () => new HttpResponse(null, { status: 204 })),
     );
   });
@@ -99,6 +100,7 @@ describe('getHomeData', () => {
 
     expect(data).toEqual({
       sections: [],
+      stores: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [sampleEvent], status: 'ok' },
       bestSellers: { items: [sampleBook], status: 'ok' },
@@ -124,6 +126,7 @@ describe('getHomeData', () => {
 
     expect(data).toEqual({
       sections: [],
+      stores: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       events: { items: [], status: 'empty' },
       bestSellers: { items: [], status: 'empty' },
@@ -178,6 +181,7 @@ describe('getHomeData', () => {
 
     expect(data).toEqual({
       sections: [],
+      stores: [],
       highlights: { bookOfTheMonth: null, editorsPick: null },
       featured: { items: [], status: 'error' },
       newArrivals: { items: [], status: 'error' },

@@ -2,6 +2,7 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { NotifyMeButton } from '@/modules/stock-alerts';
+import { ReserveNowButton } from '@/modules/reservation-requests';
 import { WishlistHeart } from '@/modules/wishlist';
 import { isLive, type FeatureKey } from '@/shared/config/features';
 import { authorRoute, categoryRoute, routes } from '@/shared/config/routes';
@@ -299,11 +300,18 @@ export function BookDetailsView({
 
           <div className={styles.actionsRow}>
             {isOutOfStock ? (
-              <NotifyMeButton
-                bookId={book.id}
-                className={`${styles.optionBtn} ${styles.primaryAction}`}
-                title={book.title}
-              />
+              <>
+                <NotifyMeButton
+                  bookId={book.id}
+                  className={`${styles.optionBtn} ${styles.primaryAction}`}
+                  title={book.title}
+                />
+                <ReserveNowButton
+                  bookId={book.id}
+                  className={`${styles.optionBtn} ${styles.secondaryAction}`}
+                  title={book.title}
+                />
+              </>
             ) : (
               <PurchaseControls bookId={book.id} title={book.title} />
             )}

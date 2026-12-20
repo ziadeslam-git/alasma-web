@@ -1,6 +1,52 @@
 {
   "components": {
     "schemas": {
+      "AbandonedCartDto": {
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "itemsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "lastChangedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reminderSentAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subtotal": {
+            "format": "double",
+            "type": "number"
+          },
+          "userId": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "userId",
+          "fullName",
+          "email",
+          "lastChangedAt",
+          "itemsCount",
+          "subtotal",
+          "reminderSentAt"
+        ],
+        "type": "object"
+      },
       "AddCartItemRequest": {
         "properties": {
           "bookId": {
@@ -186,6 +232,67 @@
           "bookOfTheMonth",
           "editorsPick",
           "teamPicks"
+        ],
+        "type": "object"
+      },
+      "AdminNotificationDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isUnread": {
+            "type": "boolean"
+          },
+          "orderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "orderId",
+          "orderNumber",
+          "recipientName",
+          "status",
+          "total",
+          "createdAt",
+          "isUnread"
+        ],
+        "type": "object"
+      },
+      "AdminNotificationsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNotificationDto"
+            },
+            "type": "array"
+          },
+          "unreadCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unreadCount",
+          "items"
         ],
         "type": "object"
       },
@@ -898,6 +1005,18 @@
           "status",
           "total",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "AdminUnreadCountDto": {
+        "properties": {
+          "unreadCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unreadCount"
         ],
         "type": "object"
       },
@@ -7197,6 +7316,45 @@
         ],
         "type": "object"
       },
+      "PagedResultOfAbandonedCartDto": {
+        "properties": {
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AbandonedCartDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalPages": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object"
+      },
       "PagedResultOfAdminAuthorOptionDto": {
         "properties": {
           "hasNextPage": {
@@ -9583,6 +9741,117 @@
           "createdAt"
         ],
         "type": "object"
+      },
+      "ReservationRequestDto": {
+        "properties": {
+          "bookId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "bookTitle": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isRegistered": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notifiedAt": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reservationId": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationRequestStatus"
+          }
+        },
+        "required": [
+          "id",
+          "bookId",
+          "bookTitle",
+          "name",
+          "email",
+          "phone",
+          "quantity",
+          "status",
+          "createdAt",
+          "notifiedAt",
+          "reservationId",
+          "isRegistered"
+        ],
+        "type": "object"
+      },
+      "ReservationRequestForm": {
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "ReservationRequestStatus": {
+        "enum": [
+          "Open",
+          "Converted",
+          "Cancelled"
+        ],
+        "type": "string"
       },
       "ReservationStatus": {
         "enum": [
@@ -12381,6 +12650,100 @@
   },
   "openapi": "3.1.1",
   "paths": {
+    "/api/v1/admin/abandoned-carts": {
+      "get": {
+        "description": "Carts with at least one line that nobody changed for minIdleHours (1 to 168; default the store\u0027s Cart.ReminderHours, 24 when it is 0). Carts idle for more than 7 days are not listed. Newest change first, at most 100 per page. Read only. The subtotal is the server\u0027s current price.",
+        "operationId": "listAdminAbandonedCarts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "minIdleHours",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAbandonedCartDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Abandoned Carts"
+        ]
+      }
+    },
     "/api/v1/admin/alerts": {
       "get": {
         "description": "The order alerts, newest first. status (Open or Resolved; a name, never a number) defaults to Open. type (an alert type name, any casing) and q (at most 100 characters: part of the order number, message or resolution note; wildcards are literal) narrow it. pageSize up to 100. Each item carries the order number and who raised the alert.",
@@ -20678,6 +21041,83 @@
         ]
       }
     },
+    "/api/v1/admin/notifications": {
+      "get": {
+        "description": "The newest orders created in the last 30 days (any status), newest first, with isUnread per item and the total unreadCount of this admin. limit 1 to 50, default 20. Read through POST /admin/notifications/read.",
+        "operationId": "listAdminNotifications",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNotificationsDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Notifications"
+        ]
+      }
+    },
     "/api/v1/admin/notifications-log": {
       "get": {
         "description": "The email log, newest first. Filters: status (Queued, Sent, Failed; a name, never a number), from and to (UTC instants), q (a part of the recipient address), page and pageSize (up to 100). Each item: type, status, attempts, dates, the address partly masked (a***@gmail.com), a short technical error and canRetry.",
@@ -20879,6 +21319,111 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/read": {
+      "post": {
+        "description": "Marks every notification as read for the calling admin only. 204; repeating it is safe.",
+        "operationId": "markAdminNotificationsRead",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/unread-count": {
+      "get": {
+        "description": "The number of orders created after this admin last marked the bell as read (last 30 days at most). Cheap: for the badge.",
+        "operationId": "getAdminUnreadCount",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUnreadCountDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
           },
           "429": {
             "content": {
@@ -27408,6 +27953,164 @@
         ]
       }
     },
+    "/api/v1/admin/reservation-requests": {
+      "get": {
+        "description": "Newest first, at most 200. Optional status filter: open, converted or cancelled. 400 for another status.",
+        "operationId": "listAdminReservationRequests",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationRequestDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Reservation Requests"
+        ]
+      }
+    },
+    "/api/v1/admin/reservation-requests/{id}/cancel": {
+      "post": {
+        "description": "204. 404 reservation_request_not_found. 409 reservation_request_not_open for a converted or cancelled request.",
+        "operationId": "cancelAdminReservationRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Admin Reservation Requests"
+        ]
+      }
+    },
     "/api/v1/admin/reservations": {
       "get": {
         "description": "Newest first. Filter by status (Active, Fulfilled, Expired, Cancelled), bookId and userId. pageSize up to 100.",
@@ -32594,6 +33297,82 @@
         ]
       }
     },
+    "/api/v1/books/{bookId}/reservation-requests": {
+      "post": {
+        "description": "Body { name, email, phone?, quantity 1..20 }; anonymous (a token only links the request to the account). 201 with Location; 400 for a bad body; 404 reservation_request_book_not_found; 409 reservation_request_exists (same email, same book, still open); 422 reservation_request_book_in_stock when a copy is available now. 429 when sent too often.",
+        "operationId": "createReservationRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationRequestForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/v1/books/{bookId}/stock-alert": {
       "delete": {
         "description": "204. 404 stock_alert_book_not_found when the customer has no open request for the book.",
@@ -35340,6 +36119,76 @@
         ]
       }
     },
+    "/api/v1/me/recommendations": {
+      "get": {
+        "description": "Book cards for the caller: published, in stock books they do not own that share authors or categories with the books they bought (same-author counts more). limit 1 to 24, default 12. An empty list when they bought nothing; the page then shows its own fallback.",
+        "operationId": "getMyRecommendations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 12,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookCardDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/api/v1/newsletter/subscribe": {
       "post": {
         "description": "Body { email }. 202 with the same body for every well formed address (new, already subscribed, or subscribed before and gone), so the route reveals nothing. A malformed address is 400. 5 requests per hour per IP, then 429.",
@@ -37562,6 +38411,9 @@
       "name": "Addresses"
     },
     {
+      "name": "Admin Abandoned Carts"
+    },
+    {
       "name": "Admin Alerts"
     },
     {
@@ -37629,6 +38481,9 @@
     },
     {
       "name": "Admin Reports"
+    },
+    {
+      "name": "Admin Reservation Requests"
     },
     {
       "name": "Admin Reservations"

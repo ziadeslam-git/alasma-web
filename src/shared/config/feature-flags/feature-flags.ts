@@ -20,6 +20,7 @@ export const FEATURE_FLAGS_CACHE_TAG = 'feature-flags';
  * Backend feature flag keys returned by `GET /api/v1/feature-flags/enabled`.
  */
 export const BACKEND_FEATURE_FLAGS = [
+  'Catalog.BookRequests',
   'Catalog.Bundles',
   'Catalog.Reservations',
   'Catalog.Reviews',
@@ -48,6 +49,7 @@ export type BackendFeatureFlag = (typeof BACKEND_FEATURE_FLAGS)[number];
 export const BACKEND_TO_FRONTEND_FEATURE_KEYS: Readonly<
   Record<BackendFeatureFlag, readonly FeatureKey[]>
 > = {
+  'Catalog.BookRequests': ['book-reservation-request'],
   'Catalog.Bundles': ['offers-bundles'],
   'Catalog.Reservations': [],
   'Catalog.Reviews': ['reviews-section', 'review-helpful'],

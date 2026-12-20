@@ -356,6 +356,26 @@ describe('HomeView banners and quote of the day', () => {
     );
   });
 
+  it('draws the stores teaser with the count and cities, and nothing without points', () => {
+    const stores = [
+      { city: 'القاهرة', id: 1 },
+      { city: 'الإسكندرية', id: 2 },
+      { city: 'القاهرة', id: 3 },
+    ];
+    const { rerender } = render(<HomeView data={{ ...base, sections: ['stores'], stores }} />);
+
+    expect(screen.getByRole('heading', { name: messages.home.stores.heading })).toBeInTheDocument();
+    expect(screen.getByText('الإسكندرية')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: messages.home.stores.cta })).toHaveAttribute(
+      'href',
+      '/where-to-find',
+    );
+
+    rerender(<HomeView data={{ ...base, sections: ['stores'], stores: [] }} />);
+
+    expect(screen.queryByRole('heading', { name: messages.home.stores.heading })).toBeNull();
+  });
+
   it('draws the sections in the admin order and leaves the hidden ones out', () => {
     const highlights = { bookOfTheMonth: null, editorsPick: null, teamPicks: [...sampleBooks] };
 

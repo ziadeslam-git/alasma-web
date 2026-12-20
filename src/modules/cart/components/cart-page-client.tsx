@@ -4,12 +4,14 @@ import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CartView } from './cart-view';
+import { useAddFromLink } from './use-add-from-link';
 import { useCart } from './use-cart';
 import styles from './cart-view.module.css';
 
 export function CartPageClient() {
   const { cart, isLoading, isRefreshing, error } = useCart();
-  if (isLoading)
+  const { isAdding } = useAddFromLink();
+  if (isLoading || isAdding)
     return (
       <div className={styles.container} aria-label={messages.cart.loading} role="status">
         <h1>{messages.cart.pageTitle}</h1>

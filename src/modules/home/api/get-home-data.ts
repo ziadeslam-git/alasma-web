@@ -5,6 +5,8 @@ import {
   type ServerClientOptions,
 } from '@/shared/lib/api';
 
+import { getStores } from '@/modules/stores';
+
 import type { HomeData, HomeSectionResult } from '../types';
 
 export const HOME_REVALIDATE_SECONDS = 300;
@@ -69,6 +71,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
     highlightsSettled,
     pastEventsSettled,
     sectionsSettled,
+    storesSettled,
   ] = await Promise.allSettled([
     client
       .GET('/api/v1/books/featured', {
@@ -130,6 +133,7 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
         ...nextFetch({ revalidate: HOME_REVALIDATE_SECONDS, tags: [HOME_CACHE_TAGS.sections] }),
       })
       .then(throwIfError),
+    getStores(options),
   ]);
 
   // Events and news share one endpoint: the hero card shows an event, the editorial block the latest news.
@@ -147,8 +151,15 @@ export async function getHomeData(options: GetHomeDataOptions = {}): Promise<Hom
       ? [...sectionsSettled.value].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => item.key)
       : undefined;
 
+  // getStores never throws: a failure is an empty list, and the section is simply not drawn.
+  const stores =
+    storesSettled.status === 'fulfilled'
+      ? storesSettled.value.items.map((store) => ({ city: store.city, id: store.id }))
+      : [];
+
   return {
     sections,
+    stores,
     featured: toSectionResult(featuredSettled, 'featured'),
     newArrivals: toSectionResult(newArrivalsSettled, 'newArrivals'),
     categories: toSectionResult(categoriesSettled, 'categories'),

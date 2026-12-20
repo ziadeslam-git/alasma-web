@@ -14,6 +14,8 @@ export type HomeSectionResult<T> = {
 };
 
 export type HomeData = {
+  /** The points of sale for the «أين تجد كتبنا» section; an empty or failed list draws nothing. */
+  stores?: readonly { city: string; id: number }[];
   /** The visible sections in the admin's order (keys); undefined when the API did not answer. */
   sections?: readonly string[];
   /** The banners of the «home» placement, in the order of the API. */

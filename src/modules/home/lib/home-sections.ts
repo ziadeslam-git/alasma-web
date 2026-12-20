@@ -8,6 +8,7 @@ export const HOME_SECTION_KEYS = [
   'best_sellers',
   'quote_of_day',
   'team_picks',
+  'stores',
 ] as const;
 
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];

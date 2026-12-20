@@ -323,6 +323,28 @@
     "close": "إغلاق",
     "error": "تعذّر تحديث طلبك الآن. حاول مرة أخرى."
   },
+  "reservationRequests": {
+    "reserveNow": "احجز الآن",
+    "title": "احجز نسختك",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "phoneHint": "اختياري",
+    "quantity": "عدد النسخ",
+    "note": "سنراسلك على بريدك عندما يتوفر الكتاب، وبه رابط يضيف نسختك إلى السلة.",
+    "submit": "أرسل طلب الحجز",
+    "submitting": "جارٍ الإرسال",
+    "close": "إغلاق",
+    "success": "وصلنا طلبك لحجز {title}. سنراسلك على بريدك عندما يتوفر.",
+    "errors": {
+      "name": "اكتب اسمك.",
+      "email": "اكتب بريدًا إلكترونيًا صحيحًا.",
+      "quantity": "عدد النسخ من 1 إلى 20.",
+      "exists": "لديك طلب حجز مفتوح لهذا الكتاب بنفس البريد.",
+      "inStock": "الكتاب متوفر الآن، يمكنك إضافته إلى السلة.",
+      "generic": "تعذّر إرسال طلبك الآن. حاول مرة أخرى."
+    }
+  },
   "myBooks": {
     "title": "كتبي",
     "count": "{count} كتب اشتريتها.",
@@ -3097,6 +3119,37 @@
       "selectAll": "تحديد الكل",
       "kpiUnavailable": "غير متاح"
     },
+    "reservationRequests": {
+      "title": "طلبات الحجز من المتجر",
+      "subtitle": "عملاء طلبوا نسخة من كتاب نافد. نراسلهم تلقائيًا عند توفره.",
+      "filterLabel": "حالة الطلب",
+      "filters": {
+        "open": "مفتوحة",
+        "converted": "تحوّلت إلى حجز",
+        "cancelled": "ملغاة"
+      },
+      "status": {
+        "Open": "مفتوح",
+        "Converted": "تحوّل إلى حجز",
+        "Cancelled": "ملغى"
+      },
+      "columns": {
+        "book": "الكتاب",
+        "customer": "العميل",
+        "quantity": "الكمية",
+        "account": "الحساب",
+        "date": "التاريخ",
+        "status": "الحالة",
+        "actions": "إجراءات"
+      },
+      "registered": "مسجّل",
+      "guest": "زائر",
+      "cancel": "إلغاء الطلب",
+      "cancelTitle": "إلغاء طلب حجز {book}؟",
+      "cancelBody": "لن نراسل العميل عند توفر الكتاب.",
+      "cancelConfirm": "إلغاء الطلب",
+      "cancelled": "تم إلغاء طلب الحجز."
+    },
     "reservationsPage": {
       "title": "حجوزات الكتب",
       "subtitle": "ينشئها المالك (أو الأدمن بصلاحية Reservations.Manage) وتنتهي تلقائيًا.",
@@ -3392,7 +3445,8 @@
         "editorial": { "title": "اختيار المحرر", "content": "اختيار الدار أو آخر خبر" },
         "best_sellers": { "title": "الأكثر مبيعًا", "content": "تلقائي" },
         "quote_of_day": { "title": "اقتباس اليوم", "content": "اقتباس اليوم" },
-        "team_picks": { "title": "اختيارات الفريق", "content": "قريبًا" }
+        "team_picks": { "title": "اختيارات الفريق", "content": "اختيار الدار" },
+        "stores": { "title": "أين تجد كتبنا", "content": "نقاط البيع" }
       }
     },
     "newsletterPage": {
@@ -4538,6 +4592,12 @@
     "teamPicks": {
       "heading": "اختيارات فريق الأسمى",
       "subtitle": "ما نقرؤه في استراحة الدار"
+    },
+    "stores": {
+      "heading": "أين تجد كتبنا؟",
+      "subtitle": "{count} نقطة بيع تجد فيها إصدارات الدار.",
+      "citiesLabel": "المدن",
+      "cta": "اعرف أقرب نقطة بيع"
     },
     "campaigns": {
       "newsletterTitle": "ابقَ على اطلاع",

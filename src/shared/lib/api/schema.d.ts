@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/abandoned-carts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Carts with at least one line that nobody changed for minIdleHours (1 to 168; default the store's Cart.ReminderHours, 24 when it is 0). Carts idle for more than 7 days are not listed. Newest change first, at most 100 per page. Read only. The subtotal is the server's current price. */
+        get: operations["listAdminAbandonedCarts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/alerts": {
         parameters: {
             query?: never;
@@ -1019,6 +1036,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The newest orders created in the last 30 days (any status), newest first, with isUnread per item and the total unreadCount of this admin. limit 1 to 50, default 20. Read through POST /admin/notifications/read. */
+        get: operations["listAdminNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/notifications-log": {
         parameters: {
             query?: never;
@@ -1047,6 +1081,40 @@ export interface paths {
         put?: never;
         /** @description Sends a Failed email again: the row goes to Queued with one conditional update and the same email, rebuilt from the stored template data, goes to the normal send queue. 202 without a body. A row that is not Failed (also a second parallel retry) is 422 notification_already_sent; a Failed row with no stored data (a link email) is 422 notification_not_retryable; 404 notification_not_found; 409 notification_queue_busy when the queue is full. */
         post: operations["retryAdminNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Marks every notification as read for the calling admin only. 204; repeating it is safe. */
+        post: operations["markAdminNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The number of orders created after this admin last marked the bell as read (last 30 days at most). Cheap: for the badge. */
+        get: operations["getAdminUnreadCount"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1936,6 +2004,40 @@ export interface paths {
         get: operations["getAdminSalesReport"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservation-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Newest first, at most 200. Optional status filter: open, converted or cancelled. 400 for another status. */
+        get: operations["listAdminReservationRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservation-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description 204. 404 reservation_request_not_found. 409 reservation_request_not_open for a converted or cancelled request. */
+        post: operations["cancelAdminReservationRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2911,6 +3013,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/books/{bookId}/reservation-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Body { name, email, phone?, quantity 1..20 }; anonymous (a token only links the request to the account). 201 with Location; 400 for a bad body; 404 reservation_request_book_not_found; 409 reservation_request_exists (same email, same book, still open); 422 reservation_request_book_in_stock when a copy is available now. 429 when sent too often. */
+        post: operations["createReservationRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books/{bookId}/stock-alert": {
         parameters: {
             query?: never;
@@ -3444,6 +3563,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Book cards for the caller: published, in stock books they do not own that share authors or categories with the books they bought (same-author counts more). limit 1 to 24, default 12. An empty list when they bought nothing; the page then shows its own fallback. */
+        get: operations["getMyRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/newsletter/subscribe": {
         parameters: {
             query?: never;
@@ -3924,6 +4060,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbandonedCartDto: {
+            email: null | string;
+            fullName: string;
+            /** Format: int32 */
+            itemsCount: number;
+            /** Format: date-time */
+            lastChangedAt: string;
+            /** Format: date-time */
+            reminderSentAt: null | string;
+            /** Format: double */
+            subtotal: number;
+            /** Format: int32 */
+            userId: number;
+        };
         AddCartItemRequest: {
             /** Format: int32 */
             bookId?: null | number;
@@ -3969,6 +4119,24 @@ export interface components {
             bookOfTheMonth: null | components["schemas"]["HighlightRequest"];
             editorsPick: null | components["schemas"]["HighlightRequest"];
             teamPicks: number[];
+        };
+        AdminNotificationDto: {
+            /** Format: date-time */
+            createdAt: string;
+            isUnread: boolean;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            recipientName: string;
+            status: components["schemas"]["OrderStatus"];
+            /** Format: double */
+            total: number;
+            type: string;
+        };
+        AdminNotificationsDto: {
+            items: components["schemas"]["AdminNotificationDto"][];
+            /** Format: int32 */
+            unreadCount: number;
         };
         AdminOrderCountsDto: {
             byStatus: {
@@ -4150,6 +4318,10 @@ export interface components {
             status: components["schemas"]["OrderStatus"];
             /** Format: double */
             total: number;
+        };
+        AdminUnreadCountDto: {
+            /** Format: int32 */
+            unreadCount: number;
         };
         ApproveBookRequestRequest: {
             changes?: unknown;
@@ -5802,6 +5974,19 @@ export interface components {
             description: null | string;
             title: string;
         };
+        PagedResultOfAbandonedCartDto: {
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+            items: components["schemas"]["AbandonedCartDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         PagedResultOfAdminAuthorOptionDto: {
             hasNextPage?: boolean;
             hasPreviousPage?: boolean;
@@ -6507,6 +6692,35 @@ export interface components {
             quantity: number;
             status: components["schemas"]["ReservationStatus"];
         };
+        ReservationRequestDto: {
+            /** Format: int32 */
+            bookId: number;
+            bookTitle: string;
+            /** Format: date-time */
+            createdAt: string;
+            email: string;
+            /** Format: int32 */
+            id: number;
+            isRegistered: boolean;
+            name: string;
+            /** Format: date-time */
+            notifiedAt: null | string;
+            phone: null | string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            reservationId: null | number;
+            status: components["schemas"]["ReservationRequestStatus"];
+        };
+        ReservationRequestForm: {
+            email: null | string;
+            name: null | string;
+            phone: null | string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        /** @enum {string} */
+        ReservationRequestStatus: "Open" | "Converted" | "Cancelled";
         /** @enum {string} */
         ReservationStatus: "Active" | "Fulfilled" | "Expired" | "Cancelled";
         ResetPasswordCommand: {
@@ -7199,6 +7413,66 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAdminAbandonedCarts: {
+        parameters: {
+            query?: {
+                minIdleHours?: number;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAbandonedCartDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getAdminAlerts: {
         parameters: {
             query?: {
@@ -13435,6 +13709,64 @@ export interface operations {
             };
         };
     };
+    listAdminNotifications: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNotificationsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getAdminNotificationsLog: {
         parameters: {
             query?: {
@@ -13563,6 +13895,98 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    markAdminNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getAdminUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUnreadCountDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18417,6 +18841,129 @@ export interface operations {
             };
         };
     };
+    listAdminReservationRequests: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationRequestDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    cancelAdminReservationRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     listAdminReservations: {
         parameters: {
             query?: {
@@ -22346,6 +22893,66 @@ export interface operations {
             };
         };
     };
+    createReservationRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationRequestForm"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     requestStockAlert: {
         parameters: {
             query?: never;
@@ -24493,6 +25100,55 @@ export interface operations {
             };
             /** @description Payload Too Large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getMyRecommendations: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookCardDto"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

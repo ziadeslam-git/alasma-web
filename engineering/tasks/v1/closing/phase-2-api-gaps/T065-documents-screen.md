@@ -1,6 +1,6 @@
 # T065 · شاشة مستندات الطلبات: جدول، عين، فاتورة وإيصال وبوليصة بطباعة وPDF
 
-Status: To Do Depends on: AlAsmaPro PDF endpoints (backend first, Ziad 2026-12-18)
+Status: To Do Depends on: AlAsmaPro T051 (PDF endpoints; backend first, Ziad 2026-12-18)
 
 ## Required
 

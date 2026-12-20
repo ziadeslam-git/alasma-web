@@ -10,6 +10,7 @@ import { HomeBooksShelf } from './home-books-shelf';
 import { HomeCategoriesSection } from './home-categories-section';
 import { HomeQuoteOfDay } from './home-quote-of-day';
 import { HomeShowcaseSection } from './home-showcase-section';
+import { HomeStores } from './home-stores-section';
 import { HomeEditorialSection, HomeTeamPicks, HomeTrendingBand } from './home-soon-sections';
 import { ManifestoHero } from './manifesto-hero';
 import styles from './home-view.module.css';
@@ -51,6 +52,7 @@ export function HomeView({ data }: HomeViewProps) {
     best_sellers: <HomeTrendingBand bestSellers={data.bestSellers.items} />,
     quote_of_day: <HomeQuoteOfDay quote={data.quote.items[0]} />,
     team_picks: <HomeTeamPicks books={data.highlights?.teamPicks ?? []} />,
+    stores: <HomeStores stores={data.stores ?? []} />,
   };
 
   return (

@@ -15,6 +15,7 @@ export const features = {
   'review-sort': 'soon', // Sort control above the reviews: the API only returns the newest first.
   'wishlist-heart': 'live', // Wishlist heart on cards and the book page, the header/app-bar link and /account/wishlist: GET/PUT/DELETE /wishlist (Task 91).
   'stock-alerts': 'live', // «أبلغني» on out-of-stock books: POST/DELETE /books/{id}/stock-alert, GET /stock-alerts/ids (T044).
+  'book-reservation-request': 'live', // «احجز الآن» on out-of-stock books: POST /books/{id}/reservation-requests, backend flag Catalog.BookRequests.
   'compare-books': 'soon', // Compare action in catalog and product designs.
   'wishlist-clear': 'live', // Clear-all action on the wishlist page (T050: DELETE /wishlist).
   'wishlist-add-available': 'live', // Add-available-to-cart action on the wishlist page (T050).

@@ -7,6 +7,7 @@ const expectedLiveKeys = [
   'reviews-section',
   'wishlist-heart',
   'stock-alerts',
+  'book-reservation-request',
   'wishlist-clear',
   'wishlist-add-available',
   'sort-popular',
