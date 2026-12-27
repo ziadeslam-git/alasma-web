@@ -1,4 +1,4 @@
-import { getAdminApiClient } from '@/modules/auth';
+import { getAdminApiClient, getAdminDownloadApiClient } from '@/modules/auth';
 import { filenameFromContentDisposition } from '@/shared/lib/api/admin';
 
 import { hasGroupBy, hasRange, type ReportKey, type ReportQuery } from '../lib/reports';
@@ -65,7 +65,7 @@ export async function getReport(query: ReportQuery): Promise<ReportData> {
 
 // GET ...?format=csv: the file as the API wrote it (UTF-8 with BOM). Its name comes from Content-Disposition.
 export async function getReportCsv(query: ReportQuery, fallbackName: string): Promise<CsvFile> {
-  const result = await getAdminApiClient().GET(pathOf(query.report), {
+  const result = await getAdminDownloadApiClient().GET(pathOf(query.report), {
     cache: 'no-store',
     params: { query: queryOf(query, 'csv') },
     parseAs: 'blob',
@@ -80,7 +80,7 @@ export async function getReportCsv(query: ReportQuery, fallbackName: string): Pr
 
 // GET ...?format=html: the printable A4 right-to-left page, shown in a tab by openProtectedDocument.
 export async function getReportHtml(query: ReportQuery): Promise<string> {
-  const result = await getAdminApiClient().GET(pathOf(query.report), {
+  const result = await getAdminDownloadApiClient().GET(pathOf(query.report), {
     cache: 'no-store',
     params: { query: queryOf(query, 'html') },
     parseAs: 'text',

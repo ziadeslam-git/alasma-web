@@ -11,8 +11,10 @@ import { DateRangePicker } from './date-range-picker';
 import styles from './filter-bar.module.css';
 import { filterKeys } from './table-state';
 import type { FilterDef, SelectFilterDef, TextFilterDef } from './types';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
-export const SEARCH_DEBOUNCE_MS = 300;
+export { SEARCH_DEBOUNCE_MS };
+
 const copy = messages.admin.table;
 
 export type FilterBarProps = {

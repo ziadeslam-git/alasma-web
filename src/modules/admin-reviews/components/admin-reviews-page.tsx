@@ -28,9 +28,9 @@ import {
 import { SEARCH_KEY, STATUS_KEY, useReviews } from '../hooks/use-reviews';
 import { buildReviewColumns } from './reviews-columns';
 import styles from './reviews.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.reviewsPage;
-const SEARCH_DEBOUNCE_MS = 300;
 
 type Pending = { kind: 'delete' | 'hide'; review: AdminReview };
 

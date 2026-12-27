@@ -21,6 +21,7 @@ describe('RequireAuth', () => {
   });
   it('redirects anonymous users to login', async () => {
     mocks.status = 'anonymous';
+    window.history.replaceState(null, '', '/account/orders');
     render(
       <RequireAuth>
         <span>Private</span>
@@ -29,6 +30,20 @@ describe('RequireAuth', () => {
     await waitFor(() =>
       expect(mocks.replace).toHaveBeenCalledWith('/login?next=%2Faccount%2Forders'),
     );
+  });
+  it('returns to the same view after sign-in: the query string is kept', async () => {
+    mocks.status = 'anonymous';
+    mocks.replace.mockClear();
+    window.history.replaceState(null, '', '/account/orders?page=2');
+    render(
+      <RequireAuth>
+        <span>Private</span>
+      </RequireAuth>,
+    );
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith('/login?next=%2Faccount%2Forders%3Fpage%3D2'),
+    );
+    window.history.replaceState(null, '', '/');
   });
   it('renders authenticated content', () => {
     mocks.status = 'authenticated';

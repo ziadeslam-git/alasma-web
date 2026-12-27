@@ -1,7 +1,8 @@
 import { uploadFetch } from '@/shared/lib/api/upload-fetch';
 import { createBrowserClient, type BrowserClientHooks } from '@/shared/lib/api';
-import { createAdminClient, type AdminClient } from '@/shared/lib/api/admin';
+import { createAdminClient, createCorrelationId, type AdminClient } from '@/shared/lib/api/admin';
 
+import { AUTH_TIMEOUT_MS } from '../auth-constants';
 import { endSession, ensureFreshSession } from '../session/auth-session';
 import { notifyForbidden } from '../session/forbidden-events';
 import { sessionHint } from '../session/session-hint';
@@ -15,9 +16,11 @@ type ApiClient = ReturnType<typeof createBrowserClient>;
 // (getUploadApiClient) uses this value; every other call keeps the default timeout.
 export const UPLOAD_TIMEOUT_MS = 180_000;
 
-// Sign-in, registration and the password and e-mail links: a slow connection gets 30 seconds instead of 15 (T069). The
-// request is never retried; the form tells the user to check the connection.
-export const AUTH_TIMEOUT_MS = 30_000;
+export { AUTH_TIMEOUT_MS };
+
+// A PDF is drawn on the server and a report file is built from many rows: a busy server needs more than the default 15
+// seconds. Only the admin downloads (order documents, report CSV and print pages) use this client.
+export const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 const EMAIL_NOT_CONFIRMED_CODE = 'email_not_confirmed';
 
@@ -26,6 +29,7 @@ let uploadClient: ApiClient | null = null;
 let authClient: ApiClient | null = null;
 let adminClient: AdminClient | null = null;
 let adminUploadClient: AdminClient | null = null;
+let adminDownloadClient: AdminClient | null = null;
 
 // Bearer token from memory, and on a 401 (outside the auth routes) one shared refresh and one retry.
 const hooks: BrowserClientHooks = {
@@ -61,9 +65,10 @@ const hooks: BrowserClientHooks = {
   },
 };
 
-// The browser client every feature uses. Created on first use, in the browser.
+// The browser client every feature uses. Created on first use, in the browser. Every request carries an
+// X-Correlation-Id (the API echoes and logs it), so a failure a customer reports can be found in the API log.
 export function getApiClient(): ApiClient {
-  client ??= createBrowserClient(hooks);
+  client ??= createBrowserClient(hooks, { createCorrelationId });
 
   return client;
 }
@@ -90,16 +95,29 @@ export function getAdminUploadApiClient(): AdminClient {
   return adminUploadClient;
 }
 
+// The admin client with a 60 second timeout, for the PDF, CSV and printable-page downloads.
+export function getAdminDownloadApiClient(): AdminClient {
+  adminDownloadClient ??= withStorefrontRefresh(
+    createAdminClient(hooks, { timeoutMs: DOWNLOAD_TIMEOUT_MS }),
+  );
+
+  return adminDownloadClient;
+}
+
 // The same client with a longer timeout, for file uploads only.
 export function getUploadApiClient(): ApiClient {
-  uploadClient ??= createBrowserClient(hooks, { fetch: uploadFetch, timeoutMs: UPLOAD_TIMEOUT_MS });
+  uploadClient ??= createBrowserClient(hooks, {
+    createCorrelationId,
+    fetch: uploadFetch,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
+  });
 
   return uploadClient;
 }
 
 // The same hooks with the longer auth timeout.
 export function getAuthTimeoutApiClient(): ApiClient {
-  authClient ??= createBrowserClient(hooks, { timeoutMs: AUTH_TIMEOUT_MS });
+  authClient ??= createBrowserClient(hooks, { createCorrelationId, timeoutMs: AUTH_TIMEOUT_MS });
 
   return authClient;
 }

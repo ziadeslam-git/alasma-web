@@ -1,3 +1,7 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# Security: domutils below 4.1.0 has denial-of-service advisories (reached through sanitize-html > htmlparser2). T073.
+overrides:
+  domutils: '>=4.1.2'

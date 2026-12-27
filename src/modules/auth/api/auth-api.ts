@@ -21,10 +21,10 @@ export function createAuthApi(client: BrowserClient) {
 
       return requireBody(data);
     },
+    // 202 for a new and for an existing email alike (the API never says which), so the caller must not read anything
+    // from the answer: it always shows the "check your email" screen.
     async register(credentials: RegisterCredentials) {
-      const { data } = await client.POST('/api/v1/auth/register', { body: credentials });
-
-      return requireBody(data);
+      await client.POST('/api/v1/auth/register', { body: credentials });
     },
     async logout() {
       await client.POST('/api/v1/auth/logout');

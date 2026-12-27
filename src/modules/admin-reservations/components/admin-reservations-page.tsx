@@ -23,9 +23,9 @@ import { BOOK_FIELD_ID, ReservationForm } from './reservation-form';
 import { ReservationRequestsPanel } from './reservation-requests-panel';
 import { buildReservationColumns } from './reservations-columns';
 import styles from './reservations.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.reservationsPage;
-const SEARCH_DEBOUNCE_MS = 300;
 
 type Pending = { kind: 'cancel' | 'fulfill'; reservation: AdminReservation };
 

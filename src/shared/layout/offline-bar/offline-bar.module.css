@@ -1,0 +1,9 @@
+/* In the page flow, not fixed: it pushes the header down instead of covering the menu, search and cart buttons. */
+.bar {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font: 600 14px/1.5 var(--font-sans);
+  text-align: center;
+}

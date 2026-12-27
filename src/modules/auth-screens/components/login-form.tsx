@@ -18,6 +18,7 @@ import { focusFirstInvalid, mapFieldErrors } from '../field-errors';
 import { isSafeRedirectPath, validateLogin } from '../validation';
 import { placeholders } from '../placeholders';
 import styles from './form.module.css';
+import { useRetryWait } from '../use-retry-wait';
 import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
 
@@ -35,6 +36,7 @@ export function LoginForm() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [alert, setAlert] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const wait = useRetryWait();
 
   // Only a same-site path is followed; anything else goes home.
   const next = params.get('next');
@@ -49,7 +51,7 @@ export function LoginForm() {
   }, [router, status, target]);
 
   const submit = async () => {
-    if (isSubmitting || status !== 'anonymous') {
+    if (isSubmitting || wait.isWaiting || status !== 'anonymous') {
       return;
     }
 
@@ -73,6 +75,8 @@ export function LoginForm() {
       hasLeft.current = true;
       router.replace(target);
     } catch (error) {
+      wait.startFrom(error);
+
       if (error instanceof ApiError) {
         setAlert(getAuthErrorMessage(error));
         setErrors(mapFieldErrors(error, fieldOrder));
@@ -130,9 +134,12 @@ export function LoginForm() {
           {text.forgotPassword}
         </Link>
       </div>
+      {wait.isWaiting ? (
+        <p role="status">{text.retryAfter.replace('{seconds}', String(wait.remaining))}</p>
+      ) : null}
       <SubmitButton
         isSubmitting={isSubmitting}
-        disabled={status === 'loading'}
+        disabled={status === 'loading' || wait.isWaiting}
         fullWidth
 
         onSubmit={() => void submit()}

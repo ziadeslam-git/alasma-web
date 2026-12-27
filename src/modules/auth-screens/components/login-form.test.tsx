@@ -151,6 +151,22 @@ describe('LoginForm', () => {
     expect(submit()).toBeEnabled();
   });
 
+  it('locks the button with a countdown after a 429 and sends nothing while it waits', async () => {
+    auth.value.login.mockRejectedValue(
+      new ApiError({ kind: 'problem', retryAfterSeconds: 30, status: 429 }),
+    );
+    mount();
+
+    await fillAndSubmit();
+
+    expect(await screen.findByText(text.retryAfter.replace('{seconds}', '30'))).toBeInTheDocument();
+    expect(submit()).toBeDisabled();
+
+    await userEvent.click(submit());
+
+    expect(auth.value.login).toHaveBeenCalledTimes(1);
+  });
+
   it('disables the form and shows the loading state while submitting', async () => {
     let finish: (value: unknown) => void = () => undefined;
     auth.value.login.mockReturnValue(new Promise((resolve) => (finish = resolve)));

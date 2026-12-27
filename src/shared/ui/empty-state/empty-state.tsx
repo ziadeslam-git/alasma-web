@@ -12,6 +12,8 @@ export type EmptyStateProps = {
   description: string;
   headingLevel?: EmptyStateHeadingLevel;
   icon: IconName;
+  // No card of its own (border, shadow, padding), for a place that is already inside a card.
+  isPlain?: boolean;
   title: string;
   variant?: EmptyStateVariant;
 };
@@ -21,13 +23,16 @@ export function EmptyState({
   description,
   headingLevel = 2,
   icon,
+  isPlain = false,
   title,
   variant = 'empty',
 }: EmptyStateProps) {
   const heading = createElement(`h${headingLevel}`, { className: styles.title }, title);
 
   return (
-    <section className={`${styles.emptyState} ${styles[variant] ?? ''}`}>
+    <section
+      className={`${styles.emptyState} ${styles[variant] ?? ''} ${isPlain ? styles.plain : ''}`}
+    >
       <span aria-hidden="true" className={styles.iconWrap}>
         <Icon name={icon} size="lg" />
       </span>

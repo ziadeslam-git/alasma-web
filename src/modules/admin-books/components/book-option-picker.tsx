@@ -7,9 +7,9 @@ import { Input, Select } from '@/shared/ui/input';
 
 import { listBookOptions, type BookOption } from '../api/book-options-api';
 import styles from './book-option-picker.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.bookPicker;
-const SEARCH_DEBOUNCE_MS = 300;
 
 export type BookOptionPickerProps = {
   value: string;

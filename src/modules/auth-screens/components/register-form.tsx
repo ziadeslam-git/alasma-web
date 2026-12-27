@@ -19,8 +19,13 @@ import { validateRegister } from '../validation';
 import { placeholders } from '../placeholders';
 import styles from './form.module.css';
 import { NewPasswordField } from './new-password-field';
+import { useRetryWait } from '../use-retry-wait';
 import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
+
+// The API before the neutral register reply answered 409 for an existing email. Showing the same screen as a success keeps
+// this form working against that version too, so the deploy order of the two sides does not matter.
+const LEGACY_EMAIL_TAKEN = { code: 'auth_email_taken', status: 409 } as const;
 
 const fieldOrder = ['fullName', 'email', 'phone', 'password', 'confirmPassword', 'terms'] as const;
 
@@ -39,9 +44,10 @@ export function RegisterForm() {
   const [alert, setAlert] = useState('');
   const [isDone, setIsDone] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const wait = useRetryWait();
 
   const submit = async () => {
-    if (isSubmitting) {
+    if (isSubmitting || wait.isWaiting) {
       return;
     }
 
@@ -65,7 +71,15 @@ export function RegisterForm() {
       });
       setIsDone(true);
     } catch (error) {
-      if (error instanceof ApiError) {
+      wait.startFrom(error);
+
+      if (
+        error instanceof ApiError &&
+        error.status === LEGACY_EMAIL_TAKEN.status &&
+        error.code === LEGACY_EMAIL_TAKEN.code
+      ) {
+        setIsDone(true);
+      } else if (error instanceof ApiError) {
         setAlert(getAuthErrorMessage(error));
         setErrors(mapFieldErrors(error, fieldOrder));
       } else {
@@ -79,17 +93,23 @@ export function RegisterForm() {
   // No automatic sign-in: the account must be confirmed from the email first.
   if (isDone) {
     return (
-      <>
-        <EmptyState
-          action={<ButtonLink href={routes.login}>{text.login}</ButtonLink>}
-          description={text.registerSuccessDescription}
-          icon="check-c"
-          title={text.registerSuccessTitle}
-        />
-        <FeatureGate feature="resend-confirmation" label={text.soonBadge} whenSoon="hide">
-          <ResendConfirmation email={values.email.trim()} />
-        </FeatureGate>
-      </>
+      <EmptyState
+        action={
+          <div className={styles.successActions}>
+            <ButtonLink href={routes.login}>{text.login}</ButtonLink>
+            <Link className={styles.link} href={routes.forgotPassword}>
+              {text.registerForgotLink}
+            </Link>
+            <FeatureGate feature="resend-confirmation" label={text.soonBadge} whenSoon="hide">
+              <ResendConfirmation email={values.email.trim()} isCentered />
+            </FeatureGate>
+          </div>
+        }
+        description={text.registerSuccessDescription}
+        icon="check-c"
+        isPlain
+        title={text.registerSuccessTitle}
+      />
     );
   }
 
@@ -174,7 +194,16 @@ export function RegisterForm() {
         {text.termsLink}
       </FeatureLink>
       {errors.terms ? <p role="alert">{errors.terms}</p> : null}
-      <SubmitButton isSubmitting={isSubmitting} fullWidth onSubmit={() => void submit()} size="lg">
+      {wait.isWaiting ? (
+        <p role="status">{text.retryAfter.replace('{seconds}', String(wait.remaining))}</p>
+      ) : null}
+      <SubmitButton
+        disabled={wait.isWaiting}
+        isSubmitting={isSubmitting}
+        fullWidth
+        onSubmit={() => void submit()}
+        size="lg"
+      >
         {text.register}
       </SubmitButton>
       <p className={styles.switch}>

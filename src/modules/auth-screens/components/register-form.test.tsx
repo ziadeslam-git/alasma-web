@@ -180,7 +180,27 @@ describe('RegisterForm', () => {
     expect(screen.getByRole('button', { name: text.resendConfirmation })).toBeInTheDocument();
   });
 
-  it('shows the Arabic message when the email is taken', async () => {
+  it('shows the same check-your-email screen for a new and an existing email (202), with login and reset links', async () => {
+    server.use(
+      http.post(registerUrl, () =>
+        HttpResponse.json({ email: 'a@b.com', emailConfirmed: false }, { status: 202 }),
+      ),
+    );
+    render(<RegisterForm />);
+
+    await fillValid();
+    await user.click(submit());
+
+    expect(await screen.findByText(text.registerSuccessTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: text.login })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: text.registerForgotLink })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('treats the old API 409 email-taken as the same screen, so the deploy order does not matter', async () => {
     server.use(
       http.post(registerUrl, () =>
         HttpResponse.json({ title: 'Conflict', code: 'auth_email_taken' }, { status: 409 }),
@@ -191,10 +211,8 @@ describe('RegisterForm', () => {
     await fillValid();
     await user.click(submit());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      messages.apiErrors.codes.auth_email_taken,
-    );
-    expect(screen.queryByText(text.registerSuccessTitle)).not.toBeInTheDocument();
+    expect(await screen.findByText(text.registerSuccessTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('maps a validation problem to the matching fields', async () => {

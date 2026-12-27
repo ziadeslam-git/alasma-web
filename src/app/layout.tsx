@@ -9,6 +9,7 @@ import messages from '@/i18n/messages/ar.json';
 import { AuthProvider } from '@/modules/auth';
 import { AttemptSessionObserver } from '@/modules/checkout/observer';
 import { getSiteUrl } from '@/shared/config/site';
+import { OfflineBar } from '@/shared/layout/offline-bar';
 import { ToastProvider } from '@/shared/ui/toast';
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         <AuthProvider>
           <AttemptSessionObserver />
+          <OfflineBar />
           <ToastProvider label={messages.auth.toastLabel}>{children}</ToastProvider>
         </AuthProvider>
       </body>

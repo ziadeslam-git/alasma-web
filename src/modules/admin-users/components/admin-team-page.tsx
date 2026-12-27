@@ -30,11 +30,11 @@ import { buildTeamColumns } from './team-columns';
 import { UserDetailsDrawer } from './user-details-drawer';
 import { UsersSubNav } from './users-sub-nav';
 import styles from './users.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.usersPage;
 const team = messages.admin.teamPage;
 const roles: Record<string, string> = messages.admin.roles;
-const SEARCH_DEBOUNCE_MS = 300;
 
 function TeamList() {
   const { data, error, isFiltered, isLoading, reload, table } = useUsers(TEAM_SCOPE);

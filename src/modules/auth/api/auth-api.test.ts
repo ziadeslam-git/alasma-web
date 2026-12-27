@@ -24,8 +24,8 @@ describe('auth api register', () => {
         body = await request.json();
 
         return HttpResponse.json(
-          { email: credentials.email, emailConfirmed: false, userId: 4 },
-          { status: 201 },
+          { email: credentials.email, emailConfirmed: false },
+          { status: 202 },
         );
       }),
     );
@@ -33,20 +33,20 @@ describe('auth api register', () => {
     const result = await api.register(credentials);
 
     expect(body).toEqual(credentials);
-    expect(result).toEqual({ email: credentials.email, emailConfirmed: false, userId: 4 });
+    expect(result).toBeUndefined();
   });
 
-  it('throws the 409 email-taken problem as an ApiError', async () => {
+  it('still accepts the old 201 answer with a userId (API deployed before the neutral reply)', async () => {
     server.use(
       http.post(`${origin}/api/v1/auth/register`, () =>
-        HttpResponse.json({ title: 'Conflict', code: 'auth_email_taken' }, { status: 409 }),
+        HttpResponse.json(
+          { email: credentials.email, emailConfirmed: false, userId: 4 },
+          { status: 201 },
+        ),
       ),
     );
 
-    const error = await api.register(credentials).catch((caught: unknown) => caught);
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ code: 'auth_email_taken', status: 409 });
+    await expect(api.register(credentials)).resolves.toBeUndefined();
   });
 
   it('throws the 400 validation problem with its field errors', async () => {

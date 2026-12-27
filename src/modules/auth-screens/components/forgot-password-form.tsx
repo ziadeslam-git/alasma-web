@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { getAuthTimeoutApiClient } from '@/modules/auth';
@@ -14,6 +14,7 @@ import { Input } from '@/shared/ui/input';
 
 import { getAuthErrorMessage } from '../auth-error';
 import { focusFirstInvalid } from '../field-errors';
+import { useRetryWait } from '../use-retry-wait';
 import { validateForgotPassword } from '../validation';
 import { AuthMessage } from './auth-message';
 import { placeholders } from '../placeholders';
@@ -25,26 +26,16 @@ const fieldOrder = ['email'] as const;
 export function ForgotPasswordForm() {
   const text = messages.auth;
   const formRef = useRef<HTMLFormElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [alert, setAlert] = useState('');
   const [isDone, setIsDone] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // 429: the button stays disabled until Retry-After has passed. The text shows the seconds once (no ticking).
-  const [waitSeconds, setWaitSeconds] = useState(0);
-
-  useEffect(
-    () => () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    },
-    [],
-  );
+  // 429: the button stays disabled and counts down until Retry-After has passed.
+  const wait = useRetryWait();
 
   const submit = async () => {
-    if (isSubmitting || waitSeconds > 0) {
+    if (isSubmitting || wait.isWaiting) {
       return;
     }
 
@@ -67,12 +58,7 @@ export function ForgotPasswordForm() {
     } catch (error) {
       if (error instanceof ApiError) {
         setAlert(getAuthErrorMessage(error));
-
-        if (error.status === 429 && error.retryAfterSeconds && error.retryAfterSeconds > 0) {
-          const seconds = Math.ceil(error.retryAfterSeconds);
-          setWaitSeconds(seconds);
-          timer.current = setTimeout(() => setWaitSeconds(0), seconds * 1000);
-        }
+        wait.startFrom(error);
       } else {
         setAlert(messages.apiErrors.generic);
       }
@@ -106,7 +92,9 @@ export function ForgotPasswordForm() {
       <h1>{text.forgotTitle}</h1>
       <p>{text.forgotDescription}</p>
       {alert ? <p role="alert">{alert}</p> : null}
-      {waitSeconds > 0 ? <p>{text.retryAfter.replace('{seconds}', String(waitSeconds))}</p> : null}
+      {wait.isWaiting ? (
+        <p role="status">{text.retryAfter.replace('{seconds}', String(wait.remaining))}</p>
+      ) : null}
       <Field error={errors.email} label={text.email} required>
         <Input
           autoComplete="email"
@@ -121,7 +109,7 @@ export function ForgotPasswordForm() {
       </Field>
       <SubmitButton
         isSubmitting={isSubmitting}
-        disabled={waitSeconds > 0}
+        disabled={wait.isWaiting}
         fullWidth
 
         onSubmit={() => void submit()}

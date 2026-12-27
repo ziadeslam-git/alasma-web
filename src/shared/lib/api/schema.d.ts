@@ -2894,6 +2894,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Creates a customer account. The answer is the same 202 for a new and for an existing email (the form never tells whether an address is registered): a new account gets the confirmation email, the owner of an existing one gets a notice email. 400 for a bad body. */
         post: operations["register"];
         delete?: never;
         options?: never;
@@ -6694,8 +6695,6 @@ export interface components {
         RegisterResponse: {
             email: string;
             emailConfirmed: boolean;
-            /** Format: int32 */
-            userId: number;
         };
         RejectBookRequestRequest: {
             reason: null | string;
@@ -22725,8 +22724,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

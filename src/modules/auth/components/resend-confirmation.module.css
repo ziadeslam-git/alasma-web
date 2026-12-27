@@ -4,6 +4,11 @@
   justify-items: start;
 }
 
+.centered {
+  justify-items: center;
+  text-align: center;
+}
+
 .status {
   min-block-size: 1.5em;
   margin: 0;

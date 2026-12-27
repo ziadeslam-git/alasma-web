@@ -1,5 +1,7 @@
 import { createBrowserClient } from '@/shared/lib/api';
+import { createCorrelationId } from '@/shared/lib/api/admin';
 
+import { AUTH_TIMEOUT_MS } from '../auth-constants';
 import { createAuthApi } from '../api/auth-api';
 import { createBroadcastAuthChannel } from './auth-channel';
 import {
@@ -20,7 +22,12 @@ function getCoordinator(): RefreshCoordinator {
 
   // The refresh call uses its own client with no token and no refresh-on-401 layer: a failing refresh must never
   // start another refresh.
-  const refreshApi = createAuthApi(createBrowserClient({ getAccessToken: () => null }));
+  const refreshApi = createAuthApi(
+    createBrowserClient(
+      { getAccessToken: () => null },
+      { createCorrelationId, timeoutMs: AUTH_TIMEOUT_MS },
+    ),
+  );
   coordinator = createRefreshCoordinator({
     channel: createBroadcastAuthChannel(),
     getLocks: () => {

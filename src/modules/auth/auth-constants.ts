@@ -22,3 +22,8 @@ export const SESSION_GONE_CODES: ReadonlySet<string> = new Set([
   'refresh_expired',
   'refresh_reused',
 ]);
+
+// Sign-in, registration, the password and e-mail links and the session refresh: a slow connection gets 30 seconds
+// instead of 15. A refresh cut early may already have rotated the token on the server (the cookie reply is lost), and the
+// next try would then look like a reused token, so the refresh waits as long as the sign-in does.
+export const AUTH_TIMEOUT_MS = 30_000;

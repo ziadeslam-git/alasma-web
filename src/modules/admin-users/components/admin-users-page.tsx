@@ -34,10 +34,10 @@ import { UserDetailsDrawer } from './user-details-drawer';
 import { UsersSubNav } from './users-sub-nav';
 import { buildUserColumns } from './users-columns';
 import styles from './users.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.usersPage;
 const roles: Record<string, string> = messages.admin.roles;
-const SEARCH_DEBOUNCE_MS = 300;
 
 function Kpi({ label, value }: { label: string; value?: number }) {
   return (

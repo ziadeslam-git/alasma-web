@@ -1,5 +1,6 @@
 export {
   getAdminApiClient,
+  getAdminDownloadApiClient,
   getAdminUploadApiClient,
   getApiClient,
   getUploadApiClient,

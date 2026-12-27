@@ -1,4 +1,5 @@
 import { getDevImageHosts } from './dev-image-hosts';
+import { MAP_TILE_ORIGIN } from './map';
 
 export type SecurityHeader = {
   key: string;
@@ -24,7 +25,10 @@ export function buildCspReportOnlyHeader(options: SecurityHeadersOptions = {}): 
     "frame-ancestors 'none'",
     "object-src 'none'",
     "form-action 'self'",
-    ["img-src 'self' data: blob: https://res.cloudinary.com", ...devImageHosts].join(' '),
+    [
+      `img-src 'self' data: blob: https://res.cloudinary.com ${MAP_TILE_ORIGIN}`,
+      ...devImageHosts,
+    ].join(' '),
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     scriptSrc,

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { MAP_TILE_URL } from './map';
 import { CLOUDINARY_CLOUD_NAME } from './cloudinary';
 import { buildCspReportOnlyHeader, buildSecurityHeaders } from './security-headers';
 
@@ -53,11 +54,19 @@ describe('securityHeaders', () => {
       "frame-ancestors 'none'",
       "object-src 'none'",
       "form-action 'self'",
-      "img-src 'self' data: blob: https://res.cloudinary.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://tile.openstreetmap.org",
       "font-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       "script-src 'self' 'unsafe-inline'",
       "connect-src 'self'",
     ]);
+  });
+
+  it('allows every host the app loads images from (stores map tiles included)', () => {
+    const csp = buildCspReportOnlyHeader({ isProduction: true });
+    const imgSrc = csp.split('; ').find((directive) => directive.startsWith('img-src')) ?? '';
+
+    expect(imgSrc).toContain(new URL(MAP_TILE_URL.replace('{z}/{x}/{y}', '0/0/0')).origin);
+    expect(imgSrc).toContain('https://res.cloudinary.com');
   });
 });

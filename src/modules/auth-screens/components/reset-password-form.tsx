@@ -17,6 +17,7 @@ import { validateResetPassword } from '../validation';
 import { AuthMessage } from './auth-message';
 import styles from './form.module.css';
 import { NewPasswordField } from './new-password-field';
+import { useRetryWait } from '../use-retry-wait';
 import { SubmitButton } from './submit-button';
 import { PasswordInput } from './password-input';
 
@@ -33,9 +34,10 @@ export function ResetPasswordForm() {
   const [isNewLinkNeeded, setIsNewLinkNeeded] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const wait = useRetryWait();
 
   const submit = async () => {
-    if (isSubmitting || !link?.token) {
+    if (isSubmitting || wait.isWaiting || !link?.token) {
       return;
     }
 
@@ -57,6 +59,8 @@ export function ResetPasswordForm() {
       });
       setIsDone(true);
     } catch (error) {
+      wait.startFrom(error);
+
       if (error instanceof ApiError) {
         const fields = mapFieldErrors(error, ['newPassword', 'password']);
         const serverErrors = { password: fields.newPassword ?? fields.password };
@@ -135,7 +139,15 @@ export function ResetPasswordForm() {
           value={values.confirmPassword}
         />
       </Field>
-      <SubmitButton isSubmitting={isSubmitting} fullWidth onSubmit={() => void submit()}>
+      {wait.isWaiting ? (
+        <p role="status">{text.retryAfter.replace('{seconds}', String(wait.remaining))}</p>
+      ) : null}
+      <SubmitButton
+        disabled={wait.isWaiting}
+        isSubmitting={isSubmitting}
+        fullWidth
+        onSubmit={() => void submit()}
+      >
         {text.resetPasswordButton}
       </SubmitButton>
       <ButtonLink href={routes.login} variant="ghost">

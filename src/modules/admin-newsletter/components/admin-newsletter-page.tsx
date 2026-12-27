@@ -27,9 +27,9 @@ import { SEARCH_KEY, STATUS_KEY, toExportQuery, useSubscribers } from '../hooks/
 import { fallbackExportName } from '../lib/export-name';
 import { buildSubscriberColumns } from './subscribers-columns';
 import styles from './newsletter.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.newsletterPage;
-const SEARCH_DEBOUNCE_MS = 300;
 const NO_SELECTION: ReadonlySet<number> = new Set();
 
 type Removal = { kind: 'one'; subscriber: Subscriber } | { kind: 'many' };

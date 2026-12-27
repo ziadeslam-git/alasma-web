@@ -9,6 +9,12 @@
   text-align: center;
 }
 
+.plain {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .iconWrap {
   display: grid;
   place-items: center;

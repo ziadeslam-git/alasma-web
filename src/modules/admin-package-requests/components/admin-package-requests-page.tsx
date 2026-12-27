@@ -36,9 +36,9 @@ import { buildRequestColumns } from './requests-columns';
 import { RequestDetailsDrawer } from './request-details-drawer';
 import { RequestsSubNav } from './requests-sub-nav';
 import styles from './requests.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.requestsPage;
-const SEARCH_DEBOUNCE_MS = 300;
 // Answers that mean the call was understood and refused: the dialog closes and a toast says why (the panel is read
 // again). Anything else (network, server) keeps the dialog open so the owner can try again.
 const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found', 'validation'];

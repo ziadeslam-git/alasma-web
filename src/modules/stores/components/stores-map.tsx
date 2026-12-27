@@ -1,5 +1,6 @@
 'use client';
 
+import { MAP_TILE_URL } from '@/shared/config/map';
 import { useEffect, useMemo } from 'react';
 
 import L from 'leaflet';
@@ -13,7 +14,6 @@ import 'leaflet/dist/leaflet.css';
 import styles from './stores-map.module.css';
 
 // OpenStreetMap tiles, drawn in the browser only (Leaflet needs `window`, the loader imports this file without SSR).
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const EGYPT_CENTER: [number, number] = [26.8, 30.8];
 const WIDE_ZOOM = 5;
@@ -66,7 +66,7 @@ export default function StoresMap({ onSelect, selectedId, stores }: StoresMapPro
       scrollWheelZoom={false}
       zoom={WIDE_ZOOM}
     >
-      <TileLayer attribution={ATTRIBUTION} url={TILE_URL} />
+      <TileLayer attribution={ATTRIBUTION} url={MAP_TILE_URL} />
       {mapped.map((store) => (
         <Marker
           eventHandlers={{ click: () => onSelect(store.id) }}

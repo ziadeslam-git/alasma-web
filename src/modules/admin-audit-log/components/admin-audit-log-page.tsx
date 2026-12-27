@@ -31,9 +31,9 @@ import { AuditDetailsDialog } from './audit-details-dialog';
 import { AuditSubNav } from './audit-sub-nav';
 import styles from './audit.module.css';
 import { buildAuditColumns, buildEmailColumns } from './log-columns';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
 const copy = messages.admin.auditPage;
-const SEARCH_DEBOUNCE_MS = 300;
 // Answers that mean the call was understood and refused: the dialog closes and a toast says why (the list is read
 // again). Anything else (network, server) keeps the dialog open so the owner can try again.
 const REFUSED_KINDS = ['forbidden', 'business', 'conflict', 'not_found', 'validation', 'retry'];

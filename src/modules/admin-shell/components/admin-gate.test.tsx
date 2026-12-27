@@ -70,9 +70,13 @@ describe('AdminGate', () => {
 
   it('sends a visitor to the login and keeps the path', async () => {
     mocks.auth = { status: 'anonymous', user: null };
+    window.history.replaceState(null, '', '/admin/books?q=abc');
     render(page);
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/login?next=%2Fadmin%2Fbooks'));
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith('/login?next=%2Fadmin%2Fbooks%3Fq%3Dabc'),
+    );
+    window.history.replaceState(null, '', '/');
     expect(screen.queryByText('Books page')).not.toBeInTheDocument();
   });
 

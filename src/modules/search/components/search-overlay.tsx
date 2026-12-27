@@ -13,8 +13,10 @@ import { SafeImage } from '@/shared/ui/safe-image';
 
 import { getSuggestions, type BookSuggestion } from '../api/get-suggestions';
 import styles from './search-overlay.module.css';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
-export const SEARCH_DEBOUNCE_MS = 300;
+export { SEARCH_DEBOUNCE_MS };
+
 const MIN_SEARCH_LENGTH = 2;
 export type SearchState = 'idle' | 'loading' | 'results' | 'empty' | 'error';
 

@@ -14,6 +14,7 @@ folder. Re-checked against the code at a693eae (merged into this branch as 05e5e
 | [Phase 2 · API gaps](phase-2-api-gaps/README.md)                                 | Section 3, المرحلة B, backend Tasks 1 to 5, B-04a/b, B-06, FE-5 to FE-9 | 15    | 14   | In Progress |
 | [Phase 3 · Team and publisher staff](phase-3-team-and-publisher-staff/README.md) | 2026-12-11 plan (FE-1 to FE-6), Ziad's admin notes 12-13 and 12-14      | 14    | 13   | In Progress |
 | [Phase 4 · Launch readiness](phase-4-launch-readiness/README.md)                 | Section 4, المرحلة C (C-1, C-2, C-4, C-5), CI, open bugs                | 6     | 4    | In Progress |
+| [Phase 5 · Hardening](phase-5-hardening/README.md)                               | Frontend audit 2026-12-23 (T072 to T080)                                | 9     | 8    | In Progress |
 
 Order (plan section 7): «A (فرونت، بالتوازي مع B في الباك) ← B (كل زوج باك ثم فرونت) ← C-3 وC-4 (باك وZiad) ← C-1 Smoke ←
 C-2 ← إطلاق». Phase 3 follows its own order from the 2026-12-11 plan; its Notion entries are dated 2026-12-11 to

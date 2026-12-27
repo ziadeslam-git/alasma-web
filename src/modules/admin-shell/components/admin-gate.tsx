@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 
 import { useAuth } from '@/modules/auth';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
+import { currentReturnPath } from '@/shared/lib/routing/return-path';
 import { routes } from '@/shared/config/routes';
 
 import { isStaff } from '../permissions';
@@ -32,7 +33,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status === 'anonymous') {
-      router.replace(`${routes.login}?next=${encodeURIComponent(pathname || routes.admin)}`);
+      router.replace(`${routes.login}?next=${encodeURIComponent(currentReturnPath(routes.admin))}`);
     }
   }, [pathname, router, status]);
 

@@ -2,6 +2,7 @@
 
 import messages from '@/i18n/messages/ar.json';
 import { routes } from '@/shared/config/routes';
+import { ApiError } from '@/shared/lib/api';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 
@@ -15,6 +16,8 @@ export type ErrorContentProps = {
 // The error content only: the caller provides the shell or at least a <main>, so this page always has one <h1>.
 export function ErrorContent({ error, reset }: ErrorContentProps) {
   const text = messages.site.footer;
+  // A server render error has a digest; a failed API call that reached a boundary has the correlation id the API logged.
+  const reference = error.digest ?? (error instanceof ApiError ? error.correlationId : undefined);
   return (
     <div className={styles.container}>
       <div className={styles.card}>
@@ -27,9 +30,9 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
                   {messages.site.header.home}
                 </ButtonLink>
               </div>
-              {error.digest ? (
+              {reference ? (
                 <p className={styles.reference} data-error-reference>
-                  {text.reference}: <bdi dir="ltr">{error.digest}</bdi>
+                  {text.reference}: <bdi dir="ltr">{reference}</bdi>
                 </p>
               ) : null}
             </div>

@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import { mapApiError, type MappedAdminError } from '@/shared/lib/api/admin';
 
 import { searchAdmin, type AdminSearchResult } from './search-api';
+import { SEARCH_DEBOUNCE_MS } from '@/shared/config/timing';
 
-export const SEARCH_DEBOUNCE_MS = 300;
+export { SEARCH_DEBOUNCE_MS };
 
 type Settled = { data: AdminSearchResult | null; error: MappedAdminError | null; key: string };
 

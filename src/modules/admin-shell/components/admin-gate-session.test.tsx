@@ -61,6 +61,7 @@ describe('AdminGate with the real session layer', () => {
         HttpResponse.json({ title: 'Unauthorized', code: 'auth_unauthenticated' }, { status: 401 }),
       ),
     );
+    window.history.replaceState(null, '', '/admin');
 
     render(
       <AuthProvider>
