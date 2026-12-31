@@ -132,6 +132,10 @@
   align-items: center;
 }
 
+.cellBook > div {
+  min-inline-size: 160px;
+}
+
 .cellBook b {
   display: block;
   font: 600 14px/1.4 var(--font-sans);

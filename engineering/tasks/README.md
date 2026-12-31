@@ -14,10 +14,11 @@ on. Update this table whenever a task changes status (re-checked against the cod
 
 Order set by the owner's closing plan, 2026-12-14: T041 (deploy check only) and the domain last.
 
-| Order | Task                                                                            | Phase                | Status      | Waits on                     |
-| ----- | ------------------------------------------------------------------------------- | -------------------- | ----------- | ---------------------------- |
-| —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)       | 2 · API gaps         | In Progress | Deploy check by Ziad         |
-| —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md) | 4 · Launch readiness | Blocked     | The domain is not bought yet |
+| Order | Task                                                                             | Phase                | Status      | Waits on                     |
+| ----- | -------------------------------------------------------------------------------- | -------------------- | ----------- | ---------------------------- |
+| —     | [T041 لوجو الإيميل](v1/closing/phase-2-api-gaps/T041-email-logo-asset.md)        | 2 · API gaps         | In Progress | Deploy check by Ziad         |
+| —     | [T085 MonsterASP](v1/closing/phase-4-launch-readiness/T085-monsterasp-deploy.md) | 4 · Launch readiness | In Progress | First deploy by Ziad         |
+| —     | [T009 الدومين](v1/closing/phase-4-launch-readiness/T009-domain-and-site-url.md)  | 4 · Launch readiness | Blocked     | The domain is not bought yet |
 
 Week F3 still has F3-39 (deploy) open: it waits on the domain.
 

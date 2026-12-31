@@ -95,6 +95,7 @@
   .table,
   .table tbody {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     inline-size: 100%;
   }
@@ -105,6 +106,7 @@
 
   .row {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 14px;
     border: 1px solid var(--hair);
@@ -122,6 +124,12 @@
     padding: 0;
     border: 0;
     text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  /* a long e-mail or title wraps inside the card instead of pushing it off the screen */
+  .cell > * {
+    min-inline-size: 0;
   }
 
   .cell::before {

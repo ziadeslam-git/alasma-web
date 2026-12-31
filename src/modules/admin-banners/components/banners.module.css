@@ -292,7 +292,8 @@
 }
 
 .bannerTitle {
-  white-space: nowrap;
+  min-inline-size: 12ch;
+  overflow-wrap: anywhere;
 }
 
 /* .cellb with the .th4 thumbnail: the frame draws a 92x46 rounded box. */

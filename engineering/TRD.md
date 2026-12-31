@@ -231,3 +231,10 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
   `src/shared/lib/revalidation/storefront-tags.ts`, `src/modules/auth/session/*`, `playwright.config.ts`,
   `.github/workflows/ci.yml`, [`docs/deployment.md`](../docs/deployment.md),
   [`docs/real-api-runbook.md`](../docs/real-api-runbook.md).
+
+## Deployment on MonsterASP
+
+Decided by the owner on 2027-01-01 (T085): Git deploy, type "Node.js SSR app", on Windows/IIS. Their server runs
+`npm install` and `npm run build`, then starts `next start`. `package-lock.json` exists only for that server: after a
+change to `dependencies` in `package.json`, regenerate it so it matches `pnpm-lock.yaml`. `API_ORIGIN` and `SITE_URL`
+are panel variables; `API_ORIGIN` is also read at build time (the `/api/v1` rewrite), so changing it needs a rebuild.

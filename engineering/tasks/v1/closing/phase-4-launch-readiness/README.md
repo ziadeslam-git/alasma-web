@@ -27,14 +27,15 @@ off, rate limit behind the proxy; BE-7 / B-24 deploy; the full Integration run) 
 
 ## Tasks
 
-| ID                                            | Task                                                         | Depends on | Status    |
-| --------------------------------------------- | ------------------------------------------------------------ | ---------- | --------- |
-| [T009](T009-domain-and-site-url.md)           | الدومين: Vercel domain وSITE_URL وCORS وsitemap/robots (C-4) | —          | Blocked   |
-| [T022](T022-real-server-smoke.md)             | Smoke على السيرفر الحقيقي (C-1 · مهمة 36)                    | T009       | Done      |
-| [T017](T017-msw-cleanup.md)                   | تنضيف MSW (C-2)                                              | —          | Done      |
-| [T023](T023-vercel-plan.md)                   | خطة Vercel (C-5)                                             | —          | Cancelled |
-| [T037](T037-receipt-downloads-wrong-image.md) | الإيصال اللي كان بينزل صورة شخص                              | —          | Done      |
-| [T042](T042-ci-green-on-main.md)              | CI أخضر على main                                             | T013       | Done      |
+| ID                                            | Task                                                         | Depends on | Status      |
+| --------------------------------------------- | ------------------------------------------------------------ | ---------- | ----------- |
+| [T009](T009-domain-and-site-url.md)           | الدومين: Vercel domain وSITE_URL وCORS وsitemap/robots (C-4) | —          | Blocked     |
+| [T022](T022-real-server-smoke.md)             | Smoke على السيرفر الحقيقي (C-1 · مهمة 36)                    | T009       | Done        |
+| [T017](T017-msw-cleanup.md)                   | تنضيف MSW (C-2)                                              | —          | Done        |
+| [T023](T023-vercel-plan.md)                   | خطة Vercel (C-5)                                             | —          | Cancelled   |
+| [T037](T037-receipt-downloads-wrong-image.md) | الإيصال اللي كان بينزل صورة شخص                              | —          | Done        |
+| [T042](T042-ci-green-on-main.md)              | CI أخضر على main                                             | T013       | Done        |
+| [T085](T085-monsterasp-deploy.md)             | رفع الفرونت على MonsterASP                                   | —          | In Progress |
 
 ## Phase acceptance
 
