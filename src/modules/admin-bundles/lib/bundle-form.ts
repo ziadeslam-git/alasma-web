@@ -1,10 +1,14 @@
 import { MULTIPART_JSON_FIELDS, buildFormData } from '@/shared/lib/api/admin';
+import { cairoDayInstant } from '@/shared/lib/format';
 import { parseMoney } from '@/shared/ui/admin/form';
 
 import type { AdminBundleDetails, BundlePricingType } from '../api/bundles-api';
 
 const CAIRO_TIME_ZONE = 'Africa/Cairo';
-const MAX_PERCENT = 100;
+// The API: above 0 and below 100.
+const PERCENT_LIMIT = 100;
+export const BUNDLE_MIN_BOOKS = 2;
+export const BUNDLE_MAX_BOOKS = 50;
 const MAX_QUANTITY = 99;
 const INTEGER_PATTERN = /^\d{1,3}$/;
 
@@ -34,7 +38,12 @@ export const EMPTY_BUNDLE_VALUES: BundleFormValues = {
   title: '',
 };
 
-// The calendar day of an instant in Cairo (yyyy-mm-dd): the API reads a date alone as a Cairo day.
+// A new bundle starts today unless the owner picks another day: the API does not take a bundle without a start.
+export function newBundleValues(now: Date = new Date()): BundleFormValues {
+  return { ...EMPTY_BUNDLE_VALUES, startsAt: toCairoDate(now.toISOString()) };
+}
+
+// The calendar day of an instant in Cairo (yyyy-mm-dd), as the value of a date box.
 export function toCairoDate(instant: string | null | undefined): string {
   if (!instant) return '';
 
@@ -90,18 +99,20 @@ export function hasInvalidQuantity(items: readonly BundleItemValue[]): boolean {
   return items.some((item) => parseQuantity(item.quantity) === null);
 }
 
-// Fixed: any amount above 0. Percent: above 0 and up to 100.
+// Fixed: any amount above 0. Percent: above 0 and below 100.
 export function isInvalidPrice(value: string, type: BundlePricingType): boolean {
   const amount = parseMoney(value);
 
   if (amount === null || amount === 'invalid' || amount <= 0) return true;
 
-  return type === 'PercentOff' && amount > MAX_PERCENT;
+  return type === 'PercentOff' && amount >= PERCENT_LIMIT;
 }
 
 export type BundleFormOptions = {
   image: Blob | null;
   isEdit: boolean;
+  // The dates the bundle already has: an unchanged day keeps its exact time.
+  original?: { endsAt: string | null; startsAt: string };
   removeImage: boolean;
 };
 
@@ -111,9 +122,19 @@ function amountOf(value: string): number | null {
   return amount === 'invalid' ? null : amount;
 }
 
-// The multipart body of POST and PUT. `items` goes in as JSON text: [{ bookId, quantity }]. Only the value of the chosen
-// pricing type is sent (the other one would be a contradiction). An empty box is not sent (the API reads a missing
-// field as "not given"): so a PUT can not clear an end date.
+function instantOf(
+  day: string,
+  edge: 'end' | 'start',
+  original: string | null | undefined,
+): string | null {
+  if (day === '') return null;
+  if (original && toCairoDate(original) === day) return original;
+
+  return cairoDayInstant(day, edge);
+}
+
+// The multipart body of POST and PUT. The dates go as instants (the start and the end of a Cairo day). `items` goes in as JSON text: [{ bookId, quantity }]. Only the value of the chosen
+// pricing type is sent (the other one would be a contradiction). An empty box is not sent.
 export function buildBundleFormData(
   values: BundleFormValues,
   options: BundleFormOptions,
@@ -124,7 +145,7 @@ export function buildBundleFormData(
     {
       description: values.description.trim(),
       discountPercent: isFixed ? null : amountOf(values.discountPercent),
-      endsAt: values.endsAt === '' ? undefined : values.endsAt,
+      endsAt: instantOf(values.endsAt, 'end', options.original?.endsAt),
       fixedPrice: isFixed ? amountOf(values.fixedPrice) : null,
       image: options.image,
       isActive: values.isActive,
@@ -134,7 +155,7 @@ export function buildBundleFormData(
       })),
       pricingType: values.pricingType,
       removeImage: options.isEdit && options.removeImage ? true : null,
-      startsAt: values.startsAt === '' ? null : values.startsAt,
+      startsAt: instantOf(values.startsAt, 'start', options.original?.startsAt),
       title: values.title.trim(),
     },
     { jsonFields: MULTIPART_JSON_FIELDS.bundle },

@@ -8,7 +8,7 @@ import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { useAuth } from '@/modules/auth';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
 import { ADMIN_USER_PARAM } from '@/shared/config/routes';
-import { downloadBlob, getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { downloadBlob } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
 import { formatNumber } from '@/shared/lib/format';
@@ -134,13 +134,9 @@ function UsersList() {
   // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the Bearer
   // token and saved from a Blob; nothing about it (name, content, address) is logged or stored.
   async function confirmExport() {
-    try {
-      const file = await exportUsers(toExportQuery(table.state), fallbackExportName());
+    const file = await exportUsers(toExportQuery(table.state), fallbackExportName());
 
-      downloadBlob(file.blob, file.fileName);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    downloadBlob(file.blob, file.fileName);
 
     show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
   }

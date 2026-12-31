@@ -39,7 +39,7 @@ Week F3 still has F3-39 (deploy) open: it waits on the domain.
   [Phase 1 · Immediate fixes](v1/closing/phase-1-immediate-fixes/README.md) 6/7,
   [Phase 2 · API gaps](v1/closing/phase-2-api-gaps/README.md) 41/42,
   [Phase 3 · Team and publisher staff](v1/closing/phase-3-team-and-publisher-staff/README.md) 14/14,
-  [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 4/6. [Phase 5 · Hardening](v1/closing/phase-5-hardening/README.md) 8/9 (audit of 2026-12-23, T072 to T080). V1 is not closed: the blockers
+  [Phase 4 · Launch readiness](v1/closing/phase-4-launch-readiness/README.md) 4/6. [Phase 5 · Hardening](v1/closing/phase-5-hardening/README.md) 11/13 (audits of 2026-12-23 and 2026-12-28, T072 to T084). V1 is not closed: the blockers
   are listed in [`v1/closing/README.md`](v1/closing/README.md#what-still-blocks-v1).
 
 ## Status flow

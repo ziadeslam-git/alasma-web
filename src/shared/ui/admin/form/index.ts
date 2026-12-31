@@ -1,5 +1,6 @@
 export { DateInput, isValidDateValue } from './date-input';
 export type { DateInputMode, DateInputProps } from './date-input';
+export { focusFirstInvalid } from './focus-first-invalid';
 export { FormBanner } from './form-banner';
 export { MoneyInput, parseMoney } from './money-input';
 export type { MoneyInputProps } from './money-input';

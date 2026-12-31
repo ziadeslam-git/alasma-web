@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { notifyCartChanged, useCart } from '@/modules/cart';
@@ -35,6 +35,7 @@ export function PlaceOrderButton() {
   const [hasMismatch, setMismatch] = useState(false);
   const [isUnconfirmed, setUnconfirmed] = useState(false);
   const isSubmitting = useRef(false);
+  const missingId = useId();
 
   useEffect(() => {
     if (
@@ -97,6 +98,16 @@ export function PlaceOrderButton() {
     }
   }
 
+  // A disabled button always says what is missing.
+  const missingText =
+    addressId === null
+      ? messages.checkout.missingAddress
+      : !paymentMethod
+        ? messages.checkout.missingPayment
+        : preview.status === 'error'
+          ? messages.checkout.missingPreview
+          : null;
+
   return (
     <div className={styles.wrap}>
       {isUnconfirmed && !isEmailUnconfirmed ? <UnconfirmedEmailBanner /> : null}
@@ -133,6 +144,7 @@ export function PlaceOrderButton() {
         </div>
       ) : null}
       <Button
+        aria-describedby={missingText ? missingId : undefined}
         fullWidth
         size="lg"
         trailingIcon="arrow"
@@ -150,6 +162,11 @@ export function PlaceOrderButton() {
       >
         {isPending ? messages.checkout.placingOrder : messages.checkout.placeOrder}
       </Button>
+      {missingText ? (
+        <p className={styles.missing} id={missingId}>
+          {missingText}
+        </p>
+      ) : null}
       {paymentMethod === 'ManualTransfer' && transferHoldHours ? (
         <p className={styles.hold}>
           <Icon name="shield" size="sm" />

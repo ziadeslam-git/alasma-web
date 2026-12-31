@@ -166,7 +166,7 @@ function RequestsList() {
     } catch (cause) {
       const mapped = mapApiError(cause);
 
-      if (!REFUSED_KINDS.includes(mapped.kind)) throw new Error(mapped.messageKey);
+      if (!REFUSED_KINDS.includes(mapped.kind)) throw cause;
 
       show(getAdminErrorMessage(mapped.messageKey), {
         closeLabel: messages.admin.toastClose,

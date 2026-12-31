@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission, useCan } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
-import { downloadBlob, getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { downloadBlob } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
 import { formatNumber } from '@/shared/lib/format';
@@ -109,12 +109,8 @@ function NewsletterList({ subNav }: { subNav: ReactNode }) {
     if (!removal) return;
 
     // A failure is thrown to the dialog, which keeps itself open and shows the message.
-    try {
-      if (removal.kind === 'one') await deleteSubscriber(removal.subscriber.id);
-      else await bulkDeleteSubscribers([...selected]);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    if (removal.kind === 'one') await deleteSubscriber(removal.subscriber.id);
+    else await bulkDeleteSubscribers([...selected]);
 
     show(removal.kind === 'one' ? copy.deleted : copy.bulkDeleted, {
       closeLabel: messages.admin.toastClose,
@@ -137,13 +133,9 @@ function NewsletterList({ subNav }: { subNav: ReactNode }) {
   // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the
   // Bearer token and saved from a Blob; nothing about it (name, content, address) is logged or stored.
   async function confirmExport() {
-    try {
-      const file = await exportSubscribers(toExportQuery(table.state), fallbackExportName());
+    const file = await exportSubscribers(toExportQuery(table.state), fallbackExportName());
 
-      downloadBlob(file.blob, file.fileName);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    downloadBlob(file.blob, file.fileName);
 
     show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
   }

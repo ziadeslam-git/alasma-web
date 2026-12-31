@@ -115,12 +115,8 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
     if (!pending) return;
 
     // A failure is thrown to the dialog, which keeps itself open and shows the message.
-    try {
-      if (pending.kind === 'hide') await rejectAdminReview(pending.review.id);
-      else await deleteAdminReview(pending.review.id);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    if (pending.kind === 'hide') await rejectAdminReview(pending.review.id);
+    else await deleteAdminReview(pending.review.id);
 
     toast(pending.kind === 'hide' ? copy.hidden : copy.deleted, 'success');
     reload();
@@ -156,11 +152,7 @@ function ReviewsList({ subNav }: { subNav: ReactNode }) {
   }
 
   async function hideBulk() {
-    try {
-      await decideBulk('Reject');
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    await decideBulk('Reject');
   }
 
   const columns = useMemo(

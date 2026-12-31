@@ -86,6 +86,9 @@ beforeEach(() => {
   mocks.search = '';
 });
 
+// A required field has a star after its label.
+const label = (text: string) => new RegExp(`^${text}`);
+
 describe('AdminEventsPage', () => {
   it('lists the events with the three status chips and the place next to the date', async () => {
     server.use(
@@ -139,10 +142,10 @@ describe('AdminEventsPage', () => {
       }),
     );
     renderPage();
-    await user.type(await screen.findByLabelText(copy.fields.title), 'معرض الكتاب');
-    await user.type(screen.getByLabelText(copy.fields.date), '2026-10-25');
+    await user.type(await screen.findByLabelText(label(copy.fields.title)), 'معرض الكتاب');
+    await user.type(screen.getByLabelText(label(copy.fields.date)), '2026-10-25');
     await user.type(screen.getByLabelText(copy.fields.place), 'القاهرة');
-    await user.type(screen.getByLabelText(copy.fields.details), 'تفاصيل');
+    await user.type(screen.getByLabelText(label(copy.fields.details)), 'تفاصيل');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     await waitFor(() => expect(form).not.toBeNull());
@@ -154,7 +157,7 @@ describe('AdminEventsPage', () => {
     expect(await screen.findByText(copy.created)).toBeInTheDocument();
   });
 
-  it('asks for the title and the date before sending', async () => {
+  it('asks for the title, the date and the details before sending', async () => {
     const user = userEvent.setup();
 
     server.use(http.get(`${BASE}/admin/events`, () => HttpResponse.json(page([]))));
@@ -163,6 +166,7 @@ describe('AdminEventsPage', () => {
 
     expect(await screen.findByText(copy.errors.title)).toBeInTheDocument();
     expect(screen.getByText(copy.errors.date)).toBeInTheDocument();
+    expect(screen.getByText(copy.errors.details)).toBeInTheDocument();
   });
 
   it('shows the API messages for a taken title (409) and for wrong dates (422)', async () => {
@@ -179,8 +183,9 @@ describe('AdminEventsPage', () => {
       ),
     );
     renderPage();
-    await user.type(await screen.findByLabelText(copy.fields.title), 'عنوان');
-    await user.type(screen.getByLabelText(copy.fields.date), '2026-10-25');
+    await user.type(await screen.findByLabelText(label(copy.fields.title)), 'عنوان');
+    await user.type(screen.getByLabelText(label(copy.fields.date)), '2026-10-25');
+    await user.type(screen.getByLabelText(label(copy.fields.details)), 'تفاصيل');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     expect(
@@ -215,7 +220,7 @@ describe('AdminEventsPage', () => {
 
     expect(screen.getByRole('heading', { name: copy.editTitle })).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByLabelText(copy.fields.details)).toHaveValue('<p>تفاصيل الحفل</p>'),
+      expect(screen.getByLabelText(label(copy.fields.details))).toHaveValue('<p>تفاصيل الحفل</p>'),
     );
 
     await user.click(screen.getByLabelText(copy.fields.visible));

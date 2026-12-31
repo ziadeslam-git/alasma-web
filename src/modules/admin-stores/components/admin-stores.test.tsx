@@ -82,9 +82,9 @@ describe('AdminStoresPage', () => {
     );
     renderPage();
     await screen.findByText('مكتبة التحرير');
-    await userEvent.type(screen.getByLabelText(copy.fields.name), 'مكتبة جديدة');
-    await userEvent.type(screen.getByLabelText(copy.fields.city), 'الجيزة');
-    await userEvent.type(screen.getByLabelText(copy.fields.address), 'ش الهرم');
+    await userEvent.type(screen.getByLabelText(new RegExp(`^${copy.fields.name}`)), 'مكتبة جديدة');
+    await userEvent.type(screen.getByLabelText(new RegExp(`^${copy.fields.city}`)), 'الجيزة');
+    await userEvent.type(screen.getByLabelText(new RegExp(`^${copy.fields.address}`)), 'ش الهرم');
     await userEvent.type(screen.getByLabelText(copy.fields.latitude), '30');
     await userEvent.type(screen.getByLabelText(copy.fields.longitude), '31');
     await userEvent.click(screen.getByRole('button', { name: copy.submit }));

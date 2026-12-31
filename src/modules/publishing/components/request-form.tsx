@@ -7,7 +7,7 @@ import { UnconfirmedEmailBanner } from '@/modules/account';
 import { useAuth } from '@/modules/auth';
 import { routes } from '@/shared/config/routes';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { formatNumber } from '@/shared/lib/format';
+import { formatNumber, toLatinDigits } from '@/shared/lib/format';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Input, Select, Textarea } from '@/shared/ui/input';
@@ -208,7 +208,7 @@ export function RequestForm({ groups }: { groups: readonly PackageGroup[] }) {
               dir="ltr"
               disabled={isPending}
               inputMode="tel"
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) => setPhone(toLatinDigits(event.target.value))}
               placeholder={text.phonePlaceholder}
               type="tel"
               value={phone}

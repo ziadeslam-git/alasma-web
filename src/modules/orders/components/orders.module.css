@@ -23,3 +23,13 @@
   display: grid;
   gap: var(--space-3);
 }
+
+.alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}

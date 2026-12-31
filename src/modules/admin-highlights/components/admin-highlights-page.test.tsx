@@ -51,6 +51,21 @@ describe('AdminHighlightsPage', () => {
     });
   });
 
+  it('asks for the title and the text, which the API requires, before sending', async () => {
+    api.saveHighlight.mockClear();
+    api.getHighlights.mockResolvedValue({ bookOfTheMonth: null, editorsPick: null, teamPicks: [] });
+    api.getHighlightTitles.mockResolvedValue({});
+    api.getTeamPickTitles.mockResolvedValue(new Map());
+    render(<AdminHighlightsPage />);
+
+    const [month] = await screen.findAllByRole('button', { name: copy.save });
+    await userEvent.click(screen.getAllByRole('button', { name: 'pick-book' })[0] as HTMLElement);
+    await userEvent.click(month as HTMLElement);
+
+    expect(await screen.findAllByText(messages.admin.form.required)).toHaveLength(2);
+    expect(api.saveHighlight).not.toHaveBeenCalled();
+  });
+
   it('saves the team picks in the arranged order', async () => {
     api.getHighlights.mockResolvedValue({
       bookOfTheMonth: null,

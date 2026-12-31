@@ -97,7 +97,7 @@ function BookRequestsList() {
     } catch (cause) {
       const mapped = mapApiError(cause);
 
-      if (!REFUSED_KINDS.includes(mapped.kind)) throw new Error(mapped.messageKey);
+      if (!REFUSED_KINDS.includes(mapped.kind)) throw cause;
 
       toast(getAdminErrorMessage(mapped.messageKey), 'error');
       refresh();

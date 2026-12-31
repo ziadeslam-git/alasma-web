@@ -19,7 +19,7 @@ type OrderSummaryProps = {
 };
 
 export function OrderSummary({ cartItems, couponSlot }: OrderSummaryProps) {
-  const { preview } = useCheckout();
+  const { preview, retryPreview } = useCheckout();
   const text = messages.checkout;
   return (
     <section aria-labelledby="checkout-summary-title" className={styles.summary}>
@@ -34,9 +34,14 @@ export function OrderSummary({ cartItems, couponSlot }: OrderSummaryProps) {
         </div>
       ) : null}
       {preview.status === 'error' ? (
-        <p className={styles.alert} role="alert">
-          {preview.message}
-        </p>
+        <>
+          <p className={styles.alert} role="alert">
+            {preview.message}
+          </p>
+          <button className={styles.retry} onClick={retryPreview} type="button">
+            {text.retry}
+          </button>
+        </>
       ) : null}
       {preview.status === 'ok' ? (
         <ul className={styles.items}>

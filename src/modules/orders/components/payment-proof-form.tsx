@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
+import { toLatinDigits } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { UploadSlot } from '@/shared/ui/progress/upload-overlay';
@@ -156,7 +157,7 @@ export function PaymentProofForm({
           dir="ltr"
           disabled={isPending}
           inputMode="tel"
-          onChange={(event) => setPhone(event.target.value)}
+          onChange={(event) => setPhone(toLatinDigits(event.target.value))}
           type="tel"
           value={phone}
         />

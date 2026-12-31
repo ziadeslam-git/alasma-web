@@ -1,5 +1,7 @@
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start; /* a message under one field of a row never moves its neighbour */
   gap: var(--space-2);
 }
 

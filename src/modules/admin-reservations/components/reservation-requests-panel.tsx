@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { ApiError } from '@/shared/lib/api';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, type DataTableColumn } from '@/shared/ui/admin/data-table';
 import { formatDate, formatNumber } from '@/shared/lib/format';
@@ -121,11 +120,7 @@ export function ReservationRequestsPanel() {
 
   async function confirm() {
     if (!pending) return;
-    try {
-      await cancelAdminReservationRequest(pending.id);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    await cancelAdminReservationRequest(pending.id);
     show(copy.cancelled, { closeLabel: messages.admin.toastClose, kind: 'success' });
     reload();
   }

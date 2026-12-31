@@ -3,6 +3,8 @@
 import { useId, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { ApiError } from '@/shared/lib/api';
+import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Textarea } from '@/shared/ui/input';
@@ -25,7 +27,7 @@ export type ConfirmDialogProps = {
   cancelLabel?: string;
   confirmLabel: string;
   description: string;
-  // Rejecting (throwing) keeps the dialog open with an error; resolving closes it.
+  // Rejecting (throwing) keeps the dialog open with the Arabic reason of an ApiError; resolving closes it.
   onConfirm: (reason: string) => Promise<void> | void;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -47,7 +49,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [text, setText] = useState('');
   const [isPending, setPending] = useState(false);
-  const [hasFailed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   // The "reason required" hint waits until the user has touched the field (typed, or left it empty).
   const [isTouched, setTouched] = useState(false);
   // A ref, not state: two clicks in the same tick both see the old state, but only one sees the ref set.
@@ -60,7 +62,7 @@ export function ConfirmDialog({
 
   function reset() {
     setText('');
-    setFailed(false);
+    setFailure(null);
     setTouched(false);
   }
 
@@ -69,14 +71,18 @@ export function ConfirmDialog({
 
     inFlight.current = true;
     setPending(true);
-    setFailed(false);
+    setFailure(null);
 
     try {
       await onConfirm(trimmed);
       reset();
       onOpenChange(false);
-    } catch {
-      setFailed(true);
+    } catch (cause) {
+      setFailure(
+        cause instanceof ApiError
+          ? getAdminErrorMessage(mapApiError(cause).messageKey)
+          : copy.failed,
+      );
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -155,9 +161,9 @@ export function ConfirmDialog({
           </span>
         </Field>
       ) : null}
-      {hasFailed ? (
+      {failure ? (
         <p className={styles.error} role="alert">
-          {copy.failed}
+          {failure}
         </p>
       ) : null}
       {isPending ? (

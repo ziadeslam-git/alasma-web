@@ -18,7 +18,9 @@ import {
 } from '../api/authors-api';
 import {
   EMPTY_AUTHOR_VALUES,
+  FULL_BIO_MAX,
   NAME_MAX,
+  SHORT_BIO_MAX,
   toAuthorBody,
   toAuthorValues,
   type AuthorFormValues,
@@ -76,7 +78,9 @@ export function AuthorForm({ author, onPhotoChanged, onSaved }: AuthorFormProps)
   );
   const schema = useMemo(
     () => ({
+      fullBio: [maxLength(FULL_BIO_MAX)],
       name: [required<string>(), maxLength(NAME_MAX)],
+      shortBio: [maxLength(SHORT_BIO_MAX)],
       ...Object.fromEntries(SOCIAL_NETWORKS.map((network) => [network, [webLink()]])),
     }),
     [],

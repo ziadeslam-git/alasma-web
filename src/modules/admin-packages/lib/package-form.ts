@@ -44,7 +44,31 @@ export function toFormValues(pack: PackageDetails): PackageFormValues {
   };
 }
 
-export type FormErrors = Partial<Record<'price' | 'priceOrNote' | 'section' | 'title', true>>;
+// The texts the API requires, and the longest it takes for every text (PackageLimits in the backend).
+const requiredTexts = [
+  'title',
+  'intro',
+  'durationText',
+  'authorBoxTitle',
+  'authorBoxText',
+  'ctaText',
+] as const;
+export const PACKAGE_TEXT_MAX = {
+  authorBoxText: 1000,
+  authorBoxTitle: 200,
+  badgeText: 100,
+  ctaText: 100,
+  durationText: 100,
+  intro: 1000,
+  priceNote: 200,
+  title: 200,
+} as const;
+export type PackageTextField = keyof typeof PACKAGE_TEXT_MAX;
+
+export type FormErrors = Partial<
+  Record<'price' | 'priceOrNote' | 'section', true> &
+    Record<PackageTextField, 'required' | 'tooLong'>
+>;
 
 // The price is only parsed, never computed. An empty price is sent as null so the page shows the note instead.
 export function parsePrice(text: string): number | null | 'invalid' {
@@ -61,7 +85,9 @@ export function validatePackage(values: PackageFormValues): FormErrors {
   const errors: FormErrors = {};
   const price = parsePrice(values.price);
 
-  if (!values.title.trim()) errors.title = true;
+  for (const field of Object.keys(PACKAGE_TEXT_MAX) as PackageTextField[])
+    if (values[field].trim().length > PACKAGE_TEXT_MAX[field]) errors[field] = 'tooLong';
+  for (const field of requiredTexts) if (!values[field].trim()) errors[field] = 'required';
   if (!values.sectionId) errors.section = true;
   if (price === 'invalid') errors.price = true;
   else if (price === null && !values.priceNote.trim()) errors.priceOrNote = true;

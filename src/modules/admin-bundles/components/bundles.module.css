@@ -96,6 +96,11 @@
   gap: 16px;
 }
 
+/* The error bar of the form stands off the first row of fields. */
+.formPanel [role='alert'] + .fg {
+  margin-block-start: 16px;
+}
+
 .full {
   grid-column: 1 / -1;
 }

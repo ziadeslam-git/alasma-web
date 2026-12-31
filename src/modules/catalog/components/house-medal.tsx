@@ -4,13 +4,21 @@ import { Icon } from '@/shared/ui/icon';
 import styles from './house-medal.module.css';
 
 // Owner decision (2026-12-09): books of the house wear a gold medal with the quill in the cover corner.
-export function HouseMedal({ isCompact = false }: { isCompact?: boolean }) {
+export function HouseMedal({
+  hasRibbon = false,
+  isCompact = false,
+}: {
+  hasRibbon?: boolean;
+  isCompact?: boolean;
+}) {
   const label = messages.catalog.houseMedal;
 
   return (
     <span
       aria-label={label}
-      className={isCompact ? `${styles.medal} ${styles.compact}` : styles.medal}
+      className={[styles.medal, isCompact && styles.compact, hasRibbon && styles.belowRibbon]
+        .filter(Boolean)
+        .join(' ')}
       role="img"
       title={label}
     >

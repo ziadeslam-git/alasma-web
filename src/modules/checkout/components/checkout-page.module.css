@@ -24,6 +24,25 @@
   font-size: 14px;
 }
 
+.retry {
+  justify-self: start;
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+  color: var(--primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);

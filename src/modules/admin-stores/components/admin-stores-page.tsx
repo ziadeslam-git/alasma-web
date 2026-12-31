@@ -5,7 +5,6 @@ import { useState, type ReactNode } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
@@ -38,11 +37,7 @@ function StoresList({ subNav }: { subNav: ReactNode }) {
     if (!pendingDelete) return;
 
     // A failure is thrown to the dialog, which keeps itself open and shows the message.
-    try {
-      await deleteAdminStore(pendingDelete.id);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    await deleteAdminStore(pendingDelete.id);
 
     if (editing?.id === pendingDelete.id) openForm(null);
     toast(copy.deleted);

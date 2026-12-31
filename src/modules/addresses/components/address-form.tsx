@@ -4,13 +4,12 @@ import { useState, type FormEvent } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
-import { formatMoney, formatNumber } from '@/shared/lib/format';
+import { formatMoney, formatNumber, isEgyptianMobile, toLatinDigits } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Input, Select } from '@/shared/ui/input';
 import type { Address, AddressInput, ShippingZone } from '../api/addresses';
 import styles from './addresses.module.css';
 
-const phonePattern = /^(?:0|\+20|0020)1\d{9}$/;
 type FormKey = 'recipientName' | 'phone' | 'city' | 'addressLine' | 'landmark';
 const formKeys: readonly FormKey[] = ['recipientName', 'phone', 'city', 'addressLine', 'landmark'];
 
@@ -44,10 +43,9 @@ export function AddressForm({
     event.preventDefault();
     const next: Record<string, string> = {};
     for (const field of ['recipientName', 'phone', 'city', 'addressLine'] as const)
-      if (!values[field].trim()) next[field] = text.invalid;
-    if (values.phone && !phonePattern.test(values.phone.replace(/[\s-]/g, '')))
-      next.phone = text.invalid;
-    if (!zone) next.shippingZoneId = text.invalid;
+      if (!values[field].trim()) next[field] = text.required;
+    if (values.phone.trim() && !isEgyptianMobile(values.phone)) next.phone = text.invalidPhone;
+    if (!zone) next.shippingZoneId = text.chooseZoneFirst;
     setErrors(next);
     if (Object.keys(next).length || !zone) return;
     setBusy(true);
@@ -74,7 +72,7 @@ export function AddressForm({
           const match = [...formKeys, 'shippingZoneId'].find(
             (item) => item.toLowerCase() === key.toLowerCase(),
           );
-          if (match) fields[match] = text.invalid;
+          if (match) fields[match] = match === 'phone' ? text.invalidPhone : text.invalid;
         }
         setErrors(fields);
       }
@@ -93,7 +91,12 @@ export function AddressForm({
           {text[field]}
           <Input
             value={values[field]}
-            onChange={(event) => setValues({ ...values, [field]: event.target.value })}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                [field]: field === 'phone' ? toLatinDigits(event.target.value) : event.target.value,
+              })
+            }
             aria-invalid={Boolean(errors[field])}
             aria-describedby={errors[field] ? `address-error-${field}` : undefined}
           />

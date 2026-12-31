@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { formatDate } from '@/shared/lib/format';
 
 import type { AdminOrderDetails, ShipmentInput } from '../api/admin-order-details-api';
@@ -35,6 +36,7 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
   const [hasTried, setTried] = useState(false);
   const inFlight = useRef(false);
   const [isPending, setPending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const errorId = useId();
   const isEditable = mode === 'ship' || mode === 'edit';
   const isMissing = carrier.trim() === '' || tracking.trim() === '';
@@ -46,6 +48,7 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
 
     inFlight.current = true;
     setPending(true);
+    setFailure(null);
 
     try {
       await onSubmit({
@@ -54,6 +57,9 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
         expectedDeliveryDate: expected || null,
         trackingNumber: tracking.trim(),
       });
+    } catch (cause) {
+      // No dialog stays open here, so the reason is shown above the button that was pressed.
+      setFailure(getAdminErrorMessage(mapApiError(cause).messageKey));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -117,6 +123,11 @@ export function ShipmentForm({ mode, onSubmit, order }: ShipmentFormProps) {
       {hasTried && isMissing ? (
         <p className={styles.fieldError} id={errorId} role="alert">
           {copy.required}
+        </p>
+      ) : null}
+      {failure ? (
+        <p className={styles.fieldError} role="alert">
+          {failure}
         </p>
       ) : null}
       {isEditable ? (

@@ -41,5 +41,11 @@ export const orderRoute = (id: string) => `${routes.accountOrders}/${encodeSegme
 export const ADMIN_USER_PARAM = 'user';
 export const adminTeamMemberRoute = (id: number) => `${routes.admin}/team/${id}`;
 export const adminUserRoute = (id: number) => `${routes.admin}/users?${ADMIN_USER_PARAM}=${id}`;
+// The coupon applied in the cart travels to checkout in the link.
+export const CHECKOUT_COUPON_PARAM = 'coupon';
+export const checkoutRoute = (couponCode?: string) =>
+  couponCode
+    ? `${routes.checkout}?${new URLSearchParams({ [CHECKOUT_COUPON_PARAM]: couponCode }).toString()}`
+    : routes.checkout;
 export const checkoutSuccessRoute = (id: string) =>
   `${routes.checkout}/success/${encodeSegment(id)}`;

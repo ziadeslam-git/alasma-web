@@ -112,7 +112,12 @@ export function QuoteForm({ editing, onCancelEdit, onSaved }: QuoteFormProps) {
           </Field>
         </div>
         <div className={styles.full}>
-          <Field error={textError ?? undefined} id={TEXT_FIELD_ID} label={copy.fields.text}>
+          <Field
+            error={textError ?? undefined}
+            id={TEXT_FIELD_ID}
+            label={copy.fields.text}
+            required
+          >
             <Textarea value={text} onChange={(event) => setText(event.target.value)} />
           </Field>
         </div>

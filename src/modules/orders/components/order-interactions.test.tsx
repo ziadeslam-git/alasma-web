@@ -76,6 +76,22 @@ describe('order interactions', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('says so when nothing changed, and names the fields the API would refuse', async () => {
+    const user = userEvent.setup();
+    render(<OrderDetails id={order.id} fixture={order} />);
+    await user.click(screen.getByRole('button', { name: messages.orders.edit }));
+    const save = screen.getByRole('button', { name: messages.orders.save });
+    await user.click(save);
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.orders.nothingChanged);
+
+    await user.clear(screen.getByLabelText(messages.orders.city));
+    await user.type(screen.getByLabelText(messages.orders.phone), '9');
+    await user.click(save);
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.orders.city);
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.orders.phone);
+    expect(api.updateOrder).not.toHaveBeenCalled();
+  });
+
   it('locks the zone unless the order is pending payment', async () => {
     const user = userEvent.setup();
     render(<OrderDetails id={order.id} fixture={{ ...order, status: 'PaymentReview' }} />);
@@ -121,7 +137,7 @@ describe('order interactions', () => {
     expect(dialog).toHaveTextContent(messages.orders.confirmCancel);
     expect(api.cancelOrder).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: messages.orders.cancel }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(getApiErrorMessage(error));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(getApiErrorMessage(error));
     expect(api.cancelOrder).toHaveBeenCalledWith(order.id);
   });
 

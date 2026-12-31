@@ -173,6 +173,48 @@ describe('checkout confirmation guard', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps the order possible after a refused coupon', async () => {
+    installCheckoutHandlers();
+    let previews = 0;
+    render(
+      <CheckoutProvider>
+        <CheckoutPage />
+      </CheckoutProvider>,
+    );
+    const placeButton = await screen.findByRole('button', { name: messages.checkout.placeOrder });
+    await waitFor(() => expect(placeButton).toBeEnabled());
+    server.use(
+      http.post('*/api/v1/checkout/preview', () => {
+        previews += 1;
+        return HttpResponse.json(
+          { title: 'Not found', status: 404, code: 'coupon_not_found' },
+          { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
+        );
+      }),
+    );
+    fireEvent.change(screen.getByLabelText(messages.checkout.couponLabel), {
+      target: { value: 'BAD' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: messages.checkout.couponApply }));
+    expect(await screen.findByText(messages.apiErrors.codes.coupon_not_found)).toBeVisible();
+    expect(previews).toBe(1);
+    expect(placeButton).toBeEnabled();
+  });
+
+  it('asks for the summary again after a failed preview', async () => {
+    installCheckoutHandlers();
+    server.use(http.post('*/api/v1/checkout/preview', () => HttpResponse.error(), { once: true }));
+    render(
+      <CheckoutProvider>
+        <CheckoutPage />
+      </CheckoutProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: messages.checkout.retry }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: messages.checkout.placeOrder })).toBeEnabled(),
+    );
+  });
+
   it('shows exactly one banner when both cart and checkout operations report 403 email_not_confirmed', async () => {
     installCheckoutHandlers();
     server.use(

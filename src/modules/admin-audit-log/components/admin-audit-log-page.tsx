@@ -73,13 +73,9 @@ function LogList() {
   // A failure is thrown to the dialog, which keeps itself open and shows the message. The file is read with the Bearer
   // token and saved from a Blob; nothing about it is logged or stored.
   async function confirmExport() {
-    try {
-      const file = await exportAuditLogs(toAuditExportQuery(table.state), fallbackExportName());
+    const file = await exportAuditLogs(toAuditExportQuery(table.state), fallbackExportName());
 
-      downloadBlob(file.blob, file.fileName);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    downloadBlob(file.blob, file.fileName);
 
     show(copy.exported, { closeLabel: messages.admin.toastClose, kind: 'success' });
   }
@@ -104,7 +100,7 @@ function LogList() {
     } catch (cause) {
       const mapped = mapApiError(cause);
 
-      if (!REFUSED_KINDS.includes(mapped.kind)) throw new Error(mapped.messageKey);
+      if (!REFUSED_KINDS.includes(mapped.kind)) throw cause;
 
       show(getAdminErrorMessage(mapped.messageKey), {
         closeLabel: messages.admin.toastClose,

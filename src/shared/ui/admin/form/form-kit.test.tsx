@@ -234,6 +234,7 @@ describe('useAdminForm', () => {
 
     expect(result.current.errors.code).toBe(copy.required);
     expect(result.current.errors.amount).toBe(copy.required);
+    expect(result.current.formError).toBe(copy.checkMarked);
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -254,7 +255,7 @@ describe('useAdminForm', () => {
     await act(async () => result.current.handleSubmit());
 
     expect(result.current.errors).toEqual({ code: 'مستخدم', amount: 'كبير' });
-    expect(result.current.formError).toBeNull();
+    expect(result.current.formError).toBe(copy.checkMarked);
 
     act(() => result.current.setValue('code', 'abd'));
     expect(result.current.errors.code).toBeUndefined();
@@ -277,6 +278,26 @@ describe('useAdminForm', () => {
     );
     await act(async () => result.current.handleSubmit());
     expect(result.current.formError).toBe('رسالة غريبة');
+  });
+
+  it('never shows the English text of the API', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiError({
+        kind: 'problem',
+        status: 400,
+        errors: { Code: ['code is too long.'], StartsAt: ['startsAt is required.'] },
+      }),
+    );
+    const { result } = setup(onSubmit);
+
+    act(() => {
+      result.current.setValue('code', 'abc');
+      result.current.setValue('amount', 5);
+    });
+    await act(async () => result.current.handleSubmit());
+
+    expect(result.current.errors.code).toBe(copy.refusedField);
+    expect(result.current.formError).toBe(copy.refusedHidden.replace('{field}', 'startsAt'));
   });
 
   it('sends once at a time and tracks dirty / reset', async () => {

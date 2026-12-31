@@ -578,6 +578,18 @@ describe('AdminOrderDetailsPage', () => {
       expect(screen.getAllByText('تم التواصل مع العميل').length).toBeGreaterThan(0);
     });
 
+    it('shows why the first note was not saved, and keeps the text', async () => {
+      const user = userEvent.setup();
+
+      server.use(http.patch(`${base}/notes`, () => problem(500, 'internal_error')));
+      await openPage({ adminNotes: null }, NOTE);
+      await user.type(screen.getByRole('textbox', { name: copy.notes.title }), 'ملاحظة');
+      await user.click(screen.getByRole('button', { name: copy.notes.add }));
+
+      expect(await screen.findByText(messages.apiErrors.admin.kinds.server)).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: copy.notes.title })).toHaveValue('ملاحظة');
+    });
+
     it('warns that the whole text is replaced and names the current note before saving', async () => {
       const seen: unknown[] = [];
 

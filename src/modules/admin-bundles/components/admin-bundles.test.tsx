@@ -8,7 +8,12 @@ import { server } from '@/mocks/server';
 import { ToastProvider } from '@/shared/ui/toast';
 import { axe } from '@/test/axe';
 
-import { buildBundleFormData, EMPTY_BUNDLE_VALUES, parseQuantity } from '../lib/bundle-form';
+import {
+  buildBundleFormData,
+  EMPTY_BUNDLE_VALUES,
+  isInvalidPrice,
+  parseQuantity,
+} from '../lib/bundle-form';
 import { BundlesPage } from './bundles-page';
 
 const mocks = vi.hoisted(() => ({
@@ -129,7 +134,12 @@ beforeEach(() => {
   mocks.search = '';
   server.use(
     http.get(`${BASE}/admin/books/options`, () =>
-      HttpResponse.json(page([{ id: 9, title: 'ظلال الحكاية' }])),
+      HttpResponse.json(
+        page([
+          { id: 9, title: 'ظلال الحكاية' },
+          { id: 10, title: 'ليالي القاهرة' },
+        ]),
+      ),
     ),
   );
 });
@@ -152,6 +162,28 @@ describe('bundle multipart body', () => {
     expect(form.get('discountPercent')).toBe('15');
     expect(form.get('fixedPrice')).toBeNull();
     expect(form.get('title')).toBe('عرض');
+  });
+
+  it('sends the dates as Cairo instants, and keeps the exact time of an unchanged day', () => {
+    const values = { ...EMPTY_BUNDLE_VALUES, endsAt: '2026-12-31', startsAt: '2026-12-28' };
+    const fresh = buildBundleFormData(values, { image: null, isEdit: false, removeImage: false });
+
+    expect(fresh.get('startsAt')).toBe('2026-12-27T22:00:00.000Z');
+    expect(fresh.get('endsAt')).toBe('2026-12-31T21:59:59.000Z');
+
+    const edited = buildBundleFormData(values, {
+      image: null,
+      isEdit: true,
+      original: { endsAt: null, startsAt: '2026-12-28T10:30:00Z' },
+      removeImage: false,
+    });
+
+    expect(edited.get('startsAt')).toBe('2026-12-28T10:30:00Z');
+  });
+
+  it('refuses a percent of 100, like the API', () => {
+    expect(isInvalidPrice('100', 'PercentOff')).toBe(true);
+    expect(isInvalidPrice('99.5', 'PercentOff')).toBe(false);
   });
 
   it('reads a quantity from 1 to 99 only', () => {
@@ -214,7 +246,7 @@ describe('BundlesPage', () => {
     expect(await screen.findByText(messages.admin.table.errorTitle)).toBeInTheDocument();
   });
 
-  it('creates a bundle: name, price, one book', async () => {
+  it('creates a bundle with everything the API requires: name, price, start and two books', async () => {
     const user = userEvent.setup();
     let posted: FormData | null = null;
 
@@ -235,11 +267,16 @@ describe('BundlesPage', () => {
 
     await waitFor(() => expect(within(select).getAllByRole('option').length).toBeGreaterThan(1));
     await user.selectOptions(select, 'ظلال الحكاية');
+    await user.selectOptions(select, 'ليالي القاهرة');
     await user.click(screen.getByRole('button', { name: copy.save }));
 
     await waitFor(() => expect(posted).not.toBeNull());
     expect((posted as unknown as FormData).get('title')).toBe('عرض جديد');
-    expect((posted as unknown as FormData).get('items')).toBe('[{"bookId":9,"quantity":1}]');
+    expect((posted as unknown as FormData).get('items')).toBe(
+      '[{"bookId":9,"quantity":1},{"bookId":10,"quantity":1}]',
+    );
+    // Today, as an instant: the API answers 400 to a bundle without a start.
+    expect((posted as unknown as FormData).get('startsAt')).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
   });
 
   it('finds a book outside the first results by searching, and adds it once', async () => {
@@ -277,7 +314,7 @@ describe('BundlesPage', () => {
     expect(screen.getAllByLabelText(new RegExp(`${copy.quantity} كتاب نادر`))).toHaveLength(1);
   });
 
-  it('asks for at least one book', async () => {
+  it('asks for two books at least, and says that the save did not happen', async () => {
     const user = userEvent.setup();
 
     useList([]);
@@ -289,6 +326,7 @@ describe('BundlesPage', () => {
     await user.click(screen.getByRole('button', { name: copy.save }));
 
     expect(await screen.findByText(copy.errors.items)).toBeInTheDocument();
+    expect(screen.getByText(messages.admin.form.checkMarked)).toBeInTheDocument();
   });
 
   it('shows the duplicate name on the name field (409)', async () => {
@@ -305,6 +343,7 @@ describe('BundlesPage', () => {
 
     await waitFor(() => expect(within(select).getAllByRole('option').length).toBeGreaterThan(1));
     await user.selectOptions(select, 'ظلال الحكاية');
+    await user.selectOptions(select, 'ليالي القاهرة');
     await user.click(screen.getByRole('button', { name: copy.save }));
 
     expect(await screen.findByText(copy.errors.duplicate)).toBeInTheDocument();

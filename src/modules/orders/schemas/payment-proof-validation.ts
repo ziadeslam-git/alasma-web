@@ -1,3 +1,5 @@
+import { isEgyptianMobile } from '@/shared/lib/format';
+
 export const PAYMENT_PROOF_MAX_BYTES = 5 * 1024 * 1024;
 export const PAYMENT_PROOF_MAX_REFERENCE_LENGTH = 100;
 export const PAYMENT_PROOF_ACCEPTED_TYPES: readonly string[] = [
@@ -5,8 +7,6 @@ export const PAYMENT_PROOF_ACCEPTED_TYPES: readonly string[] = [
   'image/png',
   'image/webp',
 ];
-
-const egyptianMobile = /^(?:0|\+20|0020)1\d{9}$/;
 
 export type PaymentProofIssue =
   'fileRequired' | 'fileType' | 'fileSize' | 'fileEmpty' | 'referenceTooLong' | 'phoneInvalid';
@@ -28,7 +28,7 @@ export function validatePaymentProof(fields: PaymentProofFields): PaymentProofIs
     return 'referenceTooLong';
   }
   const phone = fields.phone.trim();
-  if (phone && !egyptianMobile.test(phone)) return 'phoneInvalid';
+  if (phone && !isEgyptianMobile(phone)) return 'phoneInvalid';
 
   return null;
 }

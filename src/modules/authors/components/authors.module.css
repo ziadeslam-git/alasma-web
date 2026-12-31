@@ -101,6 +101,7 @@
 .card {
   display: grid;
   gap: 14px;
+  align-content: start;
   justify-items: center;
   padding: 28px;
   border-radius: 18px;
@@ -144,6 +145,11 @@
   inline-size: 100%;
   block-size: 180px;
   object-fit: cover;
+}
+
+/* The initials take the height of a photo (180px), so the names of one row stand on one line. */
+.card .initials {
+  margin-block: 42px;
 }
 
 /* .ph2: the author's card, avatar, name with bio, and the stat */

@@ -113,8 +113,8 @@ function CouponFormBody({ details, editing, onCancel, onChanged, onSaved }: Body
       } catch (cause) {
         const mapped = mapApiError(cause);
 
-        // A taken code is the one 409 that is a field's own error, not a stale row.
-        if (mapped.status === 409 && mapped.kind === 'business') {
+        // A taken code is the one refusal that is a field's own error, not a stale row.
+        if (mapped.code === 'coupon_code_taken') {
           setCodeTaken(true);
 
           return;

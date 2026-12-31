@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
+import { focusFirstInvalid } from '@/shared/ui/admin/form';
 import { Field } from '@/shared/ui/field';
 import { Input, Select, Textarea } from '@/shared/ui/input';
 import { SaveIcon } from '@/shared/ui/progress/spinner';
@@ -31,7 +32,12 @@ export type EventFormProps = {
   onSaved: (kind: 'created' | 'updated') => void;
 };
 
-type Errors = { date?: string; details?: string; title?: string };
+type Errors = { date?: string; details?: string; place?: string; title?: string };
+
+// The limits of the API (EventRequestValidator).
+const EVENT_TITLE_MAX = 300;
+const EVENT_PLACE_MAX = 300;
+const tooLong = (max: number) => messages.admin.form.maxLength.replace('{max}', String(max));
 
 // The «إضافة» panel of design/AdmEvents.dc.html: type (event or news), title, date, place and details. The visibility box is the API's `isActive` (the frame has no way to keep
 // a draft). The description of an event being edited is read from GET /admin/events/{id} (the list has none).
@@ -72,19 +78,27 @@ export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
     };
   }, [editingId]);
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const formElement = event.currentTarget;
     const next: Errors = {};
 
     if (!title.trim()) next.title = copy.errors.title;
+    else if (title.trim().length > EVENT_TITLE_MAX) next.title = tooLong(EVENT_TITLE_MAX);
+    if (place.trim().length > EVENT_PLACE_MAX) next.place = tooLong(EVENT_PLACE_MAX);
+    if (!details.trim()) next.details = copy.errors.details;
     if (!date) next.date = copy.errors.date;
     if (details.length > EVENT_DETAILS_MAX) next.details = copy.errors.detailsTooLong;
 
     setErrors(next);
     setFormError(null);
 
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstInvalid(formElement);
+
+      return;
+    }
 
     setSubmitting(true);
 
@@ -126,18 +140,18 @@ export function EventForm({ editing, onCancelEdit, onSaved }: EventFormProps) {
           </Field>
         </div>
         <div className={styles.full}>
-          <Field error={errors.title} id={TITLE_FIELD_ID} label={copy.fields.title}>
+          <Field error={errors.title} id={TITLE_FIELD_ID} label={copy.fields.title} required>
             <Input value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
         </div>
-        <Field error={errors.date} label={copy.fields.date}>
+        <Field error={errors.date} label={copy.fields.date} required>
           <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
-        <Field label={copy.fields.place}>
+        <Field error={errors.place} label={copy.fields.place}>
           <Input value={place} onChange={(event) => setPlace(event.target.value)} />
         </Field>
         <div className={styles.full}>
-          <Field error={errors.details} label={copy.fields.details}>
+          <Field error={errors.details} label={copy.fields.details} required>
             <Textarea
               disabled={isLoadingDetails}
               value={details}

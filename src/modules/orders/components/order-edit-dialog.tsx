@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
+import { toLatinDigits } from '@/shared/lib/format';
+import { Button } from '@/shared/ui/button';
 import { Input, Select, Textarea } from '@/shared/ui/input';
 import { Modal } from '@/shared/ui/modal';
 import {
@@ -13,6 +15,7 @@ import {
   type ShippingZone,
   type UpdateOrderChanges,
 } from '../api/orders-api';
+import { findInvalidOrderFields } from './order-edit-fields';
 import styles from './orders.module.css';
 
 export function OrderEditDialog({
@@ -72,9 +75,29 @@ export function OrderEditDialog({
       ...(notes !== (order.customerNotes ?? '') ? { notes } : {}),
       ...(Object.keys(addressFields).length ? { addressFields } : {}),
     };
-    if (Object.keys(body).length === 1) return;
-    setPending(true);
     setError('');
+    if (Object.keys(body).length === 1) {
+      setError(text.nothingChanged);
+      return;
+    }
+    const invalid = findInvalidOrderFields({
+      addressLine,
+      city,
+      landmark,
+      notes,
+      phone,
+      recipientName,
+    });
+    if (invalid.length > 0) {
+      setError(
+        text.checkFields.replace(
+          '{fields}',
+          invalid.map((key) => text[key]).join(text.fieldSeparator),
+        ),
+      );
+      return;
+    }
+    setPending(true);
     setUnconfirmed(false);
     try {
       onSaved(await updateOrder(order.id, body));
@@ -104,7 +127,6 @@ export function OrderEditDialog({
       closeLabel={text.close}
     >
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
-        {error ? <p role="alert">{error}</p> : null}
         {isUnconfirmed ? <UnconfirmedEmailBanner /> : null}
         <label>
           {text.recipientName}
@@ -116,7 +138,7 @@ export function OrderEditDialog({
         </label>
         <label>
           {text.phone}
-          <Input value={phone} onChange={(event) => setPhone(event.target.value)} />
+          <Input value={phone} onChange={(event) => setPhone(toLatinDigits(event.target.value))} />
         </label>
         <label>
           {text.zone}
@@ -149,9 +171,14 @@ export function OrderEditDialog({
           {text.notes}
           <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} />
         </label>
-        <button disabled={isPending} type="submit">
+        {error ? (
+          <p className={styles.alert} role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button disabled={isPending} type="submit">
           {text.save}
-        </button>
+        </Button>
       </form>
     </Modal>
   );

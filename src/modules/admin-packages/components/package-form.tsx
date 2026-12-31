@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { focusFirstInvalid } from '@/shared/ui/admin/form';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Input, Select, Textarea } from '@/shared/ui/input';
@@ -16,15 +17,18 @@ import {
 import { useNotify } from '../hooks/use-notify';
 import {
   EMPTY_PACKAGE_FORM,
+  PACKAGE_TEXT_MAX,
   toFormValues,
   toRequest,
   validatePackage,
   type FormErrors,
   type PackageFormValues,
+  type PackageTextField,
 } from '../lib/package-form';
 import styles from './packages.module.css';
 
 const copy = messages.admin.packagesPage.editor;
+const formCopy = messages.admin.form;
 
 // The package fields of the API. Price or price note: an empty price is sent as null so the public page shows the note.
 // The UI never computes a price. There is no rowVersion: the last write wins.
@@ -49,14 +53,29 @@ export function PackageForm({
   const set = <K extends keyof PackageFormValues>(key: K, value: PackageFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  async function submit(event: FormEvent) {
+  const textError = (field: PackageTextField) => {
+    const issue = errors[field];
+
+    if (issue === undefined) return undefined;
+
+    return issue === 'required'
+      ? formCopy.required
+      : formCopy.maxLength.replace('{max}', String(PACKAGE_TEXT_MAX[field]));
+  };
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const form = event.currentTarget;
     const next = validatePackage(values);
 
     setErrors(next);
 
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstInvalid(form);
+
+      return;
+    }
 
     setSaving(true);
 
@@ -85,20 +104,24 @@ export function PackageForm({
           ))}
         </Select>
       </Field>
-      <Field error={errors.title ? copy.errors.title : undefined} label={copy.title} required>
+      <Field
+        error={errors.title === 'required' ? copy.errors.title : textError('title')}
+        label={copy.title}
+        required
+      >
         <Input value={values.title} onChange={(event) => set('title', event.target.value)} />
       </Field>
-      <Field label={copy.intro}>
+      <Field error={textError('intro')} label={copy.intro} required>
         <Textarea value={values.intro} onChange={(event) => set('intro', event.target.value)} />
       </Field>
       <div className={styles.twoCols}>
-        <Field label={copy.badge}>
+        <Field error={textError('badgeText')} label={copy.badge}>
           <Input
             value={values.badgeText}
             onChange={(event) => set('badgeText', event.target.value)}
           />
         </Field>
-        <Field label={copy.duration}>
+        <Field error={textError('durationText')} label={copy.duration} required>
           <Input
             value={values.durationText}
             onChange={(event) => set('durationText', event.target.value)}
@@ -113,7 +136,7 @@ export function PackageForm({
           />
         </Field>
         <Field
-          error={errors.priceOrNote ? copy.errors.priceOrNote : undefined}
+          error={errors.priceOrNote ? copy.errors.priceOrNote : textError('priceNote')}
           hint={copy.priceHint}
           label={copy.priceNote}
         >
@@ -122,17 +145,17 @@ export function PackageForm({
             onChange={(event) => set('priceNote', event.target.value)}
           />
         </Field>
-        <Field label={copy.authorBoxTitle}>
+        <Field error={textError('authorBoxTitle')} label={copy.authorBoxTitle} required>
           <Input
             value={values.authorBoxTitle}
             onChange={(event) => set('authorBoxTitle', event.target.value)}
           />
         </Field>
-        <Field label={copy.cta}>
+        <Field error={textError('ctaText')} label={copy.cta} required>
           <Input value={values.ctaText} onChange={(event) => set('ctaText', event.target.value)} />
         </Field>
       </div>
-      <Field label={copy.authorBoxText}>
+      <Field error={textError('authorBoxText')} label={copy.authorBoxText} required>
         <Textarea
           value={values.authorBoxText}
           onChange={(event) => set('authorBoxText', event.target.value)}

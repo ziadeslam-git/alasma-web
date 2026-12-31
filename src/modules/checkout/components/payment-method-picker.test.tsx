@@ -60,6 +60,14 @@ describe('payment methods', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('selects the method by itself when it is the only one', async () => {
+    mocks.selected = null;
+    mocks.methods.mockResolvedValue([{ method: 'CashOnDelivery', details: null }]);
+    render(<PaymentMethodPicker />);
+    await screen.findByRole('radio', { name: messages.checkout.cashOnDelivery });
+    expect(mocks.setMethod).toHaveBeenLastCalledWith('CashOnDelivery');
+  });
+
   it('shows the error state accessibly when loading fails', async () => {
     mocks.methods.mockRejectedValue(new ApiError({ kind: 'network' }));
     const { container } = render(<PaymentMethodPicker />);

@@ -5,7 +5,14 @@ import { useMemo, useRef, useState } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { BookOptionPicker } from '@/modules/admin-books';
 import { mapApiError } from '@/shared/lib/api/admin';
-import { FormBanner, maxLength, required, useAdminForm, type Rule } from '@/shared/ui/admin/form';
+import {
+  DateInput,
+  FormBanner,
+  maxLength,
+  required,
+  useAdminForm,
+  type Rule,
+} from '@/shared/ui/admin/form';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Icon } from '@/shared/ui/icon';
@@ -22,11 +29,14 @@ import {
 } from '../api/bundles-api';
 import { useLoad } from '../hooks/use-load';
 import {
+  BUNDLE_MAX_BOOKS,
+  BUNDLE_MIN_BOOKS,
   EMPTY_BUNDLE_VALUES,
   bundleToValues,
   buildBundleFormData,
   hasInvalidQuantity,
   isInvalidPrice,
+  newBundleValues,
   type BundleFormValues,
 } from '../lib/bundle-form';
 import styles from './bundles.module.css';
@@ -102,9 +112,10 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
   const [isTitleTaken, setTitleTaken] = useState(false);
   const typeRef = useRef(details?.pricingType ?? EMPTY_BUNDLE_VALUES.pricingType);
   const initialValues = useMemo(
-    () => (details ? bundleToValues(details) : EMPTY_BUNDLE_VALUES),
+    () => (details ? bundleToValues(details) : newBundleValues()),
     [details],
   );
+  const startsRef = useRef(initialValues.startsAt);
   const isPercent = details?.pricingType === 'PercentOff';
   const priceRule = (name: 'FixedPrice' | 'PercentOff'): Rule<string> => {
     return (value) => {
@@ -118,14 +129,19 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
   const schema = useMemo(
     () => ({
       discountPercent: [priceRule('PercentOff')],
+      endsAt: [
+        (value: string) => (value !== '' && value < startsRef.current ? errorsCopy.dates : null),
+      ],
       fixedPrice: [priceRule('FixedPrice')],
       items: [
         (value: Items) => {
-          if (value.length === 0) return errorsCopy.items;
+          if (value.length < BUNDLE_MIN_BOOKS || value.length > BUNDLE_MAX_BOOKS)
+            return errorsCopy.items;
 
           return hasInvalidQuantity(value) ? errorsCopy.quantity : null;
         },
       ],
+      startsAt: [required<string>()],
       title: [required<string>(), maxLength(TITLE_MAX)],
     }),
     [],
@@ -136,6 +152,7 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
       const body = buildBundleFormData(values, {
         image: null,
         isEdit: Boolean(editing),
+        original: details,
         removeImage: false,
       });
 
@@ -145,8 +162,8 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
       } catch (cause) {
         const mapped = mapApiError(cause);
 
-        // A taken name is the one 409 that is the title field's own error.
-        if (mapped.status === 409 && mapped.kind === 'business') {
+        // A taken name is the one refusal that is the title field's own error.
+        if (mapped.code === 'bundle_slug_taken') {
           setTitleTaken(true);
 
           return;
@@ -174,6 +191,7 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
         <Field
           error={errors.title ?? (isTitleTaken ? errorsCopy.duplicate : undefined)}
           label={fieldsCopy.title}
+          required
         >
           <Input
             value={values.title}
@@ -184,7 +202,7 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
           />
         </Field>
         {isPercent ? (
-          <Field error={errors.discountPercent} label={fieldsCopy.discountPercent}>
+          <Field error={errors.discountPercent} label={fieldsCopy.discountPercent} required>
             <Input
               inputMode="decimal"
               value={values.discountPercent}
@@ -192,7 +210,7 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
             />
           </Field>
         ) : (
-          <Field error={errors.fixedPrice} label={fieldsCopy.fixedPrice}>
+          <Field error={errors.fixedPrice} label={fieldsCopy.fixedPrice} required>
             <Input
               inputMode="decimal"
               value={values.fixedPrice}
@@ -200,6 +218,24 @@ function BundleFormBody({ details, editing, onCancel, onSaved }: BodyProps) {
             />
           </Field>
         )}
+        <Field error={errors.startsAt} label={fieldsCopy.startsAt} required>
+          <DateInput
+            mode="date"
+            value={values.startsAt}
+            onChange={(value) => {
+              startsRef.current = value;
+              setValue('startsAt', value);
+            }}
+          />
+        </Field>
+        <Field error={errors.endsAt} label={fieldsCopy.endsAt}>
+          <DateInput
+            isEndOfDay
+            mode="date"
+            value={values.endsAt}
+            onChange={(value) => setValue('endsAt', value)}
+          />
+        </Field>
         <div className={styles.full}>
           <BookSelect items={values.items} onChange={(items) => setValue('items', items)} />
           {errors.items ? (

@@ -77,7 +77,7 @@ export function BookCard({
             <span className={`${styles.tag} ${styles.tagNew}`}>{text.newBadge}</span>
           ) : null}
         </div>
-        {book.isOwn ? <HouseMedal isCompact /> : null}
+        {book.isOwn ? <HouseMedal hasRibbon={hasDiscount} isCompact /> : null}
         {rank !== undefined ? (
           <span
             aria-label={text.rankLabel.replace('{rank}', formatNumber(rank))}

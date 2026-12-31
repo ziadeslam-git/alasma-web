@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
+import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 
 import type { AdminOrderDetails } from '../api/admin-order-details-api';
@@ -25,11 +26,27 @@ type OrderNotesProps = {
 export function OrderNotes({ canAdd, onSave, order }: OrderNotesProps) {
   const [text, setText] = useState('');
   const [isConfirming, setConfirming] = useState(false);
+  const [isPending, setPending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const note = text.trim();
-  const isUsable = canAdd && note.length > 0;
+  const isUsable = canAdd && !isPending && note.length > 0;
 
   async function save() {
     if (await onSave(note)) setText('');
+  }
+
+  // The first note has no dialog to show why the save was refused, so the reason is shown under the field.
+  async function saveFirst() {
+    setPending(true);
+    setFailure(null);
+
+    try {
+      await save();
+    } catch (cause) {
+      setFailure(getAdminErrorMessage(mapApiError(cause).messageKey));
+    } finally {
+      setPending(false);
+    }
   }
 
   function start() {
@@ -41,7 +58,7 @@ export function OrderNotes({ canAdd, onSave, order }: OrderNotesProps) {
       return;
     }
 
-    void save();
+    void saveFirst();
   }
 
   return (
@@ -71,6 +88,11 @@ export function OrderNotes({ canAdd, onSave, order }: OrderNotesProps) {
         title={canAdd ? undefined : copy.soon}
         value={text}
       />
+      {failure ? (
+        <p className={styles.fieldError} role="alert">
+          {failure}
+        </p>
+      ) : null}
       <div className={styles.note}>
         <button
           aria-disabled={isUsable ? undefined : true}

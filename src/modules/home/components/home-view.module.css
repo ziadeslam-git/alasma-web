@@ -1,11 +1,12 @@
-/* The footer starts with a 72px top margin, and under this page (which has its own background) that gap showed the
-   cream body as a blank band. The page now reaches the footer: its bottom margin cancels the footer's top margin, and
+/* Owner decision: the store pages keep the cream background (--bg), not the frame's --pg.
+   The footer starts with a 72px top margin, and under this page that gap was a blank
+   band. The page now reaches the footer: its bottom margin cancels the footer's top margin, and
    its bottom padding keeps the same distance from the last section to the footer (Task 76). */
 .page {
   overflow-x: clip;
   margin-block-end: -72px;
   padding-block-end: 72px;
-  background: var(--pg);
+  background: var(--bg);
   color: var(--ink);
   font-size: 15px;
   line-height: 1.6;

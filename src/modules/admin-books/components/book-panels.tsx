@@ -34,11 +34,16 @@ export function BasicPanel({ errors, onChange, options, values }: PanelProps) {
         <Field error={errors.title} label={copy.fields.title} required>
           <Input {...text('title')} />
         </Field>
+        {/* The API refuses the same person twice, so the one chosen in a list is closed in the other. */}
         <Field error={errors.authorId} label={copy.fields.author}>
           <Select {...text('authorId')}>
             <option value="">{copy.choose}</option>
             {options.authors.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option
+                key={item.id}
+                disabled={String(item.id) === values.translatorId}
+                value={item.id}
+              >
                 {item.name}
               </option>
             ))}
@@ -48,7 +53,7 @@ export function BasicPanel({ errors, onChange, options, values }: PanelProps) {
           <Select {...text('translatorId')}>
             <option value="">{copy.none}</option>
             {options.authors.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item.id} disabled={String(item.id) === values.authorId} value={item.id}>
                 {item.name}
               </option>
             ))}

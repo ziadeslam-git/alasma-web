@@ -282,6 +282,7 @@
 }
 
 .modalActions {
+  margin-block-start: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);

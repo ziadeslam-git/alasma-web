@@ -24,6 +24,7 @@ export function OrderDetails({ id, fixture }: { id: string; fixture?: Order }) {
   const [isLoading, setLoading] = useState(!fixture && isOrderId(id));
   const [isMissing, setMissing] = useState(!isOrderId(id));
   const [error, setError] = useState<ApiError | null>(null);
+  const [cancelError, setCancelError] = useState<ApiError | null>(null);
   const [isConfirming, setConfirming] = useState(false);
   const [isEditing, setEditing] = useState(false);
   const [hasConflict, setConflict] = useState(false);
@@ -49,12 +50,12 @@ export function OrderDetails({ id, fixture }: { id: string; fixture?: Order }) {
   }, [id, fixture]);
   async function cancel() {
     setPending(true);
-    setError(null);
+    setCancelError(null);
     try {
       setOrder(await cancelOrder(id));
       setConfirming(false);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause : new ApiError({ kind: 'unknown' }));
+      setCancelError(cause instanceof ApiError ? cause : new ApiError({ kind: 'unknown' }));
     } finally {
       setPending(false);
     }
@@ -110,7 +111,10 @@ export function OrderDetails({ id, fixture }: { id: string; fixture?: Order }) {
         <div className={styles.column}>
           <OrderPaymentPanel onOrderChange={setOrder} order={order} />
           <OrderActionsPanel
-            onCancel={() => setConfirming(true)}
+            onCancel={() => {
+              setCancelError(null);
+              setConfirming(true);
+            }}
             onEdit={() => {
               setConflict(false);
               setEditing(true);
@@ -136,6 +140,13 @@ export function OrderDetails({ id, fixture }: { id: string; fixture?: Order }) {
         open={isConfirming}
         title={text.confirmCancel}
       >
+        {cancelError?.code === 'email_not_confirmed' ? (
+          <UnconfirmedEmailBanner />
+        ) : cancelError ? (
+          <p className={styles.alert} role="alert">
+            {getApiErrorMessage(cancelError)}
+          </p>
+        ) : null}
         <div className={styles.modalActions}>
           <Button disabled={isPending} onClick={() => void cancel()} variant="outline">
             {text.cancel}

@@ -7,6 +7,7 @@ import messages from '@/i18n/messages/ar.json';
 import { getAuthApi, ResendConfirmation } from '@/modules/auth';
 import { routes, staticPageRoute } from '@/shared/config/routes';
 import { ApiError } from '@/shared/lib/api';
+import { toLatinDigits } from '@/shared/lib/format';
 import { ButtonLink } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Field } from '@/shared/ui/field';
@@ -153,7 +154,7 @@ export function RegisterForm() {
           dir="ltr"
           disabled={isSubmitting}
           name="phone"
-          onChange={(event) => setValues({ ...values, phone: event.target.value })}
+          onChange={(event) => setValues({ ...values, phone: toLatinDigits(event.target.value) })}
           placeholder={placeholders.phone}
           type="tel"
           value={values.phone}

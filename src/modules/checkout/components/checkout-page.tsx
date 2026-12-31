@@ -23,9 +23,11 @@ type Confirmation = 'loading' | 'confirmed' | 'unconfirmed' | 'error';
 
 export function CheckoutPage() {
   const router = useRouter();
-  const { cart, isLoading, error } = useCart();
+  const { cart, isLoading, error, refresh } = useCart();
   const { isEmailUnconfirmed } = useCheckout();
   const [confirmation, setConfirmation] = useState<Confirmation>('loading');
+  const [confirmationError, setConfirmationError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const hasCheckedCart = useRef(false);
   useEffect(() => {
     let isActive = true;
@@ -35,19 +37,24 @@ export function CheckoutPage() {
         if (isActive) setConfirmation(user.emailConfirmed ? 'confirmed' : 'unconfirmed');
       })
       .catch((cause: unknown) => {
-        if (isActive)
-          setConfirmation(
-            cause instanceof ApiError &&
-              cause.status === 403 &&
-              cause.code === 'email_not_confirmed'
-              ? 'unconfirmed'
-              : 'error',
-          );
+        if (!isActive) return;
+        if (
+          cause instanceof ApiError &&
+          cause.status === 403 &&
+          cause.code === 'email_not_confirmed'
+        ) {
+          setConfirmation('unconfirmed');
+          return;
+        }
+        setConfirmationError(
+          cause instanceof ApiError ? getApiErrorMessage(cause) : messages.apiErrors.generic,
+        );
+        setConfirmation('error');
       });
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [attempt]);
   useEffect(() => {
     if (hasCheckedCart.current || isLoading || !cart) return;
     hasCheckedCart.current = true;
@@ -65,15 +72,32 @@ export function CheckoutPage() {
       <h1 className={styles.srOnly}>{messages.checkout.title}</h1>
       {isUnconfirmed ? <UnconfirmedEmailBanner /> : null}
       {confirmation === 'error' ? (
-        <p className={styles.alert} role="alert">
-          {messages.apiErrors.generic}
-        </p>
+        <>
+          <p className={styles.alert} role="alert">
+            {confirmationError}
+          </p>
+          <button
+            className={styles.retry}
+            onClick={() => {
+              setConfirmation('loading');
+              setAttempt((value) => value + 1);
+            }}
+            type="button"
+          >
+            {messages.checkout.retry}
+          </button>
+        </>
       ) : null}
       {confirmation === 'loading' || isLoading ? <Skeleton shape="card" /> : null}
       {confirmation === 'confirmed' && !isUnconfirmed && error ? (
-        <p className={styles.alert} role="alert">
-          {error instanceof ApiError ? getApiErrorMessage(error) : messages.apiErrors.generic}
-        </p>
+        <>
+          <p className={styles.alert} role="alert">
+            {error instanceof ApiError ? getApiErrorMessage(error) : messages.apiErrors.generic}
+          </p>
+          <button className={styles.retry} onClick={() => void refresh()} type="button">
+            {messages.checkout.retry}
+          </button>
+        </>
       ) : null}
       {confirmation === 'confirmed' &&
       !isUnconfirmed &&

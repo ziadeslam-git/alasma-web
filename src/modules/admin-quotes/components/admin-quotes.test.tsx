@@ -134,7 +134,7 @@ describe('AdminQuotesPage', () => {
     useLists([]);
     renderPage();
     await screen.findByRole('option', { name: 'ظلال الحكاية' });
-    await user.type(screen.getByLabelText(copy.fields.text), 'نص');
+    await user.type(screen.getByLabelText(new RegExp(`^${copy.fields.text}`)), 'نص');
     await user.type(screen.getByLabelText(copy.fields.page), '0');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
@@ -156,7 +156,7 @@ describe('AdminQuotesPage', () => {
     renderPage();
     await screen.findByRole('option', { name: 'ظلال الحكاية' });
     await user.selectOptions(screen.getByLabelText(copy.fields.book), 'ظلال الحكاية');
-    await user.type(screen.getByLabelText(copy.fields.text), 'نص جديد');
+    await user.type(screen.getByLabelText(new RegExp(`^${copy.fields.text}`)), 'نص جديد');
     await user.type(screen.getByLabelText(copy.fields.page), '42');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
@@ -194,7 +194,7 @@ describe('AdminQuotesPage', () => {
       ),
     );
     renderPage();
-    await user.type(await screen.findByLabelText(copy.fields.text), 'نص');
+    await user.type(await screen.findByLabelText(new RegExp(`^${copy.fields.text}`)), 'نص');
     await user.click(screen.getByRole('button', { name: copy.submit }));
 
     expect(
@@ -218,7 +218,7 @@ describe('AdminQuotesPage', () => {
     await user.click(await screen.findByRole('button', { name: `${copy.edit}: ${TEXT}` }));
 
     expect(screen.getByRole('heading', { name: copy.editTitle })).toBeInTheDocument();
-    expect(screen.getByLabelText(copy.fields.text)).toHaveValue(TEXT);
+    expect(screen.getByLabelText(new RegExp(`^${copy.fields.text}`))).toHaveValue(TEXT);
 
     await user.click(screen.getByLabelText(copy.fields.visible));
     await user.click(screen.getByRole('button', { name: copy.submit }));

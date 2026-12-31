@@ -39,6 +39,7 @@ export function AddressStep({ fixtures }: { fixtures?: AddressStepFixtures }) {
     setPreview,
     beginPreviewRequest,
     isCurrentPreviewRequest,
+    previewAttempt,
     setEmailUnconfirmed,
   } = useCheckout();
   const [addresses, setAddresses] = useState<Address[]>(fixtures?.addresses ?? []);
@@ -137,6 +138,7 @@ export function AddressStep({ fixtures }: { fixtures?: AddressStepFixtures }) {
     addressId,
     appliedCouponCode,
     revision,
+    previewAttempt,
     fixtures,
     setPreview,
     beginPreviewRequest,
@@ -161,6 +163,7 @@ export function AddressStep({ fixtures }: { fixtures?: AddressStepFixtures }) {
   }
 
   async function update(action: () => Promise<unknown>) {
+    setError('');
     try {
       await action();
       await load();

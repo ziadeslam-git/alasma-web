@@ -80,6 +80,27 @@ describe('placing an order', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('says what is missing while the button is disabled', () => {
+    const button = () => screen.getByRole('button', { name: messages.checkout.placeOrder });
+    state.addressId = null;
+    state.paymentMethod = null;
+    const { rerender } = render(<PlaceOrderButton />);
+    expect(button()).toHaveAccessibleDescription(messages.checkout.missingAddress);
+
+    state.addressId = 1;
+    rerender(<PlaceOrderButton />);
+    expect(button()).toHaveAccessibleDescription(messages.checkout.missingPayment);
+
+    state.paymentMethod = 'CashOnDelivery';
+    state.preview = { status: 'error' };
+    rerender(<PlaceOrderButton />);
+    expect(button()).toHaveAccessibleDescription(messages.checkout.missingPreview);
+
+    state.preview = { status: 'ok' };
+    rerender(<PlaceOrderButton />);
+    expect(button()).not.toHaveAccessibleDescription();
+  });
+
   it.each([
     ['201 Created', { id: '12345678-1234-1234-1234-123456789abc' }],
     ['200 OK', { id: '12345678-1234-1234-1234-123456789abc' }],

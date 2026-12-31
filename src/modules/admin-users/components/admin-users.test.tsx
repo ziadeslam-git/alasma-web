@@ -496,7 +496,7 @@ describe('AdminUsersPage: disable and enable', () => {
       }),
     );
 
-    expect(await screen.findByText(messages.admin.confirm.failed)).toBeInTheDocument();
+    expect(await screen.findByText(messages.apiErrors.admin.kinds.server)).toBeInTheDocument();
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 });

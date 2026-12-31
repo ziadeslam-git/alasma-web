@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import messages from '@/i18n/messages/ar.json';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { routes } from '@/shared/config/routes';
+import { formatMoney } from '@/shared/lib/format';
 import { AuthTestProvider } from '@/test/auth-test-provider';
 import { axe } from '@/test/axe';
 import * as cartApi from '../api/cart-api';
@@ -306,4 +307,56 @@ it('rolls the quantity back and shows the Arabic reason when the API refuses', a
   expect(within(rowOne).getByText('1')).toBeVisible();
   expect(rowOne).not.toHaveAttribute('aria-busy');
   expect(screen.getAllByRole('button', { name: messages.cart.increaseQuantity })[0]).toBeEnabled();
+});
+
+it('asks the API for the coupon again when the cart changes, and carries it to checkout', async () => {
+  const line = {
+    itemId: 1,
+    kind: 'Book' as const,
+    productId: 1,
+    slug: 'book',
+    title: 'Book',
+    coverImageUrl: null,
+    listUnitPrice: 100,
+    unitPrice: 100,
+    discountPercent: 0,
+    warnings: [],
+  };
+  const cartOf = (quantity: number) => ({
+    subtotal: quantity * 100,
+    itemsCount: 1,
+    totalQuantity: quantity,
+    items: [{ ...line, quantity, lineTotal: quantity * 100 }],
+  });
+  const resultOf = (subtotal: number, discountAmount: number) => ({
+    code: 'SAVE',
+    discountAmount,
+    discountType: 'Percent' as const,
+    eligibleSubtotal: subtotal,
+    scope: 'Store' as const,
+    subtotal,
+    subtotalAfterDiscount: subtotal - discountAmount,
+  });
+  const validate = vi
+    .spyOn(cartApi, 'validateCoupon')
+    .mockResolvedValueOnce(resultOf(100, 10))
+    .mockResolvedValueOnce(resultOf(200, 20));
+  try {
+    const { rerender } = render(<CartView cart={cartOf(1)} />);
+    fireEvent.change(screen.getByLabelText(messages.cart.coupon), { target: { value: ' SAVE ' } });
+    fireEvent.click(screen.getByRole('button', { name: messages.cart.apply }));
+    expect(await screen.findByText(formatMoney(90))).toBeVisible();
+    expect(screen.getByRole('link', { name: messages.cart.checkout })).toHaveAttribute(
+      'href',
+      `${routes.checkout}?coupon=SAVE`,
+    );
+
+    rerender(<CartView cart={cartOf(2)} />);
+    expect(screen.queryByText(formatMoney(90))).toBeNull();
+    expect(await screen.findByText(formatMoney(180))).toBeVisible();
+    expect(validate).toHaveBeenNthCalledWith(1, 'SAVE');
+    expect(validate).toHaveBeenCalledTimes(2);
+  } finally {
+    validate.mockRestore();
+  }
 });

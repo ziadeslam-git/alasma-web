@@ -44,11 +44,7 @@ function BannersList({ subNav }: { subNav: ReactNode }) {
     if (!pendingDelete) return;
 
     // A failure is thrown to the dialog, which keeps itself open and shows the message.
-    try {
-      await deleteAdminBanner(pendingDelete.id);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    await deleteAdminBanner(pendingDelete.id);
 
     if (editing?.id === pendingDelete.id) openForm(null);
     toast(copy.deleted);

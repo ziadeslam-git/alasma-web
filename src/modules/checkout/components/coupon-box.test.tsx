@@ -8,11 +8,13 @@ import { CouponBox } from './coupon-box';
 const state = vi.hoisted(() => ({
   addressId: 3 as number | null,
   appliedCouponCode: null as string | null,
+  preview: { status: 'ok', data: { total: 150 } } as { status: string; data?: unknown },
 }));
 const mocks = vi.hoisted(() => ({
   preview: vi.fn(),
   setCoupon: vi.fn(),
   setPreview: vi.fn(),
+  retryPreview: vi.fn(),
   setUnconfirmed: vi.fn(),
 }));
 vi.mock('../api/preview', () => ({ previewCheckout: mocks.preview }));
@@ -22,7 +24,9 @@ vi.mock('../provider/checkout-provider', () => ({
     addressId: state.addressId,
     appliedCouponCode: state.appliedCouponCode,
     setAppliedCouponCode: mocks.setCoupon,
+    preview: state.preview,
     setPreview: mocks.setPreview,
+    retryPreview: mocks.retryPreview,
     beginPreviewRequest: () => 1,
     isCurrentPreviewRequest: () => true,
     setEmailUnconfirmed: mocks.setUnconfirmed,
@@ -46,6 +50,8 @@ describe('coupon application', () => {
     vi.clearAllMocks();
     state.addressId = 3;
     state.appliedCouponCode = null;
+    state.preview = { status: 'ok', data: { total: 150 } };
+    window.history.replaceState(null, '', '/checkout');
   });
 
   it('shows the confirm-email banner (not an inline error) when the coupon call answers 403 email_not_confirmed (Task 88)', async () => {
@@ -91,6 +97,30 @@ describe('coupon application', () => {
     fireEvent.click(screen.getByRole('button', { name: messages.checkout.couponApply }));
     expect(await screen.findByRole('alert')).toHaveTextContent(messages.apiErrors.codes[code]);
     expect(mocks.setCoupon).not.toHaveBeenCalled();
+    // The order stays possible: the summary from before the attempt is back.
+    expect(mocks.setPreview).toHaveBeenLastCalledWith({ status: 'ok', data: { total: 150 } });
+  });
+
+  it('loads the summary again when a refused coupon has no summary to go back to', async () => {
+    state.preview = { status: 'error' };
+    mocks.preview.mockRejectedValue(
+      new ApiError({ kind: 'problem', status: 404, code: 'coupon_not_found' }),
+    );
+    render(<CouponBox />);
+    fireEvent.change(screen.getByLabelText(messages.checkout.couponLabel), {
+      target: { value: 'BAD' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: messages.checkout.couponApply }));
+    await waitFor(() => expect(mocks.retryPreview).toHaveBeenCalledTimes(1));
+  });
+
+  it('applies the coupon that came from the cart in the link, once', async () => {
+    window.history.replaceState(null, '', '/checkout?coupon=WELCOME10');
+    mocks.preview.mockResolvedValue({ total: 123 });
+    const { rerender } = render(<CouponBox />);
+    await waitFor(() => expect(mocks.setCoupon).toHaveBeenCalledWith('WELCOME10'));
+    rerender(<CouponBox />);
+    expect(mocks.preview).toHaveBeenCalledTimes(1);
   });
 
   it('removes an applied coupon and refreshes the preview with couponCode null', async () => {

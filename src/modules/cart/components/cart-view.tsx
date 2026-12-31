@@ -6,7 +6,7 @@ import messages from '@/i18n/messages/ar.json';
 import { UnconfirmedEmailBanner } from '@/modules/account';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
-import { routes } from '@/shared/config/routes';
+import { checkoutRoute, routes } from '@/shared/config/routes';
 import { ButtonLink } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Modal } from '@/shared/ui/modal';
@@ -45,7 +45,8 @@ export function CartView({
   const [isPending, setPending] = useState(false);
   const [isConfirming, setConfirming] = useState(false);
   const [coupon, setCoupon] = useState('');
-  const [couponResult, setCouponResult] = useState<Coupon | null>(null);
+  // The result belongs to the cart it was calculated for: another cart needs a new answer from the API.
+  const [applied, setApplied] = useState<{ cart: Cart; result: Coupon } | null>(null);
   const [couponError, setCouponError] = useState('');
   const couponErrorId = useId();
   const [error, setError] = useState('');
@@ -55,11 +56,31 @@ export function CartView({
   useEffect(() => {
     cartRef.current = cart;
   }, [cart]);
+  const isCouponStale = applied !== null && applied.cart !== cart;
+  const couponResult = applied && !isCouponStale ? applied.result : null;
+  const staleCode = isCouponStale && !isRefreshing ? applied.result.code : null;
+  useEffect(() => {
+    if (staleCode === null) return;
+    let isActive = true;
+    void validateCoupon(staleCode)
+      .then((result) => {
+        if (isActive) setApplied({ cart, result });
+      })
+      .catch((cause: unknown) => {
+        if (!isActive) return;
+        setApplied(null);
+        setCouponError(cause instanceof ApiError ? getApiErrorMessage(cause) : text.error);
+      });
+    return () => {
+      isActive = false;
+    };
+  }, [cart, staleCode, text.error]);
   const isAwaiting = (id: number) => isRefreshing && rows.settledOn[id] === cart;
   const isLineBusy = (id: number) => rows.pending.includes(id) || isAwaiting(id);
   const hasRowPending = rows.pending.length > 0;
   // The totals are the API's: until the new ones arrive the old ones stay, marked as pending.
-  const isTotalsPending = hasRowPending || cart.items.some((item) => isAwaiting(item.itemId));
+  const isTotalsPending =
+    hasRowPending || isCouponStale || cart.items.some((item) => isAwaiting(item.itemId));
   // One line at a time: its own buttons are disabled while its request runs, so its results cannot arrive out of order.
   async function changeLine(itemId: number, action: () => Promise<void>, quantity?: number) {
     if (readOnly || rows.pending.includes(itemId)) return;
@@ -112,9 +133,10 @@ export function CartView({
     setPending(true);
     setCouponError('');
     setEmailUnconfirmed(false);
-    setCouponResult(null);
+    setApplied(null);
     try {
-      setCouponResult(await validateCoupon(coupon));
+      const result = await validateCoupon(coupon.trim());
+      setApplied({ cart: cartRef.current, result });
     } catch (cause) {
       // An unconfirmed email shows the same banner (with its resend action) as every other cart action; any other coupon
       // error stays in the box beside the field.
@@ -361,7 +383,7 @@ export function CartView({
             <ButtonLink
               className={styles.checkout}
               fullWidth
-              href={routes.checkout}
+              href={checkoutRoute(applied?.result.code)}
               size="lg"
               trailingIcon="arrow"
               variant="primary"

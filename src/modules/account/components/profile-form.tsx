@@ -6,6 +6,7 @@ import messages from '@/i18n/messages/ar.json';
 import { useAuth } from '@/modules/auth';
 import { focusFirstInvalid, mapFieldErrors, validateProfile } from '@/modules/auth-screens';
 import { ApiError, getApiErrorMessage } from '@/shared/lib/api';
+import { toLatinDigits } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
@@ -143,7 +144,7 @@ export function ProfileForm() {
             disabled={isSubmitting}
             inputMode="tel"
             name="phone"
-            onChange={(event) => change('phone', event.target.value)}
+            onChange={(event) => change('phone', toLatinDigits(event.target.value))}
             type="tel"
             value={values.phone}
           />

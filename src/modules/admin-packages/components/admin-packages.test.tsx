@@ -243,11 +243,15 @@ describe('AdminPackagesPage: packages', () => {
     expect(await within(dialog).findByText(copy.editor.errors.title)).toBeInTheDocument();
     expect(within(dialog).getByText(copy.editor.errors.section)).toBeInTheDocument();
     expect(within(dialog).getByText(copy.editor.errors.priceOrNote)).toBeInTheDocument();
+    // The other five texts the API requires.
+    expect(within(dialog).getAllByText(messages.admin.form.required)).toHaveLength(5);
     expect(bodies).toHaveLength(0);
 
     await user.selectOptions(within(dialog).getByLabelText(new RegExp(copy.editor.section)), '1');
     await user.type(within(dialog).getByLabelText(new RegExp(copy.editor.title)), 'باقة جديدة');
     await user.type(within(dialog).getByLabelText(copy.editor.priceNote), 'اتصل بنا');
+    for (const field of ['intro', 'duration', 'authorBoxTitle', 'authorBoxText', 'cta'] as const)
+      await user.type(within(dialog).getByLabelText(new RegExp(`^${copy.editor[field]}`)), 'نص');
     await user.click(within(dialog).getByRole('button', { name: copy.editor.save }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));

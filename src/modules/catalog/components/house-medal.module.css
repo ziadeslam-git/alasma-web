@@ -20,13 +20,21 @@
   block-size: 34px;
 }
 
+/* The discount ribbon crosses the same corner, so the medal of a discounted book sits right under it. */
+.medal.belowRibbon {
+  inset-block-start: 64px;
+}
+
 /* On the small book cards of the lists. */
 .medal.compact {
-  inset-block-start: 8px;
   inset-inline-end: 8px;
   inline-size: 36px;
   block-size: 36px;
   border-width: 1.5px;
+}
+
+.medal.compact:not(.belowRibbon) {
+  inset-block-start: 8px;
 }
 
 .medal.compact svg {

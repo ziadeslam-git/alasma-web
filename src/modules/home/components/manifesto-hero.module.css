@@ -259,7 +259,7 @@
 }
 
 .wavePath {
-  fill: var(--pg);
+  fill: var(--bg);
 }
 
 @media (width <= 1000px) {

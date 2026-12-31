@@ -46,6 +46,9 @@ type CheckoutContextValue = {
   setEmailUnconfirmed: (value: boolean) => void;
   beginPreviewRequest: () => number;
   isCurrentPreviewRequest: (version: number) => boolean;
+  /** Changes when the customer asks for the summary again; the address step reloads the preview on it. */
+  previewAttempt: number;
+  retryPreview: () => void;
   getPurchaseKey: (lines: CartSignatureLine[]) => Promise<string>;
   clearPurchaseAttempt: () => void;
 };
@@ -67,6 +70,8 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
   const [isEmailUnconfirmed, setEmailUnconfirmed] = useState(false);
   const attempt = useRef<StoredAttempt | null>(null);
+  const [previewAttempt, setPreviewAttempt] = useState(0);
+  const retryPreview = useCallback(() => setPreviewAttempt((value) => value + 1), []);
   const previewVersion = useRef(0);
   const beginPreviewRequest = useCallback(() => ++previewVersion.current, []);
   const isCurrentPreviewRequest = useCallback(
@@ -145,6 +150,8 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
       setEmailUnconfirmed,
       beginPreviewRequest,
       isCurrentPreviewRequest,
+      previewAttempt,
+      retryPreview,
       getPurchaseKey,
       clearPurchaseAttempt,
     }),
@@ -160,6 +167,8 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
       clearPurchaseAttempt,
       beginPreviewRequest,
       isCurrentPreviewRequest,
+      previewAttempt,
+      retryPreview,
       setAddressId,
     ],
   );

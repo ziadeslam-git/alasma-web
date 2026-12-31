@@ -75,18 +75,18 @@ export function StoreForm({ editing, onCancelEdit, onSaved }: StoreFormProps) {
       ) : null}
       <div className={styles.fg}>
         <div className={styles.full}>
-          <Field error={errors.name} id={STORE_NAME_FIELD_ID} label={copy.fields.name}>
+          <Field error={errors.name} id={STORE_NAME_FIELD_ID} label={copy.fields.name} required>
             <Input value={values.name} onChange={set('name')} />
           </Field>
         </div>
-        <Field error={errors.city} label={copy.fields.city}>
+        <Field error={errors.city} label={copy.fields.city} required>
           <Input value={values.city} onChange={set('city')} />
         </Field>
         <Field label={copy.fields.phone}>
           <Input dir="ltr" value={values.phone} onChange={set('phone')} />
         </Field>
         <div className={styles.full}>
-          <Field error={errors.address} label={copy.fields.address}>
+          <Field error={errors.address} label={copy.fields.address} required>
             <Input value={values.address} onChange={set('address')} />
           </Field>
         </div>

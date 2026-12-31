@@ -1,3 +1,5 @@
+import { isEgyptianMobile } from '@/shared/lib/format';
+
 export type LoginValues = { email: string; password: string };
 export type RegisterValues = LoginValues & {
   confirmPassword: string;
@@ -29,8 +31,6 @@ const FULL_NAME_MAX_LENGTH = 150;
 const EMAIL_MAX_LENGTH = 256;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// PhoneNumberNormalizer of the API: an Egyptian mobile (01 + 9 digits, or +20 / 0020 in front), spaces and dashes ignored
-const phonePattern = /^(?:0|\+20|0020)1\d{9}$/;
 
 type LoginMessages = { invalidEmail: string; required: string };
 type RegisterMessages = LoginMessages & {
@@ -45,7 +45,10 @@ type RegisterMessages = LoginMessages & {
   passwordTooShort: string;
 };
 
-function validateEmail(email: string, messages: LoginMessages) {
+function validateEmail(value: string, messages: LoginMessages) {
+  // Phone keyboards add a space after a suggested address; the forms send the trimmed value.
+  const email = value.trim();
+
   if (!email) {
     return messages.required;
   }
@@ -106,11 +109,7 @@ export function validateRegister(
         ? messages.invalidFullName
         : undefined,
     password: validateNewPassword(values.password, messages),
-    phone: !phone
-      ? messages.required
-      : phonePattern.test(phone)
-        ? undefined
-        : messages.invalidPhone,
+    phone: !phone ? messages.required : isEgyptianMobile(phone) ? undefined : messages.invalidPhone,
     terms: values.terms ? undefined : messages.required,
   };
 }
@@ -160,7 +159,7 @@ export function validateProfile(
       : fullName.length < FULL_NAME_MIN_LENGTH || fullName.length > FULL_NAME_MAX_LENGTH
         ? messages.invalidFullName
         : undefined,
-    phone: !phone || phonePattern.test(phone) ? undefined : messages.invalidPhone,
+    phone: !phone || isEgyptianMobile(phone) ? undefined : messages.invalidPhone,
   };
 }
 

@@ -21,6 +21,8 @@ export const EMPTY_AUTHOR_VALUES: AuthorFormValues = {
 };
 
 export const NAME_MAX = 200;
+export const SHORT_BIO_MAX = 500;
+export const FULL_BIO_MAX = 20000;
 
 export function toAuthorValues(author: AdminAuthorDetails): AuthorFormValues {
   return {

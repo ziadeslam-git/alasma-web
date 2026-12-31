@@ -5,7 +5,6 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import messages from '@/i18n/messages/ar.json';
 import { RequirePermission } from '@/modules/admin-shell';
 import { ADMIN_PERMISSIONS } from '@/shared/config/admin-permissions';
-import { getAdminErrorMessage, mapApiError } from '@/shared/lib/api/admin';
 import { ConfirmDialog } from '@/shared/ui/admin/confirm-dialog';
 import { DataTable, TablePagination } from '@/shared/ui/admin/data-table';
 import { Icon } from '@/shared/ui/icon';
@@ -52,12 +51,8 @@ function ReservationsList({ subNav }: { subNav: ReactNode }) {
     if (!pending) return;
 
     // A failure is thrown to the dialog, which keeps itself open and shows the message.
-    try {
-      if (pending.kind === 'cancel') await cancelAdminReservation(pending.reservation.id);
-      else await fulfillAdminReservation(pending.reservation.id);
-    } catch (cause) {
-      throw new Error(getAdminErrorMessage(mapApiError(cause).messageKey));
-    }
+    if (pending.kind === 'cancel') await cancelAdminReservation(pending.reservation.id);
+    else await fulfillAdminReservation(pending.reservation.id);
 
     toast(pending.kind === 'cancel' ? copy.cancelled : copy.fulfilled);
     reload();

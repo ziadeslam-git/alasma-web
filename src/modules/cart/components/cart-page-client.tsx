@@ -10,7 +10,7 @@ import styles from './cart-view.module.css';
 
 export function CartPageClient() {
   const { cart, isLoading, isRefreshing, error } = useCart();
-  const { isAdding } = useAddFromLink();
+  const { failure, isAdding } = useAddFromLink();
   if (isLoading || isAdding)
     return (
       <div className={styles.container} aria-label={messages.cart.loading} role="status">
@@ -33,5 +33,16 @@ export function CartPageClient() {
         )}
       </div>
     );
-  return <CartView cart={cart} isRefreshing={isRefreshing} />;
+  return (
+    <>
+      {failure ? (
+        <div className={styles.container}>
+          <p className={styles.alert} role="alert">
+            {failure}
+          </p>
+        </div>
+      ) : null}
+      <CartView cart={cart} isRefreshing={isRefreshing} />
+    </>
+  );
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/ar.json';
+import { ApiError } from '@/shared/lib/api';
 import { axe } from '@/test/axe';
 
 import { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
@@ -108,6 +109,18 @@ describe('ConfirmDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Do it' }));
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows the Arabic reason of the API, not the general sentence', async () => {
+    const refusal = new ApiError({ kind: 'problem', status: 422, code: 'stock_insufficient' });
+
+    render(<Harness onConfirm={vi.fn().mockRejectedValue(refusal)} />);
+    openDialog();
+    fireEvent.click(await screen.findByRole('button', { name: 'Do it' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.apiErrors.adminCodes.stock_insufficient,
+    );
   });
 
   it('returns focus to the button that opened it', async () => {

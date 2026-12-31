@@ -40,6 +40,8 @@ export function PaymentMethodPicker() {
         setState({ status: 'ok', methods });
         setTransferHoldHours(methods.find((item) => item.details)?.details?.expiresInHours ?? null);
         if (methods.length === 0) setPaymentMethod(null);
+        // The only method there is needs no choice.
+        else if (methods.length === 1 && methods[0]) setPaymentMethod(methods[0].method);
       })
       .catch((error: unknown) => {
         if (!isActive) return;

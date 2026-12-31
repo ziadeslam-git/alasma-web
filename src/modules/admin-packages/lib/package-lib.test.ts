@@ -25,7 +25,17 @@ describe('reorder helpers', () => {
 });
 
 describe('package form rules', () => {
-  const valid = { ...EMPTY_PACKAGE_FORM, price: '1500', sectionId: '2', title: 'الباقة' };
+  const valid = {
+    ...EMPTY_PACKAGE_FORM,
+    authorBoxText: 'نص',
+    authorBoxTitle: 'عنوان',
+    ctaText: 'اطلب',
+    durationText: 'شهر',
+    intro: 'مقدمة',
+    price: '1500',
+    sectionId: '2',
+    title: 'الباقة',
+  };
 
   it('parses the price without computing it', () => {
     expect(parsePrice('')).toBeNull();
@@ -35,15 +45,21 @@ describe('package form rules', () => {
     expect(parsePrice('abc')).toBe('invalid');
   });
 
-  it('needs a title, a section, and a price or a price note', () => {
+  it('needs a section, every text the API requires, and a price or a price note', () => {
     expect(validatePackage(EMPTY_PACKAGE_FORM)).toEqual({
+      authorBoxText: 'required',
+      authorBoxTitle: 'required',
+      ctaText: 'required',
+      durationText: 'required',
+      intro: 'required',
       priceOrNote: true,
       section: true,
-      title: true,
+      title: 'required',
     });
     expect(validatePackage(valid)).toEqual({});
     expect(validatePackage({ ...valid, price: '', priceNote: 'تواصل معنا' })).toEqual({});
     expect(validatePackage({ ...valid, price: 'x' })).toEqual({ price: true });
+    expect(validatePackage({ ...valid, ctaText: 'ا'.repeat(101) })).toEqual({ ctaText: 'tooLong' });
   });
 
   it('sends a price, or null plus the note when the price is empty', () => {
