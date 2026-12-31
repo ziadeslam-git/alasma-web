@@ -236,5 +236,6 @@ U+2029): Organization + WebSite (home), Book/Product, BreadcrumbList, Person, Ev
 
 Decided by the owner on 2027-01-01 (T085): Git deploy, type "Node.js SSR app", on Windows/IIS. Their server runs
 `npm install` and `npm run build`, then starts `next start`. `package-lock.json` exists only for that server: after a
-change to `dependencies` in `package.json`, regenerate it so it matches `pnpm-lock.yaml`. `API_ORIGIN` and `SITE_URL`
-are panel variables; `API_ORIGIN` is also read at build time (the `/api/v1` rewrite), so changing it needs a rebuild.
+change to `dependencies` in `package.json`, regenerate it so it matches `pnpm-lock.yaml`. The panel variables reach the running app but not the build (measured on the first deploy),
+so the public addresses live in `deploy/monsterasp.env`; `scripts/load-deploy-env.mjs` applies it only when the build
+is run by npm outside CI. Changing the API address means editing that file and running "Build & publish" again.

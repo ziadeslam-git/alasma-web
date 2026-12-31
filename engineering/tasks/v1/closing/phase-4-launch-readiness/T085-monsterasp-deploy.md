@@ -20,7 +20,7 @@ Status: In Progress Depends on: —
 ## Acceptance Criteria
 
 - [x] `package-lock.json` resolves the runtime dependencies to the same versions as pnpm.
-- [ ] "Build & publish" succeeds on MonsterASP.
+- [x] "Build & publish" succeeds on MonsterASP (9220dc3).
 - [ ] `/` and `/books` load over https, and `/api/v1/books` answers from the API (the build saw `API_ORIGIN`).
 - [ ] `/sitemap.xml` and `/robots.txt` name `https://alasmapro.com` (the build saw `SITE_URL`).
 - [ ] Sign in and refresh work after the backend allows the new origin.
@@ -37,4 +37,6 @@ None for the first deploy.
 
 ## Bugs
 
-None recorded.
+- 2027-01-01, first deploy: `/api/v1/books` answered 404 and `robots.txt` named `localhost:3000`, because the panel
+  variables do not reach the build. Fixed by `deploy/monsterasp.env` + `scripts/load-deploy-env.mjs`. Checked locally with
+  `npm run build` (rewrite and sitemap address present) and `pnpm build` (no file written).
