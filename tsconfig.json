@@ -33,7 +33,9 @@
     ".next-e2e/dev/types/**/*.ts",
     "vitest.config.mts",
     "playwright.config.ts",
-    "e2e/**/*.ts"
+    "e2e/**/*.ts",
+    ".next-server/types/**/*.ts",
+    ".next-server/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", "design"]
 }

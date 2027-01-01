@@ -40,3 +40,7 @@ None for the first deploy.
 - 2027-01-01, first deploy: `/api/v1/books` answered 404 and `robots.txt` named `localhost:3000`, because the panel
   variables do not reach the build. Fixed by `deploy/monsterasp.env` + `scripts/load-deploy-env.mjs`. Checked locally with
   `npm run build` (rewrite and sitemap address present) and `pnpm build` (no file written).
+- 2027-01-01, second deploy: `npm run build` failed with EPERM unlinking `.next/node_modules/postcss-…`, the link
+  Turbopack made in the first build. Fixed: `transpilePackages: ['postcss']` (no link is made) and
+  `NEXT_DIST_DIR=.next-server` in `deploy/monsterasp.env` (the old folder is never touched). Checked locally: two
+  `npm run build` runs with a leftover link in `.next`, then `next start` served `/`, `/books`, `/api/v1/books`.

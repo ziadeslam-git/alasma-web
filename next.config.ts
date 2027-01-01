@@ -11,6 +11,9 @@ import { buildSecurityHeaders } from './src/shared/config/security-headers';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // postcss (through sanitize-html) is external by default, and Turbopack then links it into .next/node_modules. The
+  // MonsterASP build server cannot unlink that on the next build (EPERM), so it is bundled instead (T085).
+  transpilePackages: ['postcss'],
   // Set only by the e2e dev server (playwright.config.ts) so it can run next to the owner's own `next dev`: Next allows
   // one dev server per output folder. Unset (the normal case) keeps the default .next.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
