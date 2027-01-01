@@ -398,3 +398,62 @@ describe('AdminTeamPage: adding an admin', () => {
     await waitFor(() => expect(reads).toBeGreaterThan(1));
   });
 });
+
+describe('AdminTeamPage: why an admin could not be added', () => {
+  async function submit(answer: () => Response, phone?: string) {
+    let sent = 0;
+
+    server.use(
+      http.get(`${BASE}/users`, () => HttpResponse.json(page([admin()]))),
+      http.post(`${BASE}/staff`, () => {
+        sent += 1;
+
+        return answer();
+      }),
+    );
+    renderPage();
+    await screen.findByText('هدى');
+    await userEvent.click(screen.getByRole('button', { name: team.addAdmin }));
+
+    const dialog = within(await screen.findByRole('dialog'));
+
+    await userEvent.type(dialog.getByLabelText(new RegExp(copy.staff.name)), 'جديد');
+    await userEvent.type(dialog.getByLabelText(new RegExp(copy.staff.email)), 'new@example.test');
+    if (phone) await userEvent.type(dialog.getByLabelText(new RegExp(copy.staff.phone)), phone);
+    await userEvent.click(dialog.getByRole('button', { name: copy.staff.submit }));
+
+    return { dialog, sent: () => sent };
+  }
+
+  const problem = (status: number, extra: Record<string, unknown>) => () =>
+    HttpResponse.json(
+      { status, title: 'x', ...extra },
+      { headers: { 'content-type': 'application/problem+json' }, status },
+    );
+
+  it('refuses a phone that is not an Egyptian mobile before sending', async () => {
+    const { dialog, sent } = await submit(problem(500, {}), '0223456789');
+
+    expect(dialog.getByText(copy.staff.errors.phone)).toBeInTheDocument();
+    expect(sent()).toBe(0);
+  });
+
+  it('shows each field of a 400 under that field', async () => {
+    const { dialog } = await submit(problem(400, { errors: { Phone: ['bad'] } }), '01012345678');
+
+    expect(await dialog.findByText(copy.staff.errors.phone)).toBeInTheDocument();
+    expect(dialog.queryByRole('alert')).toHaveTextContent(copy.staff.errors.phone);
+  });
+
+  it('says the address already has an account', async () => {
+    const { dialog } = await submit(problem(409, { code: 'users_email_taken' }));
+
+    expect(await dialog.findByText(copy.staff.errors.emailTaken)).toBeInTheDocument();
+  });
+
+  it('gives the correlation id of a server failure', async () => {
+    const { dialog } = await submit(problem(500, { correlationId: 'web-123' }));
+
+    expect(await dialog.findByText('web-123')).toBeInTheDocument();
+  });
+});

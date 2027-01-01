@@ -52,7 +52,11 @@ export function buildDocumentColumns(
       id: 'order',
       isPrimary: true,
     },
-    { cell: (order) => order.recipientName, header: ordersCopy.columns.customer, id: 'customer' },
+    {
+      cell: (order) => <bdi>{order.recipientName}</bdi>,
+      header: ordersCopy.columns.customer,
+      id: 'customer',
+    },
     { cell: summaryOf, header: copy.columns.summary, id: 'summary' },
     {
       cell: (order) => <StatusPill status={order.status} type="order" />,

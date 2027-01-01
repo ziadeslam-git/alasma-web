@@ -19,3 +19,5 @@ Source: the frontend audit of 2026-12-23 and the owner's go the same day. Order 
 | [T082](T082-admin-required-fields.md)               | Admin forms ask for everything the API requires                  | Done        |
 | [T083](T083-real-error-reasons.md)                  | The real reason of a failure, in Arabic, everywhere              | Done        |
 | [T084](T084-display-fixes.md)                       | Home background, medal under the ribbon, author cards            | Done        |
+| [T086](T086-admin-orders-row-actions.md)            | أيقونات جدول الطلبات                                             | —           | Done |
+| [T087](T087-add-admin-errors.md)                    | أسباب فشل إضافة أدمن                                             | —           | Done |

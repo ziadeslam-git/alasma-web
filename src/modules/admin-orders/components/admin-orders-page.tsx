@@ -17,7 +17,13 @@ import { useAdminOrders } from '../hooks/use-admin-orders';
 import { exportOrders } from '../lib/export-orders';
 import { toAdminOrdersQuery } from '../lib/orders-filters';
 import styles from './admin-orders.module.css';
-import { closedOrderHref, ORDER_PARAM, orderModalHref } from '../lib/order-modal';
+import {
+  closedOrderHref,
+  INTENT_PARAM,
+  ORDER_PARAM,
+  orderModalHref,
+  toOrderIntent,
+} from '../lib/order-modal';
 import { AdminOrderDetailsPage } from './admin-order-details-page';
 import { ORDER_COLUMNS } from './orders-columns';
 import { OrdersKpis } from './orders-kpis';
@@ -144,7 +150,12 @@ function OrdersList() {
             <Link className={styles.fullPageLink} href={`/admin/orders/${openOrderId}`}>
               {copy.openFullPage}
             </Link>
-            <AdminOrderDetailsPage embedded id={openOrderId} />
+            <AdminOrderDetailsPage
+              embedded
+              id={openOrderId}
+              intent={toOrderIntent(searchParams.get(INTENT_PARAM))}
+              key={`${openOrderId}:${searchParams.get(INTENT_PARAM) ?? ''}`}
+            />
           </>
         ) : null}
       </Modal>

@@ -161,7 +161,7 @@ describe('AdminOrdersPage', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('draws the frame columns: selection, payment status, and view / edit / cancel in the row', async () => {
+  it('draws the columns without selection, with view / status / cancel in the row', async () => {
     serve(() => HttpResponse.json(page([ORDER])));
     render(<AdminOrdersPage />, { wrapper: Toasts });
     await screen.findByRole('link', { name: '#AS-20418' });
@@ -169,7 +169,6 @@ describe('AdminOrdersPage', () => {
     const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
 
     expect(headers).toEqual([
-      messages.site.soon,
       copy.columns.order,
       copy.columns.customer,
       copy.columns.books,
@@ -180,18 +179,17 @@ describe('AdminOrdersPage', () => {
       copy.columns.date,
       copy.columns.actions,
     ]);
-    expect(screen.getByRole('checkbox', { name: copy.selectAll })).toBeDisabled();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
 
     const row = screen.getByRole('link', { name: '#AS-20418' }).closest('tr') as HTMLElement;
 
-    expect(within(row).getByRole('checkbox', { name: copy.selectRow })).toBeDisabled();
     // The list endpoint has no payment status: the cell is a dash, never an invented value.
     expect(within(row).getByText('—')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: copy.viewOrder })).toHaveAttribute(
       'href',
       `/admin/orders?order=${ORDER.orderId}`,
     );
-    expect(within(row).getByRole('button', { name: copy.editOrder })).toBeDisabled();
+    expect(within(row).queryByText(messages.site.soon)).not.toBeInTheDocument();
     // There is no delete: an admin who may cancel gets «إلغاء الطلب», which opens the sheet.
     expect(within(row).queryByRole('button', { name: /حذف/ })).not.toBeInTheDocument();
   });
@@ -209,8 +207,27 @@ describe('AdminOrdersPage', () => {
 
     expect(within(row).getByRole('link', { name: copy.cancelOrder })).toHaveAttribute(
       'href',
-      `/admin/orders?order=${ORDER.orderId}`,
+      `/admin/orders?order=${ORDER.orderId}&do=cancel`,
     );
+  });
+
+  it.each([
+    ['PaymentReview', true, true],
+    ['Preparing', true, false],
+    ['Delivered', false, false],
+  ] as const)('a %s row offers status: %s, cancel: %s', async (status, hasStatus, hasCancel) => {
+    mocks.auth = {
+      status: 'authenticated',
+      user: { permissions: ['Orders.View', 'Orders.ChangeStatus', 'Orders.Cancel'] },
+    };
+    serve(() => HttpResponse.json(page([{ ...ORDER, status }])));
+    render(<AdminOrdersPage />, { wrapper: Toasts });
+    await screen.findByRole('link', { name: '#AS-20418' });
+
+    const row = screen.getByRole('link', { name: '#AS-20418' }).closest('tr') as HTMLElement;
+
+    expect(within(row).queryByRole('link', { name: copy.editOrder }) !== null).toBe(hasStatus);
+    expect(within(row).queryByRole('link', { name: copy.cancelOrder }) !== null).toBe(hasCancel);
   });
 
   it('draws the sub-navigation of the frame: the list is current, the screens not built are inert', async () => {

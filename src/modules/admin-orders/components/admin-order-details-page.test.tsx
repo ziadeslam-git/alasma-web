@@ -180,6 +180,32 @@ describe('AdminOrderDetailsPage', () => {
     expect(screen.queryByText(/@/)).toBeNull();
   });
 
+  it.each([
+    ['cancel', ['Confirm', 'Cancel'], copy.dialogs.cancel.title],
+    ['status', ['Confirm', 'Cancel'], copy.dialogs.confirm.title],
+  ] as const)('opens the %s question when the row asked for it', async (intent, actions, title) => {
+    serveOrder({ allowedActions: [...actions] });
+    render(
+      <ToastProvider label="toasts">
+        <AdminOrderDetailsPage id="o-1" intent={intent} />
+      </ToastProvider>,
+    );
+
+    expect(await screen.findByRole('alertdialog', { name: title })).toBeInTheDocument();
+  });
+
+  it('asks nothing when the order does not allow what the row asked', async () => {
+    serveOrder({ allowedActions: [] });
+    render(
+      <ToastProvider label="toasts">
+        <AdminOrderDetailsPage id="o-1" intent="cancel" />
+      </ToastProvider>,
+    );
+    await screen.findByRole('heading', { level: 1, name: /AS-20418/ });
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
   it('draws only the buttons the order allows', async () => {
     await openPage({ allowedActions: ['Confirm', 'Cancel'] });
 

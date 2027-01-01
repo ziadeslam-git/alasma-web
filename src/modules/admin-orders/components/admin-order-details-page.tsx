@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import messages from '@/i18n/messages/ar.json';
 import { approveAdminPayment } from '@/modules/admin-payments';
@@ -30,7 +30,8 @@ import {
   type ShipmentInput,
 } from '../api/admin-order-details-api';
 import { useAdminOrder } from '../hooks/use-admin-order';
-import { toAllowedActions, type TransitionAction } from '../lib/order-actions';
+import { toAllowedActions, TRANSITION_ORDER, type TransitionAction } from '../lib/order-actions';
+import type { OrderIntent } from '../lib/order-modal';
 import { getPrintableDocuments } from '../lib/printable-documents';
 import listStyles from './admin-orders.module.css';
 import { OrderActionBar } from './order-action-bar';
@@ -50,7 +51,9 @@ const roleNames: Record<string, string> = messages.admin.roles;
 type Dialog = 'cancel' | TransitionAction | null;
 
 // `embedded`: shown inside the floating sheet of the orders list, so the page's own sub-navigation is left out.
-function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string }) {
+type DetailsProps = { embedded?: boolean; id: string; intent?: OrderIntent | null };
+
+function OrderDetails({ embedded = false, id, intent = null }: DetailsProps) {
   const { user } = useAuth();
   const canChange = useCan(ADMIN_PERMISSIONS.ordersChangeStatus);
   const canCancel = useCan(ADMIN_PERMISSIONS.ordersCancel);
@@ -75,6 +78,30 @@ function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string
   const [pendingShipment, setPendingShipment] = useState<ShipmentInput | null>(null);
   const allowed = useMemo(() => toAllowedActions(order?.allowedActions ?? []), [order]);
   const roleLabel = (user?.roles ?? []).map((role) => roleNames[role] ?? role).join(' / ');
+
+  // Opened from a row's X or gear: ask that question as soon as the order says it is allowed (once).
+  const nextAction = canChange ? TRANSITION_ORDER.find((action) => allowed.has(action)) : undefined;
+  const asked: Dialog =
+    intent === 'cancel'
+      ? canCancel && allowed.has('cancel')
+        ? 'cancel'
+        : null
+      : intent === 'status'
+        ? (nextAction ?? null)
+        : null;
+
+  useEffect(() => {
+    if (!asked) return;
+
+    // After the sheet has placed its own first focus.
+    const frame = requestAnimationFrame(() => {
+      // Shipping needs the shipment form first, so it gets the focus instead of a question.
+      if (asked === 'ship') document.getElementById('order-shipment-carrier')?.focus();
+      else setDialog(asked);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [asked]);
 
   if (state.isLoading) {
     return (
@@ -365,10 +392,10 @@ function OrderDetails({ embedded = false, id }: { embedded?: boolean; id: string
 }
 
 // /admin/orders/{id}. The page and its request exist only after the permission check passes.
-export function AdminOrderDetailsPage({ embedded, id }: { embedded?: boolean; id: string }) {
+export function AdminOrderDetailsPage({ embedded, id, intent }: DetailsProps) {
   return (
     <RequirePermission permission={ADMIN_PERMISSIONS.ordersView}>
-      <OrderDetails embedded={embedded} id={id} />
+      <OrderDetails embedded={embedded} id={id} intent={intent} />
     </RequirePermission>
   );
 }

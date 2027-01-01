@@ -1,13 +1,11 @@
 import messages from '@/i18n/messages/ar.json';
 import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
-import { Icon } from '@/shared/ui/icon';
 import type { DataTableColumn } from '@/shared/ui/admin/data-table';
 import { StatusPill } from '@/shared/ui/admin/status-pill';
 
 import type { AdminOrderListItem } from '../api/admin-orders-api';
-import { SoonCheckbox } from '@/shared/ui/soon';
 import styles from './admin-orders.module.css';
-import { OrderCancelLink, OrderViewLink } from './order-view-link';
+import { OrderCancelLink, OrderStatusLink, OrderViewLink } from './order-view-link';
 
 const copy = messages.admin.orders;
 
@@ -24,17 +22,9 @@ export function orderHref(order: Pick<AdminOrderListItem, 'orderId'>): string {
   return `/admin/orders/${order.orderId}`;
 }
 
-// The columns of design/AdmOrders.dc.html. Money comes from the API as sent. What the list endpoint has no data for
-// is drawn but inert: the selection boxes (no bulk action) and the edit button (no screen yet). An order with
-// no payment status gets the frame's dash. Nothing is invented.
+// The columns of design/AdmOrders.dc.html without its selection column (there is no bulk action; Ziad, 2027-01-01).
+// Money comes from the API as sent. An order with no payment status gets the frame's dash. Nothing is invented.
 export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
-  {
-    cell: () => <SoonCheckbox ariaLabel={copy.selectRow} className={styles.checkbox} />,
-    header: copy.columns.select,
-    headerContent: <SoonCheckbox ariaLabel={copy.selectAll} className={styles.checkbox} />,
-    id: 'select',
-    isSelection: true,
-  },
   {
     cell: (order) => (
       <span className={styles.number} dir="ltr">
@@ -45,7 +35,12 @@ export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
     id: 'order',
     isPrimary: true,
   },
-  { cell: (order) => order.recipientName, header: copy.columns.customer, id: 'customer' },
+  {
+    // <bdi>: a name typed in Latin letters or with punctuation keeps its own direction inside the Arabic table.
+    cell: (order) => <bdi>{order.recipientName}</bdi>,
+    header: copy.columns.customer,
+    id: 'customer',
+  },
   {
     cell: (order) => formatNumber(order.itemsCount),
     header: copy.columns.books,
@@ -87,16 +82,8 @@ export const ORDER_COLUMNS: readonly DataTableColumn<AdminOrderListItem>[] = [
     cell: (order) => (
       <>
         <OrderViewLink orderId={order.orderId} />
-        <button
-          aria-label={copy.editOrder}
-          className={styles.iconButton}
-          disabled
-          title={copy.soon}
-          type="button"
-        >
-          <Icon name="settings" size="sm" />
-        </button>
-        <OrderCancelLink orderId={order.orderId} />
+        <OrderStatusLink orderId={order.orderId} status={order.status} />
+        <OrderCancelLink orderId={order.orderId} status={order.status} />
       </>
     ),
     header: copy.columns.actions,

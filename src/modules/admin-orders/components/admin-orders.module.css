@@ -160,36 +160,7 @@ a.subLink:hover {
   white-space: nowrap;
 }
 
-/* .chk: the frame's 18px rounded box. Inert: there is no bulk action yet, so it is drawn and disabled. */
-.checkbox {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  appearance: none;
-  place-content: center;
-  inline-size: 18px;
-  block-size: 18px;
-  margin: 0;
-  border: 1.5px solid var(--admin-check-line);
-  border-radius: 5px;
-  background: var(--card);
-  cursor: default;
-}
-
-/* .sb2.gr: the payment status has no field in the list endpoint, so every row shows the neutral dash. */
-.dashPill {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  block-size: 26px;
-  padding-inline: 10px;
-  border-radius: 999px;
-  background: var(--admin-row-line);
-  color: var(--ink-muted);
-  font: 700 11px/1 var(--font-sans);
-}
-
-/* .ibtn 34px (44px on a phone): view is live, edit and delete have no screen yet and are inert. */
+/* .ibtn 34px (44px on a phone): view, status and cancel. */
 .iconButton {
   display: grid;
   place-items: center;

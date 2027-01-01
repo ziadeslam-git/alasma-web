@@ -756,9 +756,7 @@ describe('AdminUsersPage: create staff', () => {
     );
     await user.click(within(dialog).getByRole('button', { name: copy.staff.submit }));
 
-    expect(
-      await within(dialog).findByText(messages.apiErrors.adminCodes.users_email_taken),
-    ).toBeInTheDocument();
+    expect(await within(dialog).findByText(copy.staff.errors.emailTaken)).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: copy.staff.title })).toBeInTheDocument();
   });
 });
